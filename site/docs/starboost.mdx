@@ -1,0 +1,376 @@
+---
+id: starboost
+title: Starboost
+description: Reusable Earth–Moon transfer bus for the Luna Base Alpha logistics chain.
+tags: [deployment]
+---
+
+import JscadViewer from '@site/src/components/JscadViewer';
+
+# Starboost
+
+**Stage 2 workhorse — reusable Earth–Moon transfer bus**
+
+Starboost is a reusable interplanetary transfer vehicle designed to operate the Earth–Moon logistics run continuously. It is the middle link in a three-stage delivery chain that gets Starship-compatible payloads — any [Starboost Module](./modules/) — to the lunar surface without requiring a crewed mission or any pre-existing infrastructure.
+
+---
+
+## Concept
+
+Starboost enters a **free-return Earth–Moon orbit** with a Stage 3 payload attached to its nose. On approach to the Moon, the payload is released for its own terminal descent, and Starboost uses the free-return trajectory to loop back to Low Earth Orbit without expending propellant on a deceleration burn.
+
+Back in LEO, it rendezvouses with a tanker, refuels, and is ready for the next mission.
+
+```
+LEO (fuelled) ──► TLI burn ──► cruise ──► release payload at lunar approach
+                                                         │
+                         ◄── free-return to LEO ◄────────┘
+                         │
+                    rendezvous with tanker
+                    refuel
+                    next mission
+```
+
+---
+
+## 3D model
+
+Drag to orbit · scroll to zoom · right-drag to pan. Switch to the **&lt;source /&gt;** tab to edit the model live.
+
+<JscadViewer
+  sourceUrl="/models/starboost.jscad.js"
+  height={520}
+  modes={[
+    { label: '🚀 Solo',   params: { mode: 'solo' } },
+    { label: '⬡ Hex-7',  params: { mode: 'hex7' } },
+  ]}
+/>
+
+---
+
+## Physical description
+
+| Property | Value |
+|----------|-------|
+| Role | Reusable Earth–Moon transfer bus (Stage 2) |
+| Payload interface | Top docking ring (Stage 3 payload attaches at nose) |
+| Body diameter | Same as Starship (Starship-compatible supply chain) |
+| Propellant | Methalox (same as Starship) |
+| Stage 3 compatibility | Any Starship-diameter [Starboost Module](./modules/): anchor tower, habitat, cargo container, mass driver track, and more |
+
+Starboost is effectively a Starship upper stage with a top **docking ring** in place of a conventional cargo hold. The payload is external — mated to the nose — which keeps the vehicle simple and maximises propellant volume.
+
+---
+
+## Role in the Starboost Module delivery chain
+
+Starboost is payload-agnostic. Any [Starboost Module](./modules/) — an anchor tower, a habitat shell, a mass driver track section, a nuclear heater, a bulldozer — rides the same delivery profile:
+
+1. **Launch** — The module rides as a standard Starship-diameter payload on a launch vehicle to LEO.
+2. **Rendezvous** — Starboost in LEO mates nose-first with the module's standard payload adapter.
+3. **TLI** — Starboost performs the trans-lunar injection burn. The module is inert — no module propellant consumed in transit.
+4. **Lunar approach** — Module is released. Starboost begins the free-return arc back to LEO.
+5. **Module terminal phase** — Each module type handles its own terminal phase independently (propulsive descent, crash landing, screw anchoring, wheel-down rover, etc.).
+6. **Starboost return** — Arrives back in LEO ~6 days later, refuels, ready for the next mission.
+
+This staging rationale right-sizes each vehicle: Starboost is optimised for the bulk ΔV of the Earth–Moon transfer; each module is optimised only for its specific terminal phase and surface mission.
+
+See [Starboost Modules](./modules/) for the full catalogue of Stage 3 payloads.
+
+---
+
+## Starboost-X — lateral-cluster variant
+
+The **Starboost-X** ("exo") variant adds a rigid structural exoskeleton around the propellant barrel. The exoskeleton exposes **six or eight evenly-spaced lateral docking hardpoints** (hex or octo geometry), allowing multiple Starboost-X units to be coupled side-by-side in a radial cluster — nose rings aligned, engines pointing the same direction.
+
+```
+          ┌───┐
+       ┌──┤ X ├──┐
+       │  └───┘  │
+    ┌──┤         ├──┐
+    │ X│  ████   │X │    ← cluster of 7 (hex core + 6 lateral)
+    └──┤  ████   ├──┘
+       │  ████   │
+    ┌──┤  ████   ├──┐
+    │ X│         │X │
+    └──┤         ├──┘
+       └──┬───┬──┘
+          │ X │
+          └───┘
+```
+
+### Cluster configurations
+
+| Config | Units | Use case |
+|--------|-------|----------|
+| 2-stack (bilateral) | 2 | Symmetric ΔV supplement beneath Starship |
+| Hex-7 | 7 (1 core + 6) | Maximum propellant cluster; deep-space sprint or heavy LLO ops |
+| Octo-9 | 9 (1 core + 8) | Maximum lateral count; structural ring doubles as truss anchor |
+
+The exoskeleton is mass-penalised relative to the standard Starboost but the penalty is partially offset by the elimination of the nose docking ring (clusters primarily carry propellant, not a Stage 3 payload at the tip of each unit).
+
+### Mission profiles enabled
+
+**High-ΔV sprint beneath Starship**
+A cluster of Starboost-X units docks below a crewed or cargo Starship in LEO. The cluster fires in concert, supplying ΔV that Starship's own tanks cannot — enabling rapid transits to high-lunar orbit, Earth–Mars transfer windows, or Earth–L2 without expending Starship propellant. Starship jettisons the spent cluster before its own deceleration burn.
+
+```
+Starship (payload / crew)
+     │  nose docking ring
+  ┌──┴──┐
+  │ X X │  ← Starboost-X cluster (fires together as booster stage)
+  │X   X│
+  │ X X │
+  └──┬──┘
+     engines
+```
+
+**Low Lunar Orbit crane ("Moon Crane")**
+Rather than a free-return trajectory, a Starboost-X cluster loiters in a stable Low Lunar Orbit. The structural ring of an octo cluster acts as a rigid truss from which one or more cabled descent lines can lower large payloads toward the surface slowly and precisely — far beyond what a propulsive lander can manage in terms of mass or dimensional control. The cluster's combined propellant budget sustains station-keeping and multiple crane cycles before the cluster itself is deorbited or transferred to a parking orbit for refuelling.
+
+```
+LLO station-keeping
+        │
+   [Octo cluster]
+        │ ← descent cable
+        │
+   [Payload descending]
+        │
+   ~lunar surface~
+```
+
+### Exoskeleton geometry
+
+The hex variant (Starboost-**H**) favours dense packing; six neighbours share maximum contact area with the core, and the cluster cross-section is circular — compatible with a Starship cargo bay fairing as a single launch unit (folded flat, deployed on-orbit).
+
+The octo variant (Starboost-**O**) adds two more neighbours, produces a squarer cross-section, and allows the structural ring to carry attached truss segments or radiator panels — better suited to the LLO crane role where the cluster is a semi-permanent orbital platform.
+
+Both variants retain the standard nose docking ring so a single Starboost-X can still perform a solo Stage 2 mission indistinguishably from a baseline Starboost.
+
+### Vertical stacking vs lateral clustering
+
+For a pure sequential-staging Mars sprint, lateral docking is not strictly necessary. Standard nose-to-tail vertical stacking with hot-staging (the next unit ignites as the previous separates) achieves the same ΔV sequence with no exoskeleton hardware at all — and with a lighter dry mass per unit. This is simply a tall multi-stage rocket assembled in LEO.
+
+The exoskeleton earns its mass penalty only when at least one of the following applies:
+
+| Condition | Vertical stack | Lateral cluster |
+|-----------|---------------|-----------------|
+| N = 2–3 units | Fine — stack ~150–200 m | Unnecessary complexity |
+| N = 7 units | Stack ~400 m — severe structural dynamics, attitude control, tidal stress in LEO | Stack stays ~100 m regardless of N |
+| Moon Crane role | Impossible — no structural ring | Native: ring is the crane truss |
+| In-orbit reconfiguration (add/swap units without full disassembly) | Requires docking to one end of the stack | Any free hardpoint, any time |
+| Units assembled from a single launch vehicle | Requires serial end-to-end alignment | Radial attach, compact pre-deployment fairing |
+
+The critical constraint for large N is **stack length vs structural dynamics**. A seven-unit vertical stack is roughly 400 m nose-to-tail. In LEO that structure is subject to gravity-gradient torques, thermal cycling loads, and resonant flex modes during any propulsive manoeuvre or attitude adjustment. Each of these is manageable in isolation but together they demand a thick structural backbone that adds mass approaching the exoskeleton penalty anyway — without the lateral docking benefit.
+
+The practical rule: use vertical stacking for N ≤ 3. Use the lateral cluster for N ≥ 4, or whenever the Moon Crane configuration is the mission.
+
+### Rotating habitat station ("Pinwheel")
+
+A ring of Starboost-X units, their propellant exhausted, is a rigid structural torus floating in space. Each unit's long axis and engine axis remain **aligned with Z** — the spin axis — exactly as they were during propulsion. The ring is spun up about that same Z axis using tangential thruster impulses at the hardpoints, and [Starhome](./modules/starhome) habitat modules are docked **perpendicular to the outer face** of the ring units, pointing radially outward. When the ring rotates, centripetal acceleration pushes occupants toward the Starhome's outer wall — their "floor."
+
+```
+    Top view (looking down Z / engine axis):
+
+             [SH]
+              |
+        ●─●─●─●─●─●
+       ●             ●
+  [SH]─●    ring     ●─[SH]     ● = Starboost unit (long axis = Z, into page)
+       ●   of N SBs  ●         [SH] = Starhome, docked radially outward
+        ●─●─●─●─●─●
+              |
+             [SH]
+```
+
+In this orientation every engine nozzle points in the same direction (−Z). The station can fire all units along a single common thrust axis without any rotation of individual units — propulsion mode and habitat mode share the same Z axis.
+
+The human comfort threshold is approximately **2 RPM**; above that, head movements trigger vestibular conflict. Gravity at the Starhome floor scales with ring size:
+
+| Ring units (N) | Ring radius | Starhome floor radius | g at floor (2 RPM) | g at ceiling (+9 m) | Note |
+|---------------|------------|----------------------|-------------------|---------------------|------|
+| 6 | 8.6 m | 13.1 m | 0.06 g | 0.10 g | Sleep, fluid pooling |
+| 9 | 12.9 m | 17.4 m | 0.08 g | 0.12 g | Low but perceptible |
+| 12 | 17.2 m | 21.7 m | 0.10 g | 0.14 g | Consistent "down" |
+| 18 | 25.8 m | 30.3 m | 0.14 g | 0.18 g | ~lunar |
+| 50 | 71.6 m | 76.1 m | 0.34 g | 0.38 g | ~Mars |
+| 153 | 219.1 m | 223.6 m | **1.00 g** | 1.04 g | Earth gravity |
+
+The gravity gradient across a 9 m deep Starhome improves as the ring grows: a 6-unit ring has a 69% floor-to-ceiling gradient (disorienting); a 50-unit ring has a 12% gradient (imperceptible during normal activity).
+
+**Radial boom extensions** can substitute for a very large ring. A 6-unit hub ring with a radial structural boom to the Starhome shifts the operating point dramatically:
+
+| Boom length | Starhome floor radius | g at floor | g at ceiling | Gradient |
+|------------|----------------------|-----------|-------------|----------|
+| 0 m (direct) | 13 m | 0.06 g | 0.10 g | 69% |
+| 25 m | 38 m | 0.17 g | 0.21 g | 24% |
+| 75 m | 88 m | 0.39 g | 0.43 g | 10% |
+| 175 m | 188 m | 0.84 g | 0.88 g | 5% |
+
+A 75 m deployable radial boom from a compact 6-unit ring, supporting a Starhome at its tip, delivers Mars gravity with a tolerable gradient. The boom is a deployable structural element, not a Starboost hull — the Starboost units remain axially oriented in the ring.
+
+During the transit phase the ring is non-rotating and docked below Starship as a propulsion stage. After the transfer burn and jettison, surviving units (those that went sub-escape) can be rendezvous'd and reassembled into a permanent rotating LEO station, reusing hardware that would otherwise be stranded in high elliptic orbit.
+
+### Ring sizing: practical gravity targets
+
+For a given gravity target and spin rate, the only free parameter is ring circumference — i.e., unit count. The three natural waypoints are:
+
+- **~12 units** → 0.10 g at 2 RPM. A consistent sense of "down"; fluids pool, sleep is easier, the body has a constant orientation reference. Not physiologically restorative but meaningfully better than zero-g for long transits.
+- **~50 units** → 0.38 g (Mars gravity) at 2 RPM. A fully functional gravity environment: normal posture, meal preparation, exercise. The gradient across a 9 m Starhome is 12%, imperceptible.
+- **~153 units** → 1.00 g at 2 RPM. True Earth gravity. At this scale the ring is ~440 m in diameter; feasible as a permanent infrastructure project but not a near-term configuration.
+
+For intermediate gravity without a very large ring, a deployable radial boom extends the Starhome outward from the ring perimeter. The boom is a structural element (lattice truss or telescoping tube), not a repurposed Starboost hull — the Starboost units all remain axially oriented in the ring with engines pointing Z. A 6-unit hub with a 75 m boom delivers Mars gravity (0.39 g, 10% gradient) from only 6 propulsion units plus the boom hardware.
+
+---
+
+## Hex-7 firing sequence and unit recovery
+
+### Why simultaneous ignition is ruled out
+
+With all seven units firing together the stack produces ~100 MN of thrust. The combined propellant load burns off quickly, and as the mass falls the acceleration rises with it. On a full cluster the numbers are:
+
+| Event | Acceleration |
+|-------|-------------|
+| Ignition (full stack, 8 950 t) | 1.15 g |
+| Burnout (dry cluster + Starship, ~1 950 t) | **5.26 g** |
+
+5 g sustained is incapacitating; brief spikes above ~4 g are dangerous for an unsuited crew. Simultaneous ignition is therefore not a viable crewed configuration.
+
+### Sequential burn — one unit at a time
+
+The correct operating mode is to light a single unit, let it burn down to its propellant reserve, jettison it, then ignite the next. This is classic staging. The sequential approach is not a compromise — it is actually **0.4 km/s more efficient** than simultaneous firing because each successive burn starts with less dead mass.
+
+The acceleration at each stage (6 Raptor-equivalent engines per unit, 14.36 MN per unit):
+
+| Unit | Stack mass at ignition | ΔV delivered | Accel at ignition | Accel at shutdown |
+|------|----------------------|-------------|-------------------|-------------------|
+| 1 | 8 950 t | 0.42 km/s | 0.16 g | 0.18 g |
+| 2 | 7 860 t | 0.48 km/s | 0.19 g | 0.21 g |
+| 3 | 6 770 t | 0.57 km/s | 0.22 g | 0.25 g |
+| 4 | 5 680 t | 0.69 km/s | 0.26 g | 0.31 g |
+| 5 | 4 590 t | 0.87 km/s | 0.32 g | 0.40 g |
+| 6 | 3 500 t | 1.19 km/s | 0.42 g | 0.58 g |
+| 7 | 2 410 t | 1.88 km/s | 0.61 g | **1.01 g** |
+
+Peak acceleration: **1.0 g**, at the very end of the final burn. The sequence is comfortable throughout and builds naturally to a Gs-level conclusion that the crew experiences as full gravity for the last few minutes before jettison — an analogue of the final stage of a roller-coaster, not a medical event.
+
+Total ΔV delivered to Starship: **6.10 km/s** (sequential) vs 5.68 km/s (simultaneous).
+
+### Propellant reserve and unit recovery
+
+Each unit shuts down with ~4.5% of its propellant (~45 t per unit) held in reserve — enough for a ~1.5 km/s trim burn after jettison. The fate of each unit depends on how fast the stack is moving at the moment of jettison:
+
+| Unit | Speed at jettison | Earth escape? | Recovery fate |
+|------|------------------|--------------|---------------|
+| 1 | 8.09 km/s | No (sub-escape) | Stays in high elliptic Earth orbit — **retrievable** |
+| 2 | 8.58 km/s | No | Stays in high elliptic Earth orbit — **retrievable** |
+| 3 | 9.14 km/s | No | Stays in high elliptic Earth orbit — **retrievable** |
+| 4 | 9.83 km/s | No | 1.4 km/s prograde trim → Hohmann to Mars (~0.7 yr) |
+| 5 | 10.70 km/s | Marginally | 0.5 km/s prograde trim → Hohmann to Mars (~0.7 yr) |
+| 6 | 11.89 km/s | Yes | 0.6 km/s retro trim → Hohmann to Mars (~0.7 yr) |
+| 7 | 13.77 km/s | Yes | 1.5 km/s retro (reserve limit) → high elliptic, aphelion ~asteroid belt |
+
+**Units 1–3** never reach escape velocity and coast back to high apogee Earth orbits. A return mission or depot vehicle can rendezvous and refuel them.
+
+**Units 4–6** arrive at the edges of Earth escape at almost exactly the speed required for a Hohmann transfer to Mars. A small autonomous trim burn — well within their reserve — places each on a trajectory that intersects Mars orbit approximately 8–9 months later. Mars is a busy destination by this point; the units can be captured into orbit and refuelled there.
+
+**Unit 7** is jettisoned at 13.8 km/s — significantly above Earth escape and above the Hohmann injection speed. Its full 1.5 km/s reserve is not quite enough to shed the excess. After a maximum retro burn it enters a highly eccentric heliocentric orbit with aphelion near the inner asteroid belt, period ~3–5 years. Recovery is possible but requires a dedicated orbital rendezvous; it is not automatically recovered on the same Mars mission.
+
+### Retro-burn gravity at Mars approach
+
+Starship arrives at Mars with its own tanks nearly full, carrying ~6 km/s of ΔV budget. The Mars capture burn locks in at roughly 3 km/s. Running six Raptor engines at full thrust against a 1 320 t Starship:
+
+| Time into capture burn | Acceleration |
+|-----------------------|-------------|
+| t = 0 (ignition) | **1.11 g** |
+| t = 89 s | 1.5 g |
+| t = 153 s | 2.0 g |
+| t = 216 s | 3.0 g |
+| t = 188 s (burn complete) | ~2.5 g average close-out |
+
+From the very first second of the capture burn Starship exceeds 1 g — the crew experiences above-Earth gravity for the full ~3-minute deceleration. This is the first time on the mission that natural downward orientation is restored. Crew and loose items settle; fluids redistribute; it constitutes a brief but significant physiological reset after months of microgravity.
+
+After capture, ~476 t of propellant remain in Starship's tanks — enough for descent, surface operations, and ascent back to Mars orbit.
+
+---
+
+## Propulsive rotating station — transit mode
+
+The hub-and-spoke station described above is not just a habitat. With all tanks full it is also a capable interplanetary vehicle in its own right.
+
+### Thrust axis geometry
+
+All Starboost-X units in the ring share a single Z axis — their long axis and engine axis. The ring spins in the XY plane around that same Z axis. Thrust and rotation are therefore **orthogonal**: engines fire along Z, the ring spins in XY.
+
+```
+    Side view (looking radially inward at one arc of the ring):
+
+    ← [SH] [SH] [SH] →   Starhomes on outer face, "floor" = away from Z axis
+       |    |    |
+    ┌──┴────┴────┴──┐
+    │  ●    ●    ●  │  ← outer ring of Starboost units (long axis = Z = into page)
+    │               │      engines all pointing same direction (−Z)
+    └───────────────┘
+         ↓ ↓ ↓
+      engines (−Z thrust)
+
+    Top view (looking down Z):
+    Ring rotates in this plane → centripetal force = "gravity" for Starhomes
+    Engines fire perpendicular to this plane → no gyroscopic conflict
+```
+
+This means that **prograde burns require no de-spin at all.** The station fires one unit at a time sequentially along Z. The crew in the Starhomes continue experiencing centripetal gravity throughout. Rotation and thrust are on orthogonal axes and do not interfere.
+
+### ΔV and transit performance
+
+A 16-unit ring carries 15 280 t of usable propellant against a dry + reserve mass of ~2 220 t. Burning all propellant sequentially without jettisoning any hulls:
+
+| Departure ΔV expended | Transit time | v∞ at Mars |
+|-----------------------|-------------|-----------|
+| 3.6 km/s | 219 days | 2.5 km/s |
+| 4.5 km/s | **120 days** | 1.1 km/s |
+| 6.0 km/s | **90 days** | 4.9 km/s |
+| 7.0 km/s | 81 days | 6.9 km/s |
+| Total ΔV budget | ~7.7 km/s | — |
+
+A 90-day transit (2× faster than a Hohmann) consumes ~6 km/s, leaving ~1.7 km/s in reserve for Mars approach. Acceleration throughout is gentle: the first unit fires at 0.08 g and even the final unit, burning against the depleted-but-not-jettisoned dry mass, peaks at ~0.66 g — well within crew tolerance and far below the dangerous end-of-burn spikes of the pure-staging configuration.
+
+### The retro-burn complication and its solution
+
+The one genuine operational complication is the **flip before Mars orbit insertion**. To brake into Mars orbit the station must point its engines toward Mars — i.e., rotate 180° about a transverse axis. While spinning, a flip attempt induces gyroscopic precession that turns the manoeuvre into a complex coning motion.
+
+The solution is a short, planned de-spin:
+
+| De-spin method | Time to zero rotation |
+|----------------|----------------------|
+| 4 × 400 N RCS at ring perimeter | ~285 min (too slow) |
+| 6 × 5 kN monoprop thrusters at ring perimeter | **~15 min** |
+| 1 Raptor at low throttle (~50 kN), firing tangentially at ring perimeter | **~9 min** |
+
+Nine minutes of low-throttle Raptor tangential firing brings the station to rest. The station then flips in a conventional attitude manoeuvre, the retro-burn proceeds sequentially at the same gentle 0.08–0.66 g profile, and the station is optionally spun back up after capture if operations require it. From the crew's perspective: a 9-minute de-spin warning, ~10–20 minutes of freefall orientation, ~3–6 hours of low-g retro-deceleration, then re-spin.
+
+The de-spin itself can double as a physiological event: after months of centripetal gravity, a brief period of freefall before the retro-burn provides a natural transition before the station transitions to Mars orbital operations.
+
+### Terminal landers: Starships docked at the nose face
+
+The ring has no heat shield and no landing capability of its own. For crew to reach the Martian surface — or to return to Earth — compact Starships are docked **nose-first to the +Z face of the ring**, one per Starboost unit nose ring, or at a central hub adapter. In this configuration each Starship's body extends along +Z away from the ring, with its heat shield at the base (−Z end) facing the direction of travel during any retro-burn or atmospheric entry.
+
+```
+    Side view during transit / retro-burn:
+
+    direction of travel / engines ──►  (−Z)
+
+        ↓↓↓ engines (−Z)
+    ┌───────────────────┐
+    │  Starboost ring   │  ← ring in XY plane
+    └───┬───┬───┬───────┘
+        │   │   │         nose docking rings (+Z face)
+       [SS][SS][SS]        Starships, nose attached, body pointing +Z
+        ▓   ▓   ▓         heat shields at Starship base, facing −Z (into travel)
+```
+
+Before Mars orbit insertion the station de-spins, flips 180°, and performs the capture burn. The docked Starships remain attached throughout. After capture and orbit circularisation, individual Starships undock, reorient for atmospheric entry independently, and descend to the surface. The ring itself stays in Mars orbit as a depot and will be refuelled for the return leg or future missions.
+
+At Earth return, the same procedure applies in reverse: Starships undock from the ring in low Earth orbit and perform their own reentry, while the ring is either station-kept in LEO for the next outbound crew or de-orbited.
+
+The minimum complement is **one Starship per crew group**, but the ring's N nose docking ports (one per Starboost unit) allow a fully loaded ring to deliver a large crew contingent or mixed cargo-and-crew manifest in a single transit, with each Starship sized and loaded independently for its specific surface mission.

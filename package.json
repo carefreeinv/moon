@@ -1,0 +1,16 @@
+{
+  "name": "device-tram-lunar",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "start": "node site/server.js",
+    "build": "npm --prefix site run build",
+    "serve": "npm --prefix site run serve"
+  },
+  "dependencies": {
+    "@docusaurus/core": "^3.5.2",
+    "@docusaurus/module-type-aliases": "^3.10.0",
+    "@docusaurus/preset-classic": "^3.5.2",
+    "@docusaurus/types": "^3.10.0"
+  }
+}

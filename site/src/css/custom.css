@@ -1,0 +1,118 @@
+/* Space / dark theme overrides for Luna Base Alpha docs */
+
+:root {
+  --ifm-color-primary: #4fc3f7;
+  --ifm-color-primary-dark: #25b6f5;
+  --ifm-color-primary-darker: #13aff4;
+  --ifm-color-primary-darkest: #0591ce;
+  --ifm-color-primary-light: #79d0f9;
+  --ifm-color-primary-lighter: #8bd5fa;
+  --ifm-color-primary-lightest: #bce5fc;
+  --ifm-code-font-size: 94%;
+  --docusaurus-highlighted-code-line-bg: rgba(79, 195, 247, 0.08);
+}
+
+[data-theme='dark'] {
+  --ifm-background-color: #0d1117;
+  --ifm-background-surface-color: #161b22;
+  --ifm-color-primary: #4fc3f7;
+  --ifm-color-primary-dark: #25b6f5;
+  --ifm-color-primary-darker: #13aff4;
+  --ifm-color-primary-darkest: #0591ce;
+  --ifm-color-primary-light: #79d0f9;
+  --ifm-color-primary-lighter: #8bd5fa;
+  --ifm-color-primary-lightest: #bce5fc;
+  --docusaurus-highlighted-code-line-bg: rgba(79, 195, 247, 0.1);
+  --ifm-navbar-background-color: #0d1117;
+  --ifm-footer-background-color: #0d1117;
+}
+
+/* Viewer container */
+.stl-viewer-wrap {
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #0a0a18;
+  margin-bottom: 1.5rem;
+}
+
+.stl-viewer-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+  font-size: 0.8rem;
+  color: var(--ifm-color-emphasis-600);
+}
+
+.stl-viewer-toolbar span {
+  font-family: var(--ifm-font-family-monospace);
+}
+
+/* Hero page */
+.hero-banner {
+  padding: 4rem 2rem;
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 0%, rgba(79, 195, 247, 0.12) 0%, transparent 70%),
+              #0d1117;
+  border-bottom: 1px solid rgba(79, 195, 247, 0.15);
+}
+
+.hero-banner h1 {
+  font-size: 3.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.5rem;
+}
+
+.hero-banner .tagline {
+  font-size: 1.25rem;
+  color: var(--ifm-color-emphasis-700);
+  margin-bottom: 2rem;
+  max-width: 580px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.hero-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.hero-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(79, 195, 247, 0.2);
+  border-radius: 10px;
+  padding: 1.5rem 1.25rem;
+  text-decoration: none !important;
+  color: inherit !important;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.hero-card:hover {
+  border-color: var(--ifm-color-primary);
+  background: rgba(79, 195, 247, 0.06);
+  text-decoration: none;
+}
+
+.hero-card-icon {
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+}
+
+.hero-card h3 {
+  font-size: 1rem;
+  margin: 0 0 0.4rem;
+}
+
+.hero-card p {
+  font-size: 0.85rem;
+  color: var(--ifm-color-emphasis-600);
+  margin: 0;
+}

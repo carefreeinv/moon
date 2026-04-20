@@ -1,0 +1,79 @@
+---
+title: Startower
+description: Self-anchoring gondola support tower — autonomous descent, drill anchoring, and cable sheave in a single Starship-compatible vehicle.
+tags: [deployment]
+---
+
+import JscadViewer from '@site/src/components/JscadViewer';
+
+# Startower
+
+**Gondola Tower Starship — self-deploying lunar gondola support tower**
+
+The Startower is the primary fixed infrastructure unit of the [transit system](../transit). It is a purpose-built autonomous vehicle that delivers itself to a target site on the lunar surface, drills into the regolith with six outrigger anchor arms, and deploys a cable sheave at its 50 m crown — all without crew or pre-existing ground infrastructure.
+
+---
+
+## 3D model
+
+Drag to orbit · scroll to zoom · right-drag to pan. Switch to the **&lt;source /&gt;** tab to edit the model live — click any mode tab (or press Ctrl/Cmd+Enter) to recompile.
+
+<JscadViewer
+  sourceUrl="/models/startower.jscad.js"
+  height={560}
+  modes={[
+    { label: '🌕 Moon Surface', params: { mode: 'moon',      drillsDeployed: true  } },
+    { label: '🚀 Starboost',    params: { mode: 'starboost', drillsDeployed: false } },
+  ]}
+/>
+
+---
+
+## Physical configuration
+
+| Property | Value |
+|----------|-------|
+| Mast height | ~50 m |
+| Base ring diameter | ~9 m (Starship-compatible) |
+| Outrigger leg spread | ~7 m radius (tip) |
+| Cross-brace levels | 4, evenly spaced |
+| Sheave housing | ~1.5 m sphere at crown |
+| Descent engines | 3 × methalox bells at base, terminal descent only |
+| Anchor legs | 6 outrigger drill arms, 60° spacing, 2–3 m regolith penetration |
+| Solar panels | Two fold-deployed panels at ~60% mast height, ~12 kW/tower |
+| Launch interface | Starship-compatible payload adapter at base |
+
+---
+
+## Mission profile
+
+```
+1. LAUNCH         Rides as standard payload on a launch vehicle to LEO
+        │
+        ▼
+2. TRANSIT        Starboost mates at nose, performs TLI & cruise.
+                  GTS is inert — no Tower propellant consumed.
+        │  GTS released at lunar approach
+        │  Starboost begins free-return arc to LEO
+        ▼
+3. TERMINAL       GTS descent engines fire — precision touchdown.
+   DESCENT        Three methalox bells sized for terminal descent only.
+        │
+        ▼
+4. ANCHORING      Six drill legs pivot outward and downward, rotating
+                  into regolith 2–3 m. Tower base IS the lander base.
+        │
+        ▼
+5. OPERATIONAL    Solar panels deploy.
+                  Sheave at crown is pre-integrated — ready for cable.
+```
+
+### Staging rationale
+
+The [Starboost](../starboost) transfer vehicle and Startower are right-sized for completely different jobs:
+
+- **Starboost** provides the bulk ΔV of the Earth–Moon transfer. It needs a large propellant fraction and no precision terminal guidance.
+- **Startower** performs precision landing, regolith anchoring, and then becomes a passive structural element for decades. It needs a small descent propellant fraction and heavy structural reinforcement.
+
+Combining both roles in one vehicle would require compromising both. Separating them keeps each vehicle optimal for its task.
+

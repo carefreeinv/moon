@@ -1,0 +1,86 @@
+---
+title: Starhome
+description: Habitat module — upper-stage living quarters that land with a detachable reusable nose and can also serve as a space station spoke module.
+tags: [habitat]
+---
+
+import JscadViewer from '@site/src/components/JscadViewer';
+
+# Starhome
+
+**Class: Habitat · Delivered by [Starboost](../starboost)**
+
+Starhome is the habitation variant of a Starboost Stage 3. It consists of the upper portion of a Starship-like vehicle — pressurised living quarters, life support, and internal systems — fitted with a **detachable reusable nose** whose sole purpose is to perform the terminal landing manoeuvre and then fly itself back to a collection area.
+
+Once Starhome is on the surface and secured, the nose detaches, lifts off under its own power, and lands in a designated "nose landing area" where it is recovered and reused for the next Starhome delivery.
+
+---
+
+## Concept
+
+```
+   Starboost releases at lunar approach
+              │
+              ▼
+       [nose / lander]
+       [   Starhome   ]   ← pressurised habitat volume
+              │
+              ▼ descent + touchdown
+       ──────────────   surface
+       [   Starhome   ]   now on surface
+       [nose detaches ]
+              │
+              ▼ nose lifts off
+       [nose] → lands at collection area → recovered for reuse
+```
+
+---
+
+## 3D model
+
+Drag to orbit · scroll to zoom · right-drag to pan. Switch to the **&lt;source /&gt;** tab to edit the model live.
+
+<JscadViewer
+  sourceUrl="/models/starhome.jscad.js"
+  height={500}
+  modes={[
+    { label: '🌕 Surface',  params: { mode: 'surface'  } },
+    { label: '🚀 Descent',  params: { mode: 'descent'  } },
+    { label: '🛸 Station',  params: { mode: 'station'  } },
+  ]}
+/>
+
+---
+
+## Integrated sanitation (Starbano satellite unit)
+
+Each Starhome is factory-fitted with a compact **Starbano satellite unit** occupying a dedicated compartment on the lowest pressurised deck, adjacent to a Startube port so waste lines connect automatically on docking.
+
+The unit provides 1–2 private toilet compartments with dual collectors (separate urine and faecal streams), a urine holding tank that drains periodically to the base **yellow line**, and a sealed faecal accumulator that macerates and pumps solids to the base **black line** for processing at the nearest full [Starbano](./starbano). No pyrolysis is performed in Starhome; waste is pre-conditioned and forwarded.
+
+This means crew never need to leave Starhome for basic sanitation — the nearest toilet is always within the same module.
+
+---
+
+## Surface deployment
+
+After the nose departs, Starhome is a standing pressurised cylinder on the lunar surface. Connections to power (from adjacent [Starheater](./starheater) or solar), water, and air supply are made via standardised external ports. The upper dome and side ports allow connection to tunnels, airlocks, and adjacent modules.
+
+---
+
+## Space station variant
+
+Starhome can also be deployed at the end of a **spoke arm** in a future rotating space station. The same habitation volume that serves a lunar surface installation can serve as a centrifuge arm habitat, with the nose interface repurposed as the spoke attachment point.
+
+---
+
+## Design notes
+
+| Property | Notes |
+|----------|-------|
+| Terminal phase | Nose performs full propulsive descent; nose detaches post-touchdown and self-recovers |
+| Habitat volume | Upper ~20 m of Starship-diameter vehicle; configurable internal layout |
+| Nose reuse | Nose carries its own propellant allocation; designed for repeated use |
+| Utilities | External ports for power, water, air, and data |
+| Space station use | Nose interface doubles as spoke attachment ring |
+| Tube ports | 2 × Startube-compatible tunnel ports (sealed on delivery; hatch operable from inside) |

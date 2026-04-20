@@ -1,0 +1,134 @@
+/* Wrapper that holds the filter bar + original sidebar */
+.sidebarRoot {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* Thin strip that holds the dropdown anchor */
+.filterBar {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+  background: var(--ifm-background-surface-color);
+  position: relative;
+  z-index: 200;
+}
+
+/* Dropdown anchor wrapper */
+.dropdownWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+/* "Filter ▾" toggle button */
+.filterToggle {
+  all: unset;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.28rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  color: var(--ifm-color-emphasis-700);
+  background: transparent;
+  user-select: none;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.filterToggle:hover {
+  border-color: var(--ifm-color-primary);
+  color: var(--ifm-color-primary);
+}
+
+.filterToggleActive {
+  border-color: var(--ifm-color-primary);
+  color: var(--ifm-color-primary);
+}
+
+.filterIcon {
+  font-size: 0.65rem;
+  line-height: 1;
+}
+
+/* Active-filter count badge */
+.filterCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.1em;
+  height: 1.1em;
+  padding: 0 0.25em;
+  border-radius: 999px;
+  background: var(--ifm-color-primary);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+[data-theme='dark'] .filterCount {
+  color: #0d1117;
+}
+
+/* ✕ clear button */
+.clearBtn {
+  all: unset;
+  cursor: pointer;
+  font-size: 0.72rem;
+  color: var(--ifm-color-emphasis-500);
+  line-height: 1;
+  padding: 0.15rem 0.2rem;
+  border-radius: 4px;
+  transition: color 0.15s;
+}
+
+.clearBtn:hover {
+  color: var(--ifm-color-danger);
+}
+
+/* Dropdown panel */
+.dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  background: var(--ifm-background-surface-color);
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 8px;
+  padding: 0.4rem 0;
+  min-width: 170px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  z-index: 300;
+}
+
+/* Checkbox row inside dropdown */
+.checkRow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.75rem;
+  cursor: pointer;
+  font-size: 0.8rem;
+  color: var(--ifm-color-emphasis-800);
+  user-select: none;
+  transition: background 0.1s;
+}
+
+.checkRow:hover {
+  background: var(--ifm-color-emphasis-100);
+}
+
+.checkbox {
+  accent-color: var(--ifm-color-primary);
+  width: 0.85rem;
+  height: 0.85rem;
+  flex-shrink: 0;
+  cursor: pointer;
+}

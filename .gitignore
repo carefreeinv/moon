@@ -1,0 +1,5 @@
+var/
+
+# PM2 log output
+logs/
+node_modules/

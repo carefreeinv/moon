@@ -1,0 +1,10 @@
+# Docusaurus
+node_modules/
+.docusaurus/
+build/
+
+# Generated model assets (rebuilt by generate-stl.js on each build)
+static/models/*.stl
+
+# Local environment — credentials must not be committed
+.env

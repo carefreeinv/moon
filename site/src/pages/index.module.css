@@ -1,0 +1,97 @@
+.heroBanner {
+  position: relative;
+  padding: 5rem 2rem 4rem;
+  text-align: center;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% -10%, rgba(79, 195, 247, 0.14) 0%, transparent 65%),
+              #0d1117;
+  border-bottom: 1px solid rgba(79, 195, 247, 0.12);
+}
+
+.moonGlow {
+  position: absolute;
+  top: -120px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(79, 195, 247, 0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.heroTitle {
+  font-size: clamp(2.4rem, 6vw, 4rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.4rem;
+}
+
+.heroTagline {
+  font-size: 1.2rem;
+  color: var(--ifm-color-emphasis-700);
+  margin: 0 auto 0.4rem;
+  max-width: 520px;
+}
+
+.heroSub {
+  font-size: 0.9rem;
+  color: var(--ifm-color-emphasis-500);
+  font-family: var(--ifm-font-family-monospace);
+  letter-spacing: 0.04em;
+  margin-bottom: 2.5rem;
+}
+
+.ctaButton {
+  font-size: 1rem;
+  padding: 0.65rem 2rem;
+}
+
+/* Cards */
+.cardsSection {
+  padding: 3.5rem 1.5rem 4rem;
+  background: #0d1117;
+}
+
+.cardsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1.2rem;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.card {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(79, 195, 247, 0.18);
+  border-radius: 10px;
+  padding: 1.6rem 1.4rem;
+  text-decoration: none !important;
+  color: inherit !important;
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.15s ease;
+}
+
+.card:hover {
+  border-color: var(--ifm-color-primary);
+  background: rgba(79, 195, 247, 0.06);
+  transform: translateY(-2px);
+  text-decoration: none;
+}
+
+.cardIcon {
+  font-size: 2.2rem;
+  margin-bottom: 0.6rem;
+}
+
+.cardTitle {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem;
+}
+
+.cardDesc {
+  font-size: 0.87rem;
+  color: var(--ifm-color-emphasis-600);
+  margin: 0;
+  line-height: 1.5;
+}
