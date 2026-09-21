@@ -1,0 +1,119 @@
+---
+title: Starscrew
+description: Giant helical anchor stage that rotates itself into the regolith under rocket torque.
+tags: [construction]
+---
+
+import JscadViewer from '@site/src/components/JscadViewer';
+
+# Starscrew
+
+**Class: Anchor · Delivered by [Starboost](../starboost)**
+
+## 3D model
+
+Drag to orbit · scroll to zoom · right-drag to pan. Switch to the **&lt;source /&gt;** tab to edit the model live.
+
+<JscadViewer
+  sourceUrl="/models/starscrew.jscad.js"
+  height={500}
+  modes={[
+    { label: '🚀 Transit', params: { mode: 'transit' },
+      imaginePrompt: 'helical screw anchor vehicle ready for deployment, dark steel cylinder with large helical thread flights, pointed conical drill tip at the base, wide head disc with four tangential spin nozzles at the top, photorealistic cinematic lighting' },
+    { label: '⚓ Anchored', params: { mode: 'anchored' },
+      imaginePrompt: 'giant helical screw anchor driven halfway into the grey lunar regolith, upper thread flights and head plate with spin nozzles visible above the surface, photorealistic' },
+  ]}
+/>
+
+Starscrew is a Stage 3 in the shape of a giant helical screw. It launches pointy-end up and lands pointy-end down. At touchdown, descent rockets at the "head" (upper end) fire in a tangential pattern that causes the entire vehicle to rotate while the thrust vector drives it downward — augering the screw into the regolith under combined rotational and axial force.
+
+The result is a deeply-embedded, rotationally-locked anchor pile that resists both axial (pull-out) and lateral (overturning) loads.
+
+---
+
+## Concept
+
+```
+      [head — rockets fire tangentially]
+       ██████████
+      ╱          ╲   ← helical thread
+     ╱  rotating   ╲
+    ╱    downward    ╲
+   ▼                  ▼
+─────────────────────────   surface
+  (screw buried in regolith)
+```
+
+Because the thread is already formed on the vehicle before launch — no drilling, no cutting — installation is purely a matter of applying torque and axial force simultaneously.
+
+---
+
+## Use cases
+
+- **High-load anchor points** for structures requiring pull-out resistance (e.g., pressurised habitats under internal pressure, taut cable structures)
+- **Foundation columns** for tall mast structures where overturning moment is the primary load
+- **Staggered arrays** — multiple Starscrews installed in a grid to form a pile-cap foundation for large buildings
+- **Combined use with [Starpiles](./starpiles)** — Starpiles for lateral spread loads, Starscrew for central pull-out resistance
+
+---
+
+## Design notes
+
+| Property | Notes |
+|----------|-------|
+| Terminal phase | Propulsive — rockets fire tangentially at head to impart rotation while vehicle descends |
+| Screw geometry | Single or multi-start helix; pitch and thread count TBD based on regolith compaction data |
+| Penetration depth | Target 3–8 m depending on regolith density and vehicle mass |
+| Post-anchoring | Head remains above-surface as a structural connection point |
+| Tube ports | N/A — anchor pile; head is a structural attachment point only |
+| Payload adapter | Standard Starship-diameter interface at head (launch top / post-embedding attachment point) |
+
+---
+
+## Base Deployment
+
+**Phase 0 — Autonomous Site Prep · Flight 4 of 4 · [Overall Mission Plan](../mission-plan#phase-0-autonomous-site-prep)**
+
+Starscrew installs deep foundation anchor points before any pressurised module arrives. Pressurised habitats exert significant uplift force on their foundations — on loose regolith at 1/6 g, mass alone is not enough. Starscrews driven in Phase 0 are ready and waiting when the first [Starhome](./starhome) lands in Phase 1.
+
+### Objective
+
+Drive helical anchor piles to 3–8 m depth at each planned habitat and pressurised module location. Provide pull-out and overturning resistance for all Phase 1 pressurised structures.
+
+### Prerequisites
+
+- [Stardozer](./stardozer) has graded and levelled the target foundation areas (Flight 1) — precise touchdown placement requires flat ground
+- [Starpower](./starpower) online (Flight 2) — telemetry and command relay active
+- [Startower](./startower) #1 beacon active (Flight 3) — confirms landing approach reference point
+
+### Unlocks
+
+- Phase 1 pressurised modules can be structurally tied down to resist internal pressure uplift
+- Tall mast structures have foundation anchorage
+- [Starpiles](./starpiles) can be co-located for combined lateral and pull-out foundation systems in Phase 2
+
+### Rationale
+
+A pressurised habitat at 70 kPa internal pressure exerts a net uplift force on its floor relative to the surrounding regolith. On Earth, building weight plus soil friction absorbs this. On the Moon, 1/6 g reduces effective weight by 83% — the same structure has far less ballast to resist uplift, and loose surface regolith provides poor friction. Starscrews driven to 5–8 m engage denser, more compacted subsurface material and resist both pull-out and the overturning moment from internal pressure differentials.
+
+### Risks
+
+| Risk | Consequence |
+|------|-------------|
+| Starscrews delayed to Phase 1 | Habitats rely on mass and surface friction only; acceptable short-term risk but not a long-term foundation strategy |
+| Insufficient penetration depth | Reduced load capacity; supplement with additional flanking Starscrews |
+| Touchdown offset from planned position | Head anchor mislocated; Stardozer re-grades approach; Starscrew cannot self-reposition once driven |
+
+### Commissioning milestones
+
+1. Touchdown orientation confirmed at planned foundation point
+2. Descent torque rockets fire; screw begins rotating into regolith
+3. Target depth reached (3–8 m); rotation stops
+4. Head above surface at design elevation; structural connection points confirmed
+5. **Operational readiness declared** — foundation anchor ready for Phase 1 habitat tie-down
+
+### Crew procedures at commissioning
+
+None. Phase 0 is fully autonomous. Foundation locations are pre-planned on Earth based on site survey data from Stardozer's grading telemetry.
+
+> **This sequence repeats at every new base site.** Starscrews are always installed in Phase 0 before any pressurised module lands.

@@ -1,0 +1,117 @@
+---
+title: Startrack
+description: Lunar mass driver track section — launches compressed, expands in space, and lands in position for welding to adjacent sections.
+tags: [construction, mobility]
+---
+
+import JscadViewer from '@site/src/components/JscadViewer';
+
+# Startrack
+
+**Class: Infrastructure · Delivered by [Starboost](../starboost)**
+
+## 3D model
+
+Drag to orbit · scroll to zoom · right-drag to pan. Switch to the **&lt;source /&gt;** tab to edit the model live.
+
+<JscadViewer
+  sourceUrl="/models/startrack.jscad.js"
+  height={500}
+  modes={[
+    { label: '🚀 Transit', params: { mode: 'transit' },
+      imaginePrompt: 'mass driver rail section compact transit package on the moon surface, grey rectangular block with descent engine nozzles at the base, photorealistic cinematic lighting' },
+    { label: '🛤️ Deployed', params: { mode: 'deployed' },
+      imaginePrompt: 'long electromagnetic mass driver rail section deployed flat on the lunar surface, steel I-beam rail with copper conductor strip on top, concrete tie blocks spaced along the rail, levelling feet, photorealistic cinematic lighting' },
+  ]}
+/>
+
+Startrack is a section of Lunar Mass Driver track — but designed to be delivered before the ISRU manufacturing capacity that would normally be required to produce rail locally. The key insight is that a Startrack section launches in a **compressed configuration** atop Starboost, **expands in space** during the transit phase, and then lands in position ready for welding to adjacent sections.
+
+The expansion mechanism relies on a rigid centre pole (or poles) and strut cables that go taut as the section unfolds — a deployable truss that becomes rigid under cable tension, similar to tensegrity structures used in spacecraft solar arrays.
+
+---
+
+## Concept
+
+```
+   Starboost transit
+   ┌───────────────────────┐
+   │ [Startrack — folded]  │  ← compact launch config
+   └───────────────────────┘
+              │
+              │ deploy in transit (zero-g)
+              ▼
+   [===========[]=========]   ← rigid section under cable tension
+              │
+              │ Starboost releases at lunar approach
+              │
+              ▼ graceful terminal descent, oriented correctly
+   ────────────────────────────  surface
+   [== section lands in place ==]  → weld to adjacent section
+```
+
+---
+
+## Design notes
+
+| Property | Notes |
+|----------|-------|
+| Launch configuration | Folded / compressed; fits within Starship-diameter payload envelope |
+| Expansion mechanism | Rigid centre pole(s) + strut cables that go taut on deployment |
+| Terminal phase | Propulsive descent oriented to land track-side down |
+| Surface joining | Sections welded or bolted end-to-end after landing |
+| Gauge | TBD — compatible with [Transit System](../transit) tram specification |
+| Tube ports | N/A — surface track infrastructure |
+| Section length | TBD — optimised for launch compression ratio vs deployed rigidity |
+
+---
+
+## Context
+
+The [Transit System](../transit) documents a future **tram line** (Line R) along the 66 km Shackleton rim circuit, requiring ~7,260 t of rail — only viable once ISRU can produce steel locally. Startrack offers a bridging approach: deliver pre-formed sections from Earth to bootstrap the line before ISRU maturity, using the same Starboost delivery chain as all other modules.
+
+Early Startrack deployments would cover the highest-priority segments (terminal stations, steep-grade sections) while ISRU production scales up to fill the remainder.
+
+---
+
+## Base Deployment
+
+**Phase 3 — Transit & Scale · [Overall Mission Plan](../mission-plan#phase-3-transit--scale)**
+
+Startrack bridges the gap between Phase 2 rover-based surface transport and the eventual ISRU-steel tram line that covers the full Shackleton rim. Pre-formed rail sections from Earth bootstrap the highest-priority segments before local production is mature.
+
+### Objective
+
+Install pre-formed compressed rail sections on the highest-priority tram circuit segments — terminal stations, steep-grade sections, and inter-cluster routes — enabling electric tram transport before ISRU steel production is fully mature.
+
+### Prerequisites
+
+- [Stardozer](./stardozer) has graded the tram right-of-way
+- [Starpiles](./starpiles) foundation grid at terminal stations
+- [Starcrete](./starcrete) for track bed preparation
+- [Stardata](./stardata) tram routing and signalling software
+- [Starpower](./starpower) traction power supply at overhead catenary or ground-level power rail
+
+### Unlocks
+
+- Electric tram service between base cluster and high-priority surface sites (ice extraction, [Starmirror](./starmirror) site, secondary outpost)
+- Cargo transport capacity 10× greater than rover fleet at comparable power
+- Crew transit to distant sites without EVA suit endurance limits
+- Backbone for future full Shackleton rim tram circuit as ISRU steel production matures
+
+### Rationale
+
+The full Shackleton rim tram circuit requires ~7,260 tonnes of rail — only viable from ISRU-produced steel. But waiting for ISRU steel maturity means years without surface rail capability. Startrack’s pre-formed sections from Earth (dense, but within Starboost payload economics for high-priority segments) get the most critical route segments running years earlier. ISRU steel then fills in the remainder incrementally.
+
+### Commissioning milestones
+
+1. Right-of-way graded by [Stardozer](./stardozer); track bed prepared with [Starcrete](./starcrete)
+2. First rail section installed; gauge confirmed; expansion joint spacing set
+3. Power rail or catenary erected; traction current confirmed at specification
+4. First tram traversal of commissioned segment
+5. Signalling and routing integrated with [Stardata](./stardata)
+6. **Operational readiness declared** — tram service on commissioned segments active
+
+### Crew procedures
+
+Tram operations are dispatched from [Staroffice](./staroffice). Crew board at terminal stations. EVA suits required only for emergency recovery outside pressurised sections.

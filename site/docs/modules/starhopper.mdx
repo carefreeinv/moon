@@ -1,0 +1,111 @@
+---
+title: Starhopper
+description: Sub-orbital hopper for long-distance lunar surface traversal without entering orbit.
+tags: [mobility]
+---
+
+import JscadViewer from '@site/src/components/JscadViewer';
+
+# Starhopper
+
+**Class: Mobility · Delivered by [Starboost](../starboost)**
+
+## 3D model
+
+Drag to orbit · scroll to zoom · right-drag to pan. Switch to the **&lt;source /&gt;** tab to edit the model live.
+
+<JscadViewer
+  sourceUrl="/models/starhopper.jscad.js"
+  height={500}
+  modes={[
+    { label: '🌕 Landed', params: { mode: 'landed' },
+      imaginePrompt: 'sub-orbital hopper rocket landed on the moon surface, silver cylinder with tapered nose cone, four deployable landing legs spread wide, six engine bells at the base, cargo hatch on the side, photorealistic cinematic lighting' },
+    { label: '🚀 Flight', params: { mode: 'flight' },
+      imaginePrompt: 'sub-orbital hopper rocket in powered flight above the moon surface, silver cylinder with nose cone, six engine bells firing bright orange plumes, legs folded, photorealistic cinematic lighting' },
+  ]}
+/>
+
+Starhopper is a Stage 3 designed for **sub-orbital hopping** — ballistic point-to-point transit across the lunar surface at distances that are too far for rovers but too short (or too fuel-inefficient) to justify full orbit insertion. Inspired by SpaceX's original Starship Hopper test vehicle, this variant is purpose-built for the Moon's low gravity and airless environment.
+
+A single Starhopper hop can cover hundreds of kilometres in minutes. The vehicle carries its own propellant reserve for multiple hops before requiring refuelling at a base.
+
+---
+
+## Concept
+
+```
+   Base A                              Base B
+     │                                   │
+     │  sub-orbital arc                  │
+     │  ╭─────────────────────────╮      │
+     │ ╱                           ╲     │
+     │╱     Starhopper in flight    ╲    │
+     ▼                               ▼   │
+   liftoff                         touchdown
+```
+
+No orbital mechanics, no orbit insertion — just a Keplerian arc from one surface point to another. In the Moon's low gravity (1.62 m/s²) this is highly propellant-efficient for distances up to a few thousand kilometres.
+
+---
+
+## Use cases
+
+- **Emergency crew transport** between bases faster than any rover
+- **Express cargo delivery** to sites not served by the gondola or tram
+- **Survey and scouting hops** to candidate sites ahead of infrastructure deployment
+- **Relay for remote modules** — delivers a [Starheater](./starheater) or [Starpiles](./starpiles) to a site beyond the gondola network
+
+---
+
+## Design notes
+
+| Property | Notes |
+|----------|-------|
+| Terminal phase | Standard propulsive landing; same descent profile as Startower |
+| Hop range | Hundreds to ~2,000 km per hop depending on propellant load |
+| Propellant type | Methalox; refuels at any base with methalox supply |
+| Crew capacity | TBD — initial variant likely unmanned cargo; crewed variant follows |
+| Payload | Cargo bay in place of habitat volume; can carry smaller Starboost Modules |
+| Reuse | Designed for many hops between overhauls; not expended on landing |
+
+---
+
+## Base Deployment
+
+**Phase 3 — Transit & Scale · [Overall Mission Plan](../mission-plan#phase-3-transit--scale)**
+
+Starhopper requires a propellant surplus. Before Phase 3, every drop of locally produced methalox is consumed by [Starnose](./starnose) reload and [Starevac](./starevac) standby. Phase 3 is when production exceeds base consumption and cargo-hop operations become affordable.
+
+### Objective
+
+Provide sub-orbital cargo hops between base locations 100–2,000 km apart, enabling rapid resource transfer, crew rotation between sites, and logistical links to future outposts without waiting for an orbital delivery window.
+
+### Prerequisites
+
+- [Starlox](./starlox) + [Starmethane](./starmethane) producing propellant surplus beyond base and [Starnose](./starnose)/[Starevac](./starevac) consumption
+- Landing pad available at destination (or Stardozer-prepared flat area)
+- [Stardata](./stardata) tracking trajectory and destination approach
+- [Staroffice](./staroffice) mission planning for hop trajectory
+
+### Unlocks
+
+- Rapid inter-site cargo transfer: heavy equipment moved between locations in hours rather than rover-days
+- Multi-site base network: future outposts receive supplies without waiting for Starboost orbital windows
+- Crew rotation between sites without long-duration rover transits
+- [Startrack](./startrack) construction materials delivered to remote sections
+
+### Rationale
+
+A rover traverse from Shackleton base to a site 300 km away takes weeks. A Starhopper hop takes under an hour. As the base network grows beyond the original site, the logistical distance problem becomes the dominant constraint. Starhopper solves it using the same methalox propellant the base already produces, refuelling from the same tanks that feed [Starnose](./starnose), and landing on any flat prepared surface.
+
+### Commissioning milestones
+
+1. Starhopper delivered; propellant load confirmed from [Starlox](./starlox) and [Starmethane](./starmethane) supply
+2. First unmanned test hop: short ballistic arc with data collection
+3. First cargo delivery hop: supplies transferred to a secondary site
+4. Propellant refuel after hop: reload from base supply confirmed
+5. **Operational readiness declared** — cargo hop service active
+
+### Crew procedures
+
+All hops planned by [Staroffice](./staroffice) with trajectory review. Cargo manifests processed through [Starmail](./starmail) before loading. Crewed variants require crew medical clearance before boarding.

@@ -1,0 +1,181 @@
+---
+title: Starworkshop
+description: Clean pressurised fabrication workshop on the habitat network — metalworking, CNC machining, additive manufacturing, electronics assembly, and general fabrication with no anti-regolith PPE required.
+tags: [work]
+---
+
+import JscadViewer from '@site/src/components/JscadViewer';
+
+# Starworkshop
+
+**Class: Infrastructure / Workshop · Delivered by [Starboost](../starboost)**
+
+## 3D model
+
+Drag to orbit · scroll to zoom · right-drag to pan. Switch to the **&lt;source /&gt;** tab to edit the model live.
+
+<JscadViewer
+  sourceUrl="/models/starworkshop.jscad.js"
+  height={500}
+  modes={[
+    { label: '🌕 Exterior', params: { mode: 'exterior' },
+      imaginePrompt: 'lunar fabrication workshop module on the moon surface, pressurised cylinder, photorealistic, cinematic lighting' },
+    { label: '🔧 Interior', params: { mode: 'interior' },
+      imaginePrompt: 'cross-section of a lunar workshop interior showing lathe, 3D printers, welding area, and electronics benches, photorealistic',
+      views: [
+        { label: 'Overview',      pos: [0.35, 1.10,  0.75], tgt: [0, -0.05,  0.00] },
+        { label: 'Fab floor',     pos: [0.25, 0.65, -0.32], tgt: [0, -0.10, -0.37] },
+        { label: 'Upper shop',    pos: [0.25, 0.65,  0.11], tgt: [0, -0.10,  0.06] },
+        { label: 'Stores loft',   pos: [0.25, 0.65,  0.25], tgt: [0, -0.10,  0.20] },
+      ] },
+    { label: '🚀 Descent', params: { mode: 'descent' },
+      imaginePrompt: 'cylindrical lunar module with reusable nose lander in final powered descent above moon surface, engine plumes, photorealistic' },
+  ]}
+/>
+
+---
+
+Starworkshop is the base's general fabrication facility — a clean, fully pressurised module on the main habitat network where crew can work in normal attire. No suit, no respirator, no donning protocol. If something needs to be machined, printed, welded, assembled, reversed-engineered, or repaired at the component level, it happens here.
+
+The module sits on the habitat-network side of the base, connected via Startube like any other habitat module. It is the destination for any component removed from [Stargarage](./stargarage) that requires precision work, electronics handling, or a dust-free surface. It is also where the base manufactures replacement parts, tooling, and custom hardware from raw stock — reducing the resupply tail for physical goods over time.
+
+---
+
+## Why a dedicated workshop
+
+A permanent base is not a short-duration expedition. Equipment fails, wears, and needs modification. Spacecraft-grade components designed for one operational lifetime begin to need life extension. Novel problems appear that cannot be solved with spare parts shipped from Earth — because those parts are on a nine-day minimum transit and the resupply manifest is already full.
+
+The answer is local manufacturing capability. A lathe, a mill, a 3D printer, and a decent electronics bench can produce or repair a surprising fraction of the hardware a lunar base depends on. The alternative — waiting for Earth resupply every time a bearing wears or a PCB cracks — is not viable for a permanent presence.
+
+Starworkshop also serves crew beyond the strict maintenance function. Custom tooling for science experiments, adapters for medical equipment, replacement hardware for habitat fixtures, jigs for construction tasks: fabrication is a continuous background activity of a functioning base, not a periodic emergency response.
+
+---
+
+## Interior layout
+
+```
+  ┌────────────────────────────────────────────────────────────┐
+  │  METALWORKING ZONE         │  ADDITIVE MANUFACTURING ZONE  │
+  │  ┌──────────────────────┐  │  ┌────────────────────────┐   │
+  │  │ Lathe                │  │  │ FDM printers (×3)      │   │
+  │  │ Vertical mill        │  │  │ Resin (MSLA) printer   │   │
+  │  │ Bench drill press    │  │  │ Metal SLM printer      │   │
+  │  │ Belt grinder         │  │  │ Filament/resin stores  │   │
+  │  └──────────────────────┘  │  │ Post-process bench     │   │
+  │                            │  └────────────────────────┘   │
+  ├────────────────────────────┼───────────────────────────────┤
+  │  WELDING & FORMING ZONE    │  ELECTRONICS ZONE             │
+  │  ┌──────────────────────┐  │  ┌────────────────────────┐   │
+  │  │ MIG/TIG welder       │  │  │ ESD benches ×2         │   │
+  │  │ Extraction booth     │  │  │ Oscilloscope, analyser │   │
+  │  │ Angle grinder        │  │  │ Soldering + reflow     │   │
+  │  │ Sheet-metal folder   │  │  │ PCB mill / exposure    │   │
+  │  │ Hydraulic press      │  │  │ Component storage      │   │
+  │  └──────────────────────┘  │  └────────────────────────┘   │
+  ├────────────────────────────┴───────────────────────────────┤
+  │  MATERIALS STORE + TOOL CRIB                               │
+  │  Metal stock (bar, sheet, tube); polymer rod/sheet;        │
+  │  fastener cabinets; calibrated tool sets                   │
+  └────────────────────────────────┬───────────────────────────┘
+                                   │ Startube
+                             habitat network
+```
+
+**Metalworking zone**
+A manual engine lathe (300 mm swing, 600 mm between centres) and a vertical knee mill cover the majority of turned and milled parts a base is likely to need: shafts, bushings, flanges, brackets, custom fasteners, and seal seats. A bench drill press handles hole work below the mill's practical range. A belt grinder with interchangeable platens handles deburring, edge prep, and finishing. All machines are on vibration-isolating mounts — 1/6g does not eliminate vibration modes, it changes them.
+
+The zone is separated from the rest of the module by a low partition with a swing door, containing swarf and cutting fluid mist. A dedicated ventilation extract runs in this zone only; air is filtered before returning to the main recirculation.
+
+**Additive manufacturing zone**
+Three FDM (fused deposition) printers handle polymer printing — one large-format (500 × 500 × 600 mm), two mid-size for concurrent smaller jobs. An MSLA resin printer handles high-resolution parts: dental models for [Starcare](./starcare), surgical templates for [Starhospital](./starhospital), optical mounts, detailed tooling. A metal SLM (selective laser melting) printer produces structural metal parts from stainless, titanium, or inconel powder — critical for replacement hardware that must survive thermal cycling or mechanical load. Post-processing bench handles support removal, sanding, and thread-tap work on printed parts.
+
+Consumable feedstocks (filament spools, resin cartridges, metal powder) are stored in sealed humidity- and contamination-controlled cabinets. Resupply mass is modest compared to carrying finished spare parts; a kilogram of titanium powder replaces several kilograms of pre-made parts across multiple failure modes.
+
+**Welding and forming zone**
+MIG and TIG welders cover structural weld repair and fabrication from aluminium, stainless, and mild steel. The welder station is inside a dedicated extraction booth — a three-sided enclosure with a powered draw fan pulling fume-laden air through a multi-stage filter (coarse particulate → activated carbon → HEPA) before return to the module atmosphere. The hydraulic press (10-tonne) handles press-fit assembly, bearing insertion, and sheet forming. A bench-top brake folder and shear process thin sheet-metal work: brackets, enclosures, and duct patches. An angle grinder on a bench-mount arm handles cut-off and heavy surface grinding.
+
+**Electronics zone**
+Two ESD-matted benches with wrist-strap monitoring handle all board-level electronics work. A dual-channel oscilloscope, logic analyser, protocol decoder, and bench power supply (0–30 V, 0–10 A) cover diagnostic and bring-up tasks. Two soldering stations and a reflow oven handle component-level repair and assembly. A small CNC PCB mill produces one- and two-layer boards from copper-clad stock for one-off interfaces, sensor breakouts, and replacement controller boards — eliminating the lead time for simple PCBs. Component storage occupies a wall of pull-out drawers: passives, ICs, connectors, and board assemblies organised by system (power, comms, motor control, sensors).
+
+**Materials store and tool crib**
+Raw material stock is held in labelled vertical slots along one wall: metal bar, tube, and sheet stock in aluminium, stainless 316, and titanium; polymer rod and sheet in PTFE, HDPE, and nylon; structural fibre roll stock. A fastener cabinet with metric hardware from M2 through M20 covers the majority of make-or-buy fastener needs. The tool crib holds two complete sets of calibrated hand tools (torque wrenches, spanners, hex keys, strap wrenches) on shadow boards for instant missing-tool identification, plus specialised tooling (thread gauges, bore gauges, surface plates, angle blocks) for inspection and setup tasks.
+
+---
+
+## Relationship with Stargarage
+
+The boundary between Starworkshop and [Stargarage](./stargarage) is defined by environment, not function:
+
+| Work type | Location | Reason |
+|-----------|----------|--------|
+| Vehicle/drivetrain structural repair | Stargarage | Vehicle is on the pad; work is rough, fast, dusty |
+| Bearing replacement in lathe | Starworkshop | Requires clean surface, press fit, precision |
+| EVA suit seal swap (consumable) | Starbay | Quick, clean, consumable protocol |
+| EVA suit seal machining / replacement gasket | Starworkshop | Precision turned part, clean bench required |
+| Drone frame weld repair | Stargarage | Frame is large; weld is structural; drone is dirty |
+| Drone flight controller board rework | Starworkshop | ESD bench, soldering, clean |
+| Rover battery replacement | Stargarage | Swap at pad under herm suit |
+| Battery management board fault diagnosis | Starworkshop | Bench power, oscilloscope, clean hands |
+
+The normal workflow: remove the component in Stargarage (in herm suit), bag it, bring it through the Startube to the habitat network, enter Starworkshop in normal attire, do the work, return the component through the same path.
+
+---
+
+## Physical description
+
+| Property | Value |
+|----------|-------|
+| Class | Infrastructure / Workshop |
+| Terminal phase | Propulsive soft landing (own descent stage) |
+| Pressurisation | Full atmospheric; clean environment; no PPE required beyond standard work attire |
+| Metalworking | Manual lathe, vertical knee mill, bench drill press, belt grinder |
+| Additive manufacturing | 3 × FDM (large + mid-size), 1 × MSLA resin, 1 × metal SLM |
+| Welding | MIG + TIG in extraction booth; hydraulic press; sheet-metal folder and shear |
+| Electronics | 2 × ESD benches, oscilloscope, logic analyser, soldering + reflow, PCB CNC mill |
+| Materials store | Metal bar/sheet/tube (Al, SS316, Ti); polymer rod/sheet; fastener cabinet M2–M20 |
+| Ventilation | Machining zone extract (filtered return); welding fume extraction booth (multi-stage filter) |
+| Power requirement | ~25 kWe (machine tools, SLM printer, HVAC, lighting, electronics benches) |
+| Tube ports | 2 × Startube-compatible tunnel ports at ~1 m above the local regolith surface (sealed on delivery; hatch operable from inside) |
+
+---
+
+## Base Deployment
+
+**Phase 2 — ISRU & Independence · [Overall Mission Plan](../mission-plan#phase-2-isru--independence)**
+
+Starworkshop activates once the base has components that need repair beyond field fixes and parts that are worth fabricating locally. Phase 2 is when the volume and variety of broken things makes a machine shop essential.
+
+### Objective
+
+Provide precision fabrication and heavy repair capability — metal printing, lathe, mill, welding — so that the base can manufacture replacement parts and custom components without waiting for Earth resupply.
+
+### Prerequisites
+
+- [Starpower](./starpower) at full fabrication capacity (~50 kWe for SLM printer, lathe, mill, welding station)
+- [Stardata](./stardata) (CAD library access; part file management; Starmail supply tracking for feedstock stock)
+- [Stargarage](./stargarage) for heavy component handoff
+- [Starlab](./starlab) for material validation of locally fabricated alloy parts
+
+### Unlocks
+
+- Critical spare parts can be fabricated in days instead of waiting months for Earth resupply
+- [Stardozer](./stardozer) and surface vehicle replacement components sourced locally
+- [Starnose](./starnose) seal replacements, Startube collar components, and custom tooling all manufactured on-site
+- [Startruck](./startruck) initial vehicle batch fabricated from Starworkshop in Phase 3
+
+### Rationale
+
+Resupply lag from Earth is 4–8 days minimum under the best orbital mechanics, and months during unfavourable windows. A broken rover motor that takes 90 days to arrive from Earth means 90 days of reduced surface capability. Starworkshop reduces that to the time it takes to print the part and install it. The SLM metal printer handles titanium, aluminium, and stainless alloys. The lathe and mill handle precision turning and milling work. The welding station handles structural repairs.
+
+### Commissioning milestones
+
+1. Module landed; SLM printer calibrated and print volume verified
+2. First test print: standard calibration component in titanium alloy; measured tolerances confirmed
+3. Lathe and mill operational; first precision turning test
+4. First real repair completed: [Stardozer](./stardozer) motor bracket printed and installed
+5. [Starlab](./starlab) validates first locally printed structural part for flight-critical use
+6. **Operational readiness declared** — fabrication capability available to all base systems
+
+### Crew procedures
+
+The base engineer manages the Starworkshop print queue. All fabrication requests are submitted via [Staroffice](./staroffice) job ticket and prioritised by criticality. Flight-critical parts require [Starlab](./starlab) sign-off before installation.

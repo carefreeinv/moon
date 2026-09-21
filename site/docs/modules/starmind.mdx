@@ -1,0 +1,137 @@
+---
+title: Starmind
+description: Psychological health and psychiatric support module — structured mental wellness monitoring, private counselling, psychiatric medication management, and Earth-linked therapy for a permanent lunar crew.
+tags: [health-safety, daily-life]
+---
+
+import JscadViewer from '@site/src/components/JscadViewer';
+
+# Starmind
+
+**Class: Medical / Psychological · Delivered by [Starboost](../starboost)**
+
+## 3D model
+
+Drag to orbit · scroll to zoom · right-drag to pan. Switch to the **&lt;source /&gt;** tab to edit the model live.
+
+<JscadViewer
+  sourceUrl="/models/starmind.jscad.js"
+  height={500}
+  modes={[
+    { label: '🌕 Exterior', params: { mode: 'exterior' },
+      imaginePrompt: 'quiet compact lunar module on moon surface, Starship-diameter cylinder in warm white, soft interior lighting visible through a small window, calm and welcoming, photorealistic' },
+    { label: '🚀 Descent', params: { mode: 'descent' },
+      imaginePrompt: 'cylindrical habitat module with reusable nose lander in final powered descent above moon surface, engine plumes, photorealistic' },
+  ]}
+/>
+
+---
+
+Physical isolation, confined living spaces, interrupted circadian rhythms, perpetual low-grade radiation risk, and months between seeing anyone other than the same six to twenty colleagues — these are not background stressors that a healthy person simply tolerates. They are a sustained clinical environment that degrades psychological function predictably over time. The research from Antarctic winter-over stations, submarine deployments, and the ISS is consistent: isolation and confinement produce depression, interpersonal conflict, cognitive dulling, and in some cases acute psychiatric episodes.
+
+Starmind exists because those outcomes are not inevitable — they are manageable, if the right infrastructure exists. A base that treats physical health as a clinical requirement (Starhospital, Startriage) but leaves psychological health to individual resilience is a base that will eventually break down from the inside.
+
+---
+
+## Module layout
+
+**Private consultation rooms**
+Two soundproofed private rooms, each sized for a single person or a one-on-one session. Used for: self-directed quiet time, Earth-linked telepsychiatry sessions, peer counselling conversations, and journalling. A booking system in [Staroffice](./staroffice) ensures availability without social friction — a crew member can reserve a room without explaining why.
+
+**Group therapy and facilitated session space**
+A configurable room sized for 8–12 people in a circle, with no hierarchy in the furniture arrangement. Used for structured group sessions facilitated by the base psychological officer, peer support meetings, crew conflict mediation, and grief processing after a loss. Session records are held under separate encryption from general medical records; group session content is not disclosed to command except with participant consent.
+
+**Psychological officer station**
+A clinical workstation for the base psychological officer: biometric wellness dashboards (sleep quality, activity levels, HRV trends, self-reported mood), session scheduling, psychiatric medication management, and the Earth-linked therapy panel connection. The psychological officer is not the same person as the base medical officer — both roles have different scopes of care and separate record systems.
+
+**Biometric monitoring integration**
+Starmind integrates with wearable data from all crew (opt-in, but strongly recommended for long-rotation crew) to maintain a continuous population-level wellness picture. Not surveillance of individuals — aggregated indicators used to detect emerging stress patterns at the crew level before they become individual crises. The raw individual data stays within the crew member's own encrypted record in [Stardata](./stardata).
+
+**Psychiatric pharmacy**
+A dedicated controlled-drug storage separate from [Starhospital](./starhospital): antidepressants, anxiolytics, antipsychotics, sleep aids, and stimulants. Managed by the psychological officer, not the general medical officer. Formulary calibrated for a 24-month resupply cycle.
+
+---
+
+## Psychological officer role
+
+Every crew rotation includes at minimum one crew member with clinical psychology qualifications. For rotations above 20 people, a board-certified psychiatrist (able to prescribe) is required. The psychological officer:
+
+- Conducts individual wellness checks with every crew member on a 30-day cycle
+- Facilitates weekly optional group sessions
+- Manages the psychiatric pharmacy
+- Operates the Earth-linked telepsychiatry connection for complex case consultation
+- Has authority (subject to Earth panel concurrence) to recommend medical evacuation on psychological grounds
+- Reports to the base commanding officer on population-level wellness only — individual case content is confidential
+
+---
+
+## Earth-linked telepsychiatry
+
+Starmind maintains a dedicated high-bandwidth link to an Earth-side psychiatric panel via [Staroffice](./staroffice): video sessions with a rotating panel of psychiatrists and psychologists, available for weekly scheduled sessions and ad-hoc consultation. The 2.7-second round-trip delay is compatible with conversational therapy. Sessions are fully encrypted and not accessible to base command.
+
+---
+
+## Peer support programme
+
+Formal psychological infrastructure works best when it sits within a culture of informal mutual support. Starmind coordinates a trained peer supporter network: 6–8 crew members per rotation who receive 40-hour peer support training before deployment and maintain it through the rotation. Peer supporters are not therapists — they are trained listeners who know when to refer to the psychological officer and how to be present with a colleague who is struggling.
+
+---
+
+## Physical description
+
+| Property | Value |
+|----------|-------|
+| Class | Medical / Psychological |
+| Terminal phase | Propulsive soft landing (own descent stage) |
+| Consultation rooms | 2 private (soundproofed, individually bookable) |
+| Group session capacity | 8–12 (configurable floor plan) |
+| Psychiatric pharmacy | 24-month formulary; biometric access control |
+| Power requirement | ~8 kWe peak; ~4 kWe standby |
+| Data | All records independently encrypted; separate from general medical records |
+| Tube ports | 2 × Startube-compatible ports |
+
+---
+
+## Base Deployment
+
+**Phase 2 — ISRU & Independence · [Overall Mission Plan](../mission-plan#phase-2-isru--independence)**
+
+Starmind should be operational before the base population reaches 12 people. Below that threshold, informal social bonds and the natural cohesion of a small team are usually sufficient. Above it, the social dynamics of a confined environment begin to exceed what individuals can manage without structured support.
+
+### Objective
+
+Maintain crew psychological health at a level that does not degrade mission performance, and provide early intervention infrastructure before acute episodes occur.
+
+### Prerequisites
+
+- [Starhospital](./starhospital) — medical coordination for psychiatric emergencies
+- [Staroffice](./staroffice) — Earth telepsychiatry link
+- [Stardata](./stardata) — encrypted independent record store
+
+### Unlocks
+
+- Population-level wellness monitoring before crew size exceeds informal management capacity
+- Psychiatric medication access without dependence on Starhospital pharmacy
+- Formal grief counselling pathway (used in conjunction with [Starmorgue](./starmorgue))
+- Crew conflict mediation infrastructure (prerequisite to [Stargov](./stargov) dispute resolution)
+
+### Rationale
+
+The documented failure modes of isolated human groups are well-established: interpersonal conflict escalates, leadership authority erodes, individual performance degrades, and mood disorders emerge on predictable timelines. These outcomes are not character failures — they are predictable consequences of the environment, and they are preventable with the right infrastructure. The cost of Starmind is trivial compared to the cost of a mission disrupted by a psychological crisis that was visible on the data three months before it became acute.
+
+### Commissioning milestones
+
+1. Private consultation rooms soundproofed and privacy-verified
+2. Psychiatric pharmacy stocked and biometric access active
+3. Earth telepsychiatry panel confirmed, scheduled weekly session cadence established
+4. Biometric wellness dashboard active; wearable data integration verified
+5. Peer support training records confirmed for designated crew members
+6. Individual wellness check schedule initiated for all crew within 30 days of first occupancy
+
+### Crew procedures
+
+- **Individual check-ins:** Every crew member meets with the psychological officer within 7 days of arrival and on a 30-day cycle thereafter; records confidential
+- **Group sessions:** Weekly optional group session; attendance not reported to command
+- **Booking:** Consultation rooms bookable via [Staroffice](./staroffice) without reason disclosure
+- **Emergency:** Any crew member experiencing acute distress can declare a psychological emergency; the psychological officer is notified; Starmind is given priority access to the private rooms
+- **Rotation debrief:** All crew complete a psychological debrief within 72 hours of rotation completion, before Earth return, to support the onboarding of the next rotation

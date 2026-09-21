@@ -22,8 +22,10 @@ Drag to orbit · scroll to zoom · right-drag to pan. Switch to the **&lt;source
   sourceUrl="/models/startower.jscad.js"
   height={560}
   modes={[
-    { label: '🌕 Moon Surface', params: { mode: 'moon',      drillsDeployed: true  } },
-    { label: '🚀 Starboost',    params: { mode: 'starboost', drillsDeployed: false } },
+    { label: '🌕 Moon Surface', params: { mode: 'moon', drillsDeployed: true },
+      imaginePrompt: 'tall robotic anchor tower with deployed drills on moon regolith, dust particles rising in low gravity, photorealistic, cinematic' },
+    { label: '🚀 Starboost', params: { mode: 'starboost', drillsDeployed: false },
+      imaginePrompt: 'launch support tower with reusable rocket booster docked on the lunar surface, photorealistic, dramatic lighting' },
   ]}
 />
 
@@ -76,4 +78,53 @@ The [Starboost](../starboost) transfer vehicle and Startower are right-sized for
 - **Startower** performs precision landing, regolith anchoring, and then becomes a passive structural element for decades. It needs a small descent propellant fraction and heavy structural reinforcement.
 
 Combining both roles in one vehicle would require compromising both. Separating them keeps each vehicle optimal for its task.
+
+---
+
+## Base Deployment
+
+**Phase 0 — Autonomous Site Prep · Flight 3 of 4 · [Overall Mission Plan](../mission-plan#phase-0-autonomous-site-prep)**
+
+The first Startower lands in Phase 0 — before any crew, and before any pressurised module. It establishes the datum for the entire crater-rim transit network and provides a navigation beacon for every Starboost approach that follows.
+
+### Objective
+
+Install the first permanent fixed point of the gondola transit system. Provide a navigation beacon for subsequent module landings. Demonstrate autonomous anchor deployment before any crew is present.
+
+### Prerequisites
+
+- [Stardozer](./stardozer) has graded the planned tower landing area (Flight 1)
+- [Starpower](./starpower) is online (Flight 2) — Startower self-powers via its own panels, but base power enables comms relay activation
+
+### Unlocks
+
+- Transit network has a first anchor point; subsequent Startower deployments can fill in the circuit during Phases 1–3
+- Beacon signal guides all subsequent Starboost terminal approaches
+- Gondola cable can be threaded to Tower #1 immediately upon arrival of Tower #2
+
+### Rationale
+
+The full 20–30 tower gondola circuit is a Phase 1–3 build-out. But the datum must be fixed before habitats and infrastructure are permanently positioned — once modules start arriving, the transit route geometry is locked. Tower #1 planted in Phase 0 commits to the route and ensures every subsequent module lands with the network already in mind.
+
+### Risks
+
+| Risk | Consequence |
+|------|-------------|
+| Anchor leg drill failure (partial) | Reduced pull-out resistance; additional [Starscrews](./starscrew) can supplement |
+| Anchor leg drill failure (full) | Tower relies on mass and friction only; adequate for static loading, insufficient for high-tension cable loads |
+| Tower structural failure during deployment | Replacement flight required; transit network start delayed by one flight cycle |
+
+### Commissioning milestones
+
+1. Touchdown at planned rim site; descent engines cut
+2. All six anchor drill legs driven 2–3 m into regolith
+3. Solar panels deployed; Startower self-powered
+4. Comms relay active in beacon mode
+5. **Operational readiness declared** — Tower #1 established as transit datum and navigation beacon
+
+### Crew procedures at commissioning
+
+None. Phase 0 is fully autonomous. Cable threading happens in Phase 1 when crew and adjacent towers are present.
+
+> **This sequence repeats at every new base site.** Tower #1 always lands in Phase 0 to establish the transit datum before habitats are positioned.
 

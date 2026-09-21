@@ -1,0 +1,213 @@
+---
+title: Starcannon
+description: Lunar electromagnetic mass driver — launches bare ice blocks from the surface to Pinwheel LLO without propellant, using solar-charged capacitor banks and a 2 km linear accelerator track.
+tags: [isru, construction]
+---
+
+import JscadViewer from '@site/src/components/JscadViewer';
+
+# Starcannon
+
+**Class: ISRU / Export Infrastructure · Surface installation — not a standard Starboost cylinder**
+
+## 3D model
+
+Drag to orbit · scroll to zoom · right-drag to pan. Switch to the **&lt;source /&gt;** tab to edit the model live.
+
+<JscadViewer
+  sourceUrl="/models/starcannon.jscad.js"
+  height={500}
+  modes={[
+    { label: '🌕 Launcher head', params: { mode: 'exterior' },
+      imaginePrompt: 'lunar electromagnetic mass driver launcher on the moon surface, long rail track extending into the distance, solar arrays alongside, capacitor bank building, photorealistic, cinematic lighting' },
+    { label: '🧊 Ice block', params: { mode: 'payload' },
+      imaginePrompt: 'close-up of a one-tonne block of lunar ice on a mass driver sled, smooth pale blue ice with embedded radar retroreflectors, launch rail guides, lunar surface background, photorealistic' },
+  ]}
+/>
+
+---
+
+Starcannon is a linear electromagnetic mass driver — a 2 km track of superconducting coils on the lunar surface that accelerates ice blocks to orbital velocity using stored solar energy. Once the ice block clears the track, it coasts through the vacuum of space on a ballistic trajectory and is caught by a net at [Pinwheel LLO](../starboost#pinwheel-llo--lunar-orbit-station). No rocket engine, no propellant, no pressurised vessel. The only consumable is electricity.
+
+The payload is raw ice, not canisters. A bare ice block is 100% water mass. A canister is at best 75–80% water mass. At the volumes Starcannon runs — potentially thousands of tonnes per year — that 20–25% difference in payload fraction is the difference between a marginal and a profitable export operation.
+
+---
+
+## Why bare ice, not canisters
+
+The case for bare ice is straightforward: every kilogram of canister material launched to LLO is a kilogram of water that did not get there. Canisters exist to solve problems — structural integrity during handling, pressure containment, tracking, contamination. On Starcannon, none of those problems require a canister:
+
+**Structural integrity**: Cold PSR ice at –150°C has a compressive strength of ~25 MPa. At the 78G acceleration of a 2 km track, a 1 m³ block (≈917 kg) experiences a peak stress of ~0.6 MPa — 40× below failure. The ice does not shatter.
+
+**Pressure containment**: In space, ice in vacuum sublimates slowly. Transit to LLO takes 3–5 minutes. At –150°C, the vapour pressure of ice is below 10⁻⁸ Pa — sublimation is essentially zero. On the sun-facing side, surface temperature rises under 1,360 W/m² irradiance, but ice albedo is ~0.9 (it reflects 90% of solar input). Even in worst-case sun-facing geometry, mass loss on a 5-minute transit is a fraction of a percent. No containment required.
+
+**Tracking**: A few grams of aluminium foil pressed into the trailing face of each block as a radar retroreflector. Pinwheel's radar tracks every block from launch to catch at centimetre precision. No additional structure needed.
+
+**Contamination**: PSR ice carries regolith fines and trapped gases — it is not potable-grade water. A canister would not change that. The processing step happens at Pinwheel: [Starwater](./starwater) processes the incoming meltwater from the catch tank before it enters any supply line. Same filter process whether the water arrived in a canister or as a bare block.
+
+The only scenario requiring canisters is if the payload is already-certified potable water — in which case the volume is small enough that [Starhopper](./starhopper) is the correct vehicle, not Starcannon.
+
+---
+
+## System layout
+
+```
+  ┌─────────────────────────────────────────────────────────────────┐
+  │  STARCANNON — South polar installation                          │
+  │                                                                 │
+  │  [Solar array farm]                                             │
+  │  ████████████████████████████████████████████████              │
+  │                       │ power                                   │
+  │                       ▼                                        │
+  │  ┌──────────────────────────────────┐                          │
+  │  │  Capacitor bank (2×)             │  ← charges over ~50 min  │
+  │  │  discharge in &lt;0.1 s per shot    │    between shots         │
+  │  └──────────────────┬───────────────┘                          │
+  │                     │                                          │
+  │  ══╦══╦══╦══╦══╦══╦═╩═╦══╦══╦══╦══╦══╦══╦══╦══╦══╦══╦══╦══╗  │
+  │    ║  ║  ║  ║  ║  ║   ║  ║  ║  ║  ║  ║  ║  ║  ║  ║  ║  ║  ║  │
+  │    ║  coil stations (×200 over 2 km track)                  ║  │
+  │    ║  ║  ║  ║  ║  ║   ║  ║  ║  ║  ║  ║  ║  ║  ║  ║  ║  ║  ║  │
+  │  ══╩══╩══╩══╩══╩══╩═══╩══╩══╩══╩══╩══╩══╩══╩══╩══╩══╩══╩══╝  │
+  │  ← LOADING END                                  LAUNCH END →   │
+  │                                                                 │
+  │  [Ice block loader] ←─ ice from Starlox PSR extraction         │
+  │  [Stardozer positions block on sled; sled returns after shot]   │
+  └─────────────────────────────────────────────────────────────────┘
+                              ↑
+                         fire trajectory
+                              ↑
+                       ┌──────────┐
+                       │ PINWHEEL │  ← catch net + water tank
+                       │  LLO     │
+                       └──────────┘
+```
+
+---
+
+## Physics and performance
+
+### Acceleration profile
+
+| Parameter | Value |
+|---|---|
+| Exit velocity | ~1,750 m/s (calibrated per shot for Pinwheel intercept) |
+| Track length | 2,000 m |
+| Peak acceleration | ~76 G |
+| Shot duration | ~2.3 seconds (time on track) |
+| Block max stress | ~0.55 MPa (for 1 m height block at 76G) |
+| Ice failure stress | ~25 MPa (at –150°C) |
+| Safety margin | 45× |
+
+The ice block sits on a thin aluminium sled that rides the track and returns to the loading end via a separate return rail. Only the ice leaves the track — the sled is recovered and reused.
+
+### Transit and arrival
+
+- **Ballistic transit**: ~4 minutes for a Hohmann-arc to LLO at 100 km altitude
+- **Sunlit surface sublimation**: &lt;0.1% mass loss on a 4-minute transit
+- **Arrival relative velocity**: 20–60 m/s depending on trajectory precision; within capture net tolerance
+- **Pinwheel catch**: large polyethylene net (10 m × 10 m) backed by a water-filled cushion tank; ice block decelerates into water and melts; meltwater enters Starwater processing queue
+
+### Throughput
+
+| Variable | Value |
+|---|---|
+| Block mass | 1 tonne (1 m³ ice) |
+| Energy per shot | ~1.53 GJ (½mv²) |
+| Solar input | 500 kWe dedicated array |
+| Charge time between shots | ~51 minutes |
+| Shots per day | ~28 |
+| Water delivered per day | ~28 tonnes |
+| Water delivered per year | ~10,000 tonnes |
+
+At 10,000 tonnes/year, Starcannon's output exceeds the annual water requirement of a 50-person base by roughly 20×. The surplus is the export product.
+
+### Scaling
+
+Adding a second 500 kWe solar array doubles throughput to ~20,000 tonnes/year. Extending the track to 5 km reduces acceleration to 31G and allows larger or less structurally robust payloads, at the cost of track construction. A parallel second track doubles shot rate without increasing charge time.
+
+---
+
+## Trajectory and targeting
+
+The Moon's lack of atmosphere removes the largest source of trajectory error on Earth mass drivers. With no drag, the ice block follows a near-perfect Keplerian arc from launch to catch. The main perturbations are:
+
+- **Lunar mascons** (mass concentrations): the Moon's gravity is uneven. Starcannon's fire-control computer accounts for mascon maps from LRO/GRAIL gravity models in every shot solution.
+- **Block asymmetry**: a non-uniform ice block tumbles slightly, shifting the centre of mass. The radar retroreflector allows Pinwheel to track actual trajectory vs predicted and adjust the catch net position.
+- **Pinwheel orbit precession**: the Pinwheel NRHO/LLO orbit drifts predictably; the fire-control solution is updated per-shot for current orbital ephemeris.
+
+Targeting is solved by the [Stardata](./stardata) fire-control system in coordination with Pinwheel's radar. No human in the loop is required for routine shots; crew authorises each daily fire window and can abort any individual shot up to 10 seconds before launch.
+
+---
+
+## Loading operation
+
+Ice blocks are produced by [Starlox](./starlox) from PSR extraction, stored in a shaded ice yard adjacent to the track, and loaded by a [Stardozer](./stardozer)-derivative robotic arm. Each block is inspected for gross fractures before loading; visibly fractured blocks are returned to the ice yard for remelting and refreezing into a new block. Radar retroreflectors (six aluminium foil squares, ~5 g total) are pressed into the trailing face of the block during loading.
+
+---
+
+## Catch system at Pinwheel LLO
+
+Pinwheel's catch apparatus is a deployable cone-shaped polyethylene net, 10 m aperture, backed by a pressurised water tank. The net absorbs the 20–60 m/s relative velocity of the incoming block; the ice smashes through the net face and decelerates into the water cushion. The tank then feeds its contents — a mix of existing stored water and the new melt — through [Starwater](./starwater) filtration.
+
+The net requires replacement every 50–200 shots (ice impacts abrade the fibres); replacement nets are delivered by Starmail as consumables. The backing tank is permanent infrastructure.
+
+---
+
+## Physical description
+
+| Property | Value |
+|---|---|
+| Class | ISRU / Export Infrastructure |
+| Installation type | Surface track — not a Starboost cylinder; assembled from Starquiver-delivered rail sections and Starforge-produced local aluminium extrusions |
+| Track length | 2,000 m |
+| Track width | 1.5 m (accommodates 1 m × 1 m ice block cross-section) |
+| Power supply | 500 kWe dedicated solar array; supercapacitor bank (dual, hot-swap) |
+| Payload | Bare ice blocks, 1 tonne each; aluminium sled (recovered) |
+| Siting | Flat terrain near south-pole base; aimed for Pinwheel LLO intercept trajectory |
+| Automation | Fully autonomous per-shot execution; crew authorises daily fire windows |
+| Crew involvement | Block inspection and loading supervision; net replacement at Pinwheel |
+
+---
+
+## Base Deployment
+
+**Phase 3–4 · Track assembly over 12–18 months · [Overall Mission Plan](../mission-plan#phase-3-transit--scale)**
+
+Starcannon is not a single Starboost delivery — it is assembled over time from Starquiver-delivered rail sections (Phase 3) supplemented by Starforge-produced local aluminium extrusions (Phase 4). The power supply is its own dedicated solar array, separate from the base grid.
+
+### Objective
+
+Establish propellant-free bulk water delivery from the lunar surface to Pinwheel LLO, decoupling water export volume from Starhopper propellant cost.
+
+### Prerequisites
+
+- [Starlox](./starlox) producing ice in export-surplus volumes
+- [Starquiver](./starquiver) deliveries of track rail sections
+- [Starforge](./starforge) operational for local aluminium extrusion of support structure
+- [Stardozer](./stardozer) for track pad preparation and block loading arm
+- [Stardata](./stardata) fire-control system update with mascon gravity model
+
+### Unlocks
+
+- Water export volume limited by solar array size, not Starhopper propellant budget
+- Starhopper freed for crew transport, maintenance flights, and precision cargo — not bulk water hauling
+- Pinwheel water stockpile grows large enough to sell to third-party missions
+
+### Rationale
+
+Starhopper can deliver water to LLO, but at a propellant cost that erodes the margin on each tonne. A mass driver has zero per-shot propellant cost — the only operating cost is the electricity that the solar array produces continuously anyway. At 10,000 tonnes/year, the economics are an order of magnitude better than Starhopper for bulk water. Starcannon is the infrastructure that makes lunar water a genuinely large-scale export commodity.
+
+### Commissioning milestones
+
+1. Track pad graded by Stardozer; 500 kWe solar array erected and connected to capacitor bank
+2. First 100 m of track assembled from Starquiver rail sections; alignment survey by laser theodolite
+3. Full 2 km track complete; low-velocity sled test (no payload) confirms track integrity
+4. First live ice block shot to pre-calculated impact point on the surface (not LLO) — confirms velocity and trajectory model
+5. First LLO shot; Pinwheel catch system deployed; radar tracking of block confirmed
+6. Block successfully captured and meltwater processed through Starwater
+7. **Operational readiness declared** — routine fire window scheduled
+
+### Cross-references
+
+[Starlox](./starlox) · [Starwater](./starwater) · [Starforge](./starforge) · [Starquiver](./starquiver) · [Stardozer](./stardozer) · [Starhopper](./starhopper) · [Stardata](./stardata)

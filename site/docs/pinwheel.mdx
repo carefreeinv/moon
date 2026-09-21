@@ -1,0 +1,207 @@
+---
+id: pinwheel
+title: Pinwheel LLO Station
+description: Low lunar orbit hub — ice catch station, propellant depot, water warehouse, and rotating habitat.
+tags: [deployment, llo]
+---
+
+import JscadViewer from '@site/src/components/JscadViewer';
+
+# Pinwheel LLO Station
+
+**Low lunar orbit hub — ice catch station, propellant depot, water warehouse, and rotating habitat**
+
+The Pinwheel is a permanently crewed station in Low Lunar Orbit (LLO) at approximately 100 km altitude. It serves as the orbital end of every export chain running from the surface: propellant flows up from [Starlox](./modules/starlox) and [Starmethane](./modules/starmethane), water arrives as ice blocks launched by [Starcannon](./modules/starcannon) at 10,000 tonnes/year, and visiting spacecraft refuel and take on supplies before continuing to their destinations. The station is built from expended [Starboost-X](./starboost#rotating-habitat-station-pinwheel) ring units spun up for partial gravity, with [Starhome](./modules/starhome) habitats on deployable radial booms for the resident crew.
+
+---
+
+## 3D model
+
+Drag to orbit · scroll to zoom · right-drag to pan.
+
+<JscadViewer
+  sourceUrl="/models/pinwheel.jscad.js"
+  height={520}
+  modes={[
+    { label: '🛸 Station', params: { mode: 'station' },
+      imaginePrompt: 'rotating space station in low lunar orbit, ring of rocket stages with habitat modules on radial booms, solar panels, moon in background, photorealistic' },
+    { label: '🎯 Catch', params: { mode: 'catch' },
+      imaginePrompt: 'close-up of space station ice catch apparatus, large cone-shaped polyethylene net, pressurised water tank, ice block arriving, photorealistic' },
+  ]}
+/>
+
+---
+
+## Ice catch system
+
+The most unusual piece of Pinwheel infrastructure is also the one it uses most often: the **ice catch apparatus** — a large deployable cone net that captures bare 1-tonne ice blocks fired from the surface by [Starcannon](./modules/starcannon) at roughly 28 blocks per day.
+
+### Incoming ballistics
+
+Starcannon fires each ice block on a Keplerian arc calibrated to intercept Pinwheel's orbital position within approximately 4 minutes. The block is unguided after launch — no thrusters, no fins, no active guidance — but it carries six radar retroreflector patches (aluminium foil, ~5 g total) pressed into its trailing face during loading. Pinwheel's radar illuminates the block as soon as it clears the surface horizon, typically 90–120 seconds into flight, and tracks its actual trajectory against the predicted arc.
+
+If the intercept solution is nominal, the catch apparatus deploys passively. If radar tracking shows significant deviation — from mascon gravity anomalies, block asymmetry causing tumble, or a targeting error — the station can command a 3-second thruster nudge to shift the catch cone laterally by up to 30 m. Large deviations trigger an abort flag and the block impacts an unpopulated lunar surface zone; Starcannon's fire-control log records the miss parameters for trajectory model refinement.
+
+Blocks arrive at **20–60 m/s relative velocity** depending on trajectory geometry and Pinwheel's orbital phase at intercept.
+
+### Catch apparatus
+
+```
+  ┌─────────────────────────────────────┐
+  │      CONE NET (polyethylene)        │
+  │   10 m × 10 m aperture             │
+  │                                     │
+  │    ╲                           ╱    │  ← block enters here
+  │      ╲─────────────────────╱        │
+  │              │ neck │               │
+  │         ┌────┴──────┴────┐         │
+  │         │  WATER CUSHION │         │
+  │         │     TANK       │         │
+  │         │  (pressurised) │         │
+  │         └────────────────┘         │
+  └─────────────────────────────────────┘
+```
+
+The cone net is fabricated from high-tenacity polyethylene fibre, 10 m diameter at the aperture tapering to a 2 m throat. The ice block hits the net face at 20–60 m/s, distributes its momentum across the net, and the combination decelerates it into the water-filled cushion tank at the cone's apex. The block is travelling at only a few m/s by the time it contacts the tank wall; it enters the water and melts within minutes.
+
+The net is a consumable. Repeated ice impacts abrade the polyethylene fibres; a net is retired after 50–200 shots depending on observed wear. Replacement nets are delivered by [Starmail](./modules/starmail) as small flat-packed consumable bundles and swapped out by suited crew during a scheduled EVA — roughly one EVA per 2–4 months at full throughput.
+
+### Meltwater processing
+
+The cushion tank accumulates meltwater from each impact. PSR ice from Shackleton's interior carries fine regolith particles, trace volatiles (CO₂, SO₂, NH₃), and very occasionally small rocks. The tank is not clean water — it is unprocessed melt.
+
+A [Starwater](./modules/starwater)-equivalent filtration unit aboard Pinwheel processes the tank continuously:
+
+1. **Coarse filter** — removes particles above 100 µm (rock, ice fines)
+2. **Ultrafiltration membrane** — removes fine regolith, bacteria-scale particles (though the Moon is sterile, the standard is maintained for sale to crewed missions)
+3. **Ion-exchange column** — removes dissolved salts, trace SO₄²⁻ and Cl⁻ from regolith leaching
+4. **Quality certification** — conductivity, pH, and turbidity checked against ISS potable water standard
+
+Certified water enters the warehouse tanks. Reject brine is a small fraction (under 1%) and is stored separately for eventual surface return.
+
+---
+
+## Propellant depot
+
+Propellant is the oldest and most immediate function of Pinwheel. In Phase 3, before Starcannon is operational, Starhopper delivers both propellant and water from the surface — the depot is the reason to have an orbital station at all.
+
+[Starlox](./modules/starlox) produces liquid oxygen; [Starmethane](./modules/starmethane) produces liquid methane. Together they form methalox — the same propellant Starship and Starhopper use. Pinwheel stores both components in cryogenic tanks mounted on the ring frame and transfers to visiting spacecraft through standard cryogenic quick-disconnect fittings.
+
+### Why LLO and not the surface
+
+Surface refuelling is possible in principle — Starhopper can land, be refuelled, and ascend — but it costs propellant every time. A spacecraft coming from cislunar space on a Mars trajectory has already spent its lunar-insertion budget; it cannot descend to the surface and re-ascend without an additional large ΔV expenditure. Pinwheel in LLO is the correct interface: visiting craft rendezvous in orbit, take on propellant without landing, and continue.
+
+The ΔV from LLO to trans-Mars injection is approximately 0.6 km/s — a short burn achievable without the entire propellant load the mission left Earth with. The asymmetry that makes lunar propellant valuable: lift it from the Moon (2.4 km/s escape velocity) versus lift it from Earth (11.2 km/s escape velocity). Even accounting for the production infrastructure, lunar propellant reaches LLO at a fraction of the landed cost of Earth propellant in LLO.
+
+### Transfer clients
+
+| Client | Propellant taken | Frequency |
+|--------|-----------------|-----------|
+| Starboost returning to LEO | Methalox top-off | Every Luna Base Alpha delivery flight |
+| Mars-bound crewed Starship | Full LH2 or methalox load | Each launch window (~26 months) |
+| Deep-space commercial cargo | Partial top-off per contract | Variable |
+| Starhopper (surface–LLO run) | Small methalox resupply | Weekly |
+
+---
+
+## Water warehouse
+
+Once Starcannon is operational, water deliveries to Pinwheel exceed its own crew requirements by orders of magnitude. The excess is the commercial product.
+
+Certified water is stored in large membrane tanks on the ring frame — flexible, radiation-tolerant, and easy to expand by adding another tank. Target initial capacity is 500 tonnes; at 10,000 tonnes/year inflow from Starcannon and conservative sales projections, tank residence time is approximately 2–3 weeks.
+
+### Export logistics
+
+Water sold to orbital clients is transferred in two ways:
+
+**Direct fluid transfer**: the client vessel docks at a Pinwheel transfer port and takes water in bulk — the same interface as propellant transfer, but routing to a separate tank.
+
+**Containerised delivery**: water is frozen into blocks and loaded into a [Starmail](./modules/starmail) cargo container for delivery to a non-docking client (a space station that cannot rendezvous with Pinwheel, or a customer in a different orbit). This is the higher-cost option but significantly expands the accessible market.
+
+### Target clients
+
+| Client | Use | Volume |
+|--------|-----|--------|
+| Gateway NRHO station | Potable water, electrolysis O₂ | Continuous |
+| Commercial LEO stations | Potable water, radiation shielding top-up | Per visit |
+| Mars transit crewed Starship | Radiation shielding (liquid wall bags), drinking water | Per launch window |
+| Asteroid mining operations | Process water for in-situ refining | Contracted |
+
+---
+
+## Rotating habitat
+
+Pinwheel's structural core is a ring of expended [Starboost-X](./starboost#rotating-habitat-station-pinwheel) units. A Starboost-X cluster assigned to lunar orbit insertion parks in LLO instead of executing a free-return arc to LEO, arriving as a rigid structural ring. Subsequent flights deliver deployable radial booms and [Starhome](./modules/starhome) habitat modules. The ring is then spun up about its central axis using tangential thruster impulses.
+
+See [Starboost — Rotating habitat station](./starboost#rotating-habitat-station-pinwheel) for the full gravity and spin-rate table.
+
+At the initial 12-unit configuration, four Starhome habitats on 25 m radial booms produce approximately **0.17 g** at 2 RPM — enough for a consistent sense of "down," easier sleep, and reduced fluid redistribution compared to zero-g. For full Earth gravity (1 g at 2 RPM), a 153-unit ring or extended boom to 223 m is required. The practical target for Phase 3–4 is the intermediate range: 0.17–0.38 g from a deployable boom configuration.
+
+### Who lives on Pinwheel
+
+The rotating habitat exists specifically for people who cannot thrive in 0.165 g on the surface:
+
+
+- **Medically fragile residents** — individuals recovering from injury or illness who need more gravity than the surface offers
+- **Long-duration crew** — rotating astronauts who have accumulated their surface-allocation and need a decompression period before Earth return
+
+
+
+
+---
+
+## Physical description
+
+| Property | Value |
+|---|---|
+| Orbit | Low Lunar Orbit, ~100 km circular |
+| Orbital period | ~118 minutes |
+| Ring units | 12 × Starboost-X (initial), expandable |
+| Ring radius | ~17 m (12-unit ring) |
+| Habitat booms | 4 × 25 m deployable, each with one Starhome module |
+| Gravity (boom tips, 2 RPM) | ~0.17 g |
+| Ice catch aperture | 10 m diameter polyethylene cone net |
+| Net service life | 50–200 impacts |
+| Water cushion tank | Pressurised, ~20 t capacity |
+| Propellant storage | Cryogenic methalox, expandable tank rack |
+| Water warehouse | Flexible membrane tanks, initial 500 t |
+| Crew capacity | 8–12 (Phase 3 initial) |
+
+---
+
+## Deployment
+
+**Phase 3 · First orbital capability · [Overall Mission Plan](./mission-plan#phase-3-transit--scale)**
+
+### Phase 3 — bare-bones catch station
+
+The first Starboost-X cluster to execute lunar orbit insertion rather than free-return parks in LLO and becomes the structural frame. A minimal catch apparatus — the cone net and water tank — is delivered as a payload on the next Starboost flight and bolted to the ring hub by Starhopper-delivered crew in EVA suits.
+
+At this stage Pinwheel is not yet rotating. It is an orbital platform and propellant depot only.
+
+**Milestones:**
+1. First Starboost-X cluster parks in LLO; structural integrity survey by Starhopper fly-around
+2. Catch apparatus delivered and installed; initial net deployed
+3. First Starcannon ice block fired to LLO; radar tracked; captured and meltwater certified
+4. Propellant transfer demonstrated with a Starboost return flight
+
+### Phase 4 — habitat and spin-up
+
+Deployable radial booms are delivered as Starboost module payloads and attached to the ring frame. Four Starhome modules ride subsequent flights and mate to boom tips. Once structural checks confirm the configuration, the ring is spun up.
+
+**Milestones:**
+5. Radial booms and Starhome modules installed
+6. Spin-up to 1 RPM; vibration survey; settle to 2 RPM
+7. First resident crew transferred from surface to Pinwheel
+
+
+### Prerequisites
+
+- [Starboost-X](./starboost) cluster (6–12 units) with LLO insertion propellant budget
+- [Starcannon](./modules/starcannon) operational (for water supply)
+- [Starlox](./modules/starlox) and [Starmethane](./modules/starmethane) producing export surplus
+- [Starhopper](./modules/starhopper) certified for LLO rendezvous and docking
+
+### Cross-references
+
+[Starboost](./starboost) · [Starcannon](./modules/starcannon) · [Starlox](./modules/starlox) · [Starmethane](./modules/starmethane) · [Starhopper](./modules/starhopper) · [Starhome](./modules/starhome) · [Starwater](./modules/starwater) · [Starmom](./modules/starmom) · [Starmail](./modules/starmail)

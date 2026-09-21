@@ -1,0 +1,176 @@
+---
+title: Stargarden
+description: Deployable pressurised greenhouse with a water-shell radiation shield for continuous crop production on the lunar surface.
+tags: [life-support]
+---
+
+import JscadViewer from '@site/src/components/JscadViewer';
+
+# Stargarden
+
+**Class: Life Support / Food Production · Delivered by [Starboost](../starboost)**
+
+## 3D model
+
+Drag to orbit · scroll to zoom · right-drag to pan. Switch to the **&lt;source /&gt;** tab to edit the model live.
+
+<JscadViewer
+  sourceUrl="/models/stargarden.jscad.js"
+  height={500}
+  modes={[
+    { label: '🌕 Exterior', params: { mode: 'exterior' },
+      imaginePrompt: 'lunar greenhouse module on the moon surface showing semi-transparent ETFE upper panels with green grow-light glow inside, photorealistic' },
+    { label: '🌿 Interior', params: { mode: 'interior' },
+      imaginePrompt: 'cross-section of a lunar hydroponic greenhouse module showing water jacket, stacked grow tiers with purple LED lighting and green crops, photorealistic',
+      views: [
+        { label: 'Overview',     pos: [0.35, 1.10,  0.75], tgt: [0, -0.05,  0.00] },
+        { label: 'Tier 1',       pos: [0.25, 0.65, -0.27], tgt: [0, -0.10, -0.32] },
+        { label: 'Tier 2',       pos: [0.25, 0.65, -0.09], tgt: [0, -0.10, -0.14] },
+        { label: 'Tier 3',       pos: [0.25, 0.65,  0.09], tgt: [0, -0.10,  0.04] },
+        { label: 'Tier 4',       pos: [0.25, 0.65,  0.26], tgt: [0, -0.10,  0.21] },
+      ] },
+    { label: '🚀 Descent', params: { mode: 'descent' },
+      imaginePrompt: 'cylindrical habitat module with reusable nose lander in final powered descent above moon surface, engine plumes, photorealistic' },
+  ]}
+/>
+
+---
+
+Stargarden is a Stage 3 pressurised greenhouse module designed for long-duration lunar surface operations. Its primary distinguishing feature is a **water-shell radiation shield** that encases the growing volume — water is simultaneously the radiation barrier, the thermal buffer, and a supplemental water reservoir for the hydroponic system inside.
+
+---
+
+## Radiation shielding concept
+
+The Moon has no magnetic field and no atmosphere. The surface is continuously exposed to solar energetic particles (SEPs) and galactic cosmic rays (GCRs) — both of which are harmful to plant chromosomes and would require unacceptably thick solid shielding if handled with regolith or aluminium alone. Water is a high-hydrogen-density material that is exceptionally effective at slowing protons and fragmenting heavy ion primaries.
+
+```
+   Cross-section (horizontal slice)
+
+   ┌─────────────────────────────┐
+   │  outer hull (structural)    │
+   │  ┌───────────────────────┐  │
+   │  │  water jacket (~30 cm)│  │
+   │  │  ┌─────────────────┐  │  │
+   │  │  │                 │  │  │
+   │  │  │   grow volume   │  │  │
+   │  │  │  (pressurised)  │  │  │
+   │  │  │                 │  │  │
+   │  │  └─────────────────┘  │  │
+   │  └───────────────────────┘  │
+   └─────────────────────────────┘
+```
+
+A 30 cm water jacket reduces SEP dose inside the grow volume to levels comparable to Earth surface background. The water is sourced from [Starmirror](./starmirror) ice extraction or delivered directly as a liquid payload; it is continuously cycled into the hydroponic nutrient system, so the shield doubles as the primary water reservoir — no separate storage tank required.
+
+---
+
+## Structure and deployment
+
+Stargarden lands upright in its launch configuration, which is a compact cylinder matching the Starship payload diameter. After landing the habitat shell unfolds outward:
+
+```
+   Launch (stowed)                Post-deployment (side view)
+
+   ┌──────────────┐               ┌──────────────────────────┐
+   │ grow sections│               │  upper grow tier (unlit) │
+   │ [folded]     │      ──►      │  ──────────────────────  │
+   │ water jacket │               │  mid grow tier (lit)     │
+   │ [in hull]    │               │  ──────────────────────  │
+   └──────────────┘               │  water jacket walls      │
+                                  │  ──────────────────────  │
+                                  │  lower utility deck      │
+                                  └──────────────────────────┘
+```
+
+Growing tiers are stacked vertically to maximise floor area per landed footprint. Each tier has its own LED grow-light array and independent environmental control zone.
+
+---
+
+## Growing system
+
+| Parameter | Detail |
+|-----------|--------|
+| Growing method | Hydroponic (nutrient film technique or deep water culture) |
+| Light source | Full-spectrum LED arrays tuned to photosynthetic action spectrum; supplemented by redirected natural light via fibre-optic bundles from the surface |
+| Atmosphere | Pressurised CO₂-enriched air; closed-loop atmosphere management |
+| Temperature | 18–26 °C growing zone; water jacket provides passive thermal buffer against 300 K surface swings |
+| Crops | Leafy greens, legumes, root vegetables, herbs — fast-cycling varieties prioritised |
+| Water cycle | Nutrient-enriched water circulates through roots, evapotranspires, is condensed and recirculated; net consumption very low |
+
+---
+
+## Water jacket as integrated system
+
+The water shell is not passive infrastructure — it is actively managed:
+
+- **Radiation shield**: 30 cm depth absorbs the bulk of SEP flux and fragments GCR heavy ions
+- **Thermal buffer**: high heat capacity of water damps the 14-day lunar day/night thermal cycle; grow volume temperature stays near constant without active heating
+- **Water reservoir**: jacket holds several tonnes of water that feeds directly into the hydroponic nutrient loop
+- **Leak signature**: any outer-hull micrometeorite puncture is immediately visible as a pressure drop in the jacket — the breach is contained and localised before the grow volume is affected
+
+---
+
+## Integration with other modules
+
+| Module | Integration |
+|--------|-------------|
+| [Starmirror](./starmirror) | Primary water source — ice steam extracted from PSR, piped to rim, delivered as liquid to Stargarden jacket fill |
+| [Starheater](./starheater) | Backup thermal input to jacket water during extended thermal anomalies |
+| [Starhome](./starhome) | CO₂ exhaust from Starhome habitat is piped to Stargarden grow volume; O₂ output from plants returns to habitat — closed atmospheric loop |
+| [Startent](./startent) | Can be co-located under a Startent radiation tent for additional shielding and a common pressurised airlock |
+
+---
+
+## Design notes
+
+| Property | Notes |
+|----------|-------|
+| Terminal phase | Standard propulsive descent |
+| Hull material | Aluminium-lithium primary structure; ETFE transparent panels on upper grow tiers for optional natural light |
+| Water jacket fill | Filled after landing via flex hose from local water supply; jacket is empty for transit (mass saving) |
+| Emergency drain | Jacket can be partially drained into internal storage bladders if water is urgently needed elsewhere |
+| Scalability | Multiple Stargarden units can be docked side-by-side via lateral adapters for larger total grow area |
+| Tube ports | 2 × Startube-compatible tunnel ports at ~1 m above the local regolith surface (sealed on delivery; hatch operable from inside) |
+---
+
+## Base Deployment
+
+**Phase 2 — ISRU & Independence · [Overall Mission Plan](../mission-plan#phase-2-isru--independence)**
+
+Stargarden activates once [Starwater](./starwater) can supply certified irrigation water and [Starpotash](./starpotash) can provide fertiliser. Growing food is Phase 2 because the Phase 1 base is busy just surviving — by Phase 2 it is ready to close the food loop.
+
+### Objective
+
+Grow 40–60% of crew caloric intake from hydroponic crops under LED lighting, achieving partial food self-sufficiency while providing fresh produce for crew nutrition and morale.
+
+### Prerequisites
+
+- [Starwater](./starwater) online (certified irrigation water)
+- [Starpotash](./starpotash) producing fertiliser
+- [Starpower](./starpower) at garden capacity (LED grow lights ~40 kWe per unit)
+- [Startube](./startube) connection to corridor network
+- Seed stock in [Starmail](./starmail) inventory
+
+### Unlocks
+
+- Fresh vegetables and calories from lunar-grown crops from first harvest onward
+- [Starbano](./starbano) biochar feeds Stargarden soil amendment loop; Starbano crop waste closes circular loop
+- [Starcafe](./starcafe) receives fresh produce; menu quality improves substantially
+
+### Rationale
+
+Long-duration crew in confined environments require fresh food for both nutrition and psychology. Packaged rations maintain health but degrade morale. Stargarden’s first harvest — typically leafy greens within 2–3 weeks of planting — is a significant morale event as well as a nutritional milestone. The water-jacket double wall simultaneously provides radiation shielding and plant heat management. LED spectrum is tuned per crop type; multiple zones support different growth stages simultaneously.
+
+### Commissioning milestones
+
+1. Module landed; LED grow rack installed; water irrigation channels primed
+2. Nutrient solution prepared from [Starpotash](./starpotash) fertiliser concentrate and [Starwater](./starwater) certified supply
+3. First planting: fast-cycle leafy greens (lettuce, spinach) seeded in growth trays
+4. Water jacket filled (radiation shielding + thermal management)
+5. First harvest confirmed (week 2–3); produce transferred to [Starcafe](./starcafe) for crew meal
+6. **Operational readiness declared** — continuous harvest cycle established; 40% caloric target in sight
+
+### Crew procedures
+
+Crew rotate through garden duty on a scheduled basis — typically 1 hour per person per week. The galley crew integrates fresh harvest into meal planning. [Starcafe](./starcafe) posts the day’s fresh produce on the corridor display panel.

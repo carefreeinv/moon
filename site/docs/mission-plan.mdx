@@ -1,0 +1,181 @@
+---
+title: Mission Plan
+description: Phased deployment manifest for Luna Base Alpha — from first autonomous landing through permanent settlement governance. Repeatable for every new base site.
+---
+
+import OrbitalGraph from '@site/src/components/OrbitalGraph';
+
+# Mission Plan
+
+Luna Base Alpha is assembled in distinct phases. Each phase has defined prerequisites before the next can begin. Crews do not arrive until life support, emergency evacuation, medical, and mission operations infrastructure are independently proven. ISRU propellant production does not begin until habitats and power are stable.
+
+This plan is **repeatable at any new base site.** The four Phase 0 flights, the Phase 1 crew-arrival prerequisites, and the Phase 2 ISRU bootstrap are the same regardless of location. Only landing coordinates change.
+
+> Phases 0 is locked. Phases 1–4 are defined and will be detailed as each phase is approved.
+
+---
+
+## Phase 0: Autonomous Site Prep
+
+*Pre-crew. No humans on the Moon. All operations telecontrolled from Starbase Mission Control (~1.3 s one-way signal delay). Duration: approximately 3–6 months before first crew arrival.*
+
+Four flights establish the minimum conditions for safe cargo landings and power-on operations. No pressurised crew module lands during Phase 0.
+
+| Flight | Module | Primary role |
+|--------|--------|--------------|
+| 1 | [Stardozer](./modules/stardozer) | Grade landing pad; deploy StarTarp; berm module foundation areas |
+| 2 | [Starpower](./modules/starpower) | Primary solar power generation online |
+| 3 | [Startower](./modules/startower) #1 | Transit network datum; navigation beacon for all incoming approaches |
+| 4 | [Starscrew](./modules/starscrew) | Deep helical foundation anchors for first pressurised modules |
+
+### What Phase 0 establishes
+
+- A flat, tarp-covered landing surface safe for all subsequent cargo landings
+- Continuous solar power for every autonomous system from Flight 2 onward
+- The first fixed point of the crater-rim gondola transit network
+- Foundation anchor points that Phase 1 pressurised habitats bolt directly into
+
+### A note on plume dynamics
+
+[Starboost](./starboost) delivers each module from a high nose attachment. [Starnose](./modules/starnose) engines sit at the top of the descent vehicle, ~15–20 m above the payload at touchdown. By the time exhaust reaches the surface, the plume is widely dispersed — far less erosive than a bottom-engine lander at 2 m standoff. Grading loose regolith and covering it with a StarTarp is the correct Phase 0 response. Higher-strength pad hardening ([Starcrete](./modules/starcrete) geopolymer) follows in Phase 2 once water is available from ice extraction. Microwave sintering is a Phase 3 capability once dedicated sintering vehicles are demonstrated at field scale.
+
+### Phase 0 is the universal bootstrap
+
+The same four flights — Stardozer, Starpower, Startower #1, Starscrew — open every new base site. No site-specific customisation beyond landing coordinates. When the second base, third base, or thousandth base is established elsewhere on the Moon, it begins here.
+
+### Orbital approach and lunar insertion
+
+Every cargo flight follows the same two-burn delivery sequence. Starboost departs low Earth parking orbit on a translunar trajectory, brakes into a 100 km Low Lunar Orbit (LLO), then Starnose executes powered descent. The diagram below shows the Lunar Orbital Insertion (LOI) burn geometry: the approach ellipse from translunar coast terminates at the LOI periapsis, where a retrograde burn circularises the vehicle into LLO before descent begins.
+
+<OrbitalGraph
+  scenario="lunar-insertion"
+  params={{
+    periapsis: 100,
+    apoapsis: 5000,
+    mu: 4902.8,
+    bodyRadius: 1737.4,
+  }}
+  height={440}
+  autoPlay={true}
+  showMath={true}
+/>
+
+The LOI retrograde Δv at a 100 km LLO is approximately **0.87 km/s**. Starnose carries dedicated retropropulsion for this burn, freeing Starboost's main engines for the return trajectory. Once in LLO, powered descent begins — a separate burn sequence targeting the graded landing pad.
+
+---
+
+## Phase 1: Crew Arrival Readiness
+
+*Months 0–6. Crew ≤ 8. First permanent rotation arrives only after all items below are independently operational.*
+
+Phase 1 builds the life-support, comms, EVA, and safety infrastructure that makes human occupation safe. Crew does not arrive until every item in the table below is independently operational — not simultaneously landing, but fully commissioned and tested.
+
+| Flight | Module | Primary role |
+|--------|--------|--------------|
+| 5 | [Stardata](./modules/stardata) | Compute and comms backbone; sensor archive; docking registry |
+| 6 | [Staroffice](./modules/staroffice) | Mission operations centre; continuous watch |
+| 7+ | [Starhome](./modules/starhome) | First crew habitat (multiple units throughout Phase 1–2) |
+| 8 | [Starbano](./modules/starbano) | Waste processing; pyrolysis; sanitation |
+| 9 | [Starwash](./modules/starwash) | EVA decontamination; crew laundry; grey-water recovery |
+| 10 | [Starbay](./modules/starbay) | Suit-up bay and airlock; only crew-to-surface transition point |
+| 11 | [Stargarage](./modules/stargarage) | Pressurised vehicle maintenance bay |
+| 12 | [Starox](./modules/starox) | Local oxygen production; closes atmosphere loop |
+| 13 | [Starwater](./modules/starwater) | Multi-stage water certification; potable network |
+| 14 | [Starevac](./modules/starevac) | Emergency return vehicle — **crew cannot arrive until operational** |
+| 14a | [Startriage](./modules/startriage) | Standalone emergency trauma bay and surgical suite — **crew arrival gate item** |
+| 15 | [Starhospital](./modules/starhospital) | Full surgical and medical capability |
+| 16 | [Starguard](./modules/starguard) | Sensor network; EVA tracking; perimeter monitoring |
+| 17 | [Startent](./modules/startent) | Radiation-attenuating tent over habitat cluster |
+| 18 | [Starcafe](./modules/starcafe) | Galley; communal dining; crew psychological anchor |
+| 19 | [Stargym](./modules/stargym) | Medical-grade exercise; bone density preservation |
+| 20 | [Starmail](./modules/starmail) | Logistics hub; cargo manifest and inventory |
+| 20a | [Starmorgue](./modules/starmorgue) | Remains management and civil death registry; repatriation pathway |
+| Continuous | [Starnose](./modules/starnose) | Autonomous descent vehicle on every flight |
+| Continuous | [Startube](./modules/startube) | Corridor segments connecting all pressurised modules |
+
+### Crew arrival gate
+
+All of the following must be independently operational and tested before the first crew rotation is authorised:
+
+- [Starevac](./modules/starevac) launch-ready with verified trajectories
+- [Startriage](./modules/startriage) trauma drill passed
+- [Starhospital](./modules/starhospital) with trauma bay readiness drill passed
+- [Starguard](./modules/starguard) sensor network active with EVA tracking confirmed
+- [Starox](./modules/starox) producing at specification with 30-day buffer
+- [Starwater](./modules/starwater) potable network certified
+- [Starbay](./modules/starbay) + [Starwash](./modules/starwash) decontamination path verified
+
+This is a hard gate. If any item is not operational, the crew does not launch.
+
+---
+
+## Phase 2: ISRU & Independence
+
+*Months 6–24. Crew 8–20. Base becomes logistically semi-independent.*
+
+Phase 2 closes the resource loops. At the end of Phase 2, the base produces its own propellant, oxygen, water, food, concrete, and basic spare parts locally. Earth resupply continues but is no longer mission-critical for survival.
+
+| Module | Primary role |
+|--------|--------------|
+| [Starlox](./modules/starlox) | LOX from polar ice electrolysis; primary O₂ and propellant source |
+| [Starmethane](./modules/starmethane) | LCH₄ from Sabatier reaction; completes methalox propellant pair |
+| [Starspin](./modules/starspin) | Ground centrifuge: 4 arms at 47 m radius, 4 RPM, 1G overnight for 8 crew; companion to Stargym |
+
+| [Starpotash](./modules/starpotash) | KOH from Starbano ash; unlocks Starcrete and fertiliser loops |
+| [Starcrete](./modules/starcrete) | Geopolymer concrete from local regolith; hardens pads and berms |
+| [Stargarden](./modules/stargarden) | Hydroponic food production; targets 40–60% caloric self-sufficiency |
+| [Starlab](./modules/starlab) | Applied research; Starcrete optimization; dust mitigation |
+| [Starworkshop](./modules/starworkshop) | Local fabrication; SLM metal printer; lathe; mill; welding |
+| [Starstudio](./modules/starstudio) | Base media; Moon News; crew personal messages |
+| [Startheater](./modules/startheater) | Crew cohesion; weekly shared events |
+| [Starmind](./modules/starmind) | Psychological health; private counselling; psychiatric medication management |
+| [Starcommons](./modules/starcommons) | Community gathering hall; interfaith services; town halls; memorials; large-format events |
+| [Starcare](./modules/starcare) | Grooming; dental; psychological low-pressure conversation context |
+| [Stardig](./modules/stardig) | Precision excavation; Starburrow pit; ice-mining support |
+| [Starburrow](./modules/starburrow) | Subterranean pressurised hub; maximum passive radiation shielding |
+| [Starmirror](./modules/starmirror) | Solar concentration ice extraction; augments Starlox |
+| [Starheater](./modules/starheater) | Fission reactor thermal supply; ISRU process heat; eclipse operations |
+| [Starpiles](./modules/starpiles) | Distributed foundation rods for large structures |
+
+[Starcrete](./modules/starcrete) — geopolymer concrete from lunar regolith — enters in Phase 2, once [Starlox](./modules/starlox) ice extraction is producing water and [Starpotash](./modules/starpotash) is producing KOH activator. Starcrete hardens the landing pad, foundation pads, and radiation berms to concrete-grade compressive strength.
+
+---
+
+## Phase 3: Transit & Scale
+
+*Months 24–60. Crew 20–50. Gondola circuit complete; local manufacturing active.*
+
+Phase 3 extends the base's operational range, opens inter-site logistics, and begins the experimental science program that positions the base for long-term energy independence.
+
+| Module | Primary role |
+|--------|--------------|
+| [Starhelium](./modules/starhelium) | Mobile ³He extraction; kiln at 700–800°C; cryogenic separation to 4 K |
+| [Starfusion](./modules/starfusion) | Experimental D-³He fusion reactor; sited 500 m+ from habitats |
+| [Starcarousel](./modules/starcarousel) | Tower-mounted swing-ride centrifuge; 16 crew in communal 1G dining and workspace |
+| [Starmom T2](./modules/starmom) | Orbital prenatal module on Pinwheel LLO station; second-trimester care at continuous 1G |
+| Pinwheel LLO station | [Starboost-X](./starboost#pinwheel-llo--lunar-orbit-station) ring assembled in lunar orbit; continuous 1G for crew who cannot live at 0.165g |
+
+| [Starhopper](./modules/starhopper) | Sub-orbital cargo hops 100–2,000 km; methalox from local production |
+| [Starvault](./modules/starvault) | Commercial data center campus at Malapert Alpha PIR; 100 PB archive; enterprise colocation revenue |
+| [Starforge](./modules/starforge) | Foundry and rolling mill; ISRU byproduct aluminum and iron → structural sections, trusses, plate, wire; Pinwheel and Mars export |
+| [Starcannon](./modules/starcannon) | Electromagnetic mass driver; launches bare 1-tonne ice blocks to Pinwheel LLO at ~10,000 tonnes/year; zero propellant per shot |
+| [Startruck](./modules/startruck) | Autonomous internal cargo vehicle in Startube corridor network |
+| [Startrack](./modules/startrack) | Pre-formed rail sections for Shackleton tram circuit |
+| [Starquiver](./modules/starquiver) | Long structural steel delivery; bridges ISRU rolling mill gap |
+
+Microwave regolith sintering enters in Phase 3, once a dedicated sintering vehicle fleet is available and field demonstrations have confirmed the technology at production scale. Sintered pads reach 50–120 MPa compressive strength — significantly exceeding geopolymer concrete — suitable for heavy vehicle taxiways and launch infrastructure foundations.
+
+---
+
+## Phase 4: Governance
+
+*Months 60–120. 50+ permanent residents. Civil administration formalised.*
+
+[Stargov](./modules/stargov) activates when the resident population exceeds approximately 50 people and operational chain-of-command alone is insufficient for civil order.
+
+| Module | Primary role |
+|--------|--------------|
+| [Stargov](./modules/stargov) | Mayor's office; elected chambers; civil registry; dispute resolution |
+
+
+At Phase 4, the base is a self-governing settlement. The Mayor holds civil authority. The commanding officer holds operational authority. Neither is subordinate to the other in their own domain. The separation is defined in the base standing orders, reviewed annually in chambers.

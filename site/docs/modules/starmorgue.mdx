@@ -1,0 +1,146 @@
+---
+title: Starmorgue
+description: Dignified remains management, forensic examination, and repatriation coordination — the civil infrastructure for death at Luna Base Alpha.
+tags: [health-safety]
+---
+
+import JscadViewer from '@site/src/components/JscadViewer';
+
+# Starmorgue
+
+**Class: Medical / Civil · Delivered by [Starboost](../starboost)**
+
+## 3D model
+
+Drag to orbit · scroll to zoom · right-drag to pan. Switch to the **&lt;source /&gt;** tab to edit the model live.
+
+<JscadViewer
+  sourceUrl="/models/starmorgue.jscad.js"
+  height={500}
+  modes={[
+    { label: '🌕 Exterior', params: { mode: 'exterior' },
+      imaginePrompt: 'small quiet lunar module on moon surface, Starship-diameter dark grey cylinder with a simple memorial plaque, soft dignified lighting, photorealistic' },
+    { label: '🚀 Descent', params: { mode: 'descent' },
+      imaginePrompt: 'cylindrical module in final powered descent above moon surface, engine plumes, photorealistic' },
+  ]}
+/>
+
+---
+
+A permanent lunar base will eventually experience death. This is not a failure of the mission — it is an actuarial certainty for any settlement that operates for years with humans in an extreme environment. Starmorgue exists so that when a crew member dies, the base is not improvising: the body is handled with dignity, the cause of death is formally determined, the paperwork is filed, the family is notified through the right channels, and the question of what happens to the remains has an answer that was decided in advance.
+
+This module is small, quiet, and on most days empty. Its job is to be ready before it is needed.
+
+---
+
+## Module layout
+
+**Cold storage**
+Four refrigerated storage positions: two at 2–4 °C for short-term holds (up to 30 days) and two at −20 °C for extended preservation pending repatriation. Each compartment is sealed and individually lockable. Access is restricted to the base medical officer and their designated deputy; all access events are logged to [Stardata](./stardata).
+
+**Examination suite**
+A forensic examination table, full-spectrum overhead lighting, digital photographic and video documentation station, standard pathology instrument set (post-mortem capable), and sample storage for tissue and fluid specimens held for Earth analysis. All findings are documented and uplinked to the Earth medical panel within 72 hours of any death.
+
+**Preparation room**
+A clean room for body preparation — washing, dressing, and religious or cultural preparation per the deceased's advance directives. Privacy screen from the rest of the module. Access by the medical officer and any crew members requested by the family.
+
+**Administrative station**
+A secure terminal connected to [Stardata](./stardata): civil death registry interface, next-of-kin notification workflow via [Staroffice](./staroffice), Earth legal notification, and repatriation logistics coordination with [Starmail](./starmail). All records are held under personal encryption accessible only to the medical officer, and — following repatriation — the designated family representative.
+
+**Memorial alcove**
+A small, non-denominational space within the module: a permanent record panel listing all deaths at Luna Base Alpha by name and date, room for a crew gathering of up to six, and a place to leave personal items. This is not a chapel. It is a wall that will eventually have names on it, and a room where crew can stand together in front of it.
+
+---
+
+## Repatriation policy
+
+The default disposition of remains is **Earth repatriation**. Transport cost and logistics are borne by the base operating budget — this is not optional and not negotiable. No crew member's family should be told that returning their person costs too much.
+
+Repatriation proceeds by the next available cargo return path. If no opportunity exists within 30 days, extended cold storage at −20 °C preserves remains for up to 12 months. Cremation is available if the deceased's advance directive requests it or next-of-kin directs it; ashes are returned to Earth unless the deceased specified on-site interment.
+
+**On-site interment** is a Phase 4+ option, available once [Stargov](./stargov) has enacted a civil interment ordinance and a permanent memorial site has been established. It requires explicit advance written consent from the deceased (filed in Stardata before deployment) and next-of-kin confirmation after death. Regolith burial is not permitted pending formal policy — the Moon's preservation environment, legal status of human remains in space, and preservation of future site access require a considered framework before any interments are made.
+
+---
+
+## Non-recoverable remains
+
+If a crew member dies outside the habitat — a catastrophic EVA failure, a vehicle accident, an irrecoverable scenario — and the body cannot be safely retrieved, the following applies:
+
+1. The EVA team documents the location and circumstances fully via suit camera before suspending the recovery attempt
+2. A forensic determination of death is made as completely as possible from available evidence
+3. The civil death registry entry is filed with the evidence on record
+4. The location is noted in the base map archive as a marked site; it is not disturbed without a formal recovery mission
+5. A memorial service is held regardless
+
+Non-recoverable remains do not mean undocumented deaths. The registry entry is made. The family is notified. The site is marked.
+
+---
+
+## Physical description
+
+| Property | Value |
+|----------|-------|
+| Class | Medical / Civil |
+| Terminal phase | Propulsive soft landing (own descent stage) |
+| Storage positions | 4 (2 × 2–4 °C short-term; 2 × −20 °C extended) |
+| Storage duration | 30 days at 2–4 °C; 12 months at −20 °C |
+| Forensic capability | Full post-mortem, tissue sampling, photodocumentation |
+| Power requirement | ~5 kWe (refrigeration dominant); ~3 kWe standby |
+| Access control | Medical officer biometric; all access events logged to Stardata |
+| Tube ports | 1 × Startube-compatible port (connection to Starhospital) |
+
+---
+
+## Integration
+
+- **[Startriage](./startriage)** — trauma casualties transferred after resuscitation is concluded
+- **[Starhospital](./starhospital)** — patients who do not survive; Startube-connected
+- **[Stargov](./stargov)** — civil death registry; interment ordinance (Phase 4+)
+- **[Staroffice](./staroffice)** — next-of-kin notification; Earth legal filing
+- **[Starmail](./starmail)** — repatriation logistics coordination
+- **[Stardata](./stardata)** — encrypted permanent records; forensic documentation archive
+- **[Starcare](./starcare)** — crew psychological support following a death
+
+---
+
+## Base Deployment
+
+**Phase 1 — Crew Arrival Readiness · [Overall Mission Plan](../mission-plan#phase-1-crew-arrival-readiness)**
+
+Starmorgue should be commissioned before the base reaches a crew size where statistical mortality becomes a near-certainty. For a crew of 8–20 operating over multiple years, that threshold is crossed early. The module should be in place, the advance directives collected, and the repatriation pathway confirmed before anyone dies.
+
+### Objective
+
+Ensure that when a crew member dies, the base has the infrastructure, policy, and process to handle it with dignity, legal completeness, and without improvisation.
+
+### Prerequisites
+
+- [Starhospital](./starhospital) or [Startriage](./startriage) — clinical handoff pathway
+- [Stardata](./stardata) — encrypted record storage
+- [Staroffice](./staroffice) — Earth communication for notification and legal filing
+
+### Unlocks
+
+- Formal death registration capability (required for Stargov civil registry)
+- Repatriation logistics pathway activated
+- On-site interment policy framework (Phase 4+, pending Stargov ordinance)
+
+### Rationale
+
+A base that has no answer to death is not ready to be permanently inhabited. The absence of Starmorgue doesn't mean deaths don't happen — it means they are handled in a habitat corridor with no documentation and no dignity. This module is part of what makes a base a settlement rather than a temporary expedition.
+
+### Commissioning milestones
+
+1. Cold storage units at temperature and holding confirmed; access control active
+2. Forensic documentation station verified (camera, records terminal, sample storage)
+3. Advance directive collection process activated — all crew file personal disposition preferences before departure, stored in [Stardata](./stardata) under personal encryption
+4. Civil registry interface linked to [Stargov](./stargov) (when active) or [Stardata](./stardata) archive
+5. Repatriation coordination protocol documented and reviewed by Earth legal team
+6. Non-recoverable remains protocol briefed to all crew; EVA teams trained on documentation procedure
+
+### Crew procedures
+
+- **Advance directive:** All crew file their disposition preference (repatriation / cremation / on-site interment) before deployment; stored in [Stardata](./stardata); retrievable by medical officer after confirmed death only
+- **On death of a crew member:** Medical officer formally declares death; activates civil registry entry; initiates next-of-kin notification via [Staroffice](./staroffice); coordinates with Earth legal team; opens cold storage
+- **On non-recoverable remains:** EVA documentation protocol executed; civil registry entry filed with evidence record; Earth legal notification issued; crew briefed; site marked in base map archive
+- **Post-event:** Full proceedings logged; Earth medical and legal panel debrief within 72 hours; crew psychological support activated via [Starcare](./starcare)

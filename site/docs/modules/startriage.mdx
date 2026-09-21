@@ -1,0 +1,120 @@
+---
+title: Startriage
+description: Standalone emergency trauma bay and surgical suite — the base's first medical asset, commissioned before the full Starhospital arrives and serving as the emergency intake after both modules are operational.
+tags: [health-safety]
+---
+
+import JscadViewer from '@site/src/components/JscadViewer';
+
+# Startriage
+
+**Class: Medical / Emergency · Delivered by [Starboost](../starboost)**
+
+## 3D model
+
+Drag to orbit · scroll to zoom · right-drag to pan. Switch to the **&lt;source /&gt;** tab to edit the model live.
+
+<JscadViewer
+  sourceUrl="/models/startriage.jscad.js"
+  height={500}
+  modes={[
+    { label: '🚑 Active', params: { mode: 'active' },
+      imaginePrompt: 'compact lunar emergency medical module on moon surface, Starship-diameter white cylinder with red cross and emergency lighting, photorealistic' },
+    { label: '🚀 Descent', params: { mode: 'descent' },
+      imaginePrompt: 'cylindrical emergency medical module in final powered descent above moon surface, engine plumes, photorealistic' },
+  ]}
+/>
+
+---
+
+Startriage is the base's first medical asset on the surface: a compact, focused emergency response unit built around a single operating table, a two-station trauma bay, and the minimum pharmaceutical and diagnostic kit needed to stabilise any life-threatening emergency.
+
+The distinction between Startriage and [Starhospital](./starhospital) is scope. Starhospital is a full-function hospital — inpatient ward, CT scanner, specialist pharmacopoeia, chronic care infrastructure — but it is also larger, more complex to commission, and arrives later in the Phase 1 build sequence. Startriage arrives earlier and has a single purpose: keep a crew member alive long enough to receive definitive care, whether that is Starhospital, Earth evacuation, or telemedicine-guided management.
+
+No crew member should die from a treatable emergency because the hospital hadn't landed yet. Startriage closes that gap.
+
+---
+
+## Module layout
+
+**Trauma bays**
+Two adjacent trauma stations with ceiling-mounted lights, crash carts, defibrillators, ventilators, and anaesthesia delivery. Emergency access is via a stretcher-width hatch at the forward end, compatible with suited EVA crew carrying a casualty. The floor plan is open — no fixed furniture blocks the path from hatch to table.
+
+**Emergency operating suite**
+One surgical table with overhead lighting, basic laparoscopic instrument set, open surgery instrument tray, electrosurgical unit, suction, and anaesthetic monitoring. Capable of: emergency laparotomy, thoracotomy, fasciotomy, amputation, haemorrhage control, chest tube placement, and cranial decompression. Not equipped for elective or reconstructive procedures — all patients requiring post-operative inpatient care are transferred to Starhospital once stabilised.
+
+**Diagnostics (emergency tier)**
+Portable bedside ultrasound (FAST exam, cardiac window, pneumothorax assessment), pulse oximetry, end-tidal CO₂, 12-lead ECG, portable chest X-ray (digital flat panel), and point-of-care blood analyser (blood gas, lactate, haematocrit, electrolytes, coagulation screen). No CT or MRI — those remain in Starhospital.
+
+**Emergency pharmacy**
+Secured controlled-drug locker plus open emergency rack: vasopressors (epinephrine, norepinephrine, dopamine), analgesics (morphine, ketamine), anaesthetic agents, neuromuscular blockers, reversal agents, broad-spectrum antibiotics, anticoagulants, blood products (packed red cells, platelets, FFP), crystalloid IV fluids, haemostatic agents (tranexamic acid, fibrin sealant), and a single-use emergency resuscitation kit per station. Stock is designed for a 30-day operating cycle between resupply.
+
+**Decontamination anteroom**
+A small anteroom between the external hatch and the trauma bay serves as the regolith-dust barrier and suit-to-stretcher transfer point. EVA crew hand off a casualty here in suited condition; the anteroom seals, repressurises, and the casualty is transferred to the trauma bay. Prevents lunar dust contamination of a surgical environment.
+
+---
+
+## Relationship to Starhospital
+
+Startriage and [Starhospital](./starhospital) are sequenced, not competing. Startriage operates from crew arrival; Starhospital arrives shortly after and absorbs all non-emergency functions. Once both are operational and connected by [Startube](./startube), Startriage becomes the emergency intake — its trauma bays handle new arrivals and critical stabilisation, while Starhospital handles surgery, inpatient recovery, imaging, and all planned procedures.
+
+The combined configuration resembles a standard Earth emergency department with attached hospital: patients enter through Startriage (the ED), proceed to Starhospital for imaging and definitive care, and are admitted to Starhospital's ward. The two modules do not duplicate each other — they are stages of the same patient pathway.
+
+---
+
+## Physical description
+
+| Property | Value |
+|----------|-------|
+| Class | Medical / Emergency |
+| Terminal phase | Propulsive soft landing (own descent stage) |
+| Trauma bays | 2 (simultaneous major trauma capable) |
+| Operating suites | 1 (emergency surgical, all major procedures) |
+| Imaging | Portable ultrasound, digital chest X-ray, point-of-care blood analyser |
+| Power requirement | ~15 kWe peak; ~6 kWe standby |
+| Pharmaceutical supply | 30-day emergency formulary; blood products cold chain |
+| EVA casualty intake | Stretcher-width forward hatch with decontamination anteroom |
+| Tube ports | 2 × Startube-compatible ports (Starhospital connection required for full care pathway) |
+
+---
+
+## Base Deployment
+
+**Phase 1 — Crew Arrival Readiness · [Overall Mission Plan](../mission-plan#phase-1-crew-arrival-readiness)**
+
+Startriage must be commissioned and pass a trauma drill before crew arrival is authorised. It is a hard gate item — equal in priority to [Starevac](./starevac). You cannot bring humans to a site with no emergency medical capability and no evacuation path.
+
+### Objective
+
+Immediate life-saving capability: stabilise any trauma, cardiac, decompression, or surgical emergency within 90 seconds of module entry.
+
+### Prerequisites
+
+- [Starpower](./starpower) — continuous power supply
+- [Starox](./starox) — breathable atmosphere in module
+- [Staroffice](./staroffice) — telemedicine uplink to Earth surgical panel
+
+### Unlocks
+
+- Crew arrival authorisation (one of the Phase 1 gate criteria alongside Starevac)
+- Surgical emergency management prior to and during Starhospital commissioning
+- Emergency intake function once both modules are Startube-connected
+
+### Rationale
+
+The mission tempo of Phase 1 — heavy EVA, construction, machinery — puts crew in frequent contact with environments where a single mistake is a fatal injury. A burst appendix does not wait for the hospital to be commissioned. A puncture wound from a drill, a crush injury from a falling module component, a cardiac event in a crew member with an undetected susceptibility — these are not edge cases. For a small crew on a 6-month rotation, the actuarial probability of at least one significant medical emergency is not low. Startriage is the answer to that probability.
+
+### Commissioning milestones
+
+1. Power connection confirmed; climate control at operating-room standard (18 °C, 45% RH)
+2. All emergency equipment function-checked and logged to [Stardata](./stardata)
+3. Pharmacy stock inventoried; controlled-drug access biometrically keyed to medical officer
+4. Decontamination anteroom pressure cycle verified
+5. Tube connection to Starhospital established and airtight (when Starhospital is operational)
+6. Trauma drill completed: simulated major haemorrhage and surgical stabilisation within 30 minutes; reviewed by Earth surgical panel via [Staroffice](./staroffice)
+
+### Crew procedures
+
+- **Daily check:** All life-support equipment powered and within tolerance; pharmacy stock confirmed; trauma bay cleared and unobstructed
+- **Emergency activation:** Any crew member can open Startriage and initiate trauma protocols; the base medical officer is notified immediately; Earth surgical panel is uplinked within 5 minutes
+- **Post-procedure:** All disposables inventoried for resupply; all events entered in [Stardata](./stardata) medical log; Earth panel receives debrief within 24 hours

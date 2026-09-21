@@ -13,3 +13,4 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Asset generation is cache-aware and regenerates only missing or stale files; `npm --prefix site run renders` is opt-in and never runs during `build`.
 - The 3D model viewer gains mode switching, named camera views and a live editable source tab.
 - Interactive components: an orbital mechanics graph, a module catalogue grid and a nose-descent planner.
+- 22 new module pages, a Mission Plan page and a Low Lunar Orbit section; all module docs are now MDX with an embedded 3D viewer.

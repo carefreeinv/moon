@@ -1,0 +1,164 @@
+---
+title: Starmethane
+description: Lunar methane production module; synthesises CH₄ from water-ice hydrogen and atmospheric or regolith carbon sources for Starboost refuelling.
+tags: [isru]
+---
+
+import JscadViewer from '@site/src/components/JscadViewer';
+
+# Starmethane
+
+**Class: ISRU / Propellant Production · Delivered by [Starboost](../starboost)**
+
+## 3D model
+
+Drag to orbit · scroll to zoom · right-drag to pan. Switch to the **&lt;source /&gt;** tab to edit the model live.
+
+<JscadViewer
+  sourceUrl="/models/starmethane.jscad.js"
+  height={500}
+  modes={[
+    { label: '🏭 Exterior', params: { mode: 'exterior' },
+      imaginePrompt: 'methane Sabatier synthesis plant on the moon surface, Starship-derived cylinder with large side-mounted reactor vessel and insulated cryogenic methane storage tank, exterior pipe manifold, photorealistic cinematic lighting' },
+    { label: '⚗️ Interior', params: { mode: 'interior' },
+      imaginePrompt: 'cross-section of a lunar Sabatier reactor module showing catalyst bed columns, water electrolyser unit, cryogenic methane liquefier cold-box, pipe runs and heat exchangers, photorealistic technical lighting' },
+    { label: '🚀 Descent', params: { mode: 'descent' },
+      imaginePrompt: 'cylindrical lunar methane production module in powered descent above the moon surface, nose lander engine plumes, photorealistic' },
+  ]}
+/>
+
+Starmethane is a surface chemical plant that produces liquid methane (CH₄) from lunar resources. Its output is the carbon half of the methalox propellant required to refuel Starboost and Starship on or near the Moon, closing the logistic loop that otherwise requires every gram of return propellant to be launched from Earth.
+
+---
+
+## Why methane is the harder half
+
+Liquid oxygen is relatively straightforward to produce on the Moon — electrolysis of water ice yields O₂ directly, and oxygen is also recoverable from silicate regolith via carbothermal or molten-regolith electrolysis. Methane is harder: carbon is scarce at most lunar latitudes, and the synthesis route requires both a reliable hydrogen source and a carbon feedstock.
+
+Starmethane co-locates both feedstocks and the reactor in one delivered unit.
+
+---
+
+## Feedstocks
+
+**Hydrogen** is sourced from water ice extracted from permanently shadowed craters at the lunar poles. [Starlox](./starlox) and Starmethane share the same ice-feed infrastructure; a co-deployed ice mining operation feeds both plants simultaneously.
+
+**Carbon** has two candidate sources ranked by local availability:
+
+| Source | Where available | Notes |
+|--------|----------------|-------|
+| CO₂ sublimated from polar cold traps | South Pole sites | Detected in trace quantities; requires concentration |
+| CO / CO₂ from [Starhelium](./starhelium) volatilisation by-product | Any regolith-processing site | CH₄ and CO₂ driven off during ³He extraction — recoverable |
+| Imported char from [Starbano](./starbano) | Base proximity | Pyrolysed organic waste yields carbon-rich char; small but compounding supply |
+
+In practice the dominant carbon route at early base stages is recovery of CO and CO₂ from Starhelium operations — turning a waste stream into propellant feedstock.
+
+---
+
+## Process
+
+Starmethane uses the **Sabatier reaction** to synthesise methane:
+
+```
+CO₂ + 4H₂  →  CH₄ + 2H₂O   (300–400 °C, Ni/Al₂O₃ catalyst, ~5 bar)
+```
+
+The water produced is electrolysed, and the recovered hydrogen is recycled back into the reactor; the oxygen joins the [Starlox](./starlox) liquefaction stream.
+
+```
+   CO₂ (from volatilisation or cold trap)
+        │
+        ▼
+   ┌────────────────────────────────┐
+   │  Sabatier Reactor              │
+   │  CO₂ + 4H₂ → CH₄ + 2H₂O      │
+   │  Ni/Al₂O₃ catalyst            │
+   │  ~350 °C, ~5 bar              │
+   └─────────┬──────────┬──────────┘
+             │          │
+           CH₄        H₂O
+             │          │
+             ▼          ▼
+   ┌──────────────┐  ┌───────────────────┐
+   │  Methane     │  │  Electrolyser     │
+   │  Liquefier   │  │  H₂O → H₂ + ½O₂  │
+   │  (~112 K)    │  └──────┬───────┬────┘
+   └──────┬───────┘         │       │
+          │                 │       │
+          ▼                H₂    O₂ → Starlox
+   [LCH₄ storage]          │
+                       (recycled to Sabatier)
+```
+
+---
+
+## Physical description
+
+| Property | Value |
+|----------|-------|
+| Class | ISRU / Propellant Production |
+| Terminal phase | Propulsive soft landing (own descent stage) |
+| Power requirement | ~200 kWe continuous (supplied by [Starpower](./starpower) or [Starfusion](./starfusion)) |
+| Primary output | Liquid methane (LCH₄, ~112 K) |
+| By-product output | Liquid oxygen (fed to co-located [Starlox](./starlox)) |
+| Target production rate | ~10 t LCH₄ / month at design throughput |
+| Carbon feedstock | CO₂ from volatilisation / cold trap; CO from Starhelium by-product |
+| Hydrogen feedstock | Shared with Starlox from polar ice mining |
+| Tube ports | N/A — remote processing plant; connects to base via utility lines |
+
+---
+
+## Role in the refuelling chain
+
+Starmethane and [Starlox](./starlox) are co-deployed and co-dependent — they share ice feed infrastructure, power supply, and the oxygen by-product loop. Together they constitute the **lunar propellant production system**:
+
+1. Polar water ice is mined and electrolysed → H₂ + O₂.
+2. H₂ feeds the Sabatier reactor → CH₄ + H₂O (water recycled back).
+3. O₂ from both electrolysis legs feeds the [Starlox](./starlox) liquefier.
+4. LCH₄ and LOX are stored in insulated cryo tanks and transferred to docked Starboost / Starship vehicles for refuelling.
+
+A single Starmethane + Starlox pair operating at design capacity can refuel approximately one Starboost per month — faster as the power supply and ice-mining rate scales up with base expansion.
+
+---
+
+## Base Deployment
+
+**Phase 2 — ISRU & Independence · [Overall Mission Plan](../mission-plan#phase-2-isru--independence)**
+
+Starmethane co-deploys with [Starlox](./starlox) and is activated only after [Starlox](./starlox) electrolysis is producing H₂ at design rate. It closes the methalox loop by converting that H₂ plus imported CO₂ (later locally captured) into LCH₄.
+
+### Objective
+
+Produce liquid methane from the Sabatier reaction (H₂ + CO₂ → CH₄ + H₂O), liquefy it, and store it alongside [Starlox](./starlox)’s LOX to complete a locally produced methalox propellant pair.
+
+### Prerequisites
+
+- [Starlox](./starlox) online and producing H₂ at design rate
+- CO₂ feedstock available (imported initially; later from Starbano pyrolysis gas or atmosphere capture)
+- [Starpower](./starpower) at ISRU scale (reactor heating, compression, liquefaction)
+- [Stardata](./stardata) monitoring Sabatier reactor temperatures and product ratios
+
+### Unlocks
+
+- Full methalox production loop closed: LOX + LCH₄ produced locally
+- [Starnose](./starnose) reloads from local production; per-flight cost drops dramatically
+- [Starevac](./starevac) stays fully fuelled without Earth resupply
+- [Starhopper](./starhopper) sub-orbital operations feasible at scale (Phase 3)
+- CO₂ supply shift from imported to Starbano-sourced closes the carbon loop
+
+### Rationale
+
+Methane (LCH₄) is 22% of the methalox propellant mass. It’s also the limiting reactant: Starlox produces LOX in abundance, but without methane to match it, neither is useful as propellant. Starmethane completes the pair. The Sabatier reaction is exothermic and thermally stable once started — operationally straightforward once feedstocks are reliable. The key dependency is CO₂: initially imported, later sourced from [Starbano](./starbano) pyrolysis gas, closing the carbon cycle entirely.
+
+### Commissioning milestones
+
+1. Module landed; Sabatier reactor heated to 300–400°C operating temperature
+2. H₂ feed from [Starlox](./starlox) confirmed at design flow rate
+3. CO₂ feed connected; first methane production verified
+4. Liquefaction confirmed; first tonne of LCH₄ stored at cryogenic temperature
+5. Combined LOX + LCH₄ propellant transfer to [Starnose](./starnose) tested and certified
+6. **Operational readiness declared** — methalox production loop closed
+
+### Crew procedures
+
+Autonomous operation. Weekly telemetry review with [Staroffice](./staroffice). Low-CH₄ reserve triggers priority alert identical to [Starlox](./starlox) LOX alarm.

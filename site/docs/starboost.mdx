@@ -41,8 +41,10 @@ Drag to orbit · scroll to zoom · right-drag to pan. Switch to the **&lt;source
   sourceUrl="/models/starboost.jscad.js"
   height={520}
   modes={[
-    { label: '🚀 Solo',   params: { mode: 'solo' } },
-    { label: '⬡ Hex-7',  params: { mode: 'hex7' } },
+    { label: '🚀 Solo', params: { mode: 'solo' },
+      imaginePrompt: 'reusable rocket booster standing upright on the moon surface, ready for launch, dramatic side lighting, photorealistic' },
+    { label: '⬡ Hex-7', params: { mode: 'hex7' },
+      imaginePrompt: 'seven rocket boosters in hexagonal cluster on the lunar surface, dust on regolith, photorealistic, wide angle' },
   ]}
 />
 
@@ -70,7 +72,7 @@ Starboost is payload-agnostic. Any [Starboost Module](./modules/) — an anchor 
 2. **Rendezvous** — Starboost in LEO mates nose-first with the module's standard payload adapter.
 3. **TLI** — Starboost performs the trans-lunar injection burn. The module is inert — no module propellant consumed in transit.
 4. **Lunar approach** — Module is released. Starboost begins the free-return arc back to LEO.
-5. **Module terminal phase** — Each module type handles its own terminal phase independently (propulsive descent, crash landing, screw anchoring, wheel-down rover, etc.).
+5. **Module terminal phase** — Each module type handles its own terminal phase independently (for example, Starnose heavy-payload profile: nose-first retro burn, flip to base-first, then lateral-assisted precision braking).
 6. **Starboost return** — Arrives back in LEO ~6 days later, refuels, ready for the next mission.
 
 This staging rationale right-sizes each vehicle: Starboost is optimised for the bulk ΔV of the Earth–Moon transfer; each module is optimised only for its specific terminal phase and surface mission.
@@ -220,6 +222,20 @@ For a given gravity target and spin rate, the only free parameter is ring circum
 - **~153 units** → 1.00 g at 2 RPM. True Earth gravity. At this scale the ring is ~440 m in diameter; feasible as a permanent infrastructure project but not a near-term configuration.
 
 For intermediate gravity without a very large ring, a deployable radial boom extends the Starhome outward from the ring perimeter. The boom is a structural element (lattice truss or telescoping tube), not a repurposed Starboost hull — the Starboost units all remain axially oriented in the ring with engines pointing Z. A 6-unit hub with a 75 m boom delivers Mars gravity (0.39 g, 10% gradient) from only 6 propulsion units plus the boom hardware.
+
+### Pinwheel LLO — lunar orbit station
+
+The Pinwheel is documented above as a Mars transit configuration. Its most immediate application is lunar orbit, where it can be operational years before any Mars mission requires it.
+
+A Starboost-X cluster assigned to lunar orbit insertion — expending its propellant reserve to park in LLO rather than free-return to LEO — arrives as a structural ring already in place. Subsequent flights deliver radial boom sections and additional [Starhome](./modules/starhome) habitat modules. The result is a permanently staffed rotating station in low lunar orbit, producing continuous 1G for its residents, accessible from the surface via [Starhopper](./modules/starhopper) in a single short hop.
+
+
+
+
+
+
+
+
 
 ---
 

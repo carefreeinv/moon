@@ -1,0 +1,196 @@
+---
+title: Starvault
+description: Commercial lunar data center campus — colocation, deep archive, and disaster recovery facility sited at permanently illuminated polar ridges. Independent of the main base.
+tags: [work, commercial]
+---
+
+import JscadViewer from '@site/src/components/JscadViewer';
+
+# Starvault
+
+**Class: Commercial Infrastructure · Independent polar facility — not co-located with main base**
+
+## 3D model
+
+Drag to orbit · scroll to zoom · right-drag to pan. Switch to the **&lt;source /&gt;** tab to edit the model live.
+
+<JscadViewer
+  sourceUrl="/models/starvault.jscad.js"
+  height={500}
+  modes={[
+    { label: '🌕 Campus', params: { mode: 'campus' },
+      imaginePrompt: 'lunar data center campus at permanently illuminated south pole ridge, three buried cylindrical server vaults, large white radiator panels, solar arrays, communications dish, photorealistic, cinematic lighting' },
+    { label: '🚀 Descent', params: { mode: 'descent' },
+      imaginePrompt: 'cylindrical lunar module with reusable nose lander in final powered descent above moon surface, engine plumes, photorealistic' },
+  ]}
+/>
+
+---
+
+Starvault is a commercial data center campus deployed at a permanently illuminated ridge near the lunar south pole — independent of the main base, sited specifically for near-constant solar power and unrestricted radiative cooling. It serves Earth clients requiring off-planet archival, disaster recovery, sovereign data storage, and batch compute. Alongside [He-3 fusion exports](./starhelium) and the [Pinwheel propellant depot](../starboost#pinwheel-llo--lunar-orbit-station), Starvault is one of the three primary revenue streams that make Luna Base Alpha economically self-sustaining.
+
+Each Starvault unit is a Starboost-delivered cylinder, reconfigured as a server vault rather than a pressurised habitat — sealed, radiation-shielded, robotically maintained between monthly crewed [Starhopper](./starhopper) visits.
+
+---
+
+## Why the Moon
+
+The Moon is an excellent host for data infrastructure for reasons that are directly contrary to terrestrial data center engineering intuitions:
+
+**Cooling is the inverse of Earth.** Terrestrial data centers spend 40–50% of their energy budget cooling servers. On the lunar surface in vacuum, heat removal is purely radiative. A radiator panel at 350 K facing deep space (2.7 K effective sink) rejects ≈850 W/m². A 1,000 m² radiator array handles ≈850 kW of server heat — with no coolant pumps, no chillers, no cooling towers, no water. The cooling problem that dominates Earth data center design and operating cost is solved by pointing panels at the sky.
+
+**Power is near-constant at the poles.** At a permanently illuminated site, solar irradiance averages 1,360 W/m² with minimal variation. No day/night cycling, no seasonal variation, no grid dependency. Solar energy cost on the Moon approaches the cost of panel amortisation.
+
+**Physical security is absolute.** No terrestrial government can seize, requisition, or physically access the facility under the Outer Space Treaty. The 1.3-second one-way light delay to Earth means the data cannot be reached in real time — a regulatory feature, not a limitation, for clients requiring genuine geographic separation from their primary data.
+
+**The latency is a product.** Real-time applications (transactions, web hosting) are not a fit. Everything else is: deep archive, disaster recovery, scientific data, genomic sequences, regulatory cold storage, cultural heritage. A 2.6-second round-trip is the most reliable proof that a backup is truly off-site and unreachable to any adversary capable of acting within that window.
+
+**Radiation requires engineering, not avoidance.** Galactic cosmic rays (GCRs) penetrate the moon's crust. Mitigation: 2–3 m of regolith shielding by [Stardozer](./stardozer) over all vault cylinders, ECC memory throughout, FPGA bitstreams in triple-modular-redundant (TMR) configuration, and SRAM scrubbing every 1 second. Solar energetic particle (SEP) events are predictable 10–30 minutes in advance — sufficient warning to checkpoint running jobs and power down non-essential compute before the flux arrives.
+
+---
+
+## Site selection
+
+The Moon's axial tilt is only 1.54°. At the south pole, ridges and peaks that protrude above the surrounding terrain receive sunlight almost continuously. LRO/LCROSS illumination mapping identifies four credible candidates:
+
+| Site | Latitude | Solar illumination | Buildable area | Notes |
+|---|---|---|---|---|
+| **Malapert Alpha** | 89.0°S | ~92% | ~0.4 km² | Highest confirmed illumination; 3 km elevation; persistent Earth line-of-sight; surveyed vicinity of Chandrayaan-3; **primary recommendation** |
+| **Shackleton south rim** | 89.9°S | ~82–89% | ~0.05 km² | Nearest to pole; adjacent to PSR water ice; narrow ridge, high terrain complexity; difficult pad preparation |
+| **de Gerlache–Shackleton connecting ridge** | 89.5°S | ~85–90% | ~0.8 km² | Largest buildable plateau; NASA Artemis surface base candidate; moderate illumination; **secondary expansion site** |
+| **Leibnitz Beta plateau** | 85.5°S | ~78% | ~2 km² | Largest flat area; 400 km from south pole; lower illumination requires larger battery buffer; lower priority |
+
+### Primary site: Malapert Alpha
+
+- **92% solar illumination**: at most 3 consecutive days of darkness expected in worst-case modelling. A 240 kWh battery buffer covers the 8% non-illuminated fraction at 500 kWe load.
+- **Earth line-of-sight**: from 89°S, Earth sits permanently ~1° above the southern horizon. A fixed, narrow-beam Ka-band or optical laser antenna — no tracking required — maintains a continuous link at high bandwidth.
+- **Elevation advantage**: 3 km above the south polar terrain improves line-of-sight geometry to [Pinwheel LLO](../starboost#pinwheel-llo--lunar-orbit-station) relay satellites.
+- **Distance from main base**: ~100 km. Close enough for [Starhopper](./starhopper) crewed maintenance runs; far enough that base outgassing does not contaminate the vacuum environment around the Starvault radiators.
+
+### Secondary site: de Gerlache–Shackleton connecting ridge
+
+Phase 2 expansion campus once Malapert Alpha is revenue-positive. Its 0.8 km² flat plateau supports a multi-building campus layout with space for 10× more vault units. Also adjacent to Shackleton crater PSRs, where water ice extraction ([Starwater](./starwater), [Starox](./starox)) could supply hydrogen for fuel-cell backup power.
+
+---
+
+## Facility layout
+
+A Starvault campus is three to six Starboost-delivered cylinders, **unpressurised**, connected by sealed conduit for power and data. The crew access model is robotic-primary, crewed-monthly:
+
+```
+   ┌────────────────────────────────────────────────────────┐
+   │  STARVAULT — Malapert Alpha (Phase 1, 3-unit campus)   │
+   │                                                        │
+   │   ████████     ████████     ████████                   │
+   │   █ VAULT █     █ VAULT █     █ VAULT █  ← 2–3 m       │
+   │   █  A    █     █  B    █     █  C    █    regolith    │
+   │   █compute█     █storage█     █ comms █    shielding   │
+   │   █████████     █████████     █████████                │
+   │       │               │              │                 │
+   │  ═════╪═══════════════╪══════════════╪══  [power bus]  │
+   │                                                        │
+   │  ──────────────────────────────────────   [radiator    │
+   │  ──────────────────────────────────────    array,      │
+   │  ──────────────────────────────────────    facing sky] │
+   │                                                        │
+   │  ▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲   [solar array] │
+   │                                                        │
+   │  ◯  comms dish — fixed, aimed S horizon (Earth dir.)   │
+   └────────────────────────────────────────────────────────┘
+```
+
+**Vault A — Compute**: Radiation-tolerant server blades. Workloads: AI inference, scientific simulation, distributed batch compute for Earth clients. FPGA blades for reconfigurable acceleration.
+
+**Vault B — Storage**: High-density NVMe for warm archive. Optical disc library (M-DISC ceramic, rated >1,000 years) for cold archive that never spins down for decades. Phase 1 target: 100 PB raw.
+
+**Vault C — Communications and power management**: Ka/W-band phased array + optical laser uplink. Earth relay scheduling. UPS and battery bank (240 kWh). Telemetry and health monitoring. Space weather feed for SEP warnings.
+
+**Radiator array**: Passive deployable panels, 1,000–2,000 m² total. No active coolant — surface temperature radiates directly to deep space. Oriented to face away from solar input. This is the most visually distinctive element of the campus and its largest structure.
+
+**Solar array**: 500 kWe Phase 1. Fixed mount — no tracking required at the poles. Expanded to 2 MWe for Phase 2 expansion campus.
+
+---
+
+## Commercial services
+
+| Tier | Latency class | Target clients | Pricing basis |
+|---|---|---|---|
+| **Cold archive** | Hours to days for retrieval | Insurance, genomics, media, governments | Per TB/year |
+| **Disaster recovery** | Minutes (automated restore pipeline) | Banks, hospitals, critical infrastructure | Per TB/year + SLA premium |
+| **Sovereign vault** | Non-real-time, treaty-governed custody | Governments requiring politically neutral off-planet storage | Long-term contract |
+| **Scientific archive** | Non-real-time | NASA, ESA, JAXA, universities, observatories | Grant or agency contract |
+| **Batch compute** | Hours to days turnaround | AI training, molecular dynamics, climate modelling | Per compute-hour |
+
+The 1.3-second one-way Earth–Moon delay eliminates Starvault from real-time application markets. This is not a gap in the offering — it is the product boundary. Clients choose Starvault precisely because real-time access from Earth is physically impossible.
+
+---
+
+## Physical description
+
+| Property | Value |
+|---|---|
+| Class | Commercial Infrastructure |
+| Facility type | Campus of 3–6 unpressurised Starboost cylinders |
+| Terminal phase | Propulsive soft landing (own descent stage), per vault unit |
+| Pressurisation | **None** — sealed, robotic-access only between crewed visits |
+| Power source | Dedicated 500 kWe (Phase 1) solar array at site — not drawn from base grid |
+| Battery buffer | 240 kWh, covering 8% shadow fraction at full load |
+| Thermal rejection | Passive radiator array, 1,000–2,000 m²; no active coolant |
+| Radiation shielding | 2–3 m regolith coverage applied by Stardozer after landing |
+| Crew access | Monthly [Starhopper](./starhopper) flight from main base; EVA maintenance only |
+| Between-visit maintenance | Robotic arm (Stardozer-derivative) — drive swaps, cable routing |
+| Earth uplink | Ka/W-band phased array + optical laser; fixed mount, aimed at Earth on S horizon |
+| Phase 1 storage target | 100 PB raw |
+| Phase 1 compute | Rad-tolerant blade cluster; FPGAs for acceleration |
+| Siting | Malapert Alpha ridge, 89.0°S — ~100 km from main base |
+
+---
+
+## Base Deployment
+
+**Phase 3 — Transit & Scale · Flights 25b–26 · [Overall Mission Plan](../mission-plan#phase-3-transit--scale)**
+
+Starvault deploys in Phase 3, when [Starhopper](./starhopper) makes the ~100 km flight to Malapert Alpha routine, local ISRU provides the methalox for those hops, and the base crew is large enough to dedicate site-prep and maintenance capacity to an outpost.
+
+### Objective
+
+Establish the first commercial off-planet data center campus at Malapert Alpha, generating recurring enterprise revenue to underwrite base operating costs alongside He-3 and propellant depot income.
+
+### Prerequisites
+
+- [Stardozer](./stardozer) capable of Malapert Alpha site survey and regolith shielding (remote-operated, ~100 km from base)
+- [Starhopper](./starhopper) operational for crewed maintenance flights
+- [Starlox](./starlox) and [Starmethane](./starmethane) producing locally — Starhopper hops to Malapert cannot depend on Earth-supplied propellant
+- [Stardata](./stardata) network operational at main base — Starvault routes its Earth uplink through the main base comms node initially
+
+### Unlocks
+
+- Commercial archive and disaster-recovery revenue stream active
+- Compute capacity available for Earth clients; scientific archive contracts online
+- Phase 2 expansion campus at de Gerlache–Shackleton justified by Phase 1 revenue
+
+### Rationale
+
+Starvault is the only Luna Base Alpha revenue stream not dependent on a future Earth market (He-3 requires commercial fusion; propellant depot requires deep-space mission cadence). Enterprise data archival markets exist today. The infrastructure investment is 3–6 Starboost flights; the revenue from a 10–30% utilised 100 PB archive at market rates generates $50–120M/year. Phase 3 is the earliest feasible deployment given the Starhopper and ISRU prerequisites.
+
+### Commissioning milestones
+
+1. Malapert Alpha site survey and pad grading by remote-operated Stardozer
+2. Vault A, B, C landing and upright verification
+3. Regolith shielding applied to all three vaults (≥2 m coverage)
+4. Solar array deployment and 500 kWe power-on test
+5. Radiator array deployment; thermal proof at operating temperature before server power-up
+6. Earth uplink: end-to-end link test via Pinwheel LLO relay
+7. 30-day continuous uptime verification
+8. First client data ingest; commercial SLA activation
+
+### Crew procedures
+
+- **Monthly maintenance flight**: 2 crew, Starhopper sub-orbital hop, 4-hour EVA at Malapert Alpha
+- **Between visits**: Robotic arm handles drive swaps, cable routing, and minor hardware faults autonomously
+- **SEP event protocol**: Space weather feed provides 10–30 min warning → checkpoint all jobs → power down non-essential compute → crew remains at main base; no flight during elevated flux
+- **Emergency access**: Starhopper can reach Malapert Alpha in under 30 minutes if an unscheduled fault requires immediate attention
+
+### Cross-references
+
+[Stardata](./stardata) · [Starhopper](./starhopper) · [Stardozer](./stardozer) · [Starhelium](./starhelium) · [Starlox](./starlox) · [Starmethane](./starmethane) · [Staroffice](./staroffice)

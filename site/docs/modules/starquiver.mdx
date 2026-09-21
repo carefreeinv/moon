@@ -1,0 +1,211 @@
+---
+title: Starquiver
+description: Long-cargo delivery module — ships tubes, I-beams, and other elongated structural stock from Earth in a vertical quiver arrangement; has an open top and lands tipped over for horizontal extraction.
+tags: [construction]
+---
+
+import JscadViewer from '@site/src/components/JscadViewer';
+
+# Starquiver
+
+**Class: Logistics / Long Cargo · Delivered by [Starboost](../starboost)**
+
+## 3D model
+
+Drag to orbit · scroll to zoom · right-drag to pan. Switch to the **&lt;source /&gt;** tab to edit the model live.
+
+<JscadViewer
+  sourceUrl="/models/starquiver.jscad.js"
+  height={500}
+  modes={[
+    { label: '🏗️ Vertical stow', params: { mode: 'exterior' },
+      imaginePrompt: 'lunar long-cargo quiver module on the moon surface, bundle of vertical tubes in open frame structure, photorealistic, cinematic lighting' },
+    { label: '📦 Cargo loaded', params: { mode: 'interior' },
+      imaginePrompt: 'cross-section of a lunar cargo quiver module showing I-beams, structural tubes and long cargo items loaded vertically inside quiver tubes, photorealistic',
+      views: [
+        // No cutaway — camera positioned inside / within the open tube-bundle frame.
+        // THREE-space: X/Z = ±frame_r (≈±0.226 normalised); Y = height (−0.5 bottom, +0.5 top).
+        { label: 'Overview',        pos: [ 0.40,  0.15, -0.68], tgt: [0.00,  0.00, 0.05] },
+        { label: 'Inside — up',     pos: [ 0.08, -0.25,  0.01], tgt: [0.00,  0.40, 0.00] },
+        { label: 'Cross-section',   pos: [ 0.16,  0.00, -0.22], tgt: [0.00,  0.02, 0.04] },
+        { label: 'Top — open ends', pos: [ 0.03,  0.58,  0.02], tgt: [0.00,  0.00, 0.02] },
+      ] },
+    { label: '↔️ Horizontal', params: { mode: 'descent' },
+      imaginePrompt: 'cylindrical cargo module tipped horizontal on moon surface with skid rails for horizontal cargo extraction, photorealistic' },
+  ]}
+/>
+
+---
+
+Starquiver is a purpose-built delivery module for elongated structural stock that cannot be stowed in standard Starship payload bays without cutting: metal tubes, hollow structural sections (HSS), I-beams, angle iron, threaded rod, rebar bundles, lengths of conduit, and any other item whose long axis exceeds the usable diameter of a conventional cargo stage. Items are loaded vertically from the top of the module on Earth, secured inside individual **quiver tubes** for transit, and extracted horizontally after the module deliberately tips onto its side for landing.
+
+At end-of-life the entire Starquiver structure — quiver tubes, frame, propellant lines, descent hardware — is disassembled and recycled as raw scrap, contributing structural metal to the base at no additional delivery cost.
+
+---
+
+## The long-cargo problem
+
+Starship's usable interior is roughly 8 m in diameter and up to ~22 m in usable cargo height for a Stage 3. Most structural stock is manufactured in standardised lengths of 6 m, 9 m, 12 m, or longer. In an unprepared cargo stage, lengths above ~7 m require the item to stand near-vertically and occupy the full height — crowding out other cargo and leaving mass budget stranded. Items above 20 m are unshippable in any conventional configuration.
+
+Starquiver solves this by treating the entire module as a bundle of parallel vertical tubes. Because Starquiver is not pressurised crew space, the full 20+ m height can be used from base plate to nose. The quiver tubes are structural members themselves, so they brace the module body during ascent loads.
+
+---
+
+## Fairings
+
+Starquiver carries no aerodynamic fairings and no nose dome. The top of the bundle is **open** in all configurations: individual quiver tubes have their own end-caps for transit protection, but there is no shared upper dome over the bundle. This eliminates a large, complex fairing structure entirely. During ascent, individual tube end-caps protect against dynamic pressure and acoustic loads at max-Q. They are slid off manually after landing.
+
+Two **upper lateral outrigger legs** are mounted near the top frame ring. In vertical stow they fold close to the bundle; after tip-over they contact the ground and prevent the open upper end from rolling or shifting, keeping the tube mouths accessible to extraction equipment.
+
+---
+
+## Configuration
+
+```
+        ╔══════╗
+        ║      ║  ← open top (no dome)
+        ║ ┌─┬─┐ ║
+        ║ │ │ │ ║  quiver tubes (shown in cross-section)
+        ║ │ │ │ ║
+        ║ │ │ │ ║  ← individual sealed tube, one cargo item inside
+        ║ └─┴─┘ ║
+        ║  │   ║
+        ╠══╪═══╣
+        ║  │   ║  ← descent ring / base plate
+        ╚══╩═══╝
+
+        Vertical stow (ascent)
+
+   ─────────────────────────────────
+
+   ╔═══════════════════════════════╗
+   ║ ← ← ← ← ← ← ← ← ← ← ← ← ← ║  ← cargo lengths; extract from open ends
+   ║ ──────────────────────────── ║
+   ║ ──────────────────────────── ║
+   ╚═══════════════════════════════╝
+
+        Horizontal (post-landing tip)
+```
+
+The module launches and transits vertically like any other Starboost payload. Shortly before landing, it executes a **tip manoeuvre** — orientating to horizontal using attitude thrusters and then performing a low-velocity touchdown on a designated side. Skid rails on the module's long face absorb the landing loads. The upper lateral legs deploy against the ground, preventing rolling and holding the open tube ends clear. Cargo can then be extracted directly at ground level without cranes or vertical handling gear.
+
+---
+
+## Quiver tube design
+
+Each quiver tube is a structural aluminium or steel sleeve sized slightly larger than its assigned cargo class. Cargo items are held in the following ways:
+
+| Securing method | Used for |
+|----------------|---------|
+| End-cap plugs (threaded or friction-fit) | Round tube stock, pipe, conduit |
+| Foam-lined sleeve with strap clips | I-beams, C-channel, angle iron (non-round) |
+| Bundling with ratchet straps around the tube cluster | Rebar bundles, mixed lengths |
+| Rigid insert spacers | Fragile items, precision rod stock |
+
+Quiver tubes are sized in two standard classes: **QT-150** (up to 150 mm outer dimension) and **QT-400** (up to 400 mm outer dimension, for structural beams). Both are the same length as the module's interior height.
+
+All end-caps and securing hardware are reusable and remain on the Moon as fastener stock.
+
+---
+
+## Landing sequence
+
+1. **TLI and release** — standard Starboost trans-lunar injection; module released at lunar approach and begins autonomous terminal phase  
+2. **Deorbit burn** — module's own descent propulsion reduces periapsis to surface intercept  
+3. **Tip manoeuvre** — attitude control rotates the module ~90° to horizontal; upper lateral legs deploy  
+4. **Skid-face-down descent** — module descends horizontally; descent engines (on end-plate) apply braking thrust  
+5. **Touchdown on skid rails** — low-velocity horizontal touchdown; upper lateral legs contact ground and prevent rolling  
+6. **Quiver tubes accessible** — both ends of the module are open at ground level; [Stardozer](./stardozer) or crew can begin extraction immediately
+
+---
+
+## Extraction
+
+Because the module lies horizontal, cargo can be slid out lengthwise with simple mechanical assistance — a hand chain hoist, a cable drum on [Stardozer](./stardozer), or even manual labour in lunar gravity for lighter stock. No cranes, no vertical handling, no specialised lift equipment needed.
+
+Cargo is sorted by tube during loading on Earth so that items needed soonest are in the most accessible tubes. Tube manifests are encoded in the module's telemetry log and accessible to base crew before touchdown.
+
+---
+
+## Disassembly and scrap use
+
+After all cargo is extracted, Starquiver becomes a source of structural metal — a resource of high value in the early base where terrestrial supply is expensive and in-situ metal production does not yet exist.
+
+| Component | Scrap use |
+|-----------|-----------|
+| Quiver tubes (Al or steel) | Structural tube for habitat framing, conduit runs, antenna masts |
+| Main frame ring sections | Weld stock, truss chord material |
+| Base plate (heavy gauge) | Flooring plate, foundation plate, weld table |
+| Descent propellant lines | Plumbing for ISRU fluid circuits (after pressure testing) |
+| Descent engine mount | Repurposed as equipment bracket, fixed-point anchor |
+| Upper lateral leg struts | Truss members, shade-structure support poles |
+| Tube end-caps | Individual covers, dust shields, small containers |
+| Fasteners and clips | General fastener stock; sorted and stored in [Starbay](./starbay) |
+| Thermal insulation blankets | Pipe wrap, regolith-berm thermal break layer |
+
+Disassembly is performed with standard hand tools in a pressurised suit. The module is not designed for complex deconstruction — every joint uses standard bolt patterns and the structure is deliberately un-welded where possible to allow field disassembly without cutting equipment.
+
+---
+
+## Physical description
+
+| Property | Value |
+|----------|-------|
+| Class | Logistics / Long Cargo |
+| Terminal phase | Horizontal propulsive skid landing (tips ~90° before descent) |
+| Usable cargo length | Up to ~18 m (standard) |
+| Quiver tube classes | QT-150 (≤150 mm OD), QT-400 (≤400 mm OD) |
+| Tube count (typical) | 20–60 QT-150 tubes; 6–18 QT-400 tubes; or mixed manifest |
+| Mass capacity | ~20–40 t gross cargo depending on manifest density |
+| Landing orientation | Horizontal; skid rails on long face |
+| Pressurisation | None — unpressurised cargo module |
+| Post-use fate | Full disassembly for scrap; no components expended |
+| Power requirement | None (passive cargo; telemetry on battery) |
+
+---
+
+## Role in base build-out
+
+Starquiver fills the gap between what can be manufactured in-situ and what must arrive from Earth as finished stock. In the early base phases, [Starcrete](./starcrete) provides bulk structure but cannot replace high-strength metal members. Long sections of steel tube and I-beam cannot be fabricated on the Moon without a rolling mill that does not yet exist. Starquiver lands a full complement of structural steel alongside every major construction campaign, ensuring that crews have the length of stock needed to frame modules, span openings, and build the medium-span structures that geopolymer alone cannot bridge.
+
+---
+
+## Base Deployment
+
+**Phase 3 — Transit & Scale · [Overall Mission Plan](../mission-plan#phase-3-transit--scale)**
+
+Starquiver lands during every major Phase 3 construction campaign, supplying the long structural stock that [Starcrete](./starcrete) alone cannot provide. It bridges the gap until ISRU steel production from a future rolling mill can supply long sections locally.
+
+### Objective
+
+Deliver 20+ metre structural steel members in a tensegrity truss that survives Starboost transit, tips to horizontal on landing, and releases its stock for immediate use by construction crews.
+
+### Prerequisites
+
+- [Stardozer](./stardozer) has cleared the landing zone
+- [Starmail](./starmail) manifest confirmed (stock type and quantity logged before landing)
+- [Stargarage](./stargarage) crane for sorting and moving heavy sections after release
+- [Stardata](./stardata) inventory: stock registered on landing
+
+### Unlocks
+
+- [Startrack](./startrack) tram infrastructure can be framed with proper structural members
+- Major antenna arrays and [Starfusion](./starfusion) structural supports available from stock
+- Construction campaigns not limited by short section availability from [Starworkshop](./starworkshop) printing
+- Bridge spans and module interconnects that exceed print-bed capacity can be fabricated
+
+### Rationale
+
+A 20-metre I-beam cannot be printed in [Starworkshop](./starworkshop). A rolling mill that could produce it from [Starlox](./starlox) iron does not yet exist. Starquiver is the bridging solution: deliver finished long-form structural steel from Earth in a form factor that survives the Starboost transit (tensegrity truss) and deploys usably on the surface (tips to horizontal). One Starquiver payload can supply a large construction campaign that would otherwise wait months for ISRU capability.
+
+### Commissioning milestones
+
+1. Starquiver lands; tipping mechanism deploys; stock released to horizontal
+2. First EVA crew sorts and inventories all stock members; lengths and grades logged in [Stardata](./stardata)
+3. [Stargarage](./stargarage) crane moves first heavy section to construction staging area
+4. First structural use confirmed: member cut to length and installed in primary structure
+5. **Operational readiness declared** — stock available to construction crews
+
+### Crew procedures
+
+Post-landing sort and inventory is the first crew task. Stock is stored in designated external rack at [Stargarage](./stargarage) perimeter. Cut-to-length work is done in [Stargarage](./stargarage) under HEPA ventilation. All cuts logged in [Stardata](./stardata) inventory to track remaining usable lengths.

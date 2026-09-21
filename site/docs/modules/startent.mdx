@@ -1,0 +1,125 @@
+---
+title: Startent
+description: Anti-radiation tent structure supported by 1–6 towers, with optional double-wall water shielding.
+tags: [habitat, health-safety]
+---
+
+import JscadViewer from '@site/src/components/JscadViewer';
+
+# Startent
+
+**Class: Habitat / Radiation Shielding · Delivered by [Starboost](../starboost)**
+
+## 3D model
+
+Drag to orbit · scroll to zoom · right-drag to pan. Switch to the **&lt;source /&gt;** tab to edit the model live.
+
+<JscadViewer
+  sourceUrl="/models/startent.jscad.js"
+  height={500}
+  modes={[
+    { label: '📦 Stowed', params: { mode: 'stowed' },
+      imaginePrompt: 'compact lunar radiation shelter module on the moon surface, grey cylinder with flat-packed tent membrane bundle on the roof, photorealistic cinematic lighting' },
+    { label: '🏕️ Deployed', params: { mode: 'deployed' },
+      imaginePrompt: 'fully deployed lunar radiation protection tent on the moon surface, four tall dark grey mast towers supporting a vast flat bright silver membrane over a wide area, central control module, guy wire cables, photorealistic cinematic lighting' },
+  ]}
+/>
+
+Startent is a deployable anti-radiation tent designed to shelter surface installations on the lunar rim — where near-continuous solar exposure means near-continuous solar particle event risk. The tent spans between 1–6 support towers and covers a protected area underneath.
+
+The tent fabric can be **double-walled and filled with water**, providing substantial radiation attenuation. Water is both a structural fill and an excellent hydrogen-rich radiation shield — targeting cosmic ray and solar particle event dose reduction within the covered area.
+
+---
+
+## Concept
+
+```
+  Tower       Tower       Tower
+    │     ╱‾‾‾‾‾‾╲      │
+    │   ╱  tent    ╲    │
+    │ ╱  (water-    ╲  │
+    │╱   filled wall) ╲│
+    ────────────────────
+    [ protected area below ]
+```
+
+The tent material itself is the Stage 3 payload — packaged in a compact folded form for transit, deploying after landing to its full span via internal gas pressure, rigid ribs, or cable tensioning.
+
+---
+
+## Tower configurations
+
+| Towers | Coverage geometry | Typical use |
+|--------|-------------------|-------------|
+| 1 | Conical / parasol | Single habitat or equipment cluster |
+| 2 | Ridge tent / A-frame | Linear row of modules or path |
+| 3 | Triangular canopy | Compact base cluster |
+| 4 | Rectangular canopy | Standard grid base layout |
+| 6 | Hexagonal canopy | Large-area coverage; high redundancy |
+
+Towers can be dedicated Startent mast poles or existing structures such as [Startowers](./startower).
+
+---
+
+## Shielding
+
+Water fill between the double walls provides hydrogen-rich shielding effective against:
+
+- **Solar particle events (SPE)** — proton flux from coronal mass ejections
+- **Galactic cosmic rays (GCR)** — reduced but not eliminated by practical water thicknesses
+- **Secondary radiation** — water absorbs neutron flux from nuclear generators or Starheater modules nearby
+
+Water can be sourced from ISRU ice extraction at the crater floor and pumped to the tent walls via standard utility connections.
+
+---
+
+## Design notes
+
+| Property | Notes |
+|----------|-------|
+| Terminal phase | Standard propulsive descent; tent material folded inside main body |
+| Deployment | Autonomous post-landing deployment via gas inflation or rigid rib extension |
+| Water shielding | Optional; requires water supply connection after deployment |
+| Scalability | Multiple Startents can tile adjacent areas |
+| Tube ports | 2 × Startube-compatible tunnel ports (sealed on delivery; hatch operable from inside) |
+
+---
+
+## Base Deployment
+
+**Phase 1 — Crew Arrival Readiness · Flight 17 (first unit) · [Overall Mission Plan](../mission-plan#phase-1-crew-arrival-readiness)**
+
+The Moon has no magnetic field and no atmosphere. Without shielding, crew radiation dose accumulates at roughly 200× the average terrestrial annual rate. Startent deploys over the initial module cluster to begin attenuating that exposure from day one.
+
+### Objective
+
+Deploy a radiation-attenuating tent structure over the initial module cluster. The water-filled double-wall jacket provides effective shielding against solar particle events (SPEs) and reduces chronic galactic cosmic ray (GCR) exposure.
+
+### Prerequisites
+
+- Modules to cover positioned and connected via [Startube](./startube)
+- Water supply connection available (from imported water initially; [Starlox](./starlox) polar ice in Phase 2)
+- [Starpower](./starpower) for deployment actuators (one-time use)
+
+### Unlocks
+
+- Crew can shelter from SPEs with meaningful hydrogen-rich shielding overhead
+- Chronic GCR dose in the habitat cluster measurably reduced
+- [Stargarden](./stargarden) (Phase 2) water jacket provides the same dual function for grow lights + radiation
+- Additional Startents tile adjacent areas as the base expands
+
+### Rationale
+
+A 30 cm water jacket provides effective attenuation of SPE protons — the acute radiation events that represent the highest short-term health risk. Chronic GCR reduction is more modest but compounds positively over multi-year crew stays. Startent shielding is passive once water is connected — no power required, no moving parts, no maintenance. The Phase 1 priority is getting overhead shielding above crew sleeping quarters before the first solar storm.
+
+### Commissioning milestones
+
+1. Module landed; autonomous tent deployment triggered (gas inflation or rigid rib extension)
+2. Tent structural stability confirmed; no rib failures
+3. Water fill connection made from base supply; jacket filled and pressurised
+4. Radiation dosimetry comparison: before/after sensors confirm measurable dose rate reduction under tent
+5. **Operational readiness declared** — radiation shelter available for crew and SPE events
+
+### Crew procedures at commissioning
+
+The base radiation safety officer (typically the medical officer) logs the pre- and post-Startent dose rates in [Stardata](./stardata). All crew sleeping quarters must be under a Startent water jacket before tours longer than 30 days are approved.

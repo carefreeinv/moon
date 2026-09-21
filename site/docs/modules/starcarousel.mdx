@@ -1,0 +1,164 @@
+---
+title: Starcarousel
+description: Tower-mounted swing-ride centrifuge habitat — a 50 m mast with a powered rotating crown carries two 47 m arms from which gondola habitats hang, delivering 1G communal living space for 16 simultaneous crew.
+tags: [habitat, health-safety]
+---
+
+import JscadViewer from '@site/src/components/JscadViewer';
+
+# Starcarousel
+
+**Class: Habitat / Centrifuge · Delivered by [Starboost](../starboost)**
+
+## 3D model
+
+Drag to orbit · scroll to zoom · right-drag to pan. Switch to the **&lt;source /&gt;** tab to edit the model live.
+
+<JscadViewer
+  sourceUrl="/models/starcarousel.jscad.js"
+  height={560}
+  modes={[
+    { label: '🌕 Operating', params: { mode: 'operating' },
+      imaginePrompt: 'tall tower on lunar surface with two large arms rotating at top, habitat gondolas swinging outward like a carnival ride, photorealistic, dramatic wide angle, cinematic' },
+    { label: '🛬 Landed', params: { mode: 'landed' },
+      imaginePrompt: 'tall Starship-derived tower module on moon surface with folded arms at crown, anchor drills deployed, photorealistic' },
+    { label: '🚀 Descent', params: { mode: 'descent' },
+      imaginePrompt: 'tall tower module in powered descent toward moon surface, engine plumes below, photorealistic' },
+  ]}
+/>
+
+---
+
+[Starspin](./starspin) addresses the overnight rest period — 8 hours per day at 1G for sleeping crew. Starcarousel extends 1G into the rest of the day: communal meals, workspace, leisure, and extended habitation at Earth gravity for up to 16 crew simultaneously. It also serves as the base's most recognisable landmark — a slowly rotating cross of gondolas above the lunar plain, visible from several kilometres away.
+
+Starcarousel is deliberately ambitious. It is not a Phase 2 expedient. It is the structure that signals long-term intent: this base is not a research outpost tolerating gravity as a constraint, but a settlement engineering around it.
+
+---
+
+## Physical concept
+
+Starcarousel delivers as a single Starship-diameter payload using the same drill-anchor mast profile as [Startower](./startower). The mast — **50 m** from base ring to crown — telescopes during transit, erects autonomously after landing, and drives six outrigger anchor arms 2–3 m into the regolith for structural stability against the rotational moments of the operating crown.
+
+At the crown, a **powered rotating hub** carries two rigid arms extending **47 m** in opposite directions. Each arm terminates in a gondola habitat suspended on 4 m cable rigging. The cables allow the gondola to swing outward under centripetal loading — like a fairground swing ride — rather than requiring the arm to be perfectly rigid against the bending moment of a fully loaded pod. At rest, the gondolas hang vertically. Under operation at 4 RPM, they swing outward to approximately 14° from vertical, placing the gondola floor at an effective radius of approximately 47 m from the rotation axis.
+
+At **4 RPM** (ω = 0.419 rad/s) and 47 m effective radius:
+
+> **r × ω² = 47 × 0.419² = 8.25 m/s²**
+>
+> Combined with lunar gravity (1.62 m/s²): **9.87 m/s² ≈ 1.01 G**
+
+The gondola floor — the outward wall — presses on occupants at Earth gravity. The orientation is slightly tilted relative to local vertical (inward wall is slightly "uphill") but the tilt is imperceptible in normal activity.
+
+---
+
+## Gondola design
+
+Each gondola is a pressurised habitat pod:
+
+- **Floor area:** 6 × 4 m (24 m²)
+- **Ceiling height:** 2.4 m
+- **Capacity:** 8 crew (seated dining or 6 at workstations)
+- **Layout:** communal table, kitchenette, 4 workstations, 2 reclining rest positions
+- **Orientation:** the outward face (the "window wall") faces away from the tower; when rotating, this is the floor-facing direction. Large windows look outward toward the lunar horizon — the view slowly rotates once every 15 seconds.
+- **Pressurisation:** independent per gondola; gondola atmosphere is maintained separately from the mast interior
+- **Access:** crew enter via a pressurised rotating coupling at the crown hub and descend to the gondola via a rigid internal ladder when the structure is at rest
+
+Total simultaneous capacity: **16 crew** across both gondolas.
+
+---
+
+## The carnival geometry
+
+The cable-suspended gondola is not an engineering compromise — it is the correct solution. A fully rigid arm supporting a loaded gondola at 47 m must resist enormous bending moments at the crown joint; a cable suspension redirects those forces into pure tension, which is the strongest loading mode for cables and far more mechanically efficient. The gondola swings to its equilibrium angle automatically under spin-up and returns to vertical at rest. No active positioning mechanism is required.
+
+Crew boarding and departure happen at rest. The structure spins up to 4 RPM after the crew is confirmed secured, and decelerates before egress. Spin-up from rest to operating speed takes approximately 8 minutes; deceleration takes approximately 6 minutes under electromagnetic braking. A full use cycle — board, spin up, 4-hour session, decelerate, exit — takes just under 5 hours. Two to three use cycles per 24-hour period fills the gondola capacity for a crew of 50+.
+
+---
+
+## Two-flight delivery
+
+The mast, crown hub mechanism, and gondola pods arrive on one Starboost flight — the mast telescopes to fit within the payload envelope; the gondola pods compress to approximately 3 m height for transit. The 47 m arms are structural trusses that fold along the mast during transit but are too long to fully retract within the payload fairing. A second Starboost flight delivers the arm sections as a dedicated structural cargo, arriving within weeks of the first flight. On-surface assembly consists of bolting the arm truss sections to the crown hub — a Stardozer-assisted operation requiring no precision machining.
+
+Wherever possible, both flights should be sequenced to arrive within the same lunar mission window so that commissioning proceeds as a single operation rather than a two-phase effort separated by months.
+
+---
+
+## Structural and operational considerations
+
+**Thermal cycling:** The 47 m arms experience approximately 280°C thermal swing over each lunar day-night cycle. Arms are designed with controlled expansion joints at 10 m intervals to absorb the resulting dimensional change (~35 mm per arm per cycle) without transmitting load to the crown bearing.
+
+**Lunar dust:** The crown bearing is sealed hermetically from the lunar environment. Internal lubrication is closed-loop; bearing replacement is the expected maintenance interval at approximately 3–4 years of continuous operation. The bearing assembly is designed for in-situ replacement by a two-person EVA team without removing the arms.
+
+**Emergency stop:** In the event of power failure, the structure decelerates under bearing friction alone — a slow, safe coast-down taking 20–40 minutes. Emergency electromagnetic braking on the backup power bus reduces this to approximately 8 minutes. Crew remain safely in the gondolas during any uncontrolled deceleration; the cable suspension geometry is stable at all rotation rates down to zero.
+
+**Visibility:** Operating Starcarousel is visible from the surface as a slowly rotating cross of light above the mast. It functions incidentally as a navigation landmark and morale anchor for base residents and incoming vehicles.
+
+---
+
+## Physical description
+
+| Property | Value |
+|----------|-------|
+| Class | Habitat / Centrifuge |
+| Terminal phase | Propulsive soft landing (own descent stage, mast-format) |
+| Mast height | 50 m |
+| Arm span | 2 × 47 m (opposing) |
+| Gondola suspension | 4 m cables, swing to ~14° at operating speed |
+| Rotation rate | 4 RPM |
+| Effective radius at gondola floor | ~47 m |
+| Effective g at gondola floor | 1.01 G |
+| Gondola capacity | 2 × 8 = 16 simultaneous crew |
+| Gondola floor area | 24 m² per gondola |
+| Deployed footprint | ~110 m × 110 m at gondola tip sweep |
+| Spin-up time (rest to 4 RPM) | ~8 min |
+| Deceleration time (4 RPM to rest) | ~6 min (electromagnetic braking) |
+| Power requirement | ~25 kWe (crown rotation drive, gondola systems, mast lighting, bearing heating) |
+| Anchor legs | 6 outrigger drill arms, same profile as [Startower](./startower) |
+| Flights required | 2 (mast/gondolas + arm trusses) |
+
+---
+
+## Base Deployment
+
+**Phase 3 — Transit & Scale · [Overall Mission Plan](../mission-plan#phase-3-transit--scale)**
+
+By Phase 3 the base population has grown beyond the 8-berth overnight capacity of [Starspin](./starspin). Crew who have completed their Starspin sleep shift spend the majority of their waking hours in 1/6g — eating, working, and socialising in an environment their bodies were not built for. Starcarousel provides 1G communal space during the day, making Earth-equivalent gravity part of the normal rhythm of the base rather than a medical treatment window.
+
+### Objective
+
+Provide 16 simultaneous crew with communal 1G living, dining, and workspace for scheduled day-shift use — extending the daily Earth-gravity window well beyond what Stargym and Starspin cover and establishing 1G as the default environment for social and professional life on the base.
+
+### Prerequisites
+
+- [Startower](./startower) (at least 2 towers deployed; Starcarousel uses a dedicated mast using the same technology — it does not occupy a transit tower)
+- [Starspin](./starspin) (Coriolis adaptation protocol established; crew already adapted to centrifuge environments)
+- [Starpower](./starpower) (~25 kWe; largest single power draw of any centrifuge facility)
+- [Staroffice](./staroffice) (gondola session scheduling; capacity 16 per session, 2–3 sessions per day)
+- [Starhospital](./starhospital) (medical officer sign-off on arm assembly EVA; emergency stop procedure review)
+
+### Unlocks
+
+- 16 crew per session in full 1G communal environment: meals, work, rest
+- Combined with Stargym and Starspin: crew with access to all three facilities can spend the majority of every 24-hour period at or near Earth gravity
+- Visible operational landmark establishing the base as a long-duration human settlement, not a temporary outpost
+- [Starmom](./starmom) T2 orbital transfer is more compelling when crew have already normalised centrifuge habitation on the surface
+
+### Rationale
+
+The physiological case is the same as Starspin: cumulative loading hours matter. But Starcarousel is also about psychology and culture. A permanent lunar base in which communal meals happen in 1G, in which people sit at a workstation with a slowly rotating lunar horizon in the window, is a different kind of place than one in which every social interaction happens in 1/6g. The design of the environment shapes who chooses to live there and for how long.
+
+### Commissioning milestones
+
+1. Mast landed and pressurised; anchor drill deployment confirmed; mast erected to full 50 m height
+2. Crown hub installed and bearing break-in test completed (1 RPM, 2 hours, no thermal anomaly)
+3. Arm trusses delivered (second flight); arm assembly EVA completed; all four truss sections bolted to crown hub
+4. Gondola pods mated to arm tips; cable rigging tensioned and verified
+5. Gondola pressurisation verified independently for each gondola
+6. Spin-up sequence: 1 RPM (10 min hold), 2 RPM (10 min hold), 4 RPM; accelerometer readings at gondola floor confirm 9.7–10.1 m/s²
+7. Emergency deceleration drill: electromagnetic braking test from 4 RPM; target stop time < 8 minutes
+8. First crewed session: 4 crew with Starspin-adapted status; 1-hour session at 4 RPM
+9. **Operational readiness declared** — gondola session schedule loaded into [Staroffice](./staroffice)
+
+### Crew procedures at commissioning
+
+All crew assigned to Starcarousel sessions must be Starspin-adapted (Coriolis clearance on file). The spin-up and deceleration sequences are automated; crew acknowledge the start-of-spin audible alert before the sequence initiates. Emergency stop procedures are posted inside each gondola and briefed to all crew at first use.

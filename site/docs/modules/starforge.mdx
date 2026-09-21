@@ -1,0 +1,208 @@
+---
+title: Starforge
+description: Lunar industrial foundry and rolling mill — smelts ISRU byproduct aluminum and iron into structural sections, trusses, plate, and wire for base expansion and export.
+tags: [isru, construction]
+---
+
+import JscadViewer from '@site/src/components/JscadViewer';
+
+# Starforge
+
+**Class: ISRU / Industrial Manufacturing · Delivered by [Starboost](../starboost)**
+
+## 3D model
+
+Drag to orbit · scroll to zoom · right-drag to pan. Switch to the **&lt;source /&gt;** tab to edit the model live.
+
+<JscadViewer
+  sourceUrl="/models/starforge.jscad.js"
+  height={500}
+  modes={[
+    { label: '🌕 Exterior', params: { mode: 'exterior' },
+      imaginePrompt: 'lunar industrial foundry and rolling mill module on the moon surface, large pressurised cylinder with heat radiator panels and ore feed hopper, photorealistic, cinematic lighting' },
+    { label: '🚀 Descent', params: { mode: 'descent' },
+      imaginePrompt: 'cylindrical lunar module with reusable nose lander in final powered descent above moon surface, engine plumes, photorealistic' },
+  ]}
+/>
+
+---
+
+Starforge is the base's industrial metal production facility. It takes the aluminum and iron byproducts that flow out of [Starlox](./starlox)'s oxygen extraction process — materials that would otherwise accumulate as slag — and turns them into usable structural products: I-beams, hollow structural sections, flat plate, truss nodes, angle iron, wire rope, and fastener stock. Once operational, it progressively replaces [Starquiver](./starquiver) Earth-launched structural deliveries with locally produced equivalent sections, and eventually supplies surplus product for export to [Pinwheel LLO](../starboost#pinwheel-llo--lunar-orbit-station) and Mars-bound missions.
+
+The Moon's 1/6g is an asset in a foundry: molten metal is easier to handle at low gravity, and the vacuum environment eliminates oxidation during casting — a significant advantage over terrestrial metalworking that requires elaborate inert-gas shielding.
+
+---
+
+## Why manufacture here
+
+Every kilogram of structural metal launched from Earth costs roughly $2,000–$10,000 in Starboost delivery cost (fuel + amortised vehicle). A kilogram of aluminum or iron extracted from lunar regolith ISRU processing costs a small fraction of that — the extraction energy is solar, the raw material is underfoot, and the byproduct metals are currently the waste stream of a process the base runs for oxygen.
+
+The logical step is to stop treating that metal as waste.
+
+Once Starforge is operational:
+
+- **Starquiver deliveries drop**. Earth-launched structural stock is reserved for specialty alloys and precision sections the foundry cannot match (stainless, titanium, inconel, precision-rolled sections).
+- **Base expansion accelerates**. New solar array mounts, landing pad extensions, covered walkways between modules, Startube tunnel reinforcement framing — all built from local sections rather than waiting for the next Starboost delivery.
+- **Pinwheel LLO grows**. The [Pinwheel station](../starboost#pinwheel-llo--lunar-orbit-station) requires structural trusses for ring expansion. Launching those trusses from the Moon to LLO costs 2.4 km/s ΔV. From Earth, 9+ km/s. Lunar-made trusses win on cost.
+- **Mars gets a head start**. A Mars surface base needs structural metal and has limited early ISRU capability. Lunar-produced aluminum sections, pre-fabricated as flat-pack truss kits, can be shipped via LLO rendezvous to Mars-bound transit vehicles — arriving before the Mars ISRU supply chain matures.
+
+---
+
+## Production process
+
+```
+  ┌────────────────────────────────────────────────────────┐
+  │  STARFORGE PROCESS FLOW                                │
+  │                                                        │
+  │  [Starlox ISRU byproduct]   [Starquiver scrap]        │
+  │     Al₂O₃ residue + Fe           structural scrap     │
+  │            │                          │               │
+  │            └──────────┬───────────────┘               │
+  │                       ▼                               │
+  │            ┌─────────────────────┐                    │
+  │            │  Induction furnace  │  ← solar-powered,  │
+  │            │  2,000 °C Al melt   │    vacuum prevents │
+  │            │  1,600 °C Fe melt   │    oxidation       │
+  │            └──────────┬──────────┘                    │
+  │                       ▼                               │
+  │            ┌─────────────────────┐                    │
+  │            │  Billet casting     │  ← mould into      │
+  │            │  (Al or Fe billets) │    standard 1 m    │
+  │            └──────────┬──────────┘    billets         │
+  │                       ▼                               │
+  │         ┌─────────────┴──────────────┐                │
+  │         ▼                            ▼                │
+  │  ┌─────────────┐           ┌──────────────────┐       │
+  │  │  Rolling    │           │  Extrusion press │       │
+  │  │  mill       │           │                  │       │
+  │  │  I-beam     │           │  Round tube      │       │
+  │  │  Flat plate │           │  Square HSS      │       │
+  │  │  Angle iron │           │  Wire rod        │       │
+  │  └──────┬──────┘           └────────┬─────────┘       │
+  │         └──────────────────────────-┘                  │
+  │                        ▼                              │
+  │          ┌───────────────────────────┐                │
+  │          │  Quality and dimensional  │                │
+  │          │  inspection station       │                │
+  │          └───────────────────────────┘                │
+  │                        ▼                              │
+  │            [Base stock] · [Pinwheel LLO] · [Mars]     │
+  └────────────────────────────────────────────────────────┘
+```
+
+### Induction furnace
+
+Two medium-frequency induction furnaces, each rated 500 kg per heat at operating temperature. Aluminum melts at 660°C — well within capability and low energy cost. Iron melts at 1,538°C — achievable but demands more power and furnace refractory; reserved for Phase 3+ production volumes when [Starfusion](./starfusion) power supplements solar.
+
+The vacuum environment means no oxidising atmosphere — castings emerge cleaner than terrestrial sand-cast equivalents without flux or inert gas blanketing. Surface finish is correspondingly better.
+
+### Rolling mill
+
+A two-stand hot rolling mill processes billets into flat plate, flange strip (for I-beam assembly), and angle sections. Rolls are tungsten-carbide faced for wear resistance. The I-beam production line welds flange strip to web plate using an in-line friction stir welding head — producing a continuous I-beam profile at 2–4 m/min. Sections are cut to length by a flying shear and stacked by a robotic arm for dimensional check.
+
+### Extrusion press
+
+A 500-tonne hydraulic extrusion press produces hollow and solid profiles from billets. Primary outputs: round tube (structural and pressure-rated), square hollow structural section (HSS), and wire rod (for drawing). Extrusion dies are manufactured on demand by [Starworkshop](./starworkshop)'s SLM metal printer.
+
+### Wire drawing
+
+A bull-block wire drawing bench takes rod from the extrusion press and draws it down to wire diameters from 0.5 mm to 8 mm. Outputs: general structural wire rope, electrical conductor (aluminum wire is a competent conductor), fastener feed stock. Drawn wire is coiled and tagged.
+
+---
+
+## Standard section catalogue
+
+| Section | Alloy | Primary use |
+|---|---|---|
+| I-beam 100×50 | Al 6061-equivalent | Solar array mounts, module framing, bridge spans |
+| I-beam 200×100 | Al 6061-equivalent | Long-span bridge beams, tunnel reinforcement |
+| Hollow structural section 50×50 | Al | Truss chord and diagonal members |
+| Hollow structural section 100×100 | Al | Heavy truss members, equipment frames |
+| Flat plate 6 mm | Al | Landing pad extension panels, shielding |
+| Flat plate 3 mm | Al | General sheet work, enclosures |
+| Angle iron 75×75 | Fe | Higher-load connections, anchor plates |
+| Round tube 48.3 OD | Al | Scaffolding, railings, structural tube |
+| Wire rope 8 mm | Al | Tether lines, equipment rigging |
+| Fastener rod 20 mm | Al or Fe | Bolt stock for [Starworkshop](./starworkshop) threading |
+
+*Alloy chemistry approximated from available ISRU feedstock. Exact properties require spectrometric verification per batch.*
+
+---
+
+## Export products
+
+Beyond base consumption, Starforge produces packaged export kits for orbital and interplanetary customers:
+
+**Pinwheel LLO truss kits** — flat-pack truss bays for Pinwheel ring expansion. Each kit: 12 chord members, 24 diagonal members, 8 gusset plates, fastener pack. A Starhopper hop delivers the kit to Pinwheel in a single sub-orbital flight. At the prices orbital truss structures cost when launched from Earth, the lunar alternative is substantially cheaper even accounting for Starhopper propellant cost.
+
+**Mars flat-pack structural sets** — standardised bay sections for early Mars surface infrastructure. The design challenge on Mars is not material (Martian regolith can eventually supply iron) but production lead time. Sending prefabricated structural sets from the Moon bridges the gap until Mars ISRU production matures. Sets ship via LLO rendezvous with Mars-bound transit vehicles.
+
+**Orbital solar array mounts** — aluminum extrusion frame kits for space-based solar power satellite structures. The largest proposed SBSP structures are too heavy to launch economically from Earth. Moon-produced aluminum frame members, launched to LLO and assembled in orbit, are the enabling production path.
+
+---
+
+## Physical description
+
+| Property | Value |
+|---|---|
+| Class | ISRU / Industrial Manufacturing |
+| Terminal phase | Propulsive soft landing (own descent stage) |
+| Pressurisation | Partial — induction furnace and rolling mill sections are vacuum-operated (vacuum is an advantage); crew access sections (inspection station, die storage, control room) are pressurised |
+| Power draw | 200–500 kWe peak (induction furnaces are the dominant load); supplied by dedicated [Starpower](./starpower) array + [Starfusion](./starfusion) when available |
+| Heat rejection | Large external radiator panels — foundry waste heat is the module's most significant engineering challenge; 100–200 m² of deployable radiators |
+| Primary inputs | Aluminum oxide and iron metal from [Starlox](./starlox) ISRU; end-of-life scrap from [Starquiver](./starquiver) deliveries |
+| Production rate | ~500–2,000 kg/month structural product at Phase 3 scale; grows with additional [Starlox](./starlox) units |
+| Automation | High — induction furnace, rolling mill, and wire drawing are fully automated; crew involvement is quality inspection, die changes, and maintenance |
+| Staffing | 1 crew on shift during active production; [Starworkshop](./starworkshop) crew covers die fabrication |
+
+---
+
+## Base Deployment
+
+**Phase 3 — Transit & Scale · Flight 28 · [Overall Mission Plan](../mission-plan#phase-3-transit--scale)**
+
+Starforge deploys once [Starlox](./starlox) ISRU production has been running long enough to accumulate a meaningful stockpile of aluminum and iron byproduct — approximately 12–18 months after Starlox commissioning.
+
+### Objective
+
+Convert ISRU metal byproducts from waste to structural product, progressively displacing Earth-launched structural deliveries and enabling LLO/Mars export.
+
+### Prerequisites
+
+- [Starlox](./starlox) operational and accumulating metal byproduct
+- [Starpower](./starpower) grid at ≥500 kWe capacity — induction furnaces are the largest single power load on the base
+- [Starworkshop](./starworkshop) operational — produces extrusion dies and replacement tooling
+- [Stardozer](./stardozer) site-prepped pad with regolith berm for thermal management
+
+### Unlocks
+
+- Base structural expansion rate decouples from Starboost delivery cadence
+- [Starquiver](./starquiver) delivery frequency drops; Earth structural stock reserved for specialty alloys only
+- Pinwheel LLO truss expansion kits available
+- Mars structural export programme can begin
+
+### Rationale
+
+Phase 3 is the first point at which Starlox has been producing long enough to have accumulated a meaningful metal stockpile. Earlier deployment would leave Starforge idle — the furnaces need raw material. Phase 3 also brings [Starfusion](./starfusion) online, which supplements the solar power budget for peak induction furnace loads. The combination of material stockpile + power budget makes Phase 3 the correct deployment window.
+
+### Commissioning milestones
+
+1. Module landed; radiator panels deployed; power connection to grid confirmed
+2. Induction furnace refractory cure cycle completed (48 hours at 200°C to drive moisture)
+3. First aluminum melt from Starlox byproduct stockpile; billet cast and dimensionally verified
+4. Rolling mill first pass: I-beam section rolled, straightened, cut to length, inspected
+5. Wire drawing bench: first 8 mm wire coil produced and tensile-tested
+6. [Starworkshop](./starworkshop) production of first extrusion die; extrusion press first run
+7. First base-use product delivered (solar array mount section installed in situ)
+8. **Production readiness declared** — ongoing output registered in [Stardata](./stardata) inventory
+
+### Crew procedures
+
+- **Furnace operation**: fully automated once charged; crew monitors temperature telemetry from [Staroffice](./staroffice); alarm response is 2-person suit entry for any furnace fault
+- **Rolling mill changeover**: 2 crew, 4-hour planned shutdown to change roll profiles; performed quarterly
+- **Quality inspection**: crew inspects and signs off a 5% sample of each production run; Starworkshop crew perform tensile and hardness tests on witness coupons
+- **Die maintenance**: Starworkshop SLM printer produces replacement dies in 8–24 hours from digital files
+
+### Cross-references
+
+[Starlox](./starlox) · [Starworkshop](./starworkshop) · [Starquiver](./starquiver) · [Starpower](./starpower) · [Starfusion](./starfusion) · [Stardozer](./stardozer) · [Stardata](./stardata)

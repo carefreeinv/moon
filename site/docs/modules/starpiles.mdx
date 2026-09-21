@@ -1,0 +1,111 @@
+---
+title: Starpiles
+description: Crash-landing anchor stage — thick vertical rods driven deep into the lunar regolith to create massive foundation points.
+tags: [construction]
+---
+
+import JscadViewer from '@site/src/components/JscadViewer';
+
+# Starpiles
+
+**Class: Anchor · Delivered by [Starboost](../starboost)**
+
+## 3D model
+
+Drag to orbit · scroll to zoom · right-drag to pan. Switch to the **&lt;source /&gt;** tab to edit the model live.
+
+<JscadViewer
+  sourceUrl="/models/starpiles.jscad.js"
+  height={500}
+  modes={[
+    { label: '🚀 Transit', params: { mode: 'transit' },
+      imaginePrompt: 'foundation anchor vehicle in Starship-derived cylinder configuration, twelve steel anchor rods pointing downward from the base, ready for crash-landing deployment, photorealistic cinematic lighting' },
+    { label: '⚓ Anchored', params: { mode: 'anchored' },
+      imaginePrompt: 'lunar crash-landing foundation anchor after impact, twelve steel pile rods driven into grey regolith, crushed expended hull remnant above surface with orange hazard stripe, photorealistic' },
+  ]}
+/>
+
+Starpiles is a Stage 3 designed to be destroyed on impact — in the most useful way possible. The vehicle's circumference is ringed with thick, hardened vertical rods. After Starboost releases it at lunar approach, Starpiles uses minimal propulsion to orient itself rods-down and then deliberately crashes into the regolith. The inertia of the vehicle drives the rods metres deep into the surface.
+
+The result is a cluster of heavy-duty foundation pins installed in a single delivery with no surface crew and no construction equipment.
+
+---
+
+## Concept
+
+```
+   Release at lunar approach
+           │
+           ▼   orient rods-down
+   [Starpiles]
+   ||||||||||||   ← rod tips pointing down
+           │
+           │   controlled descent velocity
+           ▼
+   ───────────────  surface
+   || || || || ||   rods driven deep into regolith
+```
+
+The energy that would normally be wasted in a crash landing becomes the installation energy for the foundation piles.
+
+---
+
+## Use cases
+
+- **Foundation points** for large surface structures (hangars, processing facilities, radiation vaults)
+- **Anchor points** for cable stays, guy wires, and suspended structures
+- **Tether anchors** for gondola terminal stations or funicular base stations
+- **Retaining wall foundations** for regolith berms around pressurised habitats
+
+---
+
+## Design notes
+
+| Property | Notes |
+|----------|-------|
+| Terminal phase | Semi-ballistic — minimal propellant; retro-fire to control impact velocity |
+| Rod material | High-strength alloy; rod geometry optimised for regolith penetration |
+| Rod count | Configurable around circumference; more rods = wider-spread foundation |
+| Post-impact | Upper vehicle structure is expended; only the buried rods remain as assets |
+| Tube ports | N/A — expended on impact |
+| Payload adapter | Standard Starship-diameter interface at base (pre-impact top) |
+
+---
+
+## Base Deployment
+
+**Phase 2 — ISRU & Independence · [Overall Mission Plan](../mission-plan#phase-2-isru--independence)**
+
+Starpiles provides the distributed foundation grid for large surface structures that cannot tolerate differential settlement: launch/catch towers, large antenna arrays, and heavy module foundations on soft or disturbed regolith.
+
+### Objective
+
+Crash-land a cluster of foundation rods into regolith to create a distributed load-bearing foundation that resists vertical, lateral, and overturning loads without requiring excavation or concrete forming.
+
+### Prerequisites
+
+- Foundation site selected and graded by [Stardozer](./stardozer)
+- Structural load analysis complete (determines rod count and pattern)
+- [Stardata](./stardata) monitoring impact telemetry (confirms rod penetration depth)
+
+### Unlocks
+
+- Launch/catch tower foundations installed without large-scale excavation
+- Heavy module foundations stable on soft regolith
+- [Starcrete](./starcrete) pads anchored to Starpiles rods for maximum settlement resistance
+
+### Rationale
+
+Regolith under a landing pad is disturbed, compressed unevenly, and has unpredictable bearing capacity. A structure that settles differentially — one corner lower than another — is a structural failure in progress. Starpiles distribute the load across a wide area of undisturbed deeper regolith by driving rods to depth. The crash-landing delivery approach uses the vehicle’s own kinetic energy to drive the rods, eliminating the need for a pile-driving machine.
+
+### Commissioning milestones
+
+1. Starpiles vehicle targeted to precise foundation location
+2. Impact confirmed; post-impact telemetry shows rod penetration depth within specification
+3. Impact survey: surface exposure of all rods measured and logged in [Stardata](./stardata)
+4. Foundation cap attached to rod tops; load test performed
+5. **Operational readiness declared** — foundation ready for structure placement
+
+### Crew procedures
+
+Crew observe the impact from a safe distance. Post-impact EVA inspection confirms all rods are in expected positions and the cap attachment points are accessible.

@@ -1,0 +1,146 @@
+---
+title: Starspin
+description: Ground-based centrifuge sleeping habitat — four deployable arms at 47 m radius rotate at 4 RPM to deliver 1G at the sleeping pod floor throughout the overnight rest period.
+tags: [habitat, health-safety]
+---
+
+import JscadViewer from '@site/src/components/JscadViewer';
+
+# Starspin
+
+**Class: Habitat / Centrifuge · Delivered by [Starboost](../starboost)**
+
+## 3D model
+
+Drag to orbit · scroll to zoom · right-drag to pan. Switch to the **&lt;source /&gt;** tab to edit the model live.
+
+<JscadViewer
+  sourceUrl="/models/starspin.jscad.js"
+  height={500}
+  modes={[
+    { label: '🌕 Deployed', params: { mode: 'deployed' },
+      imaginePrompt: 'lunar centrifuge habitat on moon surface, central cylinder with four long arms extending outward to sleeping pods, slowly rotating, moonlit regolith, photorealistic cinematic overhead view' },
+    { label: '🛬 Landed', params: { mode: 'landed' },
+      imaginePrompt: 'compact lunar module just landed on moon surface with four folded arms not yet deployed, Starship-derived cylinder, photorealistic' },
+    { label: '🚀 Descent', params: { mode: 'descent' },
+      imaginePrompt: 'cylindrical habitat module with reusable nose lander in final powered descent above moon surface, engine plumes, photorealistic' },
+  ]}
+/>
+
+---
+
+[Stargym](./stargym) gives every crew member 1.5–2 hours per day at Earth-equivalent skeletal loading. That matters enormously and it is not enough. A crew member completes their exercise block, changes, eats dinner, and then spends the remaining 22 hours — including 8 hours of sleep — in 0.165g. Bone and muscle respond to cumulative loading signals, not peak ones. The overnight gap is where the deficit accumulates.
+
+Starspin closes that gap. It provides Earth gravity at the sleeping floor throughout the overnight rest period. Combined with the Stargym exercise prescription, crew reach 10+ hours per day of Earth-equivalent loading — enough to hold bone mineral density stable on an indefinite posting.
+
+---
+
+## The rotating arm concept
+
+Starspin arrives as a standard Starship-diameter cylinder on a Starnose descent stage. After landing and nose departure, four pressurised arms unfold from the hull. Each arm telescopes outward in three sections until the pod at its tip sits **47 metres** from the rotation axis. A large-diameter bearing at the base of the hub allows the arms and pods to rotate as a unit around the central vertical axis while the hub itself — connected to the base by a Startube corridor — remains stationary.
+
+At **4 RPM** (ω = 0.419 rad/s), the centripetal acceleration at 47 m is:
+
+> **r × ω² = 47 × 0.419² = 8.25 m/s²**
+>
+> Combined with lunar gravity (1.62 m/s²): **9.87 m/s² ≈ 1.01 G**
+
+The pod's outward wall — which is the sleeping floor — presses on occupants with the same force as a bed on Earth. The sensation is described by analogue study participants as *"a gentle, constant pressure, like sleeping under a weighted blanket that never shifts."*
+
+4 RPM is at the conservative end of the human Coriolis tolerance range. Head movement at 1 m/s produces approximately 0.84 m/s² of lateral Coriolis force — noticeable but below the nausea threshold. Most crew adapt fully within 3–5 days of first exposure. A ramp protocol (starting at 1 RPM and increasing over the first week) is the standard commissioning procedure.
+
+---
+
+## Sleeping pods
+
+Each of the four arms terminates in a private sleeping pod:
+
+- **2 berths per pod** — fold-flat bunks oriented radially (feet pointing outward, toward the 1G floor)
+- **8 m² floor area** — private, enclosed, dimming lighting, individual climate control, personal storage
+- **Independent pressurisation** — each pod maintains its own atmosphere buffer; a seal failure at the rotating hub does not immediately depressurise the pods
+- **Emergency egress** — manual stop-rotation lever inside each pod triggers an electromagnetic braking sequence; the structure decelerates to rest within 3 minutes; crew exit via the hub corridor on foot
+
+Power and air circulate through the rotating hub via a brushless slip-ring assembly. Water is not routed to the pods; occupants use Starbano facilities in the central hub before and after sleep shifts.
+
+---
+
+## Footprint and deployment
+
+The deployed structure occupies a **100 m × 100 m** square footprint on the surface. This is the largest ground-level footprint of any module in the base; site selection must account for the clear radius before Starspin is assigned a landing slot. A minimum 15 m clearance from adjacent structures is required at the pod tips.
+
+Arms fold flat against the hull during transit and the first hours after landing. Deployment is autonomous and sequenced: arms extend one at a time and lock before the next begins, allowing abort and partial-arm lockout if a deployment anomaly is detected. Full four-arm deployment takes approximately 45 minutes. Rotation begins only after all four arms are confirmed locked and the pod pressure checks pass.
+
+---
+
+## Sleeping schedule
+
+Starspin is managed as a scheduled resource through [Staroffice](./staroffice). The four pods (8 berths) accommodate one sleeping cohort at a time. For a crew of 32, four rotations of 8 fill the available berths over a 24-hour cycle — the structure runs continuously, stopping briefly between cohorts for pod transition. Medical officer sign-off on each crew member's Coriolis adaptation status is recorded in [Stardata](./stardata) before first use.
+
+Crew assigned to long-rotation postings (>90 days) are given Starspin priority access. Short-rotation crew and visitors use standard Starhome berths in 1/6g.
+
+---
+
+## Physical description
+
+| Property | Value |
+|----------|-------|
+| Class | Habitat / Centrifuge |
+| Terminal phase | Propulsive soft landing (own descent stage) |
+| Arm radius | 47 m (tip to rotation axis) |
+| Rotation rate | 4 RPM |
+| Effective g at pod floor | 1.01 G |
+| Coriolis force (1 m/s head movement) | 0.84 m/s² lateral |
+| Pod count | 4 (one per arm) |
+| Berths per pod | 2 |
+| Total sleeping capacity | 8 simultaneous |
+| Deployed footprint | ~100 m × 100 m |
+| Arm deployment time | ~45 min autonomous |
+| Emergency stop time | ~3 min (electromagnetic braking) |
+| Power requirement | ~8 kWe (rotation drive, pod HVAC, lighting, slip-ring) |
+| Hub connection | 1 × Startube-compatible pressurised port (non-rotating) |
+
+---
+
+## Base Deployment
+
+**Phase 2 — ISRU & Independence · [Overall Mission Plan](../mission-plan#phase-2-isru--independence)**
+
+Stargym is deployed in Phase 1 and proves the exercise prescription. Starspin follows in Phase 2 as the base population grows and the cumulative bone-loading deficit across longer rotations becomes clinically measurable. By Phase 2 the base has reliable power and a tested Startube network; Starspin's 8 kWe draw and single hub connection are straightforward additions.
+
+### Objective
+
+Provide 8 crew members per sleeping cohort with Earth-equivalent gravity (1.01 G) throughout the overnight rest period, eliminating the 1/6g overnight deficit that Stargym's exercise window cannot address.
+
+### Prerequisites
+
+- [Starhome](./starhome) (crew present; sleeping schedule requires an established habitat population)
+- [Starpower](./starpower) (~8 kWe continuous for rotation and pod systems)
+- [Startube](./startube) (hub corridor connection)
+- [Stargym](./stargym) (Coriolis adaptation assessment conducted by base medical officer)
+- [Starhospital](./starhospital) (medical officer oversees adaptation ramp and maintains crew bone density records)
+- [Staroffice](./staroffice) (sleep schedule management and Starspin berth allocation)
+
+### Unlocks
+
+- Crew at 10+ hours per day of Earth-equivalent skeletal loading when combined with Stargym — bone mineral density held stable for indefinite postings
+- Medical sign-off for multi-year crew rotations (currently gated by unmitigated 1/6g sleep)
+
+
+### Rationale
+
+The clinical case is simple: bone density declines at 1–2% per month without compensatory loading. Stargym provides loading during the exercise window. The remaining 22 hours — especially sleep — are the gap. A crew member on a 3-year posting who sleeps in 1/6g accumulates months of unmitigated skeletal deficit that exercise alone cannot reverse. Starspin is not a comfort amenity; it is the second half of a two-part clinical system. The two modules together constitute the full prescription.
+
+### Commissioning milestones
+
+1. Module landed, Starnose departed, and hub pressurised; leak test passed
+2. Startube corridor mated to hub port; pressure equalisation confirmed
+3. All four arms deployed and mechanically locked; visual confirmation by Stardozer camera
+4. Pod pressurisation verified independently for each pod
+5. Rotation test at 1 RPM: vibration, bearing temperature, and slip-ring power checks passed
+6. Ramp to 4 RPM: centripetal acceleration verified by accelerometer at pod floor; target 9.7–10.1 m/s²
+7. Crew adaptation rotation: first cohort runs 1 RPM for 3 nights, 2 RPM for 2 nights, 4 RPM thereafter; medical officer clears each crew member for full-speed assignment
+8. **Operational readiness declared** — sleep schedule loaded into [Staroffice](./staroffice); Starspin berths open for long-rotation crew
+
+### Crew procedures at commissioning
+
+Medical officer records bone density baseline for all crew within the first week of Starspin availability. Coriolis adaptation is logged per crew member; anyone experiencing persistent nausea beyond day 5 continues at a reduced RPM sub-prescription until symptoms resolve. Non-adaptation in more than 10% of the crew triggers a medical review before full deployment.

@@ -1,0 +1,109 @@
+---
+title: Starheater
+description: Nuclear heating stage that distributes thermal energy to nearby deployed modules via hot-water pipes.
+tags: [power]
+---
+
+import JscadViewer from '@site/src/components/JscadViewer';
+
+# Starheater
+
+**Class: Utility / Power · Delivered by [Starboost](../starboost)**
+
+## 3D model
+
+Drag to orbit · scroll to zoom · right-drag to pan. Switch to the **&lt;source /&gt;** tab to edit the model live.
+
+<JscadViewer
+  sourceUrl="/models/starheater.jscad.js"
+  height={500}
+  modes={[
+    { label: '☢️ Exterior', params: { mode: 'exterior' },
+      imaginePrompt: 'nuclear thermal distribution module on the moon surface, Starship-derived dark grey cylinder with yellow and black hazard stripes, four insulated hot-water pipe stubs radiating outward at base level, regolith berm ring, green reactor status indicator on roof, photorealistic cinematic lighting' },
+    { label: '🚀 Descent', params: { mode: 'descent' },
+      imaginePrompt: 'cylindrical nuclear heating module in powered descent above the moon surface, nose lander engine plumes, photorealistic' },
+  ]}
+/>
+
+Starheater is a Stage 3 containing a small nuclear reactor whose primary output is **heat**, distributed to nearby deployed modules through insulated hot-water pipes. On the lunar surface — where solar power is near-continuous on the rim but drops to zero during eclipses, and is zero in permanent shadow — a nuclear heat source running from locally-produced or delivered water provides a reliable, long-duration thermal baseline.
+
+---
+
+## Concept
+
+```
+   Starheater (nuclear core)
+          │
+          ├── pipe ──► [Starhome A]  heating + hot water
+          ├── pipe ──► [Starhome B]
+          ├── pipe ──► [greenhouse / ISRU]  process heat
+          └── pipe ──► [Startent water fill]  anti-rad shielding supply
+```
+
+Hot water circulates in a closed primary loop from the reactor. Secondary loops branch to each connected module. Where modules require electricity rather than direct heat, a thermoelectric or Stirling converter can be integrated into the distribution manifold.
+
+---
+
+## Use cases
+
+- **Habitat heating** for [Starhome](./starhome) modules, particularly at shadowed sites or during eclipse
+- **ISRU process heat** for water ice extraction, electrolysis, and regolith sintering
+- **[Startent](./startent) water circulation** — Starheater can heat and circulate the water in a Startent's double-wall shielding, preventing freezing
+- **Greenhouse thermal baseline** — plant growth modules require stable temperatures that solar heating alone cannot guarantee
+- **Redundant power supply** — heat-to-electricity converters provide a nuclear backup to solar arrays
+
+---
+
+## Design notes
+
+| Property | Notes |
+|----------|-------|
+| Terminal phase | Standard propulsive descent |
+| Reactor type | Small fission reactor (e.g., kilopower-class or larger); exact design TBD |
+| Primary coolant | Water or liquid metal loop (shielded) |
+| Distribution | Insulated pipe network; modules connect via standardised thermal coupling port |
+| Siting | Positioned at a safe distance from habitats; pipe run length accounts for radiation exclusion zone |
+| Tube ports | N/A — nuclear heat source; connects via insulated thermal pipe network only |
+| Lifetime | Target > 10 years continuous operation |
+
+---
+
+## Base Deployment
+
+**Phase 2–3 — ISRU & Independence / Transit & Scale · [Overall Mission Plan](../mission-plan#phase-2-isru--independence)**
+
+Starheater provides fission reactor thermal energy for ISRU process heat and eclipse-period base heating. Unlike [Starpower](./starpower), it is not the primary electrical source — it provides the high-temperature heat that electrical resistance heating cannot efficiently produce.
+
+### Objective
+
+Deliver continuous nuclear process heat to ISRU reactors ([Starlox](./starlox) electrolysis, [Starmethane](./starmethane) Sabatier) and maintain base thermal stability during the 14-day lunar night without depending entirely on battery storage or solar recharge.
+
+### Prerequisites
+
+- Site selected at required safety distance from habitat cluster (radiation exclusion zone)
+- Thermal pipe network laid from reactor to ISRU modules and habitat thermal coupling points
+- [Stardata](./stardata) continuous reactor telemetry monitoring
+- Regulatory and mission authority approval (nuclear surface power system)
+
+### Unlocks
+
+- ISRU operations sustainable through 14-day lunar night without solar interruption
+- [Starlox](./starlox) and [Starmethane](./starmethane) throughput continues uninterrupted through eclipse
+- [Starhelium](./starhelium) (Phase 3) kiln heating partially sourced from Starheater pipe network
+- Emergency base heating if main power systems fail during night
+
+### Rationale
+
+The lunar night problem: 14 days without solar input. [Starpower](./starpower) battery arrays can buffer shorter interruptions but the 14-day cycle requires either nuclear power or a propellant cost to import power. Starheater provides thermal energy for process heat (the dominant ISRU energy demand) at reactor efficiency, freeing electrical power for other uses. Siting at exclusion distance means the thermal pipe run adds mass but the alternative — abandoning all ISRU operations for 14 days per month — is operationally unacceptable at Phase 2 production targets.
+
+### Commissioning milestones
+
+1. Reactor transported to siting location; thermal pipe network completed
+2. First criticality achieved; thermal output confirmed at rated power
+3. Pipe network distribution confirmed: heat delivered to all ISRU coupling points at design temperature
+4. First 14-day lunar night period completed with ISRU operations sustained
+5. **Operational readiness declared** — continuous thermal supply active
+
+### Crew procedures
+
+The exclusion zone is enforced by [Starguard](./starguard) perimeter monitoring. No crew access inside the exclusion zone except for scheduled maintenance EVA with dosimetry monitoring. Reactor status is displayed on [Staroffice](./staroffice) primary panel.

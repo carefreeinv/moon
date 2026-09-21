@@ -1,0 +1,145 @@
+---
+title: Starcrete
+description: Geopolymer concrete production module — processes bare lunar regolith and water into structural concrete for foundations, landing pads, blast berms, and pressurised liners.
+tags: [isru, construction]
+---
+
+import JscadViewer from '@site/src/components/JscadViewer';
+
+# Starcrete
+
+**Class: Construction / ISRU · Delivered by [Starboost](../starboost)**
+
+## 3D model
+
+Drag to orbit · scroll to zoom · right-drag to pan. Switch to the **&lt;source /&gt;** tab to edit the model live.
+
+<JscadViewer
+  sourceUrl="/models/starcrete.jscad.js"
+  height={500}
+  modes={[
+    { label: '🏗️ Surface', params: { mode: 'surface' },
+      imaginePrompt: 'mobile geopolymer concrete production machine on the moon surface, tracked chassis with jaw crusher hopper at one end, horizontal rotating ball mill, angled mixing drum, slurry hose reel, grey and orange industrial equipment on grey lunar regolith, photorealistic cinematic lighting' },
+    { label: '🚀 Transit', params: { mode: 'transit' },
+      imaginePrompt: 'compact tracked concrete production machinery stowed inside a cylindrical Starship-derived shipping ring on the moon surface, four descent engines visible on top of the ring, photorealistic' },
+  ]}
+/>
+
+Starcrete is a mobile regolith processing and concrete production module. It accepts raw lunar soil as feedstock, combines it with water and an alkaline activator, and outputs geopolymer slurry that can be pumped directly into forms, sprayed onto surfaces, or pressed into bricks. The resulting material is structurally comparable to medium-strength terrestrial concrete, radiation-attenuating, vacuum-stable, and produced almost entirely from in-situ resources.
+
+---
+
+## Why geopolymer, not Portland cement
+
+Portland cement requires calcium carbonate calcination — a process that produces CaCO₃ → CaO + CO₂ at 1450 °C. Calcium carbonate is scarce on the Moon. Portland cement is not a viable in-situ material.
+
+Geopolymer concrete requires none of this. The binding reaction is an alkaline activation of aluminosilicates already abundant in lunar regolith — anorthite (CaAl₂Si₂O₈), plagioclase, and pyroxenes — using an alkali hydroxide solution as the activator. The Moon is roughly 20% Al₂O₃ and 45% SiO₂ by mass. The feedstocks are everywhere underfoot.
+
+The activator — potassium hydroxide (KOH) solution — is produced in-situ by [Starpotash](./starpotash). Water is supplied by base life support or from polar ice via [Starlox](./starlox) process lines.
+
+---
+
+## Process flow
+
+```
+Regolith (excavated by Stardozer)
+        │
+        ▼
+  Jaw crusher + ball mill  ──→  Particle size <75 µm (fine powder)
+        │
+        ▼
+  Mixing chamber  ◄──────────── KOH solution (from Starpotash)
+        │           ◄──────────── Water (from base supply)
+        ▼
+  Geopolymer slurry  (workable for ~45–90 min at lunar surface temperature)
+        │
+        ├──────► Brick press  ──────►  Pre-cast bricks (cure 6–24 h)
+        │
+        ├──────► Pump + hose  ──────►  Cast-in-place forms, tunnel liners
+        │
+        └──────► Spray nozzle  ─────►  Shotcrete application (berms, pad surfaces)
+```
+
+Curing is accelerated by the vacuum environment — lower water vapour pressure promotes geopolymerisation at ambient temperature without special equipment. Finished material reaches 20–40 MPa compressive strength within 72 hours. With basalt fibre reinforcement (melt-spun on-site from basaltic regolith), tensile capacity increases significantly.
+
+---
+
+## Primary construction targets
+
+| Application | Form | Notes |
+|------------|------|-------|
+| Landing pad surface | Cast in-place slab + shotcrete topping | Prevents catastrophic regolith blow-out under descending engines; top priority for any base site |
+| Module foundation pads | Pre-cast slab + levelling fill | Distributes load from habitat modules; prevents differential settlement |
+| Radiation shielding berms | Poured-and-packed earthworks | 1–2 m thick geopolymer berm ≈ 50 cm of water equivalent shielding |
+| Tunnel wall liners | Spray + form system | Seals excavated tunnel sections; provides structural hoop strength |
+| Blast walls | Cast in-place or pre-cast panel | Isolates propellant storage and reactor modules from habitation zone |
+| Brick stockpile | Pressed bricks | General-purpose masonry for walls, partitions, ad-hoc shielding |
+
+---
+
+## Physical description
+
+| Property | Value |
+|----------|-------|
+| Class | Construction / ISRU |
+| Terminal phase | Propulsive soft landing (own descent stage) |
+| Feedstock | Lunar regolith (any mare or highland composition) |
+| Activator | KOH solution from [Starpotash](./starpotash) |
+| Water input | ~80–120 L per tonne of finished concrete |
+| Output rate | ~30 t/day of slurry at full operation (≈ 15 m³/day) |
+| Power requirement | ~40 kWe (milling dominant; mixer and pump ~10 kWe) |
+| Mobility | Tracked chassis; tow cable from [Stardozer](./stardozer) for repositioning |
+| Curing time | 6–24 h for bricks; 48–72 h for structural pours |
+| Tube ports | N/A — unpressurised processing plant; connects to base via external service lines only |
+
+---
+
+## Role in base construction sequence
+
+Starcrete lands after the first excavation passes by [Stardozer](./stardozer) and as soon as the base requires a permanent landing pad. Unimproved regolith under a landing Starboost throws plumes of electrostatically charged dust that contaminate solar panels, clog airlocks, and abrade seals across the entire base. A hardened pad stops this immediately.
+
+Beyond the pad, Starcrete enables a construction capability that is otherwise impossible to import: mass. Radiation shielding requires thickness. Thickness requires material. The Moon provides more regolith per square metre than any conceivable resupply mission could ship — Starcrete turns that abundance into structural protection.
+
+---
+
+## Base Deployment
+
+**Phase 2 — ISRU & Independence · [Overall Mission Plan](../mission-plan#phase-2-isru--independence)**
+
+Starcrete cannot proceed before [Starpotash](./starpotash) is producing KOH and [Starlox](./starlox) is supplying water. Once those feedstocks are available, Starcrete begins hardening pads, casting berms, and building the radiation shielding structures that protect the base at scale.
+
+### Objective
+
+Produce geopolymer concrete from local regolith and KOH activator to harden landing pads, fill radiation-shielding berms, cast structural slabs, and progressively reduce the base's dependence on imported structural material.
+
+### Prerequisites
+
+- [Starpotash](./starpotash) producing KOH activator
+- Water available from [Starlox](./starlox) ice extraction (or [Starwater](./starwater) certified supply for mix water)
+- [Starlab](./starlab) for geopolymer mix optimization (ideal but not blocking; baseline mix can be imported)
+- [Stardozer](./stardozer) for regolith excavation and form placement
+- [Starpower](./starpower) for mixer and curing heat (vacuum-adapted curing chamber)
+
+### Unlocks
+
+- Pad hardening: landing zones get permanent Starcrete aprons, eliminating ejecta risk from all future landings
+- Radiation berms: 2+ metre thick regolith-filled or Starcrete berms protect habitat cluster from launch blast
+- Structural slabs for [Starbay](./starbay), [Stargarage](./stargarage), and growing module foundations
+- Sintered regolith paving (Phase 3) uses Starcrete as precursor bonding agent in some configurations
+
+### Rationale
+
+The Phase 0 StarTarp was the right solution for the first landing. By Phase 2, the base is conducting regular landings and surface operations that generate ejecta and dust continuously. Starcrete hardens the pad permanently: 20–40 MPa at 72 hours cure, no further ejecta from hardened surfaces, and all future landings on a stable surface. The same geopolymer mix that hardens pads fills the radiation berms protecting the habitat cluster — one material system, multiple functions.
+
+### Commissioning milestones
+
+1. First regolith excavation and mix batch prepared; geopolymer activation with KOH confirmed
+2. Test slab cast and cured in vacuum chamber; 72-hour compressive strength ≥20 MPa measured
+3. First operational pour: landing pad apron section completed
+4. First radiation berm section: form placed, poured, and cured adjacent to habitat cluster
+5. [Starlab](./starlab) optimization program begun: refining aggregate ratio and KOH concentration for local regolith
+6. **Operational readiness declared** — Starcrete production loop fully operational; base hardening begins
+
+### Crew procedures
+
+The first Starcrete batch is overseen by the base engineer. After baseline mix is validated, [Stardozer](./stardozer) handles the bulk material work autonomously. Crew periodically inspect cure quality during EVA. Form placement and vibration consolidation require crew EVA participation.

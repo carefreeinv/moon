@@ -44,9 +44,12 @@ Drag to orbit · scroll to zoom · right-drag to pan. Switch to the **&lt;source
   sourceUrl="/models/starhome.jscad.js"
   height={500}
   modes={[
-    { label: '🌕 Surface',  params: { mode: 'surface'  } },
-    { label: '🚀 Descent',  params: { mode: 'descent'  } },
-    { label: '🛸 Station',  params: { mode: 'station'  } },
+    { label: '🌕 Surface', params: { mode: 'surface' },
+      imaginePrompt: 'lunar habitat module on rugged moon regolith, Earthrise on the horizon, photorealistic, cinematic lighting' },
+    { label: '🚀 Descent', params: { mode: 'descent' },
+      imaginePrompt: 'compact lander module in final powered descent above moon surface, engine thruster plumes, dramatic overhead angle, photorealistic' },
+    { label: '🛸 Station', params: { mode: 'station' },
+      imaginePrompt: 'orbital habitat module in low lunar orbit, Earth visible in the background, starfield, photorealistic' },
   ]}
 />
 
@@ -70,7 +73,11 @@ After the nose departs, Starhome is a standing pressurised cylinder on the lunar
 
 ## Space station variant
 
-Starhome can also be deployed at the end of a **spoke arm** in a future rotating space station. The same habitation volume that serves a lunar surface installation can serve as a centrifuge arm habitat, with the nose interface repurposed as the spoke attachment point.
+Starhome can also be deployed at the end of a **spoke arm** in a future rotating space station. The same habitation volume that serves a lunar surface installation can serve as a centrifuge arm habitat, with the nose interface repurposed as the spoke attachment point. In the [Pinwheel LLO configuration](../starboost#rotating-habitat-station-pinwheel), Starhome modules dock radially outward from a ring of [Starboost-X](../starboost#starboost-x--lateral-cluster-variant) units in lunar orbit, providing 1G continuous habitation for crew who cannot or should not live at 1/6g on the surface.
+
+## Sleeping gravity
+
+Standard Starhome berths are in 0.165g — lunar ambient gravity. For crew on rotations longer than 90 days, the overnight deficit accumulates to a clinically measurable skeletal impact. Long-rotation crew should be assigned to [Starspin](./starspin) sleeping pods, which provide 1G at the pod floor throughout the overnight rest period. Starhome berths remain the standard allocation for short-rotation crew, visitors, and any crew who have not yet completed Coriolis adaptation.
 
 ---
 
@@ -83,4 +90,49 @@ Starhome can also be deployed at the end of a **spoke arm** in a future rotating
 | Nose reuse | Nose carries its own propellant allocation; designed for repeated use |
 | Utilities | External ports for power, water, air, and data |
 | Space station use | Nose interface doubles as spoke attachment ring |
-| Tube ports | 2 × Startube-compatible tunnel ports (sealed on delivery; hatch operable from inside) |
+| Tube ports | 2 × Startube-compatible tunnel ports at ~1 m above the local regolith surface (sealed on delivery; hatch operable from inside) |
+
+---
+
+## Base Deployment
+
+**Phase 1 — Crew Arrival Readiness · Flight 7 (first unit) · [Overall Mission Plan](../mission-plan#phase-1-crew-arrival-readiness)**
+
+Starhome is the first pressurised crew habitat. Everything in Phase 0 and the early Phase 1 flights existed to make its arrival safe. Starhome landing does not trigger crew arrival — it is a necessary but not sufficient condition. Crew arrive only once [Starevac](./starevac), [Starhospital](./starhospital), [Starguard](./starguard), [Starox](./starox), and [Starwater](./starwater) are all independently operational.
+
+### Objective
+
+Provide the first pressurised living and sleeping space on the Moon. Form the nucleus around which the [Startube](./startube) corridor network radiates to every other module.
+
+### Prerequisites
+
+- [Stardozer](./stardozer) has graded and levelled the foundation pad (Flight 1)
+- [Starscrew](./starscrew) foundation anchors installed at habitat location (Flight 4)
+- [Stardata](./stardata) and [Starpower](./starpower) online
+- Utilities available at the foundation pad location (power, water, air, waste lines)
+
+### Unlocks
+
+- Crew can be quartered on the Moon; permanent occupation begins
+- [Startube](./startube) corridors radiate from Starhome to adjacent modules
+- [Starbano](./starbano) satellite sanitation unit integrated into Starhome layout
+- Additional Starhome units arrive in Phase 1–2 as crew grows
+
+### Rationale
+
+Starhome is where crew sleep, rest, and spend unstructured time. Its placement is fixed once [Startube](./startube) corridors are mated — choose the location carefully relative to [Starbay](./starbay), [Starcafe](./starcafe), and [Stargym](./stargym). The [Starscrew](./starscrew) foundation anchors resist the uplift force from 70 kPa internal pressurisation against 1/6 g surface weight.
+
+### Commissioning milestones
+
+1. Landing; [Starnose](./starnose) separation and recovery confirmed
+2. Pressurisation with base atmosphere; leak test passed
+3. Utility connections made (power, O₂, water, waste lines via Startube service runs)
+4. Internal layout configured; bunk assignments established
+5. First [Startube](./startube) segment mated to nearest module; pressure test passed
+6. **Operational readiness declared** — habitat ready for crew occupation
+
+### Crew procedures at commissioning
+
+First crew rotation performs a walk-through inspection on arrival: all hatches, emergency shutoffs, PLSS charging station, and the integrated [Starbano](./starbano) satellite unit. Bunk assignments are posted. The first scheduled meal in [Starcafe](./starcafe) follows within 4 hours of arrival.
+
+> **Additional Starhome units** land throughout Phase 1 and Phase 2 as crew grows. Each unit follows the same commissioning sequence and mates into the expanding corridor network.

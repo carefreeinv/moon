@@ -1,0 +1,134 @@
+---
+title: Stardozer
+description: Wheeled lunar bulldozer Stage 3 — lands on its wheels, adapter ring detaches on touchdown, immediately operational.
+tags: [construction]
+---
+
+import JscadViewer from '@site/src/components/JscadViewer';
+
+# Stardozer
+
+**Class: Utility / Construction · Delivered by [Starboost](../starboost)**
+
+## 3D model
+
+Drag to orbit · scroll to zoom · right-drag to pan. Switch to the **&lt;source /&gt;** tab to edit the model live.
+
+<JscadViewer
+  sourceUrl="/models/stardozer.jscad.js"
+  height={500}
+  modes={[
+    { label: '🌕 Surface', params: { mode: 'surface' },
+      imaginePrompt: 'wheeled lunar bulldozer on the moon surface with blade fully deployed forward, pressurised cab, six large wheels on lunar regolith, photorealistic, dramatic side lighting' },
+    { label: '🚀 Transit', params: { mode: 'transit' },
+      imaginePrompt: 'wheeled lunar bulldozer enclosed in cylindrical shipping ring adapter for Starship payload configuration, blade stowed flat on top, vertical stacked configuration, photorealistic' },
+  ]}
+/>
+
+---
+
+Stardozer is a Stage 3 designed for efficient lunar bulldozing. The vehicle is built around a full-capability wheeled bulldozer chassis. It lands on its wheels using integrated descent rockets. At the moment of touchdown, the structural "shipping ring" — the Stage 2 adapter that connected Stardozer to Starboost — **detaches and falls away**, leaving nothing between the bulldozer and the surface. The Stardozer drives off immediately.
+
+---
+
+## Concept
+
+```
+   Starboost releases at lunar approach
+              │
+              ▼  descent on integrated rockets
+       ┌──────────────┐
+       │  shipping    │  ← Stage 2 adapter ring
+       │  ring        │
+       │━━━━━━━━━━━━━━│
+       │  STARDOZER   │  ← bulldozer chassis, blade stowed
+       │  [wheels]    │
+       └──────────────┘
+              │
+              ▼ touchdown
+       ──────────────────   surface
+              │  shipping ring detaches and falls
+              ▼
+       [STARDOZER on wheels, drives off]
+```
+
+No unloading ramp, no crane, no crew required. The entire descent stage is the shipping packaging, and it is discarded the moment it is no longer needed.
+
+---
+
+## Use cases
+
+- **Site preparation** — clearing and grading regolith for habitat pads, landing pads, and infrastructure footprints
+- **Berming** — piling regolith against [Starhome](./starhome) modules for additional radiation and thermal shielding
+- **[Starpiles](./starpiles) site prep** — levelling the target area before a Starpiles crash-landing
+- **Road building** — compacting and grading traversal routes between bases and gondola stations
+- **Emergency regolith clearing** — rapidly clearing a blocked path or buried module access
+
+---
+
+## Design notes
+
+| Property | Notes |
+|----------|-------|
+| Terminal phase | Propulsive descent on integrated rockets mounted on shipping ring |
+| Landing gear | The bulldozer's own wheels; no separate landing legs |
+| Adapter detachment | Shipping ring pyrotechnically released at touchdown |
+| Blade configuration | Stowed for transit; deploys to working position post-landing |
+| Drive system | Electric motors on each wheel; battery pack / fuel cell hybrid |
+| Autonomy | Teleoperated initially; autonomous grading routines as software matures |
+| Reuse | Vehicle is indefinitely reusable on the surface; only the shipping ring is expended |
+| Tube ports | N/A — surface vehicle |
+
+---
+
+## Base Deployment
+
+**Phase 0 — Autonomous Site Prep · Flight 1 of 4 · [Overall Mission Plan](../mission-plan#phase-0-autonomous-site-prep)**
+
+Stardozer is the first asset to touch the lunar surface at any new base site. Before anything else can safely land, the ground must be graded.
+
+### Objective
+
+Level and compact the primary landing pad and module foundation areas, then deploy a StarTarp to suppress fine-particle lofting during all subsequent landings.
+
+### StarTarp
+
+Each Stardozer ships with one **StarTarp** — a large heat-resistant fabric panel (basalt fibre or ceramic weave) packed inside the expendable shipping ring adapter. When the ring detaches at touchdown, the tarp bundle is already on the surface. Stardozer unrolls and drags it across the graded pad, then berms the edges under pushed regolith for natural edge-anchoring with no fasteners.
+
+A note on plume dynamics: [Starnose](./starnose) engines sit at the top of the descent vehicle, ~15–20 m above the payload at touchdown. The plume is widely dispersed by the time it reaches the surface — far less erosive than a bottom-engine lander at 2 m standoff. Grading and tarping is the correct Phase 0 response. Geopolymer hardening ([Starcrete](./starcrete)) follows in Phase 2 once water is available; microwave sintering is a Phase 3 capability. Additional tarps can be manifested as ordinary cargo on any subsequent flight.
+
+### Prerequisites
+
+None. Stardozer is the unconditional first flight of every base deployment.
+
+### Unlocks
+
+- Every subsequent module arrives on a flat, stabilised, tarp-covered surface
+- Bermed perimeter provides mass shielding against micrometeorites and thermal swings for the first arriving modules
+- Foundation pad areas graded and level for precise habitat positioning
+
+### Rationale
+
+Ungraded regolith is variable in compaction, cratered at fine scale, and lofts readily under even a dispersed plume. A module landing on ungraded terrain risks uneven loading and differential settlement. Lofted regolith is abrasive and electrostatically charged — a single landing into ungraded ground produces enough ejecta to degrade solar panel surfaces and optical sensors of assets already on the surface.
+
+### Risks
+
+| Risk | Consequence |
+|------|-------------|
+| Stardozer delayed behind other flights | All subsequent modules land on ungraded loose regolith; cumulative ejecta damage to every surface asset |
+| StarTarp deployment failure | Grading is still completed; tarp benefit is lost but mission continues |
+| Wheel motor failure | Reduces grading rate; secondary systems allow partial mission completion |
+
+### Commissioning milestones
+
+1. Touchdown confirmed; shipping ring detached; Stardozer driving under wheel power
+2. Primary landing pad grading pass complete
+3. StarTarp unrolled; edges bermed and anchored under regolith
+4. Module foundation pads graded and levelled
+5. **Operational readiness declared** — base pad ready to receive Flight 2
+
+### Crew procedures at commissioning
+
+None. Phase 0 is fully autonomous. All grading sequences are commanded and monitored from Starbase Mission Control.
+
+> **This sequence is the universal bootstrap for every new base site.** The same four Phase 0 flights — Stardozer, Starpower, Startower, Starscrew — repeat at each new location, unchanged. No customisation required beyond landing coordinates.

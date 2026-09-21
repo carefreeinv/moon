@@ -1,0 +1,169 @@
+---
+title: Starmom
+
+tags: [health-safety, habitat]
+---
+
+import JscadViewer from '@site/src/components/JscadViewer';
+
+# Starmom
+
+**Class: Medical / Habitat · Surface tiers delivered by [Starboost](../starboost) · Orbital tiers on the [Pinwheel LLO station](../starboost#rotating-habitat-station-pinwheel)**
+
+
+
+Each tier is designed to be added when the base population and mission maturity warrant it. No tier requires the existence of the next.
+
+---
+
+
+
+
+
+
+
+---
+
+## 3D model
+
+<JscadViewer
+  sourceUrl="/models/starmom.jscad.js"
+  height={500}
+  modes={[
+    { label: '🌕 Surface Suite', params: { mode: 'surface' },
+      imaginePrompt: 'lunar medical module interior showing private prenatal consultation room with ultrasound equipment, warm clinical lighting, Starship-derived cylinder, photorealistic' },
+    { label: '🛸 Orbital Module', params: { mode: 'orbital' },
+      imaginePrompt: 'rotating space station module interior in low lunar orbit, prenatal care suite at 1G, large window showing moon surface below, photorealistic' },
+    { label: '🚀 Descent', params: { mode: 'descent' },
+      imaginePrompt: 'compact medical module in powered descent above moon surface, engine plumes, photorealistic' },
+  ]}
+/>
+
+---
+
+## Starmom T1 — surface suite *(Phase 2)*
+
+
+
+T1 is a private medical suite co-located with or physically adjacent to [Starhospital](./starhospital). It does not require a separate landed module — it is a designated section within an expanded Starhospital configuration, or a purpose-fitted module that docks directly to Starhospital via Startube.
+
+**Capabilities:**
+- Private consultation room with acoustic isolation — medical conversations here are outside the general Starhospital hearing environment
+- Diagnostic equipment: ultrasound with fetal Doppler, point-of-care hormonal assay panel, early-pregnancy blood chemistry
+- Pharmacy provisions: standard first-trimester medication formulary, anti-nausea protocols, nutritional supplementation for the lunar diet
+
+
+
+
+
+---
+
+## Starmom T2 — orbital prenatal module *(Phase 3, requires Pinwheel LLO station)*
+
+**Scope: second trimester extended care at 1G in lunar orbit**
+
+
+
+**Capabilities:**
+- Private quarters for 2–4 crew members simultaneously; continuous 1G habitation
+- Dedicated obstetric monitoring: continuous fetal heart monitoring, biweekly growth ultrasound, weekly specialist telemedicine from Earth
+- Nutritional support calibrated to pregnancy in a 1G centrifuge environment
+
+- Earth-return coordination: departure from LLO directly to Earth-return vehicle is logistically simpler and medically preferable to descending to the surface first
+
+
+
+---
+
+## Starmom T3 — orbital delivery suite *(Phase 4, requires T2)*
+
+**Scope: third trimester care, delivery, and early neonatal support**
+
+
+
+**Capabilities:**
+- Obstetric theatre: delivery suite sized for 2 attending clinicians plus a scrub nurse; full anaesthetic capability including epidural; neonatal resuscitation station
+- Neonatal support: incubator capable of sustaining infants from 32 weeks gestational age; continuous monitoring; phototherapy; temperature regulation
+- NICU-lite capability: basic intensive care for neonates not requiring surgical intervention; telemedicine link to Earth NICU specialist panel for complex management
+
+- Emergency response: clear protocol for conditions requiring Earth MEDEVAC (~3-day transit from LLO) vs conditions manageable on-orbit; MEDEVAC decision tree reviewed by Earth specialist panel in real time via telemedicine
+
+
+
+
+
+
+
+---
+
+## Starmom N — neonatal and pediatric centre *(Phase 4+, requires T3)*
+
+
+
+
+
+**Capabilities:**
+
+- Pediatric primary care: routine infant health monitoring, vaccination, developmental screening
+
+- Early development environment: play area, structured sensory environment calibrated for infant development, physical therapy for any developmental concerns arising from the orbital environment
+- Pediatric specialist telemedicine: standing panel covering neonatology, developmental pediatrics, and pediatric surgery
+
+
+
+
+
+---
+
+## Physical description
+
+| Property | Value |
+|----------|-------|
+| T1 | Surface medical suite; Starhospital co-location or dedicated Startube-docked module |
+| T2 | Orbital Pinwheel module; private quarters 2–4 crew; 1G continuous |
+| T3 | Orbital Pinwheel module (adjacent to T2); obstetric theatre + neonatal support |
+
+| Power requirement | T1: ~3 kWe · T2: ~8 kWe · T3: ~20 kWe · N: ~35 kWe |
+| Telemedicine | Specialist obstetric + neonatal panel; standing availability; Earth-uplink priority |
+| Ectogenesis provision (T3) | 15 kWe reserved; floor space, fluid, and monitoring bus pre-installed |
+
+---
+
+## Base Deployment
+
+**T1 — Phase 2 · T2 — Phase 3 · T3 and N — Phase 4**
+
+### T1 Objective
+
+
+
+### T1 Prerequisites
+
+- [Starhospital](./starhospital) (medical officer, diagnostic equipment, telemedicine infrastructure)
+- [Staroffice](./staroffice) (leave-of-absence and flight-window coordination)
+- [Stardata](./stardata) (confidential medical record storage under personal encryption)
+
+### T2 Prerequisites
+
+- Pinwheel LLO station operational (requires sufficient [Starboost-X](../starboost#rotating-habitat-station-pinwheel) units in lunar orbit)
+- [Starhopper](./starhopper) (surface-to-orbit crew transfer on regular cadence)
+- Starmom T1 (surface detection and triage precedes orbital transfer)
+
+### T3 and N Prerequisites
+
+- Starmom T2 operational
+- Dedicated medical officer with obstetric qualifications stationed on Pinwheel
+- Earth specialist panel with 24/7 availability confirmed
+- Ectogenesis unit (N): human-certified technology available; unit tested and validated before first use
+
+### Commissioning milestones (T1)
+
+1. Suite fitted out and pressurised within Starhospital or docked module
+2. Ultrasound and Doppler equipment calibrated; pharmacy formulary stocked
+3. Telemedicine Earth specialist panel confirmed (obstetrics and maternal-fetal medicine)
+
+5. **Operational readiness declared** — suite available for all crew; availability communicated privately via [Starhospital](./starhospital) intake
+
+
+
+

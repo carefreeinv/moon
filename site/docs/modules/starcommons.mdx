@@ -1,0 +1,142 @@
+---
+title: Starcommons
+description: Multipurpose community gathering space — the only place on the base where the whole crew can assemble, serving religious services, memorials, town halls, celebrations, and large-format entertainment.
+tags: [daily-life]
+---
+
+import JscadViewer from '@site/src/components/JscadViewer';
+
+# Starcommons
+
+**Class: Habitat / Community · Delivered by [Starboost](../starboost)**
+
+## 3D model
+
+Drag to orbit · scroll to zoom · right-drag to pan. Switch to the **&lt;source /&gt;** tab to edit the model live.
+
+<JscadViewer
+  sourceUrl="/models/starcommons.jscad.js"
+  height={500}
+  modes={[
+    { label: '🌕 Exterior', params: { mode: 'exterior' },
+      imaginePrompt: 'large community module on the lunar surface, Starship-diameter white cylinder with warm interior glow, people gathering inside visible through panoramic windows, welcoming and civic, photorealistic' },
+    { label: '🚀 Descent', params: { mode: 'descent' },
+      imaginePrompt: 'large cylindrical habitat module in final powered descent above the moon surface, engine plumes, photorealistic, dramatic angle' },
+  ]}
+/>
+
+---
+
+A permanent base is not just a collection of functional modules — it is a community. Communities need places to gather: for worship, for mourning, for celebration, for argument, for decisions, for silence, for music, for the kinds of conversation that don't fit in a galley or a workspace. Starcommons is that place.
+
+It is the largest open-plan interior in the base — the one room where the entire crew can assemble at once. It has no fixed function. On Sunday morning it may be a church, a mosque, a synagogue, or a secular meditation space. On Tuesday evening it is the crew town hall. On Saturday night it is a concert venue or a film screen. On the day someone dies, it is where the crew gathers to stand together.
+
+Startheater handles scheduled entertainment for smaller groups. Starcommons handles the whole community, together, for the occasions that define what kind of settlement this is.
+
+---
+
+## Module layout
+
+**Main hall**
+A single large open-plan space cleared of fixed furniture, occupying most of the module's interior length. Retractable seating for up to 60 people stores in wall-mounted rails; the same floor plan supports theatre-style rows, a circle of chairs, banquet tables, a standing crowd, or an empty performance floor. Acoustic baffles on the ceiling and walls can be deployed or stowed to tune the room for speech, music, or silence.
+
+**Stage / focal area**
+A raised platform at one end of the hall, approximately 6 m × 4 m, with configurable lighting rigs, a sound system, and a retractable projection screen. The stage has no permanent fixtures — no permanent altar, no fixed cross, no fixed symbol of any tradition. Religious objects brought by crew are set up and taken down by that community. The design is neutral by intention: the space belongs to whoever is using it.
+
+**Ancillary prep room**
+A small room adjacent to the hall with a serving counter and a basic kitchenette: hot water, refrigerated storage, and a prep surface. Used for post-service refreshments, pre-event staging, and funeral receptions. Not a full galley — [Starcafe](./starcafe) handles food preparation; Starcommons handles the serving.
+
+**Quiet anteroom**
+A small antechamber at the hall entrance, separated by a sound-attenuating partition. Available for private prayer, quiet reflection, or the kind of one-on-one conversation that needs to happen near a gathering but away from it. Not bookable — always accessible.
+
+---
+
+## Interfaith and secular policy
+
+Starcommons operates under a strict non-denominational policy established in the base standing orders:
+
+- The base does not endorse, fund, or preferentially schedule any religious tradition over another
+- Any crew member or group may book the hall for any religious, spiritual, or secular purpose
+- Scheduling is first-come, first-served via [Staroffice](./staroffice); persistent bookings require community consensus in the crew chamber
+- No permanent religious installations are made to the module structure
+- Objects of worship brought by crew are treated with the same respect as any personal property
+
+The base does not appoint a chaplain. Crew members who wish to serve in a pastoral role for their community may do so as a personal role alongside their primary assignment. Earth-linked connections for remote religious services — connecting crew to their home congregation, imam, rabbi, priest, or community — are available via [Staroffice](./staroffice) within the constraints of the communication schedule.
+
+---
+
+## Standing events
+
+As a baseline rhythm, communities tend to hold the following recurring uses. None are mandatory; all emerge from what the crew needs:
+
+| Use | Cadence | Notes |
+|-----|---------|-------|
+| Community town hall | Weekly | Open agenda; anyone can raise items; recorded to Stardata |
+| Religious services (any tradition) | As scheduled | Self-organised by interested crew |
+| Large-format film screening | Weekly or biweekly | Overflow entertainment from Startheater schedule |
+| Memorial services | As needed | Starmorgue protocol triggers a Starcommons gathering |
+| Celebration events | As needed | Birthdays, mission milestones, Earth holidays |
+| Crew elections | Per Stargov schedule | [Stargov](./stargov) mayor and chamber elections held here |
+| Conflict mediation (full crew) | As needed | [Starmind](./starmind) facilitates; Starcommons provides the space |
+
+---
+
+## Physical description
+
+| Property | Value |
+|----------|-------|
+| Class | Habitat / Community |
+| Terminal phase | Propulsive soft landing (own descent stage) |
+| Hall capacity | 60 seated; 80 standing |
+| Stage dimensions | 6 m × 4 m raised platform |
+| Seating | Retractable, wall-rail mounted; configurable layout |
+| Acoustic treatment | Deployable baffles for speech, music, or silence modes |
+| AV system | Projection screen, full-hall sound, stage lighting |
+| Power requirement | ~12 kWe peak (AV and lighting); ~3 kWe standby |
+| Tube ports | 2 × Startube-compatible ports |
+
+---
+
+## Base Deployment
+
+**Phase 2 — ISRU & Independence · [Overall Mission Plan](../mission-plan#phase-2-isru--independence)**
+
+Starcommons should be operational when the crew size first reaches a point where [Starcafe](./starcafe) dining is no longer large enough for a whole-crew gathering and [Startheater](./startheater) is too small for community events. That threshold is approximately 20–25 people.
+
+### Objective
+
+Provide a community-scale gathering space that supports the social, spiritual, civic, and ceremonial life of the base — everything that cannot happen in a galley, a workspace, or a corridor.
+
+### Prerequisites
+
+- [Starcafe](./starcafe) — catering support for events
+- [Staroffice](./staroffice) — booking system and Earth-linked remote services
+- [Stardata](./stardata) — event records, town hall minutes
+
+### Unlocks
+
+- Whole-crew assembly capability (required for Stargov elections and community governance)
+- Interfaith religious services without commandeering operational spaces
+- Memorial service infrastructure (used with [Starmorgue](./starmorgue))
+- [Stargov](./stargov) chamber sessions (Starcommons is the default chamber venue)
+
+### Rationale
+
+A base without a commons is a base without a community. When every gathering happens in a repurposed galley or a corridor, the implicit message is that community life is an afterthought to operational function. Starcommons inverts that: it signals that the settlement takes its own civic and spiritual life seriously enough to build a room for it. This is not a luxury — the long-run stability of a permanent settlement depends on it.
+
+### Commissioning milestones
+
+1. Hall cleared, seating rails installed and retraction tested
+2. Stage lighting and AV system commissioned and tested
+3. Acoustic baffles installed and calibrated for speech mode
+4. Kitchenette in prep room commissioned; food-safe certification
+5. Booking system active in [Staroffice](./staroffice)
+6. First community event held (inauguration — open to all crew)
+
+### Crew procedures
+
+- **Booking:** Any crew member may book the hall via [Staroffice](./staroffice) for any purpose; minimum notice 48 hours; recurring bookings require chamber approval
+- **Setup:** Booking party is responsible for furniture configuration and restoration to neutral layout after use
+- **Religious observance:** Any tradition welcome; no approval required beyond booking
+- **Memorials:** Starmorgue protocol automatically reserves Starcommons for a memorial service on the next available date after a death; no booking required
+- **Town halls:** Scheduled by the commanding officer or Mayor; minutes recorded in Stardata; open to all crew as observers regardless of voting status
