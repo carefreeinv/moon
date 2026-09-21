@@ -7,74 +7,154 @@
   background: #0a0a18;
 }
 
-/* ── Tab bar ─────────────────────────────────────────────────────────────── */
-.tabBar {
+/* ── Toolbar ─────────────────────────────────────────────────────────────── */
+.toolbar {
   display: flex;
-  align-items: stretch;
+  align-items: center;
   background: #0d0d1c;
   border-bottom: 1px solid #1a1a2e;
   min-height: 38px;
+  padding: 0 8px 0 4px;
+  gap: 8px;
 }
 
-.tab {
-  padding: 0 18px;
-  background: transparent;
-  border: none;
-  border-right: 1px solid #1a1a2e;
-  color: #555;
-  cursor: pointer;
-  font-size: 0.82rem;
-  font-family: inherit;
-  transition: background 0.15s, color 0.15s;
-  white-space: nowrap;
-  line-height: 1;
-}
-
-.tab:hover {
-  background: #14142a;
-  color: #aaa;
-}
-
-.tabActive {
-  background: #0a0a18 !important;
-  color: #dde6ff !important;
-  box-shadow: inset 0 -2px 0 #4488ee;
-}
-
-/* Source tab uses monospace styling */
-.tabSource {
-  font-family: 'SF Mono', 'Consolas', 'Monaco', 'Menlo', monospace;
-  font-size: 0.76rem;
-  letter-spacing: 0.02em;
-  color: #445;
-}
-
-.tabSource.tabActive {
-  color: #7799dd !important;
-}
-
-/* ── Status indicator (right side of tab bar) ────────────────────────────── */
-.statusArea {
-  margin-left: auto;
+/* Gallery navigation — left side */
+.galleryNav {
   display: flex;
   align-items: center;
-  padding: 0 14px;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.navBtn {
+  background: transparent;
+  border: 1px solid #252540;
+  border-radius: 4px;
+  color: #6688cc;
+  cursor: pointer;
+  font-size: 1.15rem;
+  line-height: 1;
+  padding: 0 9px 2px;
+  flex-shrink: 0;
+  transition: background 0.12s, color 0.12s;
+}
+.navBtn:hover {
+  background: #14142a;
+  color: #99bbff;
+}
+
+.modeLabel {
+  color: #c8d4f0;
+  font-size: 0.82rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pager {
+  color: #334466;
   font-size: 0.74rem;
-  gap: 4px;
   flex-shrink: 0;
 }
 
-.statusOk       { color: #44aa44; }
-.statusError    { color: #cc4444; cursor: help; }
-.statusCompiling { color: #aa8800; }
+/* Right side: status dot + view/edit toggle */
+.toolbarRight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.statusOk        { color: #44aa44; font-size: 0.72rem; }
+.statusError     { color: #cc4444; font-size: 0.72rem; cursor: help; }
+.statusCompiling { color: #aa8800; font-size: 0.72rem; }
+
+/* ── View / Edit toggle ──────────────────────────────────────────────────── */
+.viewToggle {
+  display: flex;
+  border: 1px solid #252540;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.toggleBtn {
+  background: transparent;
+  border: none;
+  border-left: 1px solid #252540;
+  color: #445566;
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-family: inherit;
+  padding: 3px 13px;
+  line-height: 1.5;
+  transition: background 0.12s, color 0.12s;
+}
+.toggleBtn:first-child {
+  border-left: none;
+}
+.toggleBtn:hover {
+  background: #14142a;
+  color: #aabbcc;
+}
+.toggleBtnActive {
+  background: #141430 !important;
+  color: #dde6ff !important;
+}
+
+/* ── Camera view bar ─────────────────────────────────────────────────────── */
+.viewBar {
+  display: flex;
+  align-items: center;
+  background: #0a0a18;
+  border-bottom: 1px solid #131326;
+  min-height: 30px;
+  padding: 0 8px 0 4px;
+  gap: 6px;
+}
+
+.viewDots {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 4px;
+}
+
+.viewDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #252540;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.15s;
+  flex-shrink: 0;
+}
+.viewDot:hover {
+  background: #4455aa;
+}
+.viewDotActive {
+  background: #6688cc;
+}
 
 /* ── Three.js canvas container ───────────────────────────────────────────── */
+.canvasWrap {
+  position: relative;
+  display: block;
+  cursor: move;
+}
+
+/* Hide cursor after 9 s of mouse stillness over the canvas */
+.cursorHidden,
+.cursorHidden * {
+  cursor: none !important;
+}
+
 .canvas {
   display: block;
   width: 100%;
-  /* Three.js appends a <canvas> child; force it to fill */
 }
-
 .canvas > canvas {
   display: block;
   width: 100% !important;
@@ -126,4 +206,302 @@
   font-size: 0.72rem;
   border-top: 1px solid #1a1a2e;
   flex-shrink: 0;
+}
+
+/* ── Grok Imagine overlay ─────────────────────────────────────────────────── */
+.imagineOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: hidden;
+}
+.imagineOverlay:active {
+  cursor: grabbing;
+}
+
+.imagineImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+  animation: imageFadeZoomIn var(--fade-dur, 300ms) ease-out both;
+}
+
+@keyframes imageFadeZoomIn {
+  from { opacity: 0; transform: scale(1.08); }
+  to   { opacity: 1; transform: scale(1);    }
+}
+
+.imagineBar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 8px 14px;
+  background: rgba(0, 0, 0, 0.56);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.imagineDragHint {
+  color: #667;
+  font-size: 0.72rem;
+  font-style: italic;
+}
+
+.downloadBtn {
+  color: #c8d4f0;
+  border: 1px solid #3a3a5c;
+  border-radius: 4px;
+  padding: 3px 11px;
+  font-size: 0.78rem;
+  text-decoration: none;
+  background: rgba(20, 20, 48, 0.7);
+  transition: background 0.12s, color 0.12s;
+  pointer-events: all;
+}
+.downloadBtn:hover {
+  background: rgba(30, 30, 68, 0.9);
+  color: #dde6ff;
+}
+
+/* Shared base for spinner + error */
+.imagineSpinner,
+.imagineError {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 10, 24, 0.65);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  letter-spacing: 0.06em;
+  font-size: 0.88rem;
+}
+
+.imagineSpinner {
+  color: #88aaee;
+  animation: imaginePulse 1.4s ease-in-out infinite;
+}
+
+.imagineError {
+  color: #cc6666;
+}
+
+@keyframes imaginePulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.45; }
+}
+
+/* ── Pan / Orbit toggle ───────────────────────────────────────────────────── */
+.panBtn {
+  background: transparent;
+  border: 1px solid #252540;
+  border-radius: 4px;
+  color: #445566;
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-family: inherit;
+  padding: 2px 10px;
+  line-height: 1.5;
+  flex-shrink: 0;
+  transition: background 0.12s, color 0.12s;
+}
+.panBtn:hover {
+  background: #14142a;
+  color: #aabbcc;
+}
+.panBtnActive {
+  background: #141430 !important;
+  color: #dde6ff !important;
+  border-color: #3a3a6a !important;
+}
+
+/* ── Context / AI-prompt input bar ───────────────────────────────────────── */
+.contextBar {
+  display: flex;
+  align-items: center;
+  background: #0d0d1c;
+  border-top: 1px solid #131326;
+  padding: 5px 10px;
+  gap: 8px;
+  min-height: 32px;
+}
+
+.contextLabel {
+  color: #334466;
+  font-size: 0.74rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.contextInput {
+  flex: 1;
+  background: #07070f;
+  color: #c8d4f0;
+  border: 1px solid #1c1c38;
+  border-radius: 4px;
+  outline: none;
+  font-size: 0.78rem;
+  font-family: inherit;
+  padding: 3px 9px;
+  line-height: 1.4;
+  min-width: 0;
+  transition: border-color 0.15s;
+}
+.contextInput::placeholder {
+  color: #2a2a4a;
+}
+.contextInput:focus {
+  border-color: #2a2a5a;
+}
+
+/* ── Help button (?), joystick, and modal ────────────────────────────────── */
+.helpBtn {
+  background: transparent;
+  border: 1px solid #252540;
+  border-radius: 50%;
+  color: #4466aa;
+  cursor: pointer;
+  font-size: 0.80rem;
+  font-family: inherit;
+  width: 22px;
+  height: 22px;
+  line-height: 20px;
+  text-align: center;
+  padding: 0;
+  flex-shrink: 0;
+  transition: background 0.12s, color 0.12s;
+}
+.helpBtn:hover {
+  background: #14142a;
+  color: #99bbff;
+}
+
+/* Joystick overlay — bottom-left corner of the canvas */
+.joystick {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  width: 44px;
+  height: 44px;
+  pointer-events: none;
+  opacity: 0.55;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* 7-segment countdown — bottom-right corner of the canvas */
+.countdown {
+  position: absolute;
+  bottom: 12px;
+  right: 14px;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  opacity: 0.72;
+  line-height: 0;
+  z-index: 15;
+}
+
+/* Help backdrop */
+.helpBackdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.helpModal {
+  background: #0e0e22;
+  border: 1px solid #252540;
+  border-radius: 10px;
+  padding: 22px 26px 18px;
+  min-width: 280px;
+  max-width: 360px;
+  position: relative;
+  color: #c8d4f0;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.7);
+}
+
+.helpModalClose {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  background: transparent;
+  border: none;
+  color: #445;
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 2px 5px;
+  line-height: 1;
+  transition: color 0.12s;
+}
+.helpModalClose:hover {
+  color: #aabbcc;
+}
+
+.helpTitle {
+  margin: 0 0 14px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #dde6ff;
+}
+
+.helpTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.80rem;
+  margin-bottom: 14px;
+}
+.helpTable td {
+  padding: 5px 8px;
+  border-bottom: 1px solid #181830;
+  vertical-align: top;
+}
+.helpTable td:first-child {
+  white-space: nowrap;
+  color: #99bbff;
+  font-weight: 500;
+  padding-right: 14px;
+}
+
+.helpNote {
+  font-size: 0.76rem;
+  color: #445566;
+  margin: 0 0 14px;
+  line-height: 1.55;
+}
+.helpNote strong {
+  color: #6688aa;
+}
+
+.helpDismiss {
+  display: block;
+  width: 100%;
+  background: #141430;
+  border: 1px solid #2a2a5c;
+  border-radius: 5px;
+  color: #99bbff;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-family: inherit;
+  padding: 6px 0;
+  transition: background 0.12s, color 0.12s;
+}
+.helpDismiss:hover {
+  background: #1c1c48;
+  color: #dde6ff;
 }

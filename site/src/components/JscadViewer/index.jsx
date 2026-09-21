@@ -1,26 +1,104 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import styles from './styles.module.css';
+
+// ---------------------------------------------------------------------------
+// Predefined camera views — pos/tgt arrays are multiplied by maxDim at runtime
+// so they stay model-relative regardless of scale. Override per mode via
+// mode.views = [{ label, pos, tgt }, …]
+// ---------------------------------------------------------------------------
+// All camera positions are in Three.js world space.
+// The group is rotated -90° around X so JSCAD Z-up maps to Three.js Y-up.
+// Mapping from JSCAD [x, y, z] to Three.js: [x, z, -y]
+const DEFAULT_VIEWS = {
+  exterior: [
+    // Just above ground plane at module base: camera at Y=-0.30 (above adapter ring / leg collars),
+    // straight-on (X=0), slightly up-angled toward module mid-body.
+    { label: 'Overview',       pos: [ 0.00, -0.30,  2.20], tgt: [0,  0.20,  0.00] },
+    // Top-down: JSCAD [0, -0.05, 1.70] → THREE [0, 1.70, 0.05]
+    { label: 'Top',            pos: [ 0.02,  1.70,  0.05], tgt: [0,  0.00,  0.00] },
+    // Side: JSCAD [1.50, 0, 0.30] → THREE [1.50, 0.30, 0]
+    { label: 'Side',           pos: [ 1.50,  0.30,  0.00], tgt: [0,  0.00,  0.00] },
+    // Detail roof: JSCAD [0.30, -0.55, 0.52] → THREE [0.30, 0.52, 0.55]
+    { label: 'Detail — roof',  pos: [ 0.30,  0.52,  0.55], tgt: [0,  0.42,  0.00] },
+    // Detail base: JSCAD [0.40, -0.80, -0.32] → THREE [0.40, -0.32, 0.80]
+    { label: 'Detail — base',  pos: [ 0.40, -0.32,  0.80], tgt: [0, -0.30,  0.00] },
+  ],
+  // For cutaway interior modes: camera above the open face at 3/4 oblique angle.
+  // Cutaway removes the −Z_three half (= JSCAD +Y); camera sits at negative Z to look in.
+  // Each level view places camera well ABOVE the target deck for a clear top-down angle.
+  // For non-cutaway open-frame interiors (e.g. Starquiver), set mode.views directly.
+  interior: [
+    // Security-cam — outer wall edge at first-floor height, slight downward look across room.
+    // THREE X ≈ 4.5 m / 19.5 m maxDim ≈ 0.23 (module radius); Y ≈ floor 1 + 0.5 m; Z ≈ -0 (cut face).
+    { label: 'Ground floor', pos: [ 0.23, -0.29, -0.01], tgt: [0, -0.34,  0.32] },
+    // High 3/4 overview — camera above module looking down across all decks
+    { label: 'Overview',     pos: [ 0.60,  0.80, -1.40], tgt: [0, -0.05,  0.18] },
+    // Lower deck (~floor 1, THREE Y ≈ −0.33): camera high above it, steep downward look
+    { label: 'Lower level',  pos: [ 0.45,  0.18, -0.88], tgt: [0, -0.33,  0.18] },
+    // Mid deck (~floor 2, THREE Y ≈ −0.02): camera at mid-module top, ~30° down
+    { label: 'Mid level',    pos: [ 0.42,  0.42, -0.80], tgt: [0, -0.02,  0.18] },
+    // Upper deck (~floor 3, THREE Y ≈ 0.22): camera near module top, looking down
+    { label: 'Upper level',  pos: [ 0.38,  0.60, -0.72], tgt: [0,  0.22,  0.15] },
+  ],
+  descent: [
+    // JSCAD [0.55, -1.10, 0.90] → THREE [0.55, 0.90, 1.10]
+    { label: 'Overview',       pos: [ 0.55,  0.90,  1.10], tgt: [0,  0.00,  0.00] },
+    // JSCAD [0.35, -0.65, -0.38] → THREE [0.35, -0.38, 0.65]
+    { label: 'Engines',        pos: [ 0.35, -0.38,  0.65], tgt: [0, -0.40,  0.00] },
+    // JSCAD [0.35, -0.60, 0.55] → THREE [0.35, 0.55, 0.60]
+    { label: 'Nose detail',    pos: [ 0.35,  0.55,  0.60], tgt: [0,  0.44,  0.00] },
+    // JSCAD [1.50, 0, 0.10] → THREE [1.50, 0.10, 0]
+    { label: 'Side profile',   pos: [ 1.50,  0.10,  0.00], tgt: [0,  0.00,  0.00] },
+  ],
+};
+
+function getViewsForMode(mode) {
+  if (!mode) return DEFAULT_VIEWS.exterior;
+  if (mode.views && mode.views.length > 0) return mode.views;
+  // Fall back to exterior views for any unrecognised mode (surface, station, moon, etc.)
+  // so the camera is never left at the broken default which looks up from beneath the model.
+  return DEFAULT_VIEWS[mode.params?.mode ?? ''] ?? DEFAULT_VIEWS.exterior;
+}
 
 // ---------------------------------------------------------------------------
 // Inner viewer — only rendered in the browser
 // ---------------------------------------------------------------------------
 function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height = 520 }) {
-  const mountRef       = useRef(null);   // container div for Three.js canvas
-  const threeRef       = useRef(null);   // { scene, camera, renderer, controls, group, THREE }
-  const jscadRef       = useRef(null);   // loaded @jscad/modeling module
-  const sourceRef      = useRef(initialSource || '');
-  const lastModelTab   = useRef(0);
+  const mountRef  = useRef(null);  // container div for Three.js canvas
+  const threeRef  = useRef(null);  // { scene, camera, renderer, controls, group, THREE }
+  const jscadRef  = useRef(null);  // loaded @jscad/modeling module
+  const sourceRef = useRef(initialSource || '');
+  const starlibSrcRef = useRef(null);  // fetched starlib source (shared parts library)
+  const starlibModRef = useRef(null);  // memoized evaluated starlib exports
 
   const [source,        setSource]        = useState(initialSource || '');
-  const [activeTab,     setActiveTab]     = useState(-1); // -1 = "model, no mode selected"; ≥0 = tab index
+  // Default to the first mode whose params.mode is 'interior'; fall back to index 0.
+  const [modeIdx,       setModeIdx]       = useState(() => {
+    const i = modes.findIndex(m => m.params?.mode === 'interior');
+    return i >= 0 ? i : 0;
+  });                                                          // current gallery index
+  const [viewIdx,       setViewIdx]       = useState(0);       // current camera view index
+  const [uiMode,        setUiMode]        = useState('view');  // 'view' | 'edit'
   const [compileError,  setCompileError]  = useState(null);
-  const [compileStatus, setCompileStatus] = useState('idle'); // 'idle'|'compiling'|'ok'|'error'
+  const [compileStatus, setCompileStatus] = useState('idle');  // 'idle'|'compiling'|'ok'|'error'
+  const [panMode,      setPanMode]        = useState(true);    // true = left-drag pans (default); false = orbits
+  const [showHelp,     setShowHelp]       = useState(() => {
+    try { return !localStorage.getItem('jscad-help-dismissed'); } catch { return true; }
+  });
+  const [glError,      setGlError]        = useState(null);  // WebGL context creation failure
+  const [glRetry,      setGlRetry]        = useState(0);     // bump to re-run the init effect
 
-  // Source tab is shown when activeTab equals the sentinel value modes.length.
-  // Initialising to -1 means the model view is always the initial state, even
-  // when modes = [].
-  const isSourceTab = activeTab === modes.length;
+  // Refs for use inside stable callbacks (avoids re-creating event listeners)
+  const uiModeRef       = useRef('view');
+  const panModeRef      = useRef(true);   // mirrors panMode; readable inside async Three.js init
+  const floorDiscRef    = useRef(null);   // Three.js Mesh — blue floor indicator disc
+  const modeIdxRef      = useRef(modeIdx);
+  const viewIdxRef      = useRef(0);
+  const maxDimRef       = useRef(1);
+  const camAnimRef      = useRef(null);
+  const modesRef        = useRef(modes);
+  const needsRenderRef  = useRef(true);   // demand rendering — only draw when scene changed
 
   // Keep sourceRef in sync with edits
   useEffect(() => { sourceRef.current = source; }, [source]);
@@ -36,6 +114,18 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
       // Provide a fake CommonJS require that serves the loaded module
       const fakeRequire = (name) => {
         if (name === '@jscad/modeling') return jscad;
+        // Shared parts library — fetched at init, evaluated once on demand
+        if (name === 'starlib' || name === './starlib.jscad.js') {
+          if (starlibModRef.current) return starlibModRef.current;
+          if (!starlibSrcRef.current) throw new Error('starlib not loaded (fetch failed?)');
+          const libModule = { exports: {} };
+          // eslint-disable-next-line no-new-func
+          new Function('require', 'module', 'exports', starlibSrcRef.current)(
+            fakeRequire, libModule, libModule.exports,
+          );
+          starlibModRef.current = libModule.exports;
+          return starlibModRef.current;
+        }
         throw new Error(`Unknown module: ${name}`);
       };
       const fakeModule = { exports: {} };
@@ -50,7 +140,16 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
       const result = main(params);
 
       // ── Tessellate and upload to Three.js ─────────────────────────────
-      const { group, camera, controls, THREE } = three;
+      const { scene, group, camera, controls, THREE } = three;
+
+      // Remove previous module label sprite
+      if (three.labelSprite) {
+        three.labelSprite.geometry.dispose();
+        three.labelSprite.material.map?.dispose();
+        three.labelSprite.material.dispose();
+        scene.remove(three.labelSprite);
+        three.labelSprite = null;
+      }
 
       // Dispose previous geometry
       while (group.children.length > 0) {
@@ -102,7 +201,14 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
         const hexColor = color
           ? ((Math.round(color[0] * 255) << 16) | (Math.round(color[1] * 255) << 8) | Math.round(color[2] * 255))
           : 0xb0b8c8;
-        group.add(new THREE.Mesh(geo, new THREE.MeshPhongMaterial({ color: hexColor, shininess: 40 })));
+        // Low-saturation grays → brushed stainless steel; chromatics → painted/anodized
+        let metalness = 0.80, roughness = 0.18; // default: brushed stainless
+        if (color) {
+          const mx = Math.max(...color), mn = Math.min(...color);
+          const sat = mx > 0 ? (mx - mn) / mx : 0;
+          if (sat > 0.18) { metalness = 0.04; roughness = 0.52; } // painted or anodized
+        }
+        group.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: hexColor, metalness, roughness })));
       }
 
       // Fit camera to assembled model
@@ -112,11 +218,161 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
         const size   = box.getSize(new THREE.Vector3());
         const maxDim = Math.max(size.x, size.y, size.z);
         group.position.set(-centre.x, -centre.y, -centre.z);
-        camera.position.set(maxDim * 0.55, -maxDim * 1.1, maxDim * 0.9);
-        camera.lookAt(0, 0, 0);
+        maxDimRef.current = maxDim;
+        // Apply the current camera view; view 0 = overview (matches default fit).
+        const modeViews = getViewsForMode(modesRef.current[modeIdxRef.current]);
+        const view      = modeViews[viewIdxRef.current] ?? modeViews[0];
+        if (view) {
+          camera.position.set(view.pos[0] * maxDim, view.pos[1] * maxDim, view.pos[2] * maxDim);
+          controls.target.set(view.tgt[0] * maxDim, view.tgt[1] * maxDim, view.tgt[2] * maxDim);
+          camera.lookAt(controls.target);
+        } else {
+          // Safe fallback: slight offset right, slightly above centre, well in front
+          camera.position.set(maxDim * 0.20, maxDim * 0.15, maxDim * 1.80);
+          camera.lookAt(0, 0, 0);
+        }
         controls.update();
+
+        // Resize and reposition the floor disc to hug the model base.
+        // The disc sits at the minimum Z (bottom) of the bounding box, AFTER
+        // the group has been repositioned to centre the model at origin.
+        // group.position offsets centre, so disc sits at -size.z/2 in local Z.
+        const disc = floorDiscRef.current;
+        if (disc) {
+          const radius = Math.max(size.x, size.y) * 0.52;
+          disc.scale.set(radius, radius, radius);
+          disc.position.set(0, 0, -size.z / 2);
+          disc.visible = true;
+        }
+
+        // ── Module identification — UV-mapped cylinder decal texture ─────────
+        // A transparent CylinderGeometry is added to world space (not the group)
+        // with a canvas texture wrapping the module name around the body surface.
+        // This lets the stainless-steel geometry show through everywhere except
+        // where the text and accent stripes are painted onto the canvas.
+        if (!params?.noGround) {
+          const slug = (sourceUrl?.match(/\/([\w]+)\.jscad\.js$/) ?? [])[1];
+          if (slug) {
+            const ACCENT = {
+              starhome: '#c03010', starcafe:     '#1a8832',
+              stargarden: '#1a8832', starbano:   '#1a8832', stargym:      '#0abab0',
+              starcare: '#0a50cc',  starhospital: '#0a50cc', starlab:     '#7a18cc',
+              stardata: '#0a68ee',  staroffice:   '#cc8800', starworkshop: '#cc8800',
+              startheater: '#9900cc', starstudio: '#9900cc', starlox:     '#50aacc',
+              starquiver: '#ddaa00', startower:   '#cc8800', startube:    '#ddaa00',
+              starwash: '#00aaaa',
+            };
+            const acc = ACCENT[slug] ?? '#607090';
+
+            // Canvas is 2048×1024 (2:1 aspect matches CylinderGeometry UV layout).
+            // U = circumference (left→right); V = height (top→bottom on canvas = top→bottom on cylinder).
+            const CW = 2048, CH = 1024;
+            const cvs = document.createElement('canvas');
+            cvs.width = CW; cvs.height = CH;
+            const ctx = cvs.getContext('2d');
+            ctx.clearRect(0, 0, CW, CH); // fully transparent background
+
+            // ── Accent stripe (top) ────────────────────────────────────────
+            const STRIPE_H = Math.round(CH * 0.08); // 8% of canvas height
+            const grad = ctx.createLinearGradient(0, 0, 0, STRIPE_H);
+            grad.addColorStop(0, acc + 'ff');
+            grad.addColorStop(1, acc + '44');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, CW, STRIPE_H);
+
+            // ── Accent stripe (bottom) ─────────────────────────────────────
+            const grad2 = ctx.createLinearGradient(0, CH - STRIPE_H, 0, CH);
+            grad2.addColorStop(0, acc + '44');
+            grad2.addColorStop(1, acc + 'ff');
+            ctx.fillStyle = grad2;
+            ctx.fillRect(0, CH - STRIPE_H, CW, STRIPE_H);
+
+            // ── Module name — scale to fill width ─────────────────────────
+            const label = slug.toUpperCase();
+            // Start at a generous size and measure; scale down to fit with 6% margins.
+            const MAX_FONT = 260;
+            ctx.font = `bold ${MAX_FONT}px "Courier New", Courier, monospace`;
+            const textW  = ctx.measureText(label).width;
+            const maxW   = CW * 0.88;
+            const xScale = Math.min(1, maxW / textW);
+
+            // Thin dark shadow for legibility on steel body
+            ctx.save();
+            ctx.translate(CW / 2, CH / 2);
+            ctx.scale(xScale, 1);
+            ctx.textAlign    = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = 'rgba(0,0,0,0.55)';
+            ctx.fillText(label, 4 / xScale, 6);       // offset shadow
+            ctx.fillStyle = 'rgba(245, 250, 255, 0.97)';
+            ctx.fillText(label, 0, 0);
+            ctx.restore();
+
+            const tex = new THREE.CanvasTexture(cvs);
+
+            // The JSCAD model uses Z-up; the group is rotated -90° around X so
+            // the body cylinder axis maps to Three.js Y.  A THREE.CylinderGeometry
+            // also uses Y as its axis, so it aligns naturally with the model body.
+            //
+            // Radius: use the smaller of X and Z extents, capped by height/4.5
+            // (body diameter ≈ 9 m, typical body height ≈ 20 m → ratio ≈ 4.5).
+            // The cap prevents external protrusions inflating the label beyond the hull.
+            const bodyR = Math.min(Math.min(size.x, size.z) / 2, size.y / 4.5) * 1.008;
+            // Height: 62% of total model height, centred at the bounding-box midpoint
+            // (which is world origin after the group re-centering).
+            const bodyH = size.y * 0.62;
+
+            const geo = new THREE.CylinderGeometry(bodyR, bodyR, bodyH, 72, 1, true);
+            const mat = new THREE.MeshBasicMaterial({
+              map:           tex,
+              transparent:   true,
+              side:          THREE.DoubleSide,
+              depthWrite:    false,
+              alphaTest:     0.02,
+              clippingPlanes: [],  // never clip the label wrap
+            });
+            const decal = new THREE.Mesh(geo, mat);
+            // Place at world origin — the group (and therefore the model midpoint)
+            // is already centred at origin by the group.position offset above.
+            decal.position.set(0, 0, 0);
+            scene.add(decal);
+            three.labelSprite = decal; // reuse existing cleanup path
+          }
+        }
+
+        // ── Interior clipping planes ──────────────────────────────────────────
+        // For interior (cutaway) modes: clip all geometry meshes to the body
+        // cylinder so interior elements cannot bleed through the hull.
+        // JSCAD Y-axis maps to Three.js -Z (group.rotation.x = -PI/2).
+        // Standard cutaway removes the JSCAD +Y half (Three.js Z < 0).
+        // Plane convention: THREE clips where normal·point + constant < 0.
+        const isInterior = (params?.mode ?? '') === 'interior';
+        if (isInterior) {
+          // Y-plane: discard Three.js Z < 0 (= JSCAD Y > 0, the removed half)
+          const yPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+          // Radial planes: 8-sided polygon approximating cylinder of radius bodyR
+          const bodyRad = Math.min(Math.min(size.x, size.z) / 2, size.y / 4.5);
+          const radialPlanes = Array.from({ length: 8 }, (_, i) => {
+            const angle = (i / 8) * Math.PI * 2;
+            return new THREE.Plane(
+              new THREE.Vector3(-Math.cos(angle), 0, -Math.sin(angle)),
+              bodyRad,
+            );
+          });
+          const clipPlanes = [yPlane, ...radialPlanes];
+          for (const child of group.children) {
+            if (child.material && child !== floorDiscRef.current) {
+              child.material.clippingPlanes = clipPlanes;
+            }
+          }
+        } else {
+          for (const child of group.children) {
+            if (child.material) child.material.clippingPlanes = [];
+          }
+        }
       }
 
+      needsRenderRef.current = true;
       setCompileError(null);
       setCompileStatus('ok');
     } catch (err) {
@@ -125,19 +381,36 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
     }
   }, []); // stable — reads only from refs
 
+  // Smooth animated camera transition to a view spec
+  const applyView = useCallback((viewSpec) => {
+    const three = threeRef.current;
+    if (!three || !viewSpec) return;
+    const { camera, controls, THREE } = three;
+    const md = maxDimRef.current;
+    camAnimRef.current = {
+      fromPos:  camera.position.clone(),
+      fromTgt:  controls.target.clone(),
+      toPos:    new THREE.Vector3(viewSpec.pos[0] * md, viewSpec.pos[1] * md, viewSpec.pos[2] * md),
+      toTgt:    new THREE.Vector3(viewSpec.tgt[0] * md, viewSpec.tgt[1] * md, viewSpec.tgt[2] * md),
+      start:    performance.now(),
+      duration: 550,
+    };
+  }, []); // stable — reads only from refs
+
   // ── Three.js init, source fetch, and JSCAD load ──────────────────────────
   useEffect(() => {
     const el = mountRef.current;
     if (!el) return;
 
-    let renderer  = null;
-    let animId    = null;
-    let disposed  = false;
-    let cleanupRo = null;
+    let renderer         = null;
+    let animId           = null;
+    let disposed         = false;
+    let cleanupRo        = null;
+    let cleanupListeners = null;
 
     (async () => {
       // Parallelise: Three.js modules + JSCAD module + optional source fetch
-      const [threeModule, { OrbitControls }, jscadRaw, fetchedSource] = await Promise.all([
+      const [threeModule, { OrbitControls }, jscadRaw, fetchedSource, starlibSource] = await Promise.all([
         import('three'),
         import('three/examples/jsm/controls/OrbitControls.js'),
         import('@jscad/modeling'),
@@ -146,9 +419,14 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
               .then(r => r.ok ? r.text() : Promise.reject(new Error(`${r.status} ${r.statusText}`)))
               .catch(err => { console.warn(`JscadViewer: source fetch failed — ${err.message}`); return null; })
           : Promise.resolve(null),
+        fetch('/models/starlib.jscad.js')
+          .then(r => r.ok ? r.text() : Promise.reject(new Error(`${r.status} ${r.statusText}`)))
+          .catch(err => { console.warn(`JscadViewer: starlib fetch failed — ${err.message}`); return null; }),
       ]);
 
       if (disposed) return;
+
+      if (starlibSource !== null) starlibSrcRef.current = starlibSource;
 
       // Update source state when fetched
       if (fetchedSource !== null) {
@@ -177,9 +455,20 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
       const camera = new THREE.PerspectiveCamera(45, w / height, 1, 2e6);
       camera.position.set(0, -3000, 5000);
 
-      renderer = new THREE.WebGLRenderer({ antialias: true });
+      // Context creation fails when the browser's live-context cap is hit
+      // (other tabs holding contexts) or WebGL is disabled/blocklisted —
+      // fail soft with a retry instead of crashing the page.
+      try {
+        renderer = new THREE.WebGLRenderer({ antialias: true });
+      } catch (err) {
+        console.warn(`JscadViewer: WebGL context creation failed — ${err.message}`);
+        setGlError(err.message || 'WebGL context could not be created');
+        return;
+      }
+      setGlError(null);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.setSize(w, height);
+      renderer.localClippingEnabled = true;  // enables per-material clippingPlanes
       el.appendChild(renderer.domElement);
 
       // ── Controls ─────────────────────────────────────────────────────────
@@ -198,10 +487,59 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
       scene.add(fill);
 
       // ── Model group ──────────────────────────────────────────────────────
+      // JSCAD is Z-up; Three.js is Y-up. Rotate -90° around X to remap axes:
+      // JSCAD X→Three X, JSCAD Y→Three -Z, JSCAD Z→Three +Y.
       const group = new THREE.Group();
+      group.rotation.x = -Math.PI / 2;
       scene.add(group);
+      // Blue translucent disc at the module base — gives Grok (and users) a
+      // clear visual cue for which direction is 'floor/down'.
+      const discGeo  = new THREE.CircleGeometry(1, 64);
+      const discMat  = new THREE.MeshBasicMaterial({
+        color: 0x2244cc, transparent: true, opacity: 0.35,
+        side: THREE.DoubleSide, depthWrite: false,
+      });
+      const disc     = new THREE.Mesh(discGeo, discMat);
+      disc.rotation.x = -Math.PI / 2;  // lie flat (XY plane → XZ-facing)
+      disc.visible    = false;          // shown once geometry is compiled
+      group.add(disc);
+      floorDiscRef.current = disc;
+      threeRef.current = { scene, camera, renderer, controls, group, THREE, labelSprite: null };
 
-      threeRef.current = { scene, camera, renderer, controls, group, THREE };
+      // Apply initial pan/orbit bindings (default: pan)
+      {
+        const pm = panModeRef.current;
+        controls.mouseButtons = pm
+          ? { LEFT: THREE.MOUSE.PAN,    MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE }
+          : { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
+        controls.touches      = pm
+          ? { ONE:  THREE.TOUCH.PAN,    TWO:   THREE.TOUCH.DOLLY_ROTATE }
+          : { ONE:  THREE.TOUCH.ROTATE, TWO:   THREE.TOUCH.DOLLY_PAN };
+      }
+
+      // Alt+drag overrides to orbit while in pan mode (and vice-versa)
+      const onPointerDownAlt = (e) => {
+        if (!e.altKey) return;
+        e.preventDefault();
+        const pm = panModeRef.current;
+        // Temporarily flip bindings while Alt is held
+        controls.mouseButtons = pm
+          ? { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN }
+          : { LEFT: THREE.MOUSE.PAN,    MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
+      };
+      const onPointerUpAlt = () => {
+        // Restore normal bindings
+        const pm = panModeRef.current;
+        controls.mouseButtons = pm
+          ? { LEFT: THREE.MOUSE.PAN,    MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE }
+          : { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
+      };
+      renderer.domElement.addEventListener('pointerdown', onPointerDownAlt);
+      window.addEventListener('pointerup', onPointerUpAlt);
+      const cleanupAlt = () => {
+        renderer.domElement.removeEventListener('pointerdown', onPointerDownAlt);
+        window.removeEventListener('pointerup', onPointerUpAlt);
+      };
 
       // Resize observer
       const ro = new ResizeObserver(() => {
@@ -210,118 +548,325 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
         renderer.setSize(nw, height);
         camera.aspect = nw / height;
         camera.updateProjectionMatrix();
+        needsRenderRef.current = true;
       });
       ro.observe(el);
       cleanupRo = () => ro.disconnect();
 
-      // Render loop
+      // Render loop — demand rendering: only draw when needsRenderRef is true
       const animate = () => {
         if (disposed) return;
         animId = requestAnimationFrame(animate);
-        controls.update();
-        renderer.render(scene, camera);
+        // Smooth camera transition between views
+        const anim = camAnimRef.current;
+        if (anim) {
+          const t    = Math.min((performance.now() - anim.start) / anim.duration, 1);
+          const ease = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t; // ease in-out quad
+          camera.position.lerpVectors(anim.fromPos, anim.toPos, ease);
+          controls.target.lerpVectors(anim.fromTgt, anim.toTgt, ease);
+          camera.lookAt(controls.target);
+          if (t >= 1) camAnimRef.current = null;
+          needsRenderRef.current = true;
+        }
+        const needsRender = needsRenderRef.current;
+        // OrbitControls.update() returns true when it moved the camera (damping still settling)
+        const controlsActive = controls.update();
+        if (controlsActive) needsRenderRef.current = true;
+        if (needsRender || needsRenderRef.current) {
+          renderer.render(scene, camera);
+          needsRenderRef.current = false;
+        }
       };
       animate();
 
-      // Initial compile — works with any number of modes (including zero)
+      // Initial compile — use the initially-selected mode's params so the
+      // rendered geometry matches the selected tab (modeIdx may be non-zero).
       if (sourceRef.current) {
-        compileAndRender(modes[0]?.params ?? {});
+        compileAndRender(modes[modeIdxRef.current]?.params ?? {});
       }
+
+      // Mark scene dirty on every controls change so demand rendering fires.
+      const onControlsChange = () => { needsRenderRef.current = true; };
+      controls.addEventListener('change', onControlsChange);
+      cleanupListeners = () => {
+        controls.removeEventListener('change', onControlsChange);
+        cleanupAlt();
+      };
     })();
 
     return () => {
       disposed = true;
       if (animId != null) cancelAnimationFrame(animId);
+      // Free GPU resources held by the scene graph before dropping the context
+      const three = threeRef.current;
+      if (three) {
+        three.scene.traverse((obj) => {
+          obj.geometry?.dispose();
+          if (Array.isArray(obj.material)) obj.material.forEach(m => { m.map?.dispose(); m.dispose(); });
+          else if (obj.material) { obj.material.map?.dispose(); obj.material.dispose(); }
+        });
+      }
       if (renderer) {
         renderer.dispose();
+        // dispose() alone does not release the WebGL context — the browser
+        // caps live contexts (~16), so navigating across module pages in the
+        // SPA exhausts them and the next viewer fails to create a context.
+        renderer.forceContextLoss();
         if (renderer.domElement.parentNode === el) el.removeChild(renderer.domElement);
       }
       cleanupRo?.();
+      cleanupListeners?.();
       threeRef.current = null;
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [height]); // sourceUrl / modes / compileAndRender are stable references
+  }, [height, glRetry]); // glRetry re-runs init after a WebGL context failure
 
-  // Recompile when the active model tab changes.
-  // activeTab === -1 is the initial "no tab selected" sentinel — treat it the
-  // same as tab 0 so that the first mode's params are always applied on mount.
+  // Recompile when the gallery index changes (only when in View mode)
   useEffect(() => {
-    const effectiveTab = activeTab < 0 ? 0 : activeTab;
-    if (effectiveTab < modes.length && jscadRef.current && threeRef.current) {
-      compileAndRender(modes[effectiveTab].params);
+    if (uiMode !== 'view') return;
+    if (modes.length > 0 && jscadRef.current && threeRef.current) {
+      setViewIdx(0);
+      viewIdxRef.current = 0;
+      compileAndRender(modes[modeIdx]?.params ?? {});
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTab]); // modes/compileAndRender stable; activeTab is the only reactive dep
+  }, [modeIdx]); // uiMode / modes / compileAndRender are stable
 
-  // ── Interaction handlers ─────────────────────────────────────────────────
-  const handleTabClick = (idx) => {
-    // idx < modes.length → a model tab; use it as the "last model tab" memory
-    if (idx < modes.length) lastModelTab.current = idx;
-    // Sentinel -1 is only the internal initial value; once a tab is clicked
-    // we always store the real index (including modes.length for source tab).
-    setActiveTab(idx);
-  };
+  // Animate camera to selected view when viewIdx changes
+  useEffect(() => {
+    if (uiMode !== 'view' || !threeRef.current) return;
+    const views = getViewsForMode(modes[modeIdx]);
+    if (views.length > 0) applyView(views[viewIdx]);
+  }, [viewIdx]); // uiMode / modeIdx / modes / applyView are stable
 
-  // Ctrl/Cmd+Enter in source editor: recompile immediately
+  // Recompile when switching back to View (picks up any edits made in Edit mode)
+  useEffect(() => {
+    if (uiMode !== 'view') return;
+    if (jscadRef.current && threeRef.current) {
+      compileAndRender(modes[modeIdx]?.params ?? {});
+    }
+  }, [uiMode]); // modeIdx / modes / compileAndRender are stable
+
+  // ── Keep stable-callback refs in sync ────────────────────────────────────
+  useEffect(() => { modesRef.current   = modes;   }, [modes]);
+  useEffect(() => { modeIdxRef.current = modeIdx; }, [modeIdx]);
+  useEffect(() => { viewIdxRef.current = viewIdx; }, [viewIdx]);
+  useEffect(() => { uiModeRef.current  = uiMode;  }, [uiMode]);
+
+  useEffect(() => { panModeRef.current = panMode; }, [panMode]);
+
+  // ── Pan/Orbit mode: update OrbitControls mouse/touch bindings ──────────────
+  useEffect(() => {
+    const three = threeRef.current;
+    if (!three) return;
+    const { THREE, controls } = three;
+    if (panMode) {
+      controls.mouseButtons = { LEFT: THREE.MOUSE.PAN,    MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE };
+      controls.touches      = { ONE:  THREE.TOUCH.PAN,    TWO:   THREE.TOUCH.DOLLY_ROTATE };
+    } else {
+      controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
+      controls.touches      = { ONE:  THREE.TOUCH.ROTATE, TWO:   THREE.TOUCH.DOLLY_PAN };
+    }
+  }, [panMode]);
+
+  // ── Gallery navigation ────────────────────────────────────────────────────
+  const total          = modes.length;
+  const prevMode       = () => { setModeIdx(i => (i - 1 + total) % total); };
+  const nextMode       = () => { setModeIdx(i => (i + 1) % total); };
+  const currentViews   = getViewsForMode(modes[modeIdx]);
+  const viewTotal      = currentViews.length;
+  const prevView       = () => { setViewIdx(i => (i - 1 + viewTotal) % viewTotal); };
+  const nextView       = () => { setViewIdx(i => (i + 1) % viewTotal); };
+  const currentViewLabel = currentViews[viewIdx]?.label ?? '';
+
+  // ── Edit mode handlers ────────────────────────────────────────────────────
   const handleSourceKeyDown = (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
       e.preventDefault();
-      const params = modes[lastModelTab.current]?.params ?? modes[0]?.params ?? {};
-      compileAndRender(params);
+      compileAndRender(modes[modeIdx]?.params ?? {});
     }
   };
 
-  // Recompile when the source editor loses focus
   const handleSourceBlur = () => {
-    const params = modes[lastModelTab.current]?.params ?? modes[0]?.params ?? {};
-    compileAndRender(params);
+    compileAndRender(modes[modeIdx]?.params ?? {});
   };
+
+  // ── Derived display values ────────────────────────────────────────────────
+  const currentLabel = modes[modeIdx]?.label ?? '';
 
   // ── Render ───────────────────────────────────────────────────────────────
   return (
     <div className={styles.wrap}>
 
-      {/* ── Tab bar ──────────────────────────────────────────────────────── */}
-      <div className={styles.tabBar}>
-        {modes.map((m, i) => (
-          <button
-            key={i}
-            className={`${styles.tab} ${(activeTab < 0 ? 0 : activeTab) === i ? styles.tabActive : ''}`}
-            onClick={() => handleTabClick(i)}
-          >
-            {m.label}
-          </button>
-        ))}
-        <button
-          className={`${styles.tab} ${styles.tabSource} ${isSourceTab ? styles.tabActive : ''}`}
-          onClick={() => handleTabClick(modes.length)}
-        >
-          {'<source />'}
-        </button>
+      {/* ── Toolbar ──────────────────────────────────────────────────────── */}
+      <div className={styles.toolbar}>
 
-        {/* Status indicator (right-aligned) */}
-        <div className={styles.statusArea}>
-          {compileStatus === 'compiling' && (
-            <span className={styles.statusCompiling}>compiling…</span>
+        {/* Gallery navigation — left side */}
+        <div className={styles.galleryNav}>
+          {total > 1 && (
+            <button className={styles.navBtn} onClick={prevMode} aria-label="Previous mode">‹</button>
           )}
-          {compileStatus === 'error' && (
-            <span className={styles.statusError} title={compileError ?? ''}>error</span>
+          {total > 0 && (
+            <span className={styles.modeLabel}>{currentLabel}</span>
           )}
-          {compileStatus === 'ok' && (
-            <span className={styles.statusOk}>✓</span>
+          {total > 1 && (
+            <>
+              <span className={styles.pager}>{modeIdx + 1}&thinsp;/&thinsp;{total}</span>
+              <button className={styles.navBtn} onClick={nextMode} aria-label="Next mode">›</button>
+            </>
           )}
+        </div>
+
+        {/* View / Edit toggle + compile status — right side */}
+        <div className={styles.toolbarRight}>
+          {uiMode === 'view' && compileStatus !== 'idle' && (
+            <span
+              className={
+                compileStatus === 'ok'    ? styles.statusOk        :
+                compileStatus === 'error' ? styles.statusError     :
+                /* compiling */             styles.statusCompiling
+              }
+              title={compileStatus === 'error' ? (compileError ?? '') : undefined}
+            >
+              {compileStatus === 'ok' ? '●' : compileStatus === 'error' ? '●' : '○'}
+            </span>
+          )}
+          {uiMode === 'view' && (
+            <button
+              className={`${styles.panBtn} ${panMode ? styles.panBtnActive : ''}`}
+              onClick={() => setPanMode(m => !m)}
+              title={panMode ? 'Pan mode active — click for orbit' : 'Orbit mode — click to enable pan'}
+            >{panMode ? 'Pan' : 'Orbit'}</button>
+          )}
+          {uiMode === 'view' && (
+            <button
+              className={styles.helpBtn}
+              onClick={() => setShowHelp(true)}
+              aria-label="Controls help"
+            >?</button>
+          )}
+          <div className={styles.viewToggle} role="group" aria-label="Display mode">
+            <button
+              className={`${styles.toggleBtn} ${uiMode === 'view' ? styles.toggleBtnActive : ''}`}
+              onClick={() => setUiMode('view')}
+            >View</button>
+            <button
+              className={`${styles.toggleBtn} ${uiMode === 'edit' ? styles.toggleBtnActive : ''}`}
+              onClick={() => setUiMode('edit')}
+            >Edit</button>
+          </div>
         </div>
       </div>
 
-      {/* ── Three.js canvas — always mounted; hidden while source tab is shown */}
-      <div
-        ref={mountRef}
-        className={styles.canvas}
-        style={{ height, display: isSourceTab ? 'none' : undefined }}
-      />
+      {/* ── Camera view navigation ───────────────────────────────────────── */}
+      {uiMode === 'view' && viewTotal > 1 && (
+        <div className={styles.viewBar}>
+          <button className={styles.navBtn} onClick={prevView} aria-label="Previous view">‹</button>
+          <span className={styles.modeLabel}>{currentViewLabel}</span>
+          <span className={styles.pager}>{viewIdx + 1}&thinsp;/&thinsp;{viewTotal}</span>
+          <button className={styles.navBtn} onClick={nextView} aria-label="Next view">›</button>
+          <div className={styles.viewDots}>
+            {currentViews.map((v, i) => (
+              <button
+                key={i}
+                className={`${styles.viewDot} ${i === viewIdx ? styles.viewDotActive : ''}`}
+                onClick={() => setViewIdx(i)}
+                aria-label={v.label}
+                title={v.label}
+              />
+            ))}
+          </div>
+        </div>
+      )}
 
-      {/* ── Source editor ────────────────────────────────────────────────── */}
-      {isSourceTab && (
+      {/* ── Three.js canvas ─────────────────────────────────────────────── */}
+      <div
+        className={styles.canvasWrap}
+        style={{ display: uiMode === 'edit' ? 'none' : undefined }}
+      >
+        <div ref={mountRef} className={styles.canvas} style={{ height }} />
+
+        {/* WebGL context failure — soft fallback with retry */}
+        {glError && (
+          <div style={{
+            position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column',
+            alignItems: 'center', justifyContent: 'center', gap: '0.75rem',
+            background: '#0a0a18', color: '#c8d0e0', textAlign: 'center', padding: '1rem',
+          }}>
+            <strong>3D viewer unavailable — couldn’t create a WebGL context</strong>
+            <span style={{ fontSize: '0.85rem', maxWidth: '36rem' }}>
+              This usually means other open tabs are holding too many WebGL contexts,
+              or the browser has temporarily disabled WebGL. Close or reload other tabs
+              of this site (including the game page), then retry. If it persists,
+              restart the browser.
+            </span>
+            <button
+              onClick={() => setGlRetry(n => n + 1)}
+              style={{ padding: '0.4rem 1.2rem', cursor: 'pointer' }}
+            >Retry</button>
+          </div>
+        )}
+
+        {/* Help modal — overlays only the canvas area */}
+        {showHelp && (
+          <div className={styles.helpBackdrop} onClick={() => {
+            setShowHelp(false);
+            try { localStorage.setItem('jscad-help-dismissed', '1'); } catch {}
+          }}>
+            <div className={styles.helpModal} onClick={e => e.stopPropagation()}>
+              <button
+                className={styles.helpModalClose}
+                onClick={() => {
+                  setShowHelp(false);
+                  try { localStorage.setItem('jscad-help-dismissed', '1'); } catch {}
+                }}
+                aria-label="Close help"
+              >✕</button>
+              <h3 className={styles.helpTitle}>3D Viewer Controls</h3>
+              <table className={styles.helpTable}>
+                <tbody>
+                  <tr><td>Drag</td><td>Pan (move side-to-side)</td></tr>
+                  <tr><td>Alt + drag</td><td>Orbit (rotate around model)</td></tr>
+                  <tr><td>Right-drag</td><td>Orbit</td></tr>
+                  <tr><td>Scroll / pinch</td><td>Zoom in/out</td></tr>
+                  <tr><td>Two-finger drag</td><td>Pan (touch)</td></tr>
+                  <tr><td>Two-finger pinch</td><td>Zoom + orbit (touch)</td></tr>
+                </tbody>
+              </table>
+              <p className={styles.helpNote}>
+                The <strong>Pan/Orbit</strong> button swaps left-drag behaviour.<br/>
+                The blue disc marks the module floor.
+              </p>
+              <button
+                className={styles.helpDismiss}
+                onClick={() => {
+                  setShowHelp(false);
+                  try { localStorage.setItem('jscad-help-dismissed', '1'); } catch {}
+                }}
+              >Got it</button>
+            </div>
+          </div>
+        )}
+
+        {/* Joystick hint — bottom-left of canvas, visible in view mode */}
+        {uiMode !== 'edit' && compileStatus === 'ok' && (
+          <div className={styles.joystick} title="Drag to pan · Alt+drag to orbit · scroll to zoom">
+            <svg viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              {/* outer ring */}
+              <circle cx="22" cy="22" r="20" fill="none" stroke="#3355aa" strokeWidth="1.5" opacity="0.7"/>
+              {/* arrows */}
+              <polygon points="22,4 19,10 25,10" fill="#4466cc" opacity="0.85"/>
+              <polygon points="22,40 19,34 25,34" fill="#4466cc" opacity="0.85"/>
+              <polygon points="4,22 10,19 10,25" fill="#4466cc" opacity="0.85"/>
+              <polygon points="40,22 34,19 34,25" fill="#4466cc" opacity="0.85"/>
+              {/* center dot */}
+              <circle cx="22" cy="22" r="4" fill="#5577dd" opacity="0.9"/>
+            </svg>
+          </div>
+        )}
+
+      </div>
+
+      {/* ── Source editor — only rendered in Edit mode ───────────────────── */}
+      {uiMode === 'edit' && (
         <div className={styles.sourcePane} style={{ height }}>
           {compileError && (
             <div className={styles.errorBanner}>{compileError}</div>
@@ -339,7 +884,7 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
             aria-label="JSCAD model source code"
           />
           <div className={styles.sourceHint}>
-            Ctrl/Cmd+Enter to recompile &nbsp;·&nbsp; auto-updates on focus leave &nbsp;·&nbsp; switch to a model tab to preview
+            Ctrl/Cmd+Enter to recompile &nbsp;·&nbsp; auto-recompiles on focus leave &nbsp;·&nbsp; switch to View to preview
           </div>
         </div>
       )}
