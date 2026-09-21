@@ -9,3 +9,4 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Lint, format and test tooling: `npm run lint`, `npm run format`, `npm run format:check` at the repo root and in `site/`, plus `npm --prefix site run test` (Vitest).
 - GitHub Actions workflows for pull-request lint/build, build verification on `main`, and a weekly dependency audit.
 - Health and readiness endpoints on the Express server (`GET /_health`, `GET /_ready`), structured request logging, and rate limiting on the image endpoint.
+- 59 parametric JSCAD module models under `/models/`, each supporting exterior, interior and descent modes.

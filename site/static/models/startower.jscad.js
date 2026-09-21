@@ -54,6 +54,8 @@ const NUM_ENGINES       = 3             // 3 descent engines equally spaced
 const CABLE_RADIUS      = 0.035 * SCALE  //  3.5 mm model (35 mm real structural cable)
 const BRACE_RING_R      = BASE_RING_RADIUS * 0.85  // matches braceLevelRing outer edge
 const ADAPTER_HEIGHT    = 0.7  * SCALE  // payload adapter ring height (real: 0.7 m)
+const TUBE_PORT_R       = 0.8  * SCALE  // Startube-compatible port radius
+const TUBE_PORT_DEPTH   = 0.4  * SCALE
 
 // ---------------------------------------------------------------------------
 // UI Parameters — rendered as controls in openjscad.xyz
@@ -258,6 +260,24 @@ function solarPanels () {
   return colorize(colorNameToRgb('darkblue'), union(p1, p2))
 }
 
+/** One Startube-compatible port at base-ring level */
+function tubePort (angleRad) {
+  const px = (BASE_RING_RADIUS + TUBE_PORT_DEPTH / 2) * Math.cos(angleRad)
+  const py = (BASE_RING_RADIUS + TUBE_PORT_DEPTH / 2) * Math.sin(angleRad)
+  const pz = 2.65 * SCALE // Startube centreline (~2.65 m above regolith)
+  return colorize(colorNameToRgb('darkgray'),
+    translate([px, py, pz],
+      rotate([0, Math.PI / 2, angleRad],
+        cylinder({ radius: TUBE_PORT_R, height: TUBE_PORT_DEPTH, segments: 16,
+                   center: [0, 0, 0] })
+      )
+    )
+  )
+}
+
+/** Two Startube ports at 180° on the base ring */
+function tubePorts () { return union(tubePort(0), tubePort(Math.PI)) }
+
 // ---------------------------------------------------------------------------
 // Base structure
 // ---------------------------------------------------------------------------
@@ -383,7 +403,8 @@ function main (params) {
     sheaveGroove(),
     descentEngines(),
     solarPanels(),
-    onMoon ? moonSurface() : starboostBody(),
+    tubePorts(),
+    ...(onMoon ? (params?.noGround ? [] : [moonSurface()]) : [starboostBody()]),
   ]
 }
 

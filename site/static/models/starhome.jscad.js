@@ -94,6 +94,7 @@ const NUM_STUBS        = 8              // nose had 8 attachment bolts
 const GROUND_R         = BODY_RADIUS * 2.0
 const GROUND_H         = 0.4  * SCALE
 
+
 // ---------------------------------------------------------------------------
 // Habitat body
 // ---------------------------------------------------------------------------
@@ -171,7 +172,7 @@ function utilityPorts () {
 function tubePort (angleRad) {
   const px = (BODY_RADIUS + TUBE_PORT_DEPTH / 2) * Math.cos(angleRad)
   const py = (BODY_RADIUS + TUBE_PORT_DEPTH / 2) * Math.sin(angleRad)
-  const pz = ADAPTER_H + BODY_HEIGHT * 0.5
+  const pz = 2.65 * SCALE // Startube centreline (1.85+0.80 m above regolith)
   return colorize(colorNameToRgb('darkgray'),
     translate([px, py, pz],
       rotate([0, Math.PI / 2, angleRad],
@@ -340,9 +341,8 @@ function habitatParts () {
     habitatShell(),
     baseAdapter(),
     windows(),
-    utilityPorts(),
+    roofAccessories(),
     tubePorts(),
-    solarPanels(),
   ]
 }
 
@@ -369,6 +369,32 @@ function getParameterDefinitions () {
 // ---------------------------------------------------------------------------
 // Entry point
 // ---------------------------------------------------------------------------
+function roofAccessories () {
+  const Z_CROWN = 2155 // crown plate top (~21.55 m above ground)
+  // General habitat comms mast — crew personal communications,
+  // base-internal announcements, and residential Wi-Fi relay node.
+  const commsMast = colorize([0.80, 0.82, 0.86, 1.0],
+    translate([0, 0, Z_CROWN + 120],
+      cylinder({ radius: 7, height: 240, segments: 8, center: [0,0,0] })))
+  const commsHead = colorize([0.30, 0.50, 0.80, 1.0],
+    translate([0, 0, Z_CROWN + 248],
+      sphere({ radius: 20, segments: 12 })))
+  // Cross-dipole VHF antenna for EVA suit comms (short-range)
+  const dipoleH = colorize([0.75, 0.78, 0.82, 1.0],
+    translate([0, 0, Z_CROWN + 230],
+      cuboid({ size: [120, 6, 6] })))
+  const dipoleV = colorize([0.75, 0.78, 0.82, 1.0],
+    translate([0, 0, Z_CROWN + 230],
+      cuboid({ size: [6, 120, 6] })))
+  // Meteorite impact sensor disc — thin ring around crown to detect micro-impacts
+  const impactRing = colorize([0.35, 0.38, 0.45, 1.0],
+    subtract(
+      cylinder({ radius: 140, height: 15, segments: 32, center: [0, 0, Z_CROWN + 10] }),
+      cylinder({ radius: 100, height: 20, segments: 32, center: [0, 0, Z_CROWN + 10] })
+    ))
+  return union(commsMast, commsHead, dipoleH, dipoleV, impactRing)
+}
+
 function main (params) {
   const mode = params?.mode ?? 'surface'
 

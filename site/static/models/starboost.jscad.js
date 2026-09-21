@@ -58,6 +58,8 @@ const EXO_PORT_H      =  0.5  * SCALE //   50 mm  hardpoint ring height
 const EXO_PORT_R_OUT  = BODY_RADIUS + EXO_RIB_R * 5   // just beyond ribs
 const EXO_PORT_R_IN   = BODY_RADIUS - EXO_RIB_R       // bites slightly into body
 const EXO_PORT_LEVELS = 3  // evenly spaced hardpoint rings
+const TUBE_PORT_R     =  0.8 * SCALE  //   80 mm  Startube-compatible port radius
+const TUBE_PORT_DEPTH =  0.4 * SCALE  //   40 mm
 
 // Hex-7 cluster: centre-to-centre distance between adjacent units.
 // = body diameter + small structural clearance
@@ -66,6 +68,24 @@ const HEX_SPACING     = BODY_RADIUS * 2 + EXO_RIB_R * 8
 // ---------------------------------------------------------------------------
 // Geometry helpers
 // ---------------------------------------------------------------------------
+
+/** One Startube-compatible crew-boarding port at lower body */
+function tubePort (angleRad) {
+  const px = (BODY_RADIUS + TUBE_PORT_DEPTH / 2) * Math.cos(angleRad)
+  const py = (BODY_RADIUS + TUBE_PORT_DEPTH / 2) * Math.sin(angleRad)
+  const pz = 2.65 * SCALE // Startube centreline (~2.65 m above ground)
+  return colorize(colorNameToRgb('darkgray'),
+    translate([px, py, pz],
+      rotate([0, Math.PI / 2, angleRad],
+        cylinder({ radius: TUBE_PORT_R, height: TUBE_PORT_DEPTH, segments: 16,
+                   center: [0, 0, 0] })
+      )
+    )
+  )
+}
+
+/** Two Startube ports — crew boarding access at opposite sides */
+function tubePorts () { return union(tubePort(0), tubePort(Math.PI)) }
 
 /** Main propellant tank body */
 function tankBody () {
@@ -194,6 +214,7 @@ function starboostUnit (withExo) {
     baseSkirt(),
     engines(),
     gridFins(),
+    tubePorts(),
   ]
   if (withExo) parts.push(exoskeleton())
   return parts
