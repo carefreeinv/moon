@@ -1,0 +1,10 @@
+# Changelog
+
+All notable changes to Luna Base Alpha are recorded here.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+### Added
+- Lint, format and test tooling: `npm run lint`, `npm run format`, `npm run format:check` at the repo root and in `site/`, plus `npm --prefix site run test` (Vitest).
+- GitHub Actions workflows for pull-request lint/build, build verification on `main`, and a weekly dependency audit.

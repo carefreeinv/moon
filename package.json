@@ -5,12 +5,22 @@
   "scripts": {
     "start": "node site/server.js",
     "build": "npm --prefix site run build",
-    "serve": "npm --prefix site run serve"
+    "serve": "npm --prefix site run serve",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "echo 'Run tests with: npm --prefix site run test'",
+    "validate-build": "npm run lint && npm run build",
+    "check-deps": "npm ls && npm --prefix site ls"
   },
   "dependencies": {
     "@docusaurus/core": "^3.5.2",
     "@docusaurus/module-type-aliases": "^3.10.0",
     "@docusaurus/preset-classic": "^3.5.2",
     "@docusaurus/types": "^3.10.0"
+  },
+  "devDependencies": {
+    "eslint": "^8.57.0",
+    "prettier": "^3.2.5"
   }
 }

@@ -1,0 +1,10 @@
+node_modules/
+site/build/
+site/static/
+logs/
+*.min.js
+*.min.css
+dist/
+build/
+.docusaurus/
+var/

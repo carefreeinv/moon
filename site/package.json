@@ -5,9 +5,17 @@
   "scripts": {
     "prebuild": "node scripts/generate-stl.js && node scripts/generate-thumbnails.js",
     "start": "docusaurus start",
-    "build": "NODE_OPTIONS=--max-old-space-size=512 docusaurus build",
+    "build": "docusaurus build",
+    "build:lowmem": "npm run prebuild && NODE_OPTIONS=--max-old-space-size=512 docusaurus build",
+    "renders": "node scripts/generate-grok-renders.js",
     "serve": "docusaurus serve",
-    "clear": "docusaurus clear"
+    "clear": "docusaurus clear",
+    "lint": "eslint src scripts",
+    "format": "prettier --write src scripts",
+    "format:check": "prettier --check src scripts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
     "@docusaurus/core": "3.7.0",
@@ -17,6 +25,7 @@
     "dotenv": "^16.0.0",
     "express": "^4.18.0",
     "express-basic-auth": "^1.2.1",
+    "katex": "^0.17.0",
     "prism-react-renderer": "^2.3.0",
     "react": "^18.3.0",
     "react-dom": "^18.3.0",
@@ -25,7 +34,18 @@
   "devDependencies": {
     "@docusaurus/module-type-aliases": "3.7.0",
     "@docusaurus/types": "3.7.0",
-    "@jscad/stl-serializer": "^2.1.23"
+    "@jscad/stl-serializer": "^2.1.23",
+    "@rolldown/binding-linux-x64-gnu": "^1.0.2",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
+    "@vitejs/plugin-react": "^6.0.2",
+    "@vitest/coverage-v8": "^2.1.9",
+    "eslint": "^8.57.0",
+    "happy-dom": "^20.9.0",
+    "jsdom": "^29.1.1",
+    "prettier": "^3.2.5",
+    "sharp": "^0.34.5",
+    "vitest": "^2.1.9"
   },
   "browserslist": {
     "production": [
