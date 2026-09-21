@@ -1,0 +1,33 @@
+# Luna Base Alpha — Cloudflare Pages response headers
+#
+# Docusaurus copies this file verbatim from site/static/ into site/build/, where
+# Cloudflare Pages picks it up. Edit here, not in site/build/_headers (which is
+# overwritten on every build).
+#
+# Authentication is NOT configured here — Cloudflare Access sits in front of the
+# hostname and gates every request before it reaches Pages. See
+# CLOUDFLARE_DEPLOY.md.
+#
+# Comments are kept at column 0, never indented inside a rule block: indented
+# lines are what Pages parses as "header: value" pairs, and a comment that the
+# parser failed to recognise would be discarded — silently taking a security
+# header with it.
+
+# The site is private; keep it out of search indexes even if Access is ever
+# relaxed or a preview URL leaks. Nothing here is ever framed (no iframes exist
+# in the site), so DENY is safe.
+/*
+  X-Robots-Tag: noindex, nofollow
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=()
+
+# Docusaurus fingerprints everything under /assets/ with a content hash, so these
+# are safe to cache indefinitely.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Generated STL meshes are large and change only when a .jscad.js source changes.
+/models/*
+  Cache-Control: public, max-age=86400

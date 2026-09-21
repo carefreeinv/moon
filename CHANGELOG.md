@@ -15,3 +15,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Interactive components: an orbital mechanics graph, a module catalogue grid and a nose-descent planner.
 - 22 new module pages, a Mission Plan page and a Low Lunar Orbit section; all module docs are now MDX with an embedded 3D viewer.
 - Contributor documentation: `CONTRIBUTING.md` and `MODULE_SYSTEM.md`.
+
+### Changed
+- Site canonical URL is now `https://luna.carefreeinv.com` with `trailingSlash: false`.
+- Cloudflare Pages responses now carry `X-Robots-Tag`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` and `Permissions-Policy` via `site/static/_headers`.

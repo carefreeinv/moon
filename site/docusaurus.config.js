@@ -5,8 +5,16 @@ const { themes } = require('prism-react-renderer');
 const config = {
   title: 'Luna Base Alpha',
   tagline: 'Starship-compatible infrastructure for the Shackleton Crater rim',
-  url: 'https://lunabase.alpha',
+  url: 'https://luna.carefreeinv.com',
   baseUrl: '/',
+  // Pinned explicitly rather than left undefined so the deployed URL shape can't
+  // drift. It must stay `false`: the docs use relative links like
+  // `./modules/starmail/`, which only resolve correctly from an extensionless
+  // parent path (/docs/starboost, not /docs/starboost/). Setting this to `true`
+  // silently reparents every such link and fails the build via onBrokenLinks.
+  // With `false` the build emits flat files (docs/starboost.html), which is
+  // exactly what Cloudflare Pages serves for the extensionless URL /docs/starboost.
+  trailingSlash: false,
   onBrokenLinks: 'throw',
   onBrokenMarkdownLinks: 'warn',
 

@@ -16,3 +16,20 @@ node_modules/
 !.env.example
 .aider*
 !.aiderignore
+
+# The rendered JPEGs under site/static/img/grok-renders/ are committed on purpose
+# so Cloudflare Pages can build without an XAI_API_KEY. Regenerate them locally
+# with `npm --prefix site run renders` when a module's source art changes.
+#
+# Their .cache.json is committed WITH them and must stay that way:
+# shouldRegenerate() in scripts/lib/asset-manager.js treats a missing cache entry
+# as "regenerate" before it ever checks whether the output file exists, so
+# ignoring the cache would make a fresh clone re-render all 24 images against the
+# paid xAI API even though the outputs are already present and current.
+#
+# Nothing else generated is ignored. The 44 thumbnail SVGs are committed too;
+# generate-thumbnails.js is pure local computation (no API, no network) and skips
+# any thumbnail already on disk, so a fresh clone regenerates nothing.
+
+# Wrangler / Cloudflare local state
+.wrangler/
