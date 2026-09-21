@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="2048" height="1024" viewBox="0 0 2048 1024">
+  <defs>
+    <!-- Top-lit gradient: mimics ambient light on a painted curved hull -->
+    <linearGradient id="vg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="white" stop-opacity="0.30"/>
+      <stop offset="40%"  stop-color="white" stop-opacity="0.00"/>
+      <stop offset="100%" stop-color="black" stop-opacity="0.25"/>
+    </linearGradient>
+    <!-- Horizontal edge vignette: slightly darker near the UV seam edges -->
+    <linearGradient id="hg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%"   stop-color="black" stop-opacity="0.15"/>
+      <stop offset="8%"   stop-color="black" stop-opacity="0.00"/>
+      <stop offset="92%"  stop-color="black" stop-opacity="0.00"/>
+      <stop offset="100%" stop-color="black" stop-opacity="0.15"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 1. Solid category-colour base — the whole hull is painted this colour -->
+  <rect width="2048" height="1024" fill="#6614cc"/>
+
+  <!-- 2. Depth gradient overlay -->
+  <rect width="2048" height="1024" fill="url(#vg)"/>
+
+  <!-- 3. Edge vignette so the UV seam blends less harshly -->
+  <rect width="2048" height="1024" fill="url(#hg)"/>
+
+  <!-- 4. Vertical panel construction lines -->
+  <line x1="512" y1="0" x2="512" y2="1024" stroke="rgba(0,0,0,0.20)" stroke-width="4"/>
+  <line x1="1024" y1="0" x2="1024" y2="1024" stroke="rgba(0,0,0,0.20)" stroke-width="4"/>
+  <line x1="1536" y1="0" x2="1536" y2="1024" stroke="rgba(0,0,0,0.20)" stroke-width="4"/>
+
+  <!-- 5. Module-type emblem — pure geometry, no text -->
+  
+    <polygon points="1111.6,461.4 1111.6,562.6 1024.0,613.2 936.4,562.6 936.4,461.4 1024.0,410.8" fill="none" stroke="white" stroke-width="19.8" opacity="0.65"/>
+    <circle cx="1024" cy="512" r="35.2" fill="white" opacity="0.55"/>
+</svg>

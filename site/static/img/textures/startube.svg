@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="2048" height="1024" viewBox="0 0 2048 1024">
+  <defs>
+    <!-- Top-lit gradient: mimics ambient light on a painted curved hull -->
+    <linearGradient id="vg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="white" stop-opacity="0.30"/>
+      <stop offset="40%"  stop-color="white" stop-opacity="0.00"/>
+      <stop offset="100%" stop-color="black" stop-opacity="0.25"/>
+    </linearGradient>
+    <!-- Horizontal edge vignette: slightly darker near the UV seam edges -->
+    <linearGradient id="hg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%"   stop-color="black" stop-opacity="0.15"/>
+      <stop offset="8%"   stop-color="black" stop-opacity="0.00"/>
+      <stop offset="92%"  stop-color="black" stop-opacity="0.00"/>
+      <stop offset="100%" stop-color="black" stop-opacity="0.15"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 1. Solid category-colour base — the whole hull is painted this colour -->
+  <rect width="2048" height="1024" fill="#cc9900"/>
+
+  <!-- 2. Depth gradient overlay -->
+  <rect width="2048" height="1024" fill="url(#vg)"/>
+
+  <!-- 3. Edge vignette so the UV seam blends less harshly -->
+  <rect width="2048" height="1024" fill="url(#hg)"/>
+
+  <!-- 4. Vertical panel construction lines -->
+  <line x1="512" y1="0" x2="512" y2="1024" stroke="rgba(0,0,0,0.20)" stroke-width="4"/>
+  <line x1="1024" y1="0" x2="1024" y2="1024" stroke="rgba(0,0,0,0.20)" stroke-width="4"/>
+  <line x1="1536" y1="0" x2="1536" y2="1024" stroke="rgba(0,0,0,0.20)" stroke-width="4"/>
+
+  <!-- 5. Module-type emblem — pure geometry, no text -->
+  
+    <line x1="1024" y1="512" x2="1134.0" y2="512.0" stroke="white" stroke-width="17.6" stroke-linecap="round" opacity="0.65"/>
+    <circle cx="1134.0" cy="512.0" r="15.400000000000002" fill="white" opacity="0.60"/>
+    <line x1="1024" y1="512" x2="1079.0" y2="607.3" stroke="white" stroke-width="17.6" stroke-linecap="round" opacity="0.65"/>
+    <circle cx="1079.0" cy="607.3" r="15.400000000000002" fill="white" opacity="0.60"/>
+    <line x1="1024" y1="512" x2="969.0" y2="607.3" stroke="white" stroke-width="17.6" stroke-linecap="round" opacity="0.65"/>
+    <circle cx="969.0" cy="607.3" r="15.400000000000002" fill="white" opacity="0.60"/>
+    <line x1="1024" y1="512" x2="914.0" y2="512.0" stroke="white" stroke-width="17.6" stroke-linecap="round" opacity="0.65"/>
+    <circle cx="914.0" cy="512.0" r="15.400000000000002" fill="white" opacity="0.60"/>
+    <line x1="1024" y1="512" x2="969.0" y2="416.7" stroke="white" stroke-width="17.6" stroke-linecap="round" opacity="0.65"/>
+    <circle cx="969.0" cy="416.7" r="15.400000000000002" fill="white" opacity="0.60"/>
+    <line x1="1024" y1="512" x2="1079.0" y2="416.7" stroke="white" stroke-width="17.6" stroke-linecap="round" opacity="0.65"/>
+    <circle cx="1079.0" cy="416.7" r="15.400000000000002" fill="white" opacity="0.60"/>
+    <circle cx="1024" cy="512" r="22" fill="white" opacity="0.65"/>
+</svg>
