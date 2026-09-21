@@ -31,7 +31,7 @@ const MANIFEST = [
   {
     src:    'starhome.jscad.js',
     out:    'starhome.svg',
-    params: { mode: 'surface' },
+    params: { mode: 'surface', noGround: true },
   },
   {
     src:    'starboost.jscad.js',
@@ -43,12 +43,220 @@ const MANIFEST = [
     out:    'startower.svg',
     params: { mode: 'moon', drillsDeployed: true },
   },
+  // --- Batch 1 (starcafe, staroffice, starstudio) ---
+  {
+    src:    'starcafe.jscad.js',
+    out:    'starcafe.svg',
+    params: { mode: 'exterior' },
+  },
+  {
+    src:    'staroffice.jscad.js',
+    out:    'staroffice.svg',
+    params: { mode: 'exterior' },
+  },
+  {
+    src:    'starstudio.jscad.js',
+    out:    'starstudio.svg',
+    params: { mode: 'exterior' },
+  },
+  // --- Batch 2 (stargym, startheater, stargarden, starhospital, starlab) ---
+  {
+    src:    'stargym.jscad.js',
+    out:    'stargym.svg',
+    params: { mode: 'exterior' },
+  },
+  {
+    src:    'startheater.jscad.js',
+    out:    'startheater.svg',
+    params: { mode: 'exterior' },
+  },
+  {
+    src:    'stargarden.jscad.js',
+    out:    'stargarden.svg',
+    params: { mode: 'exterior' },
+  },
+  {
+    src:    'starhospital.jscad.js',
+    out:    'starhospital.svg',
+    params: { mode: 'exterior' },
+  },
+  {
+    src:    'starlab.jscad.js',
+    out:    'starlab.svg',
+    params: { mode: 'exterior' },
+  },
+  // --- Batch 3 (starbano, starworkshop, stardata, starcare) ---
+  {
+    src:    'starbano.jscad.js',
+    out:    'starbano.svg',
+    params: { mode: 'exterior' },
+  },
+  {
+    src:    'starworkshop.jscad.js',
+    out:    'starworkshop.svg',
+    params: { mode: 'exterior' },
+  },
+  {
+    src:    'stardata.jscad.js',
+    out:    'stardata.svg',
+    params: { mode: 'exterior' },
+  },
+  {
+    src:    'starcare.jscad.js',
+    out:    'starcare.svg',
+    params: { mode: 'exterior' },
+  },
+  // --- Batch 4 (starwash, starlox, starquiver) ---
+  {
+    src:    'starwash.jscad.js',
+    out:    'starwash.svg',
+    params: { mode: 'exterior' },
+  },
+  {
+    src:    'starlox.jscad.js',
+    out:    'starlox.svg',
+    params: { mode: 'exterior' },
+  },
+  {
+    src:    'starquiver.jscad.js',
+    out:    'starquiver.svg',
+    params: { mode: 'exterior' },
+  },
+  // --- Batch 5 (starbay, starpower, stardozer, starwater, starevac) ---
+  {
+    src:    'starbay.jscad.js',
+    out:    'starbay.svg',
+    params: { mode: 'exterior' },
+  },
+  {
+    src:    'starpower.jscad.js',
+    out:    'starpower.svg',
+    params: { mode: 'deployed' },
+  },
+  {
+    src:    'stardozer.jscad.js',
+    out:    'stardozer.svg',
+    params: { mode: 'surface' },
+  },
+  {
+    src:    'starwater.jscad.js',
+    out:    'starwater.svg',
+    params: { mode: 'exterior' },
+  },
+  {
+    src:    'starevac.jscad.js',
+    out:    'starevac.svg',
+    params: { mode: 'standby' },
+  },
+  // --- Batch 6 (stargarage, starox, starmethane, starguard, starcrete) ---
+  {
+    src:    'stargarage.jscad.js',
+    out:    'stargarage.svg',
+    params: { mode: 'exterior' },
+  },
+  {
+    src:    'starox.jscad.js',
+    out:    'starox.svg',
+    params: { mode: 'exterior' },
+  },
+  {
+    src:    'starmethane.jscad.js',
+    out:    'starmethane.svg',
+    params: { mode: 'exterior' },
+  },
+  {
+    src:    'starguard.jscad.js',
+    out:    'starguard.svg',
+    params: { mode: 'exterior' },
+  },
+  {
+    src:    'starcrete.jscad.js',
+    out:    'starcrete.svg',
+    params: { mode: 'surface' },
+  },
+  // --- Batch 7 (15 remaining modules) ---
+  {
+    src:    'starfusion.jscad.js',
+    out:    'starfusion.svg',
+    params: { mode: 'exterior' },
+  },
+  {
+    src:    'stargov.jscad.js',
+    out:    'stargov.svg',
+    params: { mode: 'exterior' },
+  },
+  {
+    src:    'starmail.jscad.js',
+    out:    'starmail.svg',
+    params: { mode: 'exterior' },
+  },
+  {
+    src:    'starpotash.jscad.js',
+    out:    'starpotash.svg',
+    params: { mode: 'exterior' },
+  },
+  {
+    src:    'starburrow.jscad.js',
+    out:    'starburrow.svg',
+    params: { mode: 'surface' },
+  },
+  {
+    src:    'stardig.jscad.js',
+    out:    'stardig.svg',
+    params: { mode: 'operating' },
+  },
+  {
+    src:    'starheater.jscad.js',
+    out:    'starheater.svg',
+    params: { mode: 'exterior' },
+  },
+  {
+    src:    'starhelium.jscad.js',
+    out:    'starhelium.svg',
+    params: { mode: 'operating' },
+  },
+  {
+    src:    'starhopper.jscad.js',
+    out:    'starhopper.svg',
+    params: { mode: 'landed' },
+  },
+  {
+    src:    'starmirror.jscad.js',
+    out:    'starmirror.svg',
+    params: { mode: 'deployed' },
+  },
+  {
+    src:    'starpiles.jscad.js',
+    out:    'starpiles.svg',
+    params: { mode: 'anchored' },
+  },
+  {
+    src:    'starscrew.jscad.js',
+    out:    'starscrew.svg',
+    params: { mode: 'anchored' },
+  },
+  {
+    src:    'startent.jscad.js',
+    out:    'startent.svg',
+    params: { mode: 'deployed' },
+  },
+  {
+    src:    'startrack.jscad.js',
+    out:    'startrack.svg',
+    params: { mode: 'deployed' },
+  },
+  {
+    src:    'startruck.jscad.js',
+    out:    'startruck.svg',
+    params: {},
+  },
 ];
 
 // ---------------------------------------------------------------------------
 // Load and evaluate a JSCAD CommonJS module via the same sandbox that
 // JscadViewer uses in the browser.
 // ---------------------------------------------------------------------------
+let starlibCache = null;
 function loadJscad(srcPath) {
   const source     = fs.readFileSync(srcPath, 'utf8');
   const fakeModule = { exports: {} };
@@ -56,6 +264,11 @@ function loadJscad(srcPath) {
   new Function('require', 'module', 'exports', source)(
     (name) => {
       if (name === '@jscad/modeling') return jscad;
+      // Shared parts library — evaluated once via the same sandbox
+      if (name === 'starlib' || name === './starlib.jscad.js') {
+        if (!starlibCache) starlibCache = loadJscad(path.join(MODELS_DIR, 'starlib.jscad.js'));
+        return starlibCache;
+      }
       throw new Error(`generate-thumbnails: unknown module "${name}" in ${path.basename(srcPath)}`);
     },
     fakeModule,
