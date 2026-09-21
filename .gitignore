@@ -3,3 +3,16 @@ var/
 # PM2 log output
 logs/
 node_modules/
+
+# Machine-local secrets and agent tooling state.
+#
+# These rules land in the FIRST commit of the stack on purpose. `.env` holds a
+# live API key, and every later branch in this stack is a descendant of this
+# commit — so if the rule arrived last instead, any `git add -A` while working
+# on an earlier branch would commit the key. Keep this block at the bottom of
+# the stack, not next to the deploy config it was originally written with.
+.env
+.env.*
+!.env.example
+.aider*
+!.aiderignore
