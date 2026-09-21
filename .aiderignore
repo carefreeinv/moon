@@ -1,0 +1,6 @@
+# Aider repo-map walks HEAD∪index and does NOT drop paths staged for deletion.
+# Until the site/docs/modules *.md → *.mdx migration is committed, HEAD still
+# lists the old .md files and repo-map warns "deleted from the file system but
+# not from git". Ignoring *.md under modules silences that; after commit this
+# is a no-op (no .md files remain).
+site/docs/modules/*.md

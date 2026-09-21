@@ -1,5 +1,8 @@
 # Luna Base Alpha — Copilot Instructions
 
+## Coding
+* Prefer single-method traits instead of adding functions to class files for better modularity and parallel AI agent edits.
+
 ## Build
 
 ```
