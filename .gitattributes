@@ -1,0 +1,20 @@
+# Normalise line endings so the repository is machine-independent.
+#
+# The history is already pure LF, and core.autocrlf=true on a Windows/WSL
+# checkout normalises back to LF on `git add` — so this file prevents a future
+# contributor with autocrlf=false from committing CRLF, rather than fixing any
+# existing churn. `git ls-files --eol` shows the current state.
+* text=auto eol=lf
+
+# Generated 3D/model sources and vector art are text; keep them LF like the rest.
+*.jscad.js text eol=lf
+*.svg      text eol=lf
+
+# Binary assets — never diffed, never line-ending converted.
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.webp binary
+*.stl binary
+*.woff binary
+*.woff2 binary
