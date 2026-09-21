@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import Head from '@docusaurus/Head';
 import styles from './game.module.css';
@@ -105,10 +105,10 @@ function GameCanvas() {
 
       // ── Renderer ─────────────────────────────────────────────────────────
       const renderer = new THREE.WebGLRenderer({ antialias: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
       renderer.setSize(el.clientWidth, el.clientHeight);
       renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type    = THREE.PCFSoftShadowMap;  // reliable with skinned meshes
+      renderer.shadowMap.type    = THREE.PCFShadowMap;  // lighter than PCFSoft
       renderer.outputColorSpace   = THREE.SRGBColorSpace;
       el.appendChild(renderer.domElement);
       eng.renderer = renderer;
@@ -131,9 +131,10 @@ function GameCanvas() {
       const sun = new THREE.DirectionalLight(0xfff8e8, 4.5);
       sun.position.set(80, 120, 50);
       sun.castShadow = true;
-      sun.shadow.mapSize.set(4096, 4096);    // 4× previous — tight frustum means each texel ~4 mm on ground
+      sun.shadow.mapSize.set(2048, 2048);    // tight frustum means each texel ~8 mm on ground
       sun.shadow.bias         =  0.0001;      // small positive bias prevents self-shadow acne on regolith
-      sun.shadow.radius       =  2;           // PCFSoft kernel spread — slight penumbra
+      // Note: shadow.radius only applies to PCFSoftShadowMap — not set here
+      // since the renderer uses PCFShadowMap (chosen for performance).
       // Frustum repositioned every frame to follow the character.
       // far must exceed the light-to-ground distance: sqrt(80²+120²+50²) ≈ 153 → use 200.
       Object.assign(sun.shadow.camera, { near: 1, far: 200, left: -8, right: 8, top: 8, bottom: -8 });
@@ -244,7 +245,7 @@ function GameCanvas() {
         const rock = new THREE.Mesh(geo, rockMat);
         rock.position.set(rx, -0.1 + Math.random() * 0.2, rz);
         rock.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
-        rock.castShadow    = true;
+        rock.castShadow = true;
         rock.receiveShadow = true;
         scene.add(rock);
       }
@@ -432,7 +433,16 @@ function GameCanvas() {
         renderer.domElement.removeEventListener('click', onClick);
         window.removeEventListener('resize', onResize);
         cancelAnimationFrame(rafId);
+        scene.traverse((obj) => {
+          obj.geometry?.dispose();
+          if (Array.isArray(obj.material)) obj.material.forEach(m => { m.map?.dispose(); m.dispose(); });
+          else if (obj.material) { obj.material.map?.dispose(); obj.material.dispose(); }
+        });
         renderer.dispose();
+        // dispose() alone does not release the WebGL context — without
+        // forceContextLoss() the browser's live-context cap (~16) is
+        // exhausted after repeated SPA navigations to/from this page.
+        renderer.forceContextLoss();
         if (el.contains(renderer.domElement)) el.removeChild(renderer.domElement);
       };
 
@@ -526,14 +536,14 @@ function GameCanvas() {
           // Neutral spacesuit stance: arms hang slightly forward due to suit pressure.
           eng.armIdleTarget = {
             Lx: -0.10, Lz:  0.75,  // left upper arm:  near vertical, slight forward
-            Rx:  0.10, Rz: -0.75,  // right upper arm: mirrored
+            Rx:  0.10, Rz:  0.75,  // right upper arm: same sign as left — both arms down
             LFy: -0.15,            // left forearm slight passive bend
             RFy:  0.15,            // right forearm (mirrored)
           };
 
           eng.armTarget = {
             Lx: -0.44, Lz:  0.61,  // left upper arm:  forward + lowered outward
-            Rx:  0.44, Rz: -0.61,  // right upper arm: mirrored
+            Rx:  0.44, Rz:  0.61,  // right upper arm: same sign as left — both arms down
             LFy: -0.35,            // left forearm elbow bend
             RFy:  0.35,            // right forearm (mirrored)
           };
@@ -654,6 +664,13 @@ function GameCanvas() {
       const CAM_HEIGHT = 1.6;   // character head height (look-at point)
       let   last       = performance.now();
 
+      // Pre-allocated scratch objects — reused every frame to avoid per-frame GC pressure.
+      const _euler   = new THREE.Euler(0, 0, 0, 'YXZ');
+      const _fwd     = new THREE.Vector3();
+      const _rgt     = new THREE.Vector3();
+      const _move    = new THREE.Vector3();
+      const _headPos = new THREE.Vector3();
+
       const tick = () => {
         rafId = requestAnimationFrame(tick);
 
@@ -664,18 +681,18 @@ function GameCanvas() {
         eng.mixer?.update(dt);
 
         if (eng.character) {
-          // Movement vectors derived from camera yaw
-          const euler = new THREE.Euler(0, look.yaw, 0, 'YXZ');
-          const fwd   = new THREE.Vector3(0, 0, -1).applyEuler(euler);
-          const rgt   = new THREE.Vector3(1, 0, 0).applyEuler(euler);
-          const move  = new THREE.Vector3();
+          // Reuse pre-allocated vectors — no heap alloc per frame.
+          _euler.set(0, look.yaw, 0);
+          _fwd.set(0, 0, -1).applyEuler(_euler);
+          _rgt.set(1, 0, 0).applyEuler(_euler);
+          _move.set(0, 0, 0);
 
-          if (keys['KeyW'] || keys['ArrowUp'])    move.addScaledVector(fwd,  1);
-          if (keys['KeyS'] || keys['ArrowDown'])  move.addScaledVector(fwd, -1);
-          if (keys['KeyA'] || keys['ArrowLeft'])  move.addScaledVector(rgt, -1);
-          if (keys['KeyD'] || keys['ArrowRight']) move.addScaledVector(rgt,  1);
+          if (keys['KeyW'] || keys['ArrowUp'])    _move.addScaledVector(_fwd,  1);
+          if (keys['KeyS'] || keys['ArrowDown'])  _move.addScaledVector(_fwd, -1);
+          if (keys['KeyA'] || keys['ArrowLeft'])  _move.addScaledVector(_rgt, -1);
+          if (keys['KeyD'] || keys['ArrowRight']) _move.addScaledVector(_rgt,  1);
 
-          const isMoving = move.lengthSq() > 0;
+          const isMoving = _move.lengthSq() > 0;
 
           // Lunar vertical bob synced to walk animation clock.
           // Shape: pow(abs(sin(...)), 0.35) — "fattens" the sine peak so the character
@@ -730,10 +747,10 @@ function GameCanvas() {
           eng.wasMoving = isMoving;
 
           if (isMoving) {
-            move.normalize().multiplyScalar(SPEED * dt);
-            charPos.add(move);
+            _move.normalize().multiplyScalar(SPEED * dt);
+            charPos.add(_move);
             // Character model faces -Z by default; add π so it faces the direction of travel
-            eng.character.rotation.y = Math.atan2(move.x, move.z) + Math.PI;
+            eng.character.rotation.y = Math.atan2(_move.x, _move.z) + Math.PI;
           }
 
           // Snap near tile to character every 4 m; rebuild if a footstep dirtied it.
@@ -810,19 +827,40 @@ function GameCanvas() {
           for (const s of [eng.boneSpine0, eng.boneSpine, eng.boneSpine2]) {
             if (s) { s.rotation.y = 0; s.rotation.z = 0; }
           }
-          if (eng.boneSpine) eng.boneSpine.rotation.x += eng.leanAngle;
-          // Keep helmet facing forward — zero left-right yaw on neck and head.
-          if (eng.boneNeck) eng.boneNeck.rotation.y = 0;
-          if (eng.boneHead) eng.boneHead.rotation.y = 0;
+          if (eng.boneSpine) {
+            if (eng.activeClip === 'walk') {
+              // Walk clip has no spine tracks (stripped by BODY_STRIP_RE), so the
+              // mixer NEVER writes spine.rotation.x during movement.  We must SET
+              // it directly each frame; any += would accumulate unboundedly and spin
+              // the spine — and everything above it — forward in an endless loop.
+              // leanAngle itself lerps smoothly to its target, so the transition is smooth.
+              eng.boneSpine.rotation.x = eng.leanAngle;
+            } else {
+              // Idle: mixer writes the idle animation's rest-pose spine.x each frame,
+              // then we add leanAngle (= 0 at rest) as an offset. No accumulation.
+              eng.boneSpine.rotation.x += eng.leanAngle;
+            }
+          }
+          // Keep helmet facing forward — zero all yaw on neck and head.
+          // Also zero x/z: in walk mode the mixer stops writing these too, and
+          // any frozen offset from the idle clip would distort the helmet pose.
+          if (eng.boneNeck) {
+            if (eng.activeClip === 'walk') { eng.boneNeck.rotation.x = 0; eng.boneNeck.rotation.z = 0; }
+            eng.boneNeck.rotation.y = 0;
+          }
+          if (eng.boneHead) {
+            if (eng.activeClip === 'walk') { eng.boneHead.rotation.x = 0; eng.boneHead.rotation.z = 0; }
+            eng.boneHead.rotation.y = 0;
+          }
         }
 
         // Third-person camera orbits around character head
-        const headPos   = new THREE.Vector3(charPos.x, charPos.y + CAM_HEIGHT, charPos.z);
-        const camX      = charPos.x + CAM_DIST * Math.sin(look.yaw)   * Math.cos(look.pitch);
-        const camY      = charPos.y + CAM_HEIGHT + CAM_DIST * Math.sin(-look.pitch) + 0.4;
-        const camZ      = charPos.z + CAM_DIST * Math.cos(look.yaw)   * Math.cos(look.pitch);
+        _headPos.set(charPos.x, charPos.y + CAM_HEIGHT, charPos.z);
+        const camX = charPos.x + CAM_DIST * Math.sin(look.yaw)   * Math.cos(look.pitch);
+        const camY = charPos.y + CAM_HEIGHT + CAM_DIST * Math.sin(-look.pitch) + 0.4;
+        const camZ = charPos.z + CAM_DIST * Math.cos(look.yaw)   * Math.cos(look.pitch);
         camera.position.set(camX, Math.max(camY, charPos.y + 0.3), camZ);
-        camera.lookAt(headPos);
+        camera.lookAt(_headPos);
 
         // Keep shadow frustum glued to the character so all 4096 texels cover
         // only the ~16 m² around the soldier rather than the whole 600 m ground.
@@ -920,7 +958,6 @@ function GameCanvas() {
       cancelAnimationFrame(rafId);
       engRef.current.cleanup?.();
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // -- Placement mode: load ghost mesh when placingId is set ---------------
@@ -981,7 +1018,6 @@ function GameCanvas() {
         eng.ghostGroup = null;
       }
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [placingId]);
 
   return (

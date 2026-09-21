@@ -12,3 +12,4 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - 59 parametric JSCAD module models under `/models/`, each supporting exterior, interior and descent modes.
 - Asset generation is cache-aware and regenerates only missing or stale files; `npm --prefix site run renders` is opt-in and never runs during `build`.
 - The 3D model viewer gains mode switching, named camera views and a live editable source tab.
+- Interactive components: an orbital mechanics graph, a module catalogue grid and a nose-descent planner.

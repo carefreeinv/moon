@@ -1,0 +1,193 @@
+/* ── Outer wrapper ────────────────────────────────────────────────────────── */
+.wrapper {
+  background: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 1.5rem 0;
+  font-family: var(--ifm-font-family-monospace, monospace);
+}
+
+/* ── Header bar ──────────────────────────────────────────────────────────── */
+.header {
+  display: flex;
+  align-items: center;
+  padding: 8px 14px;
+  background: #161b22;
+  border-bottom: 1px solid #30363d;
+  gap: 10px;
+}
+
+.scenarioLabel {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8b949e;
+}
+
+/* ── Main row (canvas + math panel) ─────────────────────────────────────── */
+.mainRow {
+  display: flex;
+  gap: 0;
+}
+
+.canvasWrap {
+  flex: 1 1 auto;
+  min-width: 0;
+  position: relative;
+  background: #0d1117;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  /* height is set via JS */
+}
+
+/* ── Math panel ──────────────────────────────────────────────────────────── */
+.mathPanel {
+  flex: 0 0 260px;
+  min-width: 220px;
+  max-width: 280px;
+  background: #0d1117;
+  border-left: 1px solid #30363d;
+  padding: 14px 12px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mathTitle {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #484f58;
+  margin-bottom: 4px;
+  border-bottom: 1px solid #21262d;
+  padding-bottom: 6px;
+}
+
+.mathRow {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mathLabel {
+  font-size: 0.68rem;
+  color: #6e7681;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.mathTex {
+  color: #e6edf3;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+/* KaTeX overrides for dark background */
+.mathTex :global(.katex) {
+  color: #e6edf3;
+}
+
+.mathTex :global(.katex-html) {
+  font-size: 0.9em;
+}
+
+/* ── Controls bar ────────────────────────────────────────────────────────── */
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  background: #161b22;
+  border-top: 1px solid #30363d;
+}
+
+.playBtn {
+  background: #21262d;
+  border: 1px solid #30363d;
+  border-radius: 4px;
+  color: #c9d1d9;
+  font-size: 1rem;
+  width: 32px;
+  height: 28px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+
+.playBtn:hover {
+  background: #30363d;
+}
+
+.scrubber {
+  flex: 1;
+  accent-color: #58a6ff;
+  cursor: pointer;
+  height: 4px;
+}
+
+.timeLabel {
+  font-size: 0.75rem;
+  color: #8b949e;
+  white-space: nowrap;
+  min-width: 64px;
+  text-align: right;
+}
+
+/* ── Legend ──────────────────────────────────────────────────────────────── */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  padding: 8px 14px;
+  background: #0d1117;
+  border-top: 1px solid #21262d;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: #8b949e;
+}
+
+.legendSwatch {
+  width: 18px;
+  height: 3px;
+  border-radius: 2px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* ── Responsive: stack math panel below canvas on narrow viewports ─────── */
+@media (max-width: 720px) {
+  .mainRow {
+    flex-direction: column;
+  }
+
+  .mathPanel {
+    flex: none;
+    min-width: unset;
+    max-width: unset;
+    border-left: none;
+    border-top: 1px solid #30363d;
+    padding: 10px 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 14px;
+  }
+
+  .mathTitle {
+    grid-column: 1 / -1;
+  }
+}

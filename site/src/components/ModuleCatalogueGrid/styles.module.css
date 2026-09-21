@@ -1,0 +1,112 @@
+/* 2-column tile grid for the module catalogue */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+@media (max-width: 640px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Tile ─────────────────────────────────────────────────────────────── */
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 8px;
+  overflow: hidden;
+  text-decoration: none !important;
+  color: inherit !important;
+  background: var(--ifm-background-surface-color, #161b22);
+  transition: border-color 0.18s, box-shadow 0.18s;
+}
+
+.tile:hover {
+  border-color: var(--ifm-color-primary);
+  box-shadow: 0 0 0 1px var(--ifm-color-primary);
+  text-decoration: none;
+}
+
+/* ── Image area ───────────────────────────────────────────────────────── */
+
+.imageWrap {
+  position: relative;
+  width: 100%;
+  /* 4:3 aspect ratio — same proportions as the SVG thumbnails (400×300) */
+  padding-top: 75%;
+  background: #0a0a18;
+  overflow: hidden;
+}
+
+.tileImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.grokImg {
+  animation: fadeIn 0.35s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Placeholder for modules without a thumbnail */
+.placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #0d1117 0%, #161b22 100%);
+}
+
+.placeholderText {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--ifm-color-emphasis-400);
+  font-family: var(--ifm-font-family-monospace);
+  letter-spacing: 0.06em;
+  user-select: none;
+}
+
+/* ── Caption area ─────────────────────────────────────────────────────── */
+
+.tileInfo {
+  padding: 0.55rem 0.75rem 0.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.tileTitle {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ifm-color-primary);
+}
+
+.tileCls {
+  font-size: 0.68rem;
+  color: var(--ifm-color-emphasis-500);
+  font-family: var(--ifm-font-family-monospace);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.tilePurpose {
+  font-size: 0.8rem;
+  color: var(--ifm-color-emphasis-700);
+  line-height: 1.35;
+  margin-top: 0.1rem;
+}
