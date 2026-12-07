@@ -17,19 +17,21 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '18'
+          node-version-file: '.node-version'
 
       - name: Install dependencies
         run: npm ci && npm --prefix site ci
 
-      - name: Audit root dependencies
+      # Advisory: findings are reported in the job log but never fail the
+      # weekly run; transitive Docusaurus advisories are not actionable here.
+      - name: Audit root dependencies (advisory)
         run: npm audit --audit-level=moderate
         continue-on-error: true
 
-      - name: Audit site dependencies
+      - name: Audit site dependencies (advisory)
         run: npm --prefix site audit --audit-level=moderate
         continue-on-error: true
 
-      - name: Check for duplicate versions
+      - name: Check for duplicate versions (advisory)
         run: npm ls | grep -i "deduped\|duplicate" || echo "No duplicates found"
         continue-on-error: true

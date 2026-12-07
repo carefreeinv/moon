@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Link from '@docusaurus/Link';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 import styles from './styles.module.css';
 
 // ---------------------------------------------------------------------------
@@ -70,15 +71,18 @@ const HAS_THUMBNAIL = new Set([
 // ---------------------------------------------------------------------------
 // Single module tile
 // Image priority: /img/grok-renders/{id}.jpg → /img/thumbnails/{id}.svg → placeholder
-// The grok-renders JPEG is produced by generate-grok-renders.js at build time.
+// The images are committed static files (regenerate with `npm run build-images`).
+// <img src> is not rewritten by Docusaurus, so paths go through useBaseUrl.
 // ---------------------------------------------------------------------------
 function ModuleTile({ module }) {
   // 0 = try grok render, 1 = try svg thumbnail, 2 = show placeholder
   const [imgStage, setImgStage] = useState(HAS_THUMBNAIL.has(module.id) ? 0 : 2);
 
+  const renderSrc = useBaseUrl(`/img/grok-renders/${module.id}.jpg`);
+  const thumbSrc = useBaseUrl(`/img/thumbnails/${module.id}.svg`);
   const imgSrc =
-    imgStage === 0 ? `/img/grok-renders/${module.id}.jpg` :
-    imgStage === 1 ? `/img/thumbnails/${module.id}.svg`   : null;
+    imgStage === 0 ? renderSrc :
+    imgStage === 1 ? thumbSrc  : null;
 
   // Link target is absolute, not `./${module.id}`: this grid renders on
   // /docs/modules, whose relative base is /docs/, so a relative link would

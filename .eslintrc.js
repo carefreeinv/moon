@@ -29,7 +29,6 @@ module.exports = {
       rules: {
         'no-unused-vars': 'off',  // JSX component detection is imperfect in base eslint
         'no-empty': 'warn',
-        'react-hooks/exhaustive-deps': 'off',  // disabled: plugin not installed
       },
     },
     {

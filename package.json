@@ -9,7 +9,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "echo 'Run tests with: npm --prefix site run test'",
+    "test": "npm --prefix site run test",
     "validate-build": "npm run lint && npm run build",
     "check-deps": "npm ls && npm --prefix site ls"
   },

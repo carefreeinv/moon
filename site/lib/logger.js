@@ -5,8 +5,6 @@
 
 'use strict';
 
-const fs = require('fs');
-
 /**
  * Format a log entry as JSON
  */

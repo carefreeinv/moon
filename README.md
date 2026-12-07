@@ -35,9 +35,13 @@ Design documentation for a modular lunar base built entirely from Starship-diame
 
 ## Docs site
 
+Live at **https://carefreeinv.com/moon/**. It is deployed to GitHub Pages on every push to `main`; see [GITHUB_PAGES.md](GITHUB_PAGES.md).
+
+Run it locally:
+
 ```bash
-cd site
-npm install
-npm run build
-npm start
+npm install && npm --prefix site install
+npm --prefix site start      # http://localhost:3000/moon/
 ```
+
+To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md).

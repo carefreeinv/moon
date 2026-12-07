@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import Head from '@docusaurus/Head';
+import { useBaseUrlUtils } from '@docusaurus/useBaseUrl';
 import styles from './game.module.css';
 
 // ---------------------------------------------------------------------------
@@ -67,6 +68,9 @@ const SH_SEP_DUR     =  10;           // s — nose-lander departs and flies awa
 // Inner component — browser only, mounts the Three.js scene
 // ---------------------------------------------------------------------------
 function GameCanvas() {
+  // Static asset paths below are site-absolute; prefix them with baseUrl so
+  // they resolve when the site is served from a subpath such as /moon/.
+  const { withBaseUrl } = useBaseUrlUtils();
   const mountRef = useRef(null);
   const engRef   = useRef({});   // mutable engine state, not React state
 
@@ -587,8 +591,8 @@ function GameCanvas() {
 
           // Load both variants in parallel — binary STL, smallest possible wire size
           const [descentGeo, surfaceGeo] = await Promise.all([
-            loadStl('/models/starhome-descent.stl'),
-            loadStl('/models/starhome-surface.stl'),
+            loadStl(withBaseUrl('/models/starhome-descent.stl')),
+            loadStl(withBaseUrl('/models/starhome-surface.stl')),
           ]);
           descentGeo.computeVertexNormals();
           surfaceGeo.computeVertexNormals();
@@ -983,7 +987,7 @@ function GameCanvas() {
 
       const loader = new STLLoader();
       loader.load(
-        entry.stlUrl,
+        withBaseUrl(entry.stlUrl),
         (geometry) => {
           if (cancelled || !eng.scene) return;
           geometry.computeVertexNormals();
@@ -1066,7 +1070,7 @@ function GameCanvas() {
             {MODEL_LIBRARY.map((m) => (
               <div key={m.id} className={styles.moduleCard}>
                 {m.thumbnailUrl && (
-                  <img src={m.thumbnailUrl} alt={m.name} className={styles.moduleThumbnail} />
+                  <img src={withBaseUrl(m.thumbnailUrl)} alt={m.name} className={styles.moduleThumbnail} />
                 )}
                 <div className={styles.moduleName}>{m.name}</div>
                 <div className={styles.moduleDesc}>{m.description}</div>

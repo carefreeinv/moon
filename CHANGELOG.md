@@ -5,17 +5,35 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.1.0] — 2026-12-07
+
+First public release, published at **https://carefreeinv.com/moon/**.
+
 ### Added
-- Lint, format and test tooling: `npm run lint`, `npm run format`, `npm run format:check` at the repo root and in `site/`, plus `npm --prefix site run test` (Vitest).
-- GitHub Actions workflows for pull-request lint/build, build verification on `main`, and a weekly dependency audit.
-- Health and readiness endpoints on the Express server (`GET /_health`, `GET /_ready`), structured request logging, and rate limiting on the image endpoint.
+- Public static site on GitHub Pages: every push to `main` is linted, tested, built and deployed by `.github/workflows/deploy-pages.yml`. No secrets or API keys are needed to build or view it.
+- `/build-images` agent skill and `npm --prefix site run build-images`, which regenerate committed module artwork locally (missing-only; the paid Grok render step is skipped without `XAI_API_KEY`).
+- Footer **Community** links: Contribute, GitHub repository (`carefreeinv/moon`) and Donate.
+- Lint, format and test tooling: `npm run lint`, `npm run format`, `npm run format:check` at the repo root and in `site/`, plus `npm run test` (Vitest, OrbitalGraph suite).
+- GitHub Actions workflows for pull-request lint/test/build and a weekly advisory dependency audit. All workflows take the Node version from `.node-version`.
+- Health and readiness endpoints on the local Express server (`GET /_health`, `GET /_ready`) and structured request logging.
 - 59 parametric JSCAD module models under `/models/`, each supporting exterior, interior and descent modes.
-- Asset generation is cache-aware and regenerates only missing or stale files; `npm --prefix site run renders` is opt-in and never runs during `build`.
+- Cache-aware asset generation that regenerates only missing or stale files.
 - The 3D model viewer gains mode switching, named camera views and a live editable source tab.
 - Interactive components: an orbital mechanics graph, a module catalogue grid and a nose-descent planner.
 - 22 new module pages, a Mission Plan page and a Low Lunar Orbit section; all module docs are now MDX with an embedded 3D viewer.
-- Contributor documentation: `CONTRIBUTING.md` and `MODULE_SYSTEM.md`.
+- Contributor documentation: `CONTRIBUTING.md` (fork/PR workflow, local artwork regeneration) and `MODULE_SYSTEM.md`.
+- Deploy runbook: `GITHUB_PAGES.md`.
 
 ### Changed
-- Site canonical URL is now `https://luna.carefreeinv.com` with `trailingSlash: false`.
-- Cloudflare Pages responses now carry `X-Robots-Tag`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` and `Permissions-Policy` via `site/static/_headers`.
+- Site canonical URL is `https://carefreeinv.com` with `baseUrl: '/moon/'` and `trailingSlash: false`; components resolve static asset paths through `useBaseUrl`.
+- Pull-request CI now runs the site test suite and fails on test failures.
+- `site` lint now also covers `server.js` and `lib/`.
+
+### Removed
+- `POST /api/imagine` (Grok Imagine proxy) and its rate limiter from the Express server. The site never generates images at request time.
+- Memory usage from `GET /_health`.
+- Unused dev dependencies: `jsdom`, `@vitejs/plugin-react`, `@rolldown/binding-linux-x64-gnu`.
+- `CLOUDFLARE_DEPLOY.md` (Cloudflare Pages + Access runbook), replaced by `GITHUB_PAGES.md`.
+
+[Unreleased]: https://github.com/carefreeinv/moon/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/carefreeinv/moon/releases/tag/v0.1.0

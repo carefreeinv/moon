@@ -5,15 +5,18 @@ const { themes } = require('prism-react-renderer');
 const config = {
   title: 'Luna Base Alpha',
   tagline: 'Starship-compatible infrastructure for the Shackleton Crater rim',
-  url: 'https://luna.carefreeinv.com',
-  baseUrl: '/',
+  // Public site: GitHub Pages, served at https://carefreeinv.com/moon/.
+  // Site-absolute asset paths in components must go through useBaseUrl so the
+  // /moon/ prefix is applied; Link `to` props get it automatically.
+  url: 'https://carefreeinv.com',
+  baseUrl: '/moon/',
   // Pinned explicitly rather than left undefined so the deployed URL shape can't
   // drift. It must stay `false`: the docs use relative links like
   // `./modules/starmail/`, which only resolve correctly from an extensionless
   // parent path (/docs/starboost, not /docs/starboost/). Setting this to `true`
   // silently reparents every such link and fails the build via onBrokenLinks.
   // With `false` the build emits flat files (docs/starboost.html), which is
-  // exactly what Cloudflare Pages serves for the extensionless URL /docs/starboost.
+  // exactly what GitHub Pages serves for the extensionless URL /docs/starboost.
   trailingSlash: false,
   onBrokenLinks: 'throw',
   onBrokenMarkdownLinks: 'warn',
@@ -68,7 +71,7 @@ const config = {
             position: 'left',
           },
           {
-            href: 'https://github.com',
+            href: 'https://github.com/carefreeinv/moon',
             label: 'GitHub',
             position: 'right',
           },
@@ -84,6 +87,14 @@ const config = {
               { label: 'Starboost', to: '/docs/starboost' },
               { label: 'Starboost Modules', to: '/docs/modules/' },
               { label: 'Transit System', to: '/docs/transit' },
+            ],
+          },
+          {
+            title: 'Community',
+            items: [
+              { label: 'Contribute', href: 'https://github.com/carefreeinv/moon/blob/main/CONTRIBUTING.md' },
+              { label: 'GitHub', href: 'https://github.com/carefreeinv/moon' },
+              { label: 'Donate', href: 'https://donate.stripe.com/28E6oHeq8fxQ5p7fmBdjO01' },
             ],
           },
           {

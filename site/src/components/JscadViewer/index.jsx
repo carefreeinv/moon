@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import BrowserOnly from '@docusaurus/BrowserOnly';
+import { useBaseUrlUtils } from '@docusaurus/useBaseUrl';
 import styles from './styles.module.css';
 
 // ---------------------------------------------------------------------------
@@ -65,6 +66,9 @@ function getViewsForMode(mode) {
 // Inner viewer — only rendered in the browser
 // ---------------------------------------------------------------------------
 function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height = 520 }) {
+  // Site-absolute asset paths (`/models/…`) must be prefixed with baseUrl so
+  // they resolve when the site is served from a subpath such as /moon/.
+  const { withBaseUrl } = useBaseUrlUtils();
   const mountRef  = useRef(null);  // container div for Three.js canvas
   const threeRef  = useRef(null);  // { scene, camera, renderer, controls, group, THREE }
   const jscadRef  = useRef(null);  // loaded @jscad/modeling module
@@ -415,11 +419,11 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
         import('three/examples/jsm/controls/OrbitControls.js'),
         import('@jscad/modeling'),
         sourceUrl
-          ? fetch(sourceUrl)
+          ? fetch(withBaseUrl(sourceUrl))
               .then(r => r.ok ? r.text() : Promise.reject(new Error(`${r.status} ${r.statusText}`)))
               .catch(err => { console.warn(`JscadViewer: source fetch failed — ${err.message}`); return null; })
           : Promise.resolve(null),
-        fetch('/models/starlib.jscad.js')
+        fetch(withBaseUrl('/models/starlib.jscad.js'))
           .then(r => r.ok ? r.text() : Promise.reject(new Error(`${r.status} ${r.statusText}`)))
           .catch(err => { console.warn(`JscadViewer: starlib fetch failed — ${err.message}`); return null; }),
       ]);
