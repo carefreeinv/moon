@@ -1,6 +1,6 @@
 # Contributing to Luna Base Alpha
 
-Welcome! This document outlines how to set up the project, run tests, and contribute changes.
+Welcome! This document outlines how to set up the project, run tests, and contribute changes. The same guide is on the docs site at [https://carefreeinv.com/moon/docs/contributing](https://carefreeinv.com/moon/docs/contributing).
 
 ## Local Setup
 

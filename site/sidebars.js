@@ -172,6 +172,7 @@ const sidebars = {
     // ── META ──────────────────────────────────────────────────────────────────
     { type: 'doc', id: 'modules/index', label: 'Module Catalog' },
     { type: 'doc', id: 'game',          label: 'The Game' },
+    { type: 'doc', id: 'contributing',  label: 'Contributing' },
   ],
 };
 

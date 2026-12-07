@@ -92,7 +92,7 @@ const config = {
           {
             title: 'Community',
             items: [
-              { label: 'Contribute', href: 'https://github.com/carefreeinv/moon/blob/main/CONTRIBUTING.md' },
+              { label: 'Contribute', to: '/docs/contributing' },
               { label: 'GitHub', href: 'https://github.com/carefreeinv/moon' },
               { label: 'Donate', href: 'https://donate.stripe.com/28E6oHeq8fxQ5p7fmBdjO01' },
             ],

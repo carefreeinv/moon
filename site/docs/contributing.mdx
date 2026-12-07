@@ -1,0 +1,100 @@
+---
+id: contributing
+title: Contributing
+description: How to fork, run, and pull-request changes to Luna Base Alpha.
+tags: [overview]
+---
+
+# Contributing
+
+Luna Base Alpha is public design documentation. You add or revise modules, models, and docs by opening a pull request on GitHub — there is no separate CMS.
+
+The same setup notes live in the repo as [`CONTRIBUTING.md`](https://github.com/carefreeinv/moon/blob/main/CONTRIBUTING.md). This page is the copy that stays on the site if GitHub is slow to load.
+
+## What to contribute
+
+- Module pages under `site/docs/modules/`
+- JSCAD models under `site/static/models/`
+- Committed artwork (SVG thumbnails and textures; optional Grok renders)
+- Fixes to the docs site, viewers, or catalogue
+- [Issues](https://github.com/carefreeinv/moon/issues) for errors and gaps
+
+## Local setup
+
+You need Node.js matching [`.node-version`](https://github.com/carefreeinv/moon/blob/main/.node-version) (CI uses the same file) and npm 8+.
+
+Fork [carefreeinv/moon](https://github.com/carefreeinv/moon), then:
+
+```bash
+git clone https://github.com/<you>/moon.git
+cd moon
+npm install
+npm --prefix site install
+```
+
+Create a branch for your change:
+
+```bash
+git checkout -b feature/my-feature
+```
+
+## Commands
+
+| Command | Purpose |
+|---------|---------|
+| `npm run lint` | ESLint |
+| `npm run format` | Prettier write |
+| `npm run format:check` | Prettier check |
+| `npm run test` | Site Vitest suite |
+| `npm run build` | Generate STLs and build the Docusaurus site |
+| `npm --prefix site start` | Dev server at [http://localhost:3000/moon/](http://localhost:3000/moon/) |
+| `npm run serve` | Serve the static build locally |
+| `npm --prefix site run build-images` | Regenerate missing committed artwork |
+
+Before you open a PR, `npm run lint`, `npm run test`, and `npm run build` should pass.
+
+## Adding a module
+
+1. Create `site/docs/modules/mynewmodule.mdx` with frontmatter:
+
+   ```yaml
+   ---
+   title: My New Module
+   description: Brief description
+   tags: [category, use-case]
+   ---
+   ```
+
+2. Add a sidebar entry in [`site/sidebars.js`](https://github.com/carefreeinv/moon/blob/main/site/sidebars.js):
+
+   ```javascript
+   { type: 'doc', id: 'modules/mynewmodule', label: 'My New Module', customProps: { tags: ['category', 'use-case'] } }
+   ```
+
+3. Add the model to the generator manifests, run `npm --prefix site run build-images`, and commit the new artwork.
+
+The sidebar structure is defined in `site/sidebars.js`. Each module needs a doc file, a sidebar entry with `customProps.tags` for filtering, and artwork.
+
+## Artwork
+
+Module artwork (SVG thumbnails, SVG textures, photorealistic Grok renders) is **committed to git** and served as static files. The public site and CI never call a paid image API.
+
+```bash
+npm --prefix site run build-images            # missing-only
+npm --prefix site run build-images -- --help
+```
+
+- Existing thumbnails and textures are skipped. Delete a file to force regeneration.
+- Grok renders need `XAI_API_KEY` in `site/.env` (paid). Without the key that step is skipped and the run still succeeds.
+- Commit new images **and** `site/static/img/grok-renders/.cache.json`.
+- STL files regenerate from source on every `npm run build`; they are not committed.
+
+## Pull requests
+
+Open a pull request from your fork's branch against `main`. CI lints, tests, and builds the site. Contributors do not deploy: every push to `main` publishes [https://carefreeinv.com/moon/](https://carefreeinv.com/moon/).
+
+## Troubleshooting
+
+**Build fails with "BrowserOnly is not defined"** — clear the Docusaurus cache (`npm --prefix site run clear`) and reinstall site dependencies (`npm --prefix site ci`).
+
+**Grok renders fail** — check `XAI_API_KEY` in `site/.env`. To retry one module, delete only its JPEG (not `.cache.json`) and re-run `npm --prefix site run build-images`.

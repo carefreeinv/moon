@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- On-site Contributing page at `/docs/contributing` (sidebar + Welcome link). Footer **Contribute** now opens that page instead of a GitHub blob.
+
 ## [0.1.0] — 2026-12-07
 
 First public release, published at **https://carefreeinv.com/moon/**.

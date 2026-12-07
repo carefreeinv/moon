@@ -86,3 +86,7 @@ Every kilogram of structural metal launched from Earth costs thousands of dollar
 [Starforge](./modules/starforge) converts that waste into structural product: I-beams, hollow tube sections, flat plate, angle iron, truss nodes, and wire. Within the base, local sections replace [Starquiver](./modules/starquiver) Earth deliveries for routine structural work. For external customers, the ΔV advantage is decisive: lifting a truss kit from the Moon to Pinwheel LLO costs 2.4 km/s; from Earth, 9+ km/s. Lunar-made trusses are cheaper to deliver to any cislunar or Mars destination than Earth-made equivalents — and they arrive without occupying Starboost payload capacity that is otherwise needed for crew and consumables.
 
 The long-term implication is that the Moon becomes the construction yard for the solar system's early infrastructure: Pinwheel ring expansions, space-based solar power satellite frames, Mars surface base structural kits, and orbital propellant depot tankage — all manufactured from regolith that would otherwise remain inert at the bottom of a slag heap.
+
+## Contribute
+
+This catalogue is public. See [Contributing](./contributing) for how to add or revise modules, models, and docs.
