@@ -6,7 +6,6 @@
 'use strict';
 
 const fs = require('fs');
-const path = require('path');
 const crypto = require('crypto');
 
 /**
@@ -26,47 +25,57 @@ function hashString(str) {
 }
 
 /**
- * Load or create a cache metadata file that tracks source/output hashes
+ * Load the cache index. A missing file is an empty index; a file that does not
+ * parse (truncated, or left with merge-conflict markers) throws, because
+ * treating it as empty would make every output look uncached.
  */
 function loadCacheIndex(cacheFile) {
   if (!fs.existsSync(cacheFile)) return {};
+  const text = fs.readFileSync(cacheFile, 'utf8');
   try {
-    return JSON.parse(fs.readFileSync(cacheFile, 'utf8'));
-  } catch {
-    return {};
+    return JSON.parse(text);
+  } catch (err) {
+    throw new Error(`cache index ${cacheFile} is not valid JSON (${err.message}); fix or restore it before regenerating`);
   }
 }
 
 /**
- * Save cache metadata file
+ * Save the cache index atomically (temp file + rename), so an interrupted run
+ * never leaves a half-written index behind.
  */
 function saveCacheIndex(cacheFile, index) {
-  fs.writeFileSync(cacheFile, JSON.stringify(index, null, 2), 'utf8');
+  const tmp = `${cacheFile}.tmp-${process.pid}`;
+  fs.writeFileSync(tmp, JSON.stringify(index, null, 2) + '\n', 'utf8');
+  fs.renameSync(tmp, cacheFile);
 }
 
 /**
- * Determine if regeneration is needed by comparing source/output hashes
+ * Decide what to do with one generated asset. The output file is checked first:
+ * an existing output is never regenerated just because its cache entry is gone.
  * @param {string} sourceHash - hash of the source file (e.g., SVG)
  * @param {string} outputPath - path to the output file (e.g., JPEG)
- * @param {object} cacheEntry - cached metadata { sourceHash, timestamp }
- * @returns {boolean} true if generation is needed
+ * @param {object} cacheEntry - cached metadata { sourceHash, ... } or undefined
+ * @returns {'generate'|'adopt'|'skip'}
+ *   generate: output missing, or its recorded source changed
+ *   adopt:    output exists with no cache entry; record it, do not regenerate
+ *   skip:     output exists and matches its recorded source
  */
-function shouldRegenerate(sourceHash, outputPath, cacheEntry) {
-  // No cache entry: must regenerate
-  if (!cacheEntry) return true;
-  // Source hash changed: must regenerate
-  if (cacheEntry.sourceHash !== sourceHash) return true;
-  // Output file missing despite cache entry: must regenerate
-  if (!fs.existsSync(outputPath)) return true;
-  // Cache valid: skip
-  return false;
+function planAsset(sourceHash, outputPath, cacheEntry) {
+  if (!fs.existsSync(outputPath)) return 'generate';
+  if (!cacheEntry) return 'adopt';
+  if (cacheEntry.sourceHash !== sourceHash) return 'generate';
+  return 'skip';
 }
 
 /**
- * Run promises with bounded concurrency and exponential backoff on failures
+ * Run promises with bounded concurrency. A failed task is retried only when its
+ * error has `retryable: true` (e.g. HTTP 429/5xx); every other error fails the
+ * task at once. The wait before a retry is `err.retryAfterMs` when set, else
+ * exponential backoff.
  * @param {array} tasks - array of async functions () => Promise<result>
  * @param {object} options - { concurrency, maxRetries, initialDelayMs, backoffFactor }
- * @returns {Promise<array>} results in same order as tasks
+ * @returns {Promise<array>} results in same order as tasks; a failed task's
+ *   result is { error }
  */
 async function runWithConcurrency(tasks, options = {}) {
   const {
@@ -80,19 +89,15 @@ async function runWithConcurrency(tasks, options = {}) {
   const queue = tasks.map((fn, i) => ({ fn, index: i }));
 
   async function executeWithRetry(task) {
-    let lastError;
-    for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    for (let attempt = 0; ; attempt++) {
       try {
         return await task.fn();
       } catch (err) {
-        lastError = err;
-        if (attempt < maxRetries) {
-          const delayMs = initialDelayMs * Math.pow(backoffFactor, attempt);
-          await new Promise((r) => setTimeout(r, delayMs));
-        }
+        if (!err || !err.retryable || attempt >= maxRetries) throw err;
+        const delayMs = err.retryAfterMs ?? initialDelayMs * Math.pow(backoffFactor, attempt);
+        await new Promise((r) => setTimeout(r, delayMs));
       }
     }
-    throw lastError;
   }
 
   async function worker() {
@@ -135,7 +140,7 @@ module.exports = {
   hashString,
   loadCacheIndex,
   saveCacheIndex,
-  shouldRegenerate,
+  planAsset,
   runWithConcurrency,
   summarizeResults,
 };

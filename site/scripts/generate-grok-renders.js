@@ -6,17 +6,23 @@
  * for each module that has an SVG thumbnail.  Renders are saved as JPEGs to
  * site/static/img/grok-renders/ and served as static assets.
  *
- * Hooked via "prebuild" in site/package.json (runs after generate-thumbnails.js).
+ * Paid. Run locally via `npm --prefix site run renders` or `build-images`.
+ * Never wire it into prebuild, build or CI.
  *
- * Caching behaviour:
- *   - Hash-based: regenerates only if source SVG or prompt has changed
- *   - Delete the JPEG file to force re-generation on next build.
- *   - If XAI_API_KEY is absent the script exits 0 silently.
+ * Caching (static/img/grok-renders/.cache.json, keyed by module id + prompt hash):
+ *   - Generates a render only when its JPEG is missing, its prompt was edited,
+ *     or the recorded source thumbnail hash differs from the current SVG.
+ *   - An existing JPEG with no cache entry is adopted into the cache, not
+ *     re-rendered. A .cache.json that does not parse aborts the run.
+ *   - The cache is saved after every successful render.
+ *   - Delete one JPEG to force that one render.
+ *   - Without XAI_API_KEY the script exits 0 and makes no API calls.
  *
- * Performance:
- *   - Bounded concurrency (5 concurrent API calls by default)
- *   - Exponential backoff on rate-limit / transient errors
- *   - Retry up to 3 times per request
+ * Requests:
+ *   - Up to 5 concurrent API calls
+ *   - Retries only HTTP 429/5xx and network failures, honouring Retry-After;
+ *     at most 3 retries. A request that got any other response is not repeated.
+ *   - Exits 1 if any render failed.
  *
  * No external dependencies — PNG encoding is implemented in pure Node.js using
  * the built-in `zlib` module, so the SVG thumbnail can be rasterised and passed
@@ -25,14 +31,11 @@
 
 'use strict';
 
-require('dotenv').config({ path: require('path').join(__dirname, '../.env') });
-
 const fs   = require('fs');
 const path = require('path');
 const zlib = require('zlib');
-const { hashFile, hashString, loadCacheIndex, saveCacheIndex, shouldRegenerate, runWithConcurrency, summarizeResults } = require('./lib/asset-manager');
+const { hashFile, hashString, loadCacheIndex, saveCacheIndex, planAsset, runWithConcurrency, summarizeResults } = require('./lib/asset-manager');
 
-const XAI_API_KEY = process.env.XAI_API_KEY;
 const RENDERS_DIR = path.join(__dirname, '../static/img/grok-renders');
 const THUMBS_DIR  = path.join(__dirname, '../static/img/thumbnails');
 
@@ -329,23 +332,49 @@ function svgToPng(svgStr) {
 // ---------------------------------------------------------------------------
 // xAI API call
 // ---------------------------------------------------------------------------
-async function callEdits(pngBase64, prompt) {
-  const res = await fetch('https://api.x.ai/v1/images/edits', {
-    method:  'POST',
-    headers: {
-      'Authorization': `Bearer ${XAI_API_KEY}`,
-      'Content-Type':  'application/json',
-    },
-    body: JSON.stringify({
-      model:           'grok-imagine-image',
-      prompt:          prompt.slice(0, 490),
-      image:           { url: `data:image/png;base64,${pngBase64}`, type: 'image_url' },
-      response_format: 'b64_json',
-    }),
-  });
 
-  const data = await res.json();
-  if (!res.ok) throw new Error(data?.error?.message ?? `HTTP ${res.status}`);
+/** Seconds or HTTP-date in a Retry-After header → milliseconds, or undefined. */
+function parseRetryAfter(value) {
+  if (!value) return undefined;
+  const secs = Number(value);
+  if (Number.isFinite(secs)) return Math.max(0, secs * 1000);
+  const at = Date.parse(value);
+  return Number.isNaN(at) ? undefined : Math.max(0, at - Date.now());
+}
+
+async function callEdits({ fetchImpl, apiKey }, pngBase64, prompt) {
+  let res;
+  try {
+    res = await fetchImpl('https://api.x.ai/v1/images/edits', {
+      method:  'POST',
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+        'Content-Type':  'application/json',
+      },
+      body: JSON.stringify({
+        model:           'grok-imagine-image',
+        prompt:          prompt.slice(0, 490),
+        image:           { url: `data:image/png;base64,${pngBase64}`, type: 'image_url' },
+        response_format: 'b64_json',
+      }),
+    });
+  } catch (err) {
+    // No response arrived (DNS, connection reset): safe to retry.
+    err.retryable = true;
+    throw err;
+  }
+
+  const text = await res.text();
+  let data;
+  try { data = JSON.parse(text); } catch { data = undefined; }
+
+  if (!res.ok) {
+    const detail = data?.error?.message ?? text.slice(0, 200);
+    const err = new Error(`HTTP ${res.status}: ${detail}`);
+    err.retryable = res.status === 429 || res.status >= 500;
+    err.retryAfterMs = parseRetryAfter(res.headers?.get?.('retry-after'));
+    throw err;
+  }
 
   const b64 = data?.data?.[0]?.b64_json;
   if (!b64) throw new Error('xAI returned no image data');
@@ -355,99 +384,113 @@ async function callEdits(pngBase64, prompt) {
 // ---------------------------------------------------------------------------
 // Main — concurrent generation with hash-based caching
 // ---------------------------------------------------------------------------
-async function main() {
-  if (!XAI_API_KEY) {
-    console.log('generate-grok-renders: XAI_API_KEY not set — skipped.');
-    return;
+
+/**
+ * @param {object} [options]
+ * @returns {Promise<number>} exit code: 0 when every needed render succeeded
+ */
+async function main({
+  apiKey     = process.env.XAI_API_KEY,
+  fetchImpl  = globalThis.fetch,
+  rendersDir = RENDERS_DIR,
+  thumbsDir  = THUMBS_DIR,
+  manifest   = MANIFEST,
+  log        = console.log,
+  retry      = { maxRetries: 3, initialDelayMs: 2000, backoffFactor: 2 },
+} = {}) {
+  if (!apiKey) {
+    log('generate-grok-renders: XAI_API_KEY not set — skipped.');
+    return 0;
   }
 
-  fs.mkdirSync(RENDERS_DIR, { recursive: true });
-  console.log('generate-grok-renders: generating photorealistic module renders (concurrent, hash-based cache)…');
+  fs.mkdirSync(rendersDir, { recursive: true });
+  log('generate-grok-renders: generating photorealistic module renders (concurrent, hash-based cache)…');
 
-  const CACHE_FILE = path.join(RENDERS_DIR, '.cache.json');
-  const cacheIndex = loadCacheIndex(CACHE_FILE);
+  const cacheFile  = path.join(rendersDir, '.cache.json');
+  const cacheIndex = loadCacheIndex(cacheFile);
+  const before     = JSON.stringify(cacheIndex);
+  const record = (meta) => {
+    cacheIndex[meta.cacheKey] = {
+      sourceHash: meta.sourceHash,
+      promptHash: meta.promptHash,
+      timestamp:  new Date().toISOString(),
+    };
+  };
 
-  // Build task list
   const tasks = [];
-  const taskMap = {}; // map task index to module id
+  const taskMeta = [];
 
-  for (const { id, prompt } of MANIFEST) {
-    const outPath  = path.join(RENDERS_DIR, `${id}.jpg`);
-    const svgPath  = path.join(THUMBS_DIR,  `${id}.svg`);
-    const sourceHash = hashFile(svgPath);
+  for (const { id, prompt } of manifest) {
+    const outPath    = path.join(rendersDir, `${id}.jpg`);
+    const svgPath    = path.join(thumbsDir,  `${id}.svg`);
     const promptHash = hashString(prompt);
-    const cacheKey = `${id}:${promptHash}`;
-    const cacheEntry = cacheIndex[cacheKey];
+    const cacheKey   = `${id}:${promptHash}`;
 
-    // Skip if no SVG thumbnail
+    // Entries under an earlier prompt for this module mean the prompt was
+    // edited: re-render rather than adopt. Drop them either way.
+    const earlierPrompts = Object.keys(cacheIndex).filter((k) => k.startsWith(`${id}:`) && k !== cacheKey);
+    const promptChanged = earlierPrompts.length > 0 && !cacheIndex[cacheKey];
+    for (const key of earlierPrompts) delete cacheIndex[key];
+
     if (!fs.existsSync(svgPath)) {
-      console.log(`  ${id}: skipped (no SVG thumbnail)`);
+      log(`  ${id}: skipped (no SVG thumbnail)`);
       continue;
     }
 
-    // Check if regeneration is needed
-    if (!shouldRegenerate(sourceHash, outPath, cacheEntry)) {
-      console.log(`  ${id}: skipped (cache hit)`);
+    const meta = { id, outPath, svgPath, prompt, cacheKey, promptHash, sourceHash: hashFile(svgPath) };
+    const action = promptChanged ? 'generate' : planAsset(meta.sourceHash, outPath, cacheIndex[cacheKey]);
+    if (action === 'skip') {
+      log(`  ${id}: skipped (cache hit)`);
+      continue;
+    }
+    if (action === 'adopt') {
+      log(`  ${id}: adopted existing render into cache`);
+      record(meta);
       continue;
     }
 
-    // Add task for concurrent execution
-    const taskIndex = tasks.length;
-    taskMap[taskIndex] = { id, outPath, svgPath, prompt, cacheKey, sourceHash, promptHash };
+    taskMeta.push(meta);
     tasks.push(async () => {
-      const svgStr    = fs.readFileSync(svgPath, 'utf8');
-      const pngBuf    = svgToPng(svgStr);
-      const pngBase64 = pngBuf.toString('base64');
-      const b64       = await callEdits(pngBase64, prompt);
+      const pngBase64 = svgToPng(fs.readFileSync(svgPath, 'utf8')).toString('base64');
+      const b64       = await callEdits({ fetchImpl, apiKey }, pngBase64, prompt);
       fs.writeFileSync(outPath, Buffer.from(b64, 'base64'));
+      record(meta);
+      saveCacheIndex(cacheFile, cacheIndex);
       return { id, success: true };
     });
   }
 
+  if (JSON.stringify(cacheIndex) !== before) saveCacheIndex(cacheFile, cacheIndex);
+
   if (tasks.length === 0) {
-    console.log('generate-grok-renders: all renders cached.');
-    console.log('generate-grok-renders: done.');
-    return;
+    log('generate-grok-renders: all renders cached.');
+    log('generate-grok-renders: done.');
+    return 0;
   }
 
-  // Run tasks concurrently with backoff
-  console.log(`  generating ${tasks.length} renders with concurrency=5…`);
-  const results = await runWithConcurrency(tasks, {
-    concurrency: 5,
-    maxRetries: 3,
-    initialDelayMs: 100,
-    backoffFactor: 2,
+  log(`  generating ${tasks.length} renders with concurrency=5…`);
+  const results = await runWithConcurrency(tasks, { concurrency: 5, ...retry });
+
+  results.forEach((result, i) => {
+    const { id } = taskMeta[i];
+    log(result && result.error ? `  ${id}: ERROR — ${result.error.message}` : `  ${id}: ok`);
   });
 
-  // Process results and update cache
-  for (let i = 0; i < results.length; i++) {
-    const result = results[i];
-    const meta = taskMap[i];
-    if (!meta) continue;
-
-    if (result && result.error) {
-      console.log(`  ${meta.id}: ERROR — ${result.error.message}`);
-    } else if (result && result.success) {
-      console.log(`  ${meta.id}: ok`);
-      // Update cache
-      cacheIndex[meta.cacheKey] = {
-        sourceHash: meta.sourceHash,
-        promptHash: meta.promptHash,
-        timestamp: new Date().toISOString(),
-      };
-    }
-  }
-
-  // Save cache
-  saveCacheIndex(CACHE_FILE, cacheIndex);
-
   const summary = summarizeResults(results);
-  console.log(`generate-grok-renders: ${summary.summary}`);
-  console.log('generate-grok-renders: done.');
+  log(`generate-grok-renders: ${summary.summary}`);
+  log('generate-grok-renders: done.');
+  return summary.failed > 0 ? 1 : 0;
 }
 
-main().catch(err => {
-  // Never fail the build
-  console.error('generate-grok-renders: unexpected error:', err);
-  process.exit(0);
-});
+module.exports = { main, MANIFEST };
+
+if (require.main === module) {
+  require('dotenv').config({ path: path.join(__dirname, '../.env') });
+  main().then(
+    (code) => process.exit(code),
+    (err) => {
+      console.error('generate-grok-renders:', err.message);
+      process.exit(1);
+    },
+  );
+}

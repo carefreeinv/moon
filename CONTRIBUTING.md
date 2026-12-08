@@ -90,6 +90,7 @@ npm --prefix site run build-images -- --help  # what it does
 - Grok renders need `XAI_API_KEY` in `site/.env` (paid API). Without the key
   the step is skipped and the run still succeeds. A render regenerates only when
   its JPEG is missing or its thumbnail/prompt hash changed.
+- Refreshing thumbnails re-bills renders: a render regenerates whenever its source thumbnail changes, and several committed thumbnails are older than the current generator output. Check `git status site/static/img/thumbnails` before running with a key.
 - Commit the new images **and** `site/static/img/grok-renders/.cache.json`.
 
 STL files are different: `prebuild` regenerates them from source on every
@@ -143,13 +144,13 @@ don't deploy anything. See [GITHUB_PAGES.md](GITHUB_PAGES.md) for the runbook.
 
 ### Grok renders fail or timeout
 - Check `XAI_API_KEY` in `site/.env`
-- Rate limits are retried with exponential backoff automatically
+- Rate limits (HTTP 429) and server errors are retried up to 3 times, honouring `Retry-After`; other errors are not retried, and the script exits 1 if any render failed
 - To retry one module, delete only its JPEG and re-run:
   ```bash
   rm site/static/img/grok-renders/<id>.jpg
   npm --prefix site run build-images
   ```
-  Do **not** delete `.cache.json`. That makes every render regenerate against the paid API.
+  Keep `.cache.json` committed. If a merge leaves conflict markers in it, the render script stops; resolve it to valid JSON (either side is fine) before re-running.
 
 ### Lint errors in generated files
 - Regenerate with `npm --prefix site run build-images`; STLs regenerate on every build

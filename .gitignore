@@ -21,11 +21,10 @@ node_modules/
 # so Cloudflare Pages can build without an XAI_API_KEY. Regenerate them locally
 # with `npm --prefix site run renders` when a module's source art changes.
 #
-# Their .cache.json is committed WITH them and must stay that way:
-# shouldRegenerate() in scripts/lib/asset-manager.js treats a missing cache entry
-# as "regenerate" before it ever checks whether the output file exists, so
-# ignoring the cache would make a fresh clone re-render all 24 images against the
-# paid xAI API even though the outputs are already present and current.
+# Their .cache.json is committed WITH them: it records which thumbnail and prompt
+# each render was made from, so a changed thumbnail or prompt re-renders. A
+# missing entry for an existing JPEG is adopted, not re-rendered, and a
+# .cache.json that does not parse stops the render script instead.
 #
 # Nothing else generated is ignored. The 44 thumbnail SVGs are committed too;
 # generate-thumbnails.js is pure local computation (no API, no network) and skips

@@ -14,7 +14,7 @@ export default defineConfig({
     environment: 'happy-dom',
     globals: true,
     setupFiles: ['./src/components/OrbitalGraph/__tests__/setup.js'],
-    include: ['src/**/__tests__/**/*.test.{js,jsx}'],
+    include: ['src/**/__tests__/**/*.test.{js,jsx}', 'scripts/**/__tests__/**/*.test.js'],
     coverage: {
       provider: 'v8',
       include: ['src/components/OrbitalGraph/**'],

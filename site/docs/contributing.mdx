@@ -86,6 +86,7 @@ npm --prefix site run build-images -- --help
 
 - Existing thumbnails and textures are skipped. Delete a file to force regeneration.
 - Grok renders need `XAI_API_KEY` in `site/.env` (paid). Without the key that step is skipped and the run still succeeds.
+- Refreshing thumbnails re-bills renders: a render regenerates whenever its source thumbnail changes, and several committed thumbnails are older than the current generator output. Check `git status site/static/img/thumbnails` before running with a key.
 - Commit new images **and** `site/static/img/grok-renders/.cache.json`.
 - STL files regenerate from source on every `npm run build`; they are not committed.
 
@@ -97,4 +98,4 @@ Open a pull request from your fork's branch against `main`. CI lints, tests, and
 
 **Build fails with "BrowserOnly is not defined"** — clear the Docusaurus cache (`npm --prefix site run clear`) and reinstall site dependencies (`npm --prefix site ci`).
 
-**Grok renders fail** — check `XAI_API_KEY` in `site/.env`. To retry one module, delete only its JPEG (not `.cache.json`) and re-run `npm --prefix site run build-images`.
+**Grok renders fail** — check `XAI_API_KEY` in `site/.env`. To retry one module, delete only its JPEG and re-run `npm --prefix site run build-images`.

@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+- `npm --prefix site run renders` / `build-images` no longer re-renders (and re-bills) existing JPEGs when `site/static/img/grok-renders/.cache.json` is missing: they are adopted into the cache. A `.cache.json` that does not parse now stops the run.
+- The render cache is saved after each successful render, so an interrupted run keeps what it paid for.
+- Renders retry only HTTP 429 and server errors, honouring `Retry-After`; a failed render makes the script exit 1, and error messages keep the HTTP status.
+
 ## [0.1.0] — 2026-12-07
 
 First public release, published at **https://carefreeinv.com/moon/**.
