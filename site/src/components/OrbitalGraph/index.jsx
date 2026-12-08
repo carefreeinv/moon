@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import styles from './styles.module.css';
+import { buildScenario, positionAtTrueAnomaly } from './mechanics';
 import {
-  MU,
-  BODY_RADIUS,
-  orbitalPeriod,
-  circularVelocity,
-  orbitStateAtM,
-  buildScenario,
-} from './mechanics';
+  km2px,
+  ellipseCentre,
+  arcAngles,
+  apsides,
+  headingToCanvasRotation,
+} from './geometry';
 
 // ---------------------------------------------------------------------------
 // Canvas drawing
@@ -25,20 +25,12 @@ const PALETTE = {
   label:      '#8b949e',
 };
 
-/**
- * Convert km from orbit focus → canvas pixel.
- * scale: px/km, cx/cy: canvas centre (focus position)
- */
-function km2px(x, y, scale, cx, cy) {
-  return [cx + x * scale, cy - y * scale];
-}
-
-/** Draw a Keplerian ellipse (or its half) centred on the left focus. */
-function drawEllipse(ctx, a, e, scale, cx, cy, color, dashed, halfOnly, opacity = 1) {
+/** Draw a Keplerian orbit (or the half named by arc) around the focus at (cx, cy). */
+function drawEllipse(ctx, a, e, scale, cx, cy, color, dashed, arc, opacity = 1) {
   const b = a * Math.sqrt(1 - e * e);          // semi-minor axis
-  const c = a * e;                              // focus offset (km)
-  // Ellipse centre is at (c, 0) from focus in perifocal frame
-  const [ecx, ecy] = km2px(c, 0, scale, cx, cy);
+  const centre = ellipseCentre(a, e);
+  const [ecx, ecy] = km2px(centre.x, centre.y, scale, cx, cy);
+  const [start, end] = arcAngles(arc);
   const bPx = b * scale;
   const aPx = a * scale;
 
@@ -48,7 +40,7 @@ function drawEllipse(ctx, a, e, scale, cx, cy, color, dashed, halfOnly, opacity 
   ctx.lineWidth   = dashed ? 1.5 : 2;
   if (dashed) ctx.setLineDash([6, 4]);
   ctx.beginPath();
-  ctx.ellipse(ecx, ecy, aPx, bPx, 0, halfOnly ? 0 : 0, halfOnly ? Math.PI : 2 * Math.PI);
+  ctx.ellipse(ecx, ecy, aPx, bPx, 0, start, end);
   ctx.stroke();
   ctx.setLineDash([]);
   ctx.restore();
@@ -57,10 +49,8 @@ function drawEllipse(ctx, a, e, scale, cx, cy, color, dashed, halfOnly, opacity 
 /** Draw apoapsis/periapsis tick marks along x-axis. */
 function drawApsideTicks(ctx, rp, ra, scale, cx, cy, color) {
   const tickLen = 6;
-  for (const [r, lbl] of [[rp, 'Pe'], [ra, 'Ap']]) {
-    // periapsis is at –r from focus (left), apoapsis at +r (for ra)
-    const sign = (lbl === 'Pe') ? -1 : 1;
-    const [px, py] = km2px(sign * r, 0, scale, cx, cy);
+  for (const { x, label: lbl } of apsides(rp, ra)) {
+    const [px, py] = km2px(x, 0, scale, cx, cy);
     ctx.save();
     ctx.strokeStyle = color;
     ctx.lineWidth = 1;
@@ -83,7 +73,7 @@ function drawSpacecraft(ctx, x, y, velAngle, scale, cx, cy) {
   const size = 7;
   ctx.save();
   ctx.translate(px, py);
-  ctx.rotate(-velAngle); // canvas y is flipped
+  ctx.rotate(headingToCanvasRotation(velAngle));
   ctx.fillStyle = PALETTE.spacecraft;
   ctx.shadowColor = '#58a6ff';
   ctx.shadowBlur  = 8;
@@ -98,10 +88,7 @@ function drawSpacecraft(ctx, x, y, velAngle, scale, cx, cy) {
 
 /** Draw burn marker at true anomaly nu on orbit (a, e). */
 function drawBurnMarker(ctx, nu, a, e, scale, cx, cy, label) {
-  const E  = 2 * Math.atan2(Math.sqrt(1 - e) * Math.sin(nu / 2), Math.sqrt(1 + e) * Math.cos(nu / 2));
-  const r  = a * (1 - e * Math.cos(E));
-  const bx = r * Math.cos(nu);
-  const by = r * Math.sin(nu);
+  const { x: bx, y: by } = positionAtTrueAnomaly(nu, a, e);
   const [px, py] = km2px(bx, by, scale, cx, cy);
 
   ctx.save();
@@ -282,7 +269,7 @@ function OrbitalGraphInner({
     for (const orb of sc.orbits) {
       const rp = orb.a * (1 - orb.e);
       const ra = orb.a * (1 + orb.e);
-      drawEllipse(ctx, orb.a, orb.e, scale, cx, cy, orb.color, orb.dash, orb.half ?? false);
+      drawEllipse(ctx, orb.a, orb.e, scale, cx, cy, orb.color, orb.dash, orb.arc);
       if (orb.e > 0.001) {
         drawApsideTicks(ctx, rp, ra, scale, cx, cy, orb.color);
       }

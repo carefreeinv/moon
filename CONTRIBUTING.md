@@ -98,12 +98,15 @@ build, and they are not committed.
 
 ### Sidebar Configuration
 
-The sidebar structure is defined in [site/sidebars.js](site/sidebars.js). Each module must have:
+Modules are listed once, in [site/data/modules.js](site/data/modules.js). The
+sidebar and the module catalogue grid both read it (see
+[MODULE_SYSTEM.md](MODULE_SYSTEM.md)). Each module needs:
+- An entry in `site/data/modules.js` (id, title, class, purpose, tags, description)
 - A module doc file in `site/docs/modules/{id}.mdx`
-- A corresponding entry in the sidebar with `customProps.tags` for filtering
+- A `mod('{id}')` line in [site/sidebars.js](site/sidebars.js), under its category
 
 When adding a new module:
-1. Create `site/docs/modules/mynewmodule.mdx` with frontmatter:
+1. Add it to `site/data/modules.js`, and create `site/docs/modules/mynewmodule.mdx` with frontmatter:
    ```yaml
    ---
    title: My New Module
@@ -112,9 +115,10 @@ When adding a new module:
    ---
    ```
 
-2. Add sidebar entry in [site/sidebars.js](site/sidebars.js):
+2. Add it to its category in [site/sidebars.js](site/sidebars.js). The label and
+   filter tags come from the manifest:
    ```javascript
-   { type: 'doc', id: 'modules/mynewmodule', label: 'My New Module', customProps: { tags: ['category', 'use-case'] } }
+   mod('mynewmodule'),
    ```
 
 3. Add the model to the generator manifests, run `npm --prefix site run build-images`, and commit the new artwork

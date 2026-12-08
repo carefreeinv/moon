@@ -55,7 +55,7 @@ Before you open a PR, `npm run lint`, `npm run test`, and `npm run build` should
 
 ## Adding a module
 
-1. Create `site/docs/modules/mynewmodule.mdx` with frontmatter:
+1. Add the module to [`site/data/modules.js`](https://github.com/carefreeinv/moon/blob/main/site/data/modules.js) (id, title, class, purpose, tags, description), and create `site/docs/modules/mynewmodule.mdx` with frontmatter:
 
    ```yaml
    ---
@@ -65,15 +65,15 @@ Before you open a PR, `npm run lint`, `npm run test`, and `npm run build` should
    ---
    ```
 
-2. Add a sidebar entry in [`site/sidebars.js`](https://github.com/carefreeinv/moon/blob/main/site/sidebars.js):
+2. Add it to its category in [`site/sidebars.js`](https://github.com/carefreeinv/moon/blob/main/site/sidebars.js). The label and filter tags come from the manifest:
 
    ```javascript
-   { type: 'doc', id: 'modules/mynewmodule', label: 'My New Module', customProps: { tags: ['category', 'use-case'] } }
+   mod('mynewmodule'),
    ```
 
 3. Add the model to the generator manifests, run `npm --prefix site run build-images`, and commit the new artwork.
 
-The sidebar structure is defined in `site/sidebars.js`. Each module needs a doc file, a sidebar entry with `customProps.tags` for filtering, and artwork.
+`site/data/modules.js` is the one list of modules: the sidebar and the catalogue grid both read it, and `npm run test` checks it against the module pages.
 
 ## Artwork
 

@@ -26,6 +26,14 @@ export default defineConfig({
         __dirname,
         'src/components/OrbitalGraph/__tests__/__mocks__/BrowserOnly.jsx',
       ),
+      '@docusaurus/Link': resolve(
+        __dirname,
+        'src/components/ModuleCatalogueGrid/__tests__/__mocks__/Link.jsx',
+      ),
+      '@docusaurus/useBaseUrl': resolve(
+        __dirname,
+        'src/components/ModuleCatalogueGrid/__tests__/__mocks__/useBaseUrl.js',
+      ),
       '@site': resolve(__dirname, '.'),
     },
   },

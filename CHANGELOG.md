@@ -10,6 +10,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The render cache is saved after each successful render, and JPEGs and the cache are written via temp file + rename, so an interrupted run keeps what it paid for and never leaves a partial file.
 - Renders retry only HTTP 429, server errors and failures to connect, honouring `Retry-After` up to 120 s. A request that may have reached the server is not repeated. A failed render makes the script exit 1, and error messages keep the HTTP status.
 - Editing a module's render prompt keeps re-rendering it until a render succeeds, instead of keeping the old image after one failed attempt.
+- Orbit diagrams (the OrbitalGraph component, e.g. on the Mission Plan page) now draw each ellipse with periapsis where the spacecraft passes it, draw transfer and approach arcs on the half the spacecraft actually flies, and point the spacecraft along its velocity. Before, ellipses were mirrored and the spacecraft pointed about 90° off its path.
+- The lunar orbit insertion burn is marked at the approach periapsis, where it joins low lunar orbit, instead of at apoapsis.
+- The Hohmann transfer animation continues around the arrival orbit from the arrival point instead of jumping to the far side.
+- The module catalogue shows all 57 modules (it was missing 12) and tries every module's render and thumbnail before falling back to a placeholder.
+- The nose descent planner includes lunar gravity between gates. Its default profile touches down at about 0.5 m/s (it was 50 m/s). It warns when a phase's delta-v overshoots or the touchdown is faster than 3 m/s, instead of silently clamping. Altitude labels show the value actually used, and the page reports touchdown speed and the minimum gravity loss.
+
+### Changed
+- `site/data/modules.js` is now the single list of modules. The catalogue grid reads it, and `site/sidebars.js` builds each module entry with `mod('<id>')`, taking the label and filter tags from it. To add a module, see `MODULE_SYSTEM.md` and `CONTRIBUTING.md`. `npm run test` checks the manifest against the module pages.
+- Removed the duplicate Startent entry from `site/data/modules.js`.
 
 ## [0.1.0] — 2026-12-07
 

@@ -866,7 +866,7 @@ function GameCanvas() {
         camera.position.set(camX, Math.max(camY, charPos.y + 0.3), camZ);
         camera.lookAt(_headPos);
 
-        // Keep shadow frustum glued to the character so all 4096 texels cover
+        // Keep shadow frustum glued to the character so all 2048 texels cover
         // only the ~16 m² around the soldier rather than the whole 600 m ground.
         if (eng.sun) {
           eng.sun.position.set(charPos.x + 80, charPos.y + 120, charPos.z + 50);
@@ -1117,7 +1117,7 @@ export default function GamePage() {
         <meta name="description" content="Luna Base Alpha in-browser 3D mission game." />
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
         {/* Prevent Docusaurus injecting a scroll body */}
-        <style>{`html,body{overflow:hidden;height:100%;}`}</style>
+        <style>{'html,body{overflow:hidden;height:100%;}'}</style>
       </Head>
       <BrowserOnly fallback={<div style={{ color: '#fff', padding: 40 }}>Loading…</div>}>
         {() => <GameCanvas />}

@@ -1,15 +1,30 @@
 /**
  * Keplerian orbital mechanics helpers.
  * All values use kilometres (km) and seconds (s).
+ *
+ * Perifocal frame throughout: the central body is at the origin, periapsis lies
+ * on +x (true anomaly ν = 0), and the orbit is flown anticlockwise (+y side
+ * first).
+ *
+ * Sources for the formulas (two-body problem):
+ *   - H. D. Curtis, "Orbital Mechanics for Engineering Students": orbit equation,
+ *     vis-viva, Kepler's equation, perifocal position/velocity, Hohmann transfer.
+ *   - D. A. Vallado, "Fundamentals of Astrodynamics and Applications": Newton–Raphson
+ *     solution of Kepler's equation, flight-path angle.
+ * Every exported function is pinned to known values in __tests__/mechanics.test.js.
  */
 
-/** Gravitational parameters (km³/s²) */
+/**
+ * Gravitational parameters GM (km³/s²).
+ * Moon: 4902.800 (JPL lunar gravity models / DE440). Earth: 398600.4418
+ * (IERS / WGS 84), rounded to 0.1.
+ */
 export const MU = {
   moon:  4902.8,
   earth: 398600.4,
 };
 
-/** Central body radii (km) */
+/** Mean radii (km). Moon: IAU WGCCRE 1737.4. Earth: IUGG mean radius 6371.0. */
 export const BODY_RADIUS = {
   moon:  1737.4,
   earth: 6371.0,
@@ -55,7 +70,12 @@ export function trueAnomalyFromEccentric(E, e) {
  * @param {number} a   - Semi-major axis (km)
  * @param {number} e   - Eccentricity
  * @param {number} mu  - Gravitational parameter (km³/s²)
- * @returns {{ x: number, y: number, r: number, v: number, nu: number, velAngle: number }}
+ * velAngle is the direction of the velocity vector, measured anticlockwise from
+ * +x, from the perifocal velocity  v = √(μ/p)·(−sin ν, e + cos ν),  p = a(1 − e²).
+ * fpa is the flight-path angle γ above the local horizontal,
+ * tan γ = e·sin ν / (1 + e·cos ν); velAngle = ν + π/2 − γ.
+ *
+ * @returns {{ x: number, y: number, r: number, v: number, nu: number, fpa: number, velAngle: number }}
  */
 export function orbitStateAtM(M, a, e, mu) {
   const E  = solveEccentricAnomaly(M, e);
@@ -64,11 +84,20 @@ export function orbitStateAtM(M, a, e, mu) {
   const v  = Math.sqrt(mu * (2 / r - 1 / a));
   const x  = r * Math.cos(nu);
   const y  = r * Math.sin(nu);
-  // Flight-path angle from local horizon
-  const sinFpa = e * Math.sin(nu) / Math.sqrt(1 - e * e * Math.cos(nu) * Math.cos(nu));
-  const fpa    = Math.asin(Math.max(-1, Math.min(1, sinFpa)));
-  const velAngle = nu + Math.PI / 2 + fpa;
-  return { x, y, r, v, nu, velAngle };
+  const fpa = Math.atan2(e * Math.sin(nu), 1 + e * Math.cos(nu));
+  const velAngle = Math.atan2(e + Math.cos(nu), -Math.sin(nu));
+  return { x, y, r, v, nu, fpa, velAngle };
+}
+
+/**
+ * Position on orbit (a, e) at true anomaly ν, from the orbit equation
+ * r = a(1 − e²) / (1 + e·cos ν).
+ *
+ * @returns {{ x: number, y: number, r: number }}
+ */
+export function positionAtTrueAnomaly(nu, a, e) {
+  const r = (a * (1 - e * e)) / (1 + e * Math.cos(nu));
+  return { x: r * Math.cos(nu), y: r * Math.sin(nu), r };
 }
 
 /**
@@ -172,17 +201,20 @@ export function buildScenario(scenarioId, p = {}) {
         orbits: [
           { a: r1, e: 0,  color: '#58a6ff', dash: false, label: `Departure  h=${(r1 - rB).toFixed(0)} km` },
           { a: r2, e: 0,  color: '#3fb950', dash: false, label: `Arrival  h=${(r2 - rB).toFixed(0)} km` },
-          { a: at, e: et, color: '#f0883e', dash: true,  label: 'Transfer ellipse', half: true },
+          // Flown from periapsis (ν = 0) to apoapsis (ν = π): the +y half.
+          { a: at, e: et, color: '#f0883e', dash: true,  label: 'Transfer ellipse', arc: 'upper' },
         ],
         burns: [
           { nu: 0,         orbitIndex: 2, label: 'Δv₁' },
           { nu: Math.PI,   orbitIndex: 2, label: 'Δv₂' },
         ],
+        // M in [0, π]: on the transfer ellipse. M in (π, 2π): on the arrival
+        // circle, continuing from the apoapsis at ν = π (on a circle ν = M).
         getState: (M) => {
           const Mmod = M % (2 * Math.PI);
           const onTransfer = Mmod <= Math.PI;
           const s = orbitStateAtM(
-            onTransfer ? Mmod : Mmod - Math.PI,
+            Mmod,
             onTransfer ? at  : r2,
             onTransfer ? et  : 0,
             mu,
@@ -213,11 +245,15 @@ export function buildScenario(scenarioId, p = {}) {
         bodyRadius: rB,
         orbits: [
           { a: rLLO, e: 0,  color: '#58a6ff', dash: false, label: `LLO  h=${(rLLO - rB).toFixed(0)} km` },
-          { a: at,   e: et, color: '#f0883e', dash: true,  label: 'Approach ellipse', half: true },
+          // Flown from apoapsis (ν = π) down to periapsis (ν = 2π): the −y half.
+          { a: at,   e: et, color: '#f0883e', dash: true,  label: 'Approach ellipse', arc: 'lower' },
         ],
         burns: [
-          { nu: Math.PI, orbitIndex: 1, label: 'LOI burn' },
+          // Insertion is a retrograde burn at the approach periapsis, where it meets LLO.
+          { nu: 0, orbitIndex: 1, label: 'LOI burn' },
         ],
+        // M in (π, 2π): approach ellipse, reaching periapsis at M = 2π.
+        // M in [0, π]: low lunar orbit after the burn, starting at that periapsis.
         getState: (M) => {
           const Mmod = M % (2 * Math.PI);
           const onApproach = Mmod > Math.PI;

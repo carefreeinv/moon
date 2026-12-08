@@ -58,9 +58,10 @@ describe('OrbitalGraph — rendering', () => {
 
   it('canvas height attribute is applied', () => {
     const { container } = renderGraph({ height: 350 });
-    // Height is set via JS (canvas.height = ...) on ResizeObserver; the CSS style reflects it
+    // The effect sizes the canvas bitmap; the wrapper's CSS height follows the prop.
     const canvas = container.querySelector('canvas');
-    expect(canvas).toBeDefined();
+    expect(canvas.height).toBe(350);
+    expect(canvas.parentElement.style.height).toBe('350px');
   });
 });
 

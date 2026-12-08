@@ -7,6 +7,7 @@ import {
   orbitStateAtM,
   orbitalPeriod,
   circularVelocity,
+  positionAtTrueAnomaly,
   buildScenario,
 } from '../mechanics';
 
@@ -309,6 +310,22 @@ describe('buildScenario — hohmann', () => {
   it('equations lists 5 entries', () => {
     expect(sc.equations(sc.getState(0.5))).toHaveLength(5);
   });
+
+  // Reference values computed independently (two-body, μ = 4902.8 km³/s²).
+  it('pins Δv₁, Δv₂ and the transfer time for 100 → 500 km', () => {
+    const st = sc.getState(0);
+    expect(st.dv1).toBeCloseTo(0.0782993, 6);
+    expect(st.dv2).toBeCloseTo(0.0745328, 6);
+    expect(st.Tt / 60).toBeCloseTo(68.7687, 3);  // half the transfer-ellipse period
+  });
+
+  it('transfer ends where the arrival circle continues (no jump at M = π)', () => {
+    const before = sc.getState(Math.PI - 1e-9);
+    const after  = sc.getState(Math.PI + 1e-9);
+    expect(before.x).toBeCloseTo(-r2, 3);
+    expect(after.x).toBeCloseTo(before.x, 3);
+    expect(after.y).toBeCloseTo(before.y, 3);
+  });
 });
 
 describe('buildScenario — lunar-insertion', () => {
@@ -337,7 +354,22 @@ describe('buildScenario — lunar-insertion', () => {
     // rLLO=1837.4 km, rAppr=6737.4 km → at=4287.4 km
     // vLLO_t ≈ 2.048 km/s, vLLO_c ≈ 1.634 km/s → |Δv| ≈ 0.414 km/s
     const st = sc.getState(0);
-    expect(Math.abs(st.dv)).toBeCloseTo(0.41, 1);
+    expect(st.dv).toBeCloseTo(-0.41421, 5);
+  });
+
+  it('LOI burn sits at the approach periapsis, where it meets LLO', () => {
+    const burn = sc.burns[0];
+    const orb = sc.orbits[burn.orbitIndex];
+    const { x, y } = positionAtTrueAnomaly(burn.nu, orb.a, orb.e);
+    expect(x).toBeCloseTo(BODY_RADIUS.moon + 100, 6);
+    expect(y).toBeCloseTo(0, 6);
+  });
+
+  it('approach ends where LLO begins (no jump at the burn)', () => {
+    const end = sc.getState(2 * Math.PI - 1e-9);
+    const start = sc.getState(0);
+    expect(end.x).toBeCloseTo(start.x, 3);
+    expect(end.y).toBeCloseTo(start.y, 3);
   });
 
   it('equations lists 5 entries', () => {
@@ -350,5 +382,59 @@ describe('buildScenario — unknown scenario', () => {
     const sc = buildScenario('warp-drive', {});
     expect(sc.orbits).toHaveLength(1);
     expect(sc.orbits[0].e).toBe(0);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Constants and velocity direction, pinned to published / independent values
+// ---------------------------------------------------------------------------
+
+describe('physical constants', () => {
+  it('lunar and terrestrial GM match the published values', () => {
+    expect(MU.moon).toBeCloseTo(4902.80, 2);     // JPL DE440
+    expect(MU.earth).toBeCloseTo(398600.4, 1);   // IERS / WGS 84: 398600.4418
+  });
+
+  it('mean radii match the published values', () => {
+    expect(BODY_RADIUS.moon).toBeCloseTo(1737.4, 1);  // IAU WGCCRE
+    expect(BODY_RADIUS.earth).toBeCloseTo(6371.0, 1); // IUGG mean radius
+  });
+
+  it('Earth: 400 km circular orbit at ≈ 7.6726 km/s', () => {
+    expect(circularVelocity(BODY_RADIUS.earth + 400, MU.earth)).toBeCloseTo(7.67260, 4);
+  });
+
+  it('Earth: geostationary radius 42 164 km gives one sidereal day (86 164 s)', () => {
+    expect(orbitalPeriod(42164, MU.earth)).toBeCloseTo(86164, -1);
+  });
+});
+
+describe('orbitStateAtM — velocity direction', () => {
+  const mu = MU.moon;
+
+  it('pins flight-path angle and heading at a = 2000 km, e = 0.4, M = 0.5', () => {
+    // E = 0.781832, ν = 1.123705; tan γ = e·sin ν / (1 + e·cos ν)
+    const st = orbitStateAtM(0.5, 2000, 0.4, mu);
+    expect(st.nu).toBeCloseTo(1.1237052, 6);
+    expect(st.fpa).toBeCloseTo(0.2983272, 6);
+    expect(st.velAngle).toBeCloseTo(2.3961743, 6);   // ν + π/2 − γ
+  });
+
+  it('velocity is horizontal (perpendicular to r) at periapsis and apoapsis', () => {
+    for (const M of [0, Math.PI]) {
+      const { nu, fpa, velAngle } = orbitStateAtM(M, 2000, 0.4, mu);
+      expect(fpa).toBeCloseTo(0, 9);
+      expect(Math.cos(velAngle - nu - Math.PI / 2)).toBeCloseTo(1, 9);
+    }
+  });
+
+  it('velocity matches the numerical derivative of position', () => {
+    const a = 2000, e = 0.4, dM = 1e-6;
+    for (const M of [0.3, 1.7, 2.9, 4.2, 5.6]) {
+      const s0 = orbitStateAtM(M, a, e, mu);
+      const s1 = orbitStateAtM(M + dM, a, e, mu);
+      const dir = Math.atan2(s1.y - s0.y, s1.x - s0.x);
+      expect(Math.cos(dir - s0.velAngle)).toBeCloseTo(1, 6);
+    }
   });
 });

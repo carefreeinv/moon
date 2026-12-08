@@ -2,17 +2,21 @@
 
 ## Overview
 
-Luna Base Alpha contains **46 deployed modules** organized by class and shared infrastructure function. This guide explains how the module system works and how to add new modules.
+Luna Base Alpha contains **57 modules** organized by class and shared infrastructure function. This guide explains how the module system works and how to add new modules.
 
 ## Single Source of Truth: `site/data/modules.js`
 
 The file `site/data/modules.js` exports a complete module manifest containing:
 
-- **46 deployed modules** with metadata (id, title, class, purpose, tags, description)
+- **57 modules** with metadata (id, title, class, purpose, tags, description, and an optional docId)
 - **12 categories** for filtering (habitat, daily-life, health-safety, mobility, work, life-support, power, isru, construction, deployment, infrastructure, governance)
 - **Interface specification template** for future tooling (power, data, thermal, mechanical)
 
-This manifest should be the **single source of truth** for all module-related information. Sidebar entries and catalog grid entries should derive from this manifest rather than being manually maintained.
+This manifest is the **single source of truth** for module information:
+
+- `site/sidebars.js` builds each module's sidebar entry with `mod('<id>')`, which takes the label and filter tags from the manifest.
+- The catalogue grid (`site/src/components/ModuleCatalogueGrid`) shows one tile per manifest entry, using `title`, `class` and `purpose`.
+- `site/src/components/ModuleCatalogueGrid/__tests__/manifest.test.js` (part of `npm run test`) fails if a module has no page, a page under `docs/modules/` has no module, or an id is duplicated.
 
 ## Adding a New Module
 
@@ -35,10 +39,13 @@ Edit `site/data/modules.js` and add a new entry to the `modules` array:
 
 **Required fields:**
 - `id`: Unique identifier, matches filename (e.g., `starmodule.mdx`)
-- `title`: Human-readable display name
+- `title`: Human-readable display name; also the default sidebar label
+- `purpose`: One line, shown on the catalogue tile
 - `class`: Functional classification (e.g., "Habitat", "Life Support / ISRU", etc.)
 - `tags`: Array of category tags (must be from the `categories` array)
 - `description`: 1-2 sentence summary
+
+**Optional:** `docId` when the page is not `docs/modules/<id>` (e.g. `docId: 'starboost'` for `docs/starboost.mdx`).
 
 ### Step 2: Create Module Documentation
 
@@ -77,18 +84,13 @@ Main description of the module.
 
 ### Step 3: Update Sidebar Configuration
 
-Edit `site/sidebars.js` and add the module entry under the appropriate category:
+Edit `site/sidebars.js` and add the module under the appropriate category:
 
 ```javascript
-{
-  type: 'doc',
-  id: 'modules/starmodule',
-  label: 'Starmodule',
-  customProps: { tags: ['tag1', 'tag2'] },
-}
+mod('starmodule'),
 ```
 
-**IMPORTANT:** The `customProps.tags` must match the tags in `site/data/modules.js`. These are used for the sidebar filtering feature.
+`mod()` reads the label and the filter tags from `site/data/modules.js`, so change tags there, not in the sidebar. To show a different label, pass one: `mod('starbay', { label: 'Starbay (Airlock)' })`.
 
 ### Step 4: Create 3D Model (Optional)
 
@@ -132,7 +134,7 @@ When maintaining `site/data/modules.js`:
 1. **Module IDs must be unique** and match their `.mdx` filename (without extension)
 2. **Tags must be from the categories array** — adding a new tag requires updating both the module entry and the categories array
 3. **Class field should follow the pattern:** `"Type"` or `"Type / Subtype"` (e.g., "Habitat", "Life Support / ISRU")
-4. **Sidebar entries must reference documented modules** — the sidebar entry's ID should match a module's `id`
+4. **Sidebar module entries use `mod('<id>')`** — it throws at build time if the id is not in the manifest
 
 ## Future Enhancements
 
@@ -151,6 +153,7 @@ The build system validates:
 1. **Sidebar syntax:** `npm --prefix site run check-sidebars` ensures all sidebar entries are valid markdown references
 2. **Module coverage:** Run `npm run build` to verify all referenced modules exist
 3. **Lint and format:** `npm run lint` checks for style issues
+4. **Manifest consistency:** `npm run test` checks the manifest against `docs/` and the sidebar
 
 ## Questions?
 

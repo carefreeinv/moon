@@ -1,3 +1,23 @@
+const { modules } = require('./data/modules');
+
+const byId = new Map(modules.map((m) => [m.id, m]));
+
+/**
+ * Sidebar entry for a module, from site/data/modules.js: the label defaults to
+ * the module title and the filter tags always come from the manifest.
+ * A module page lives at docs/modules/<id> unless the manifest gives a docId.
+ */
+function mod(id, { label } = {}) {
+  const m = byId.get(id);
+  if (!m) throw new Error(`sidebars.js: no module '${id}' in site/data/modules.js`);
+  return {
+    type: 'doc',
+    id: m.docId ?? `modules/${id}`,
+    label: label ?? m.title,
+    customProps: { tags: m.tags },
+  };
+}
+
 /** @type {import('@docusaurus/plugin-content-docs').SidebarsConfig} */
 const sidebars = {
   mainSidebar: [
@@ -18,12 +38,12 @@ const sidebars = {
       label: 'Habitat & Shelter',
       collapsed: true,
       items: [
-        { type: 'doc', id: 'modules/starhome',   label: 'Starhome',   customProps: { tags: ['habitat'] } },
-        { type: 'doc', id: 'modules/starburrow', label: 'Starburrow', customProps: { tags: ['habitat'] } },
-        { type: 'doc', id: 'modules/startube',   label: 'Startube',   customProps: { tags: ['habitat'] } },
-        { type: 'doc', id: 'modules/startent',      label: 'Startent',      customProps: { tags: ['habitat', 'health-safety'] } },
-        { type: 'doc', id: 'modules/starspin',       label: 'Starspin',      customProps: { tags: ['habitat', 'health-safety'] } },
-        { type: 'doc', id: 'modules/starcarousel',   label: 'Starcarousel',  customProps: { tags: ['habitat', 'health-safety'] } },
+        mod('starhome'),
+        mod('starburrow'),
+        mod('startube'),
+        mod('startent'),
+        mod('starspin'),
+        mod('starcarousel'),
       ],
     },
 
@@ -33,15 +53,15 @@ const sidebars = {
       label: 'Daily Life',
       collapsed: true,
       items: [
-        { type: 'doc', id: 'modules/starcafe',    label: 'Starcafe',    customProps: { tags: ['daily-life'] } },
-        { type: 'doc', id: 'modules/stargym',     label: 'Stargym',     customProps: { tags: ['daily-life', 'health-safety'] } },
-        { type: 'doc', id: 'modules/startheater', label: 'Startheater', customProps: { tags: ['daily-life'] } },
-        { type: 'doc', id: 'modules/starcommons', label: 'Starcommons', customProps: { tags: ['daily-life'] } },
-        { type: 'doc', id: 'modules/starstudio',  label: 'Starstudio',  customProps: { tags: ['daily-life'] } },
-        { type: 'doc', id: 'modules/starschool',  label: 'Starschool',  customProps: { tags: ['daily-life', 'habitat'] } },
-        { type: 'doc', id: 'modules/starcare',    label: 'Starcare',    customProps: { tags: ['daily-life'] } },
-        { type: 'doc', id: 'modules/starbano',    label: 'Starbano',    customProps: { tags: ['daily-life', 'life-support'] } },
-        { type: 'doc', id: 'modules/starwash',    label: 'Starwash',    customProps: { tags: ['daily-life', 'life-support'] } },
+        mod('starcafe'),
+        mod('stargym'),
+        mod('startheater'),
+        mod('starcommons'),
+        mod('starstudio'),
+        mod('starschool'),
+        mod('starcare'),
+        mod('starbano'),
+        mod('starwash'),
       ],
     },
 
@@ -51,13 +71,13 @@ const sidebars = {
       label: 'Health & Safety',
       collapsed: true,
       items: [
-        { type: 'doc', id: 'modules/starhospital', label: 'Starhospital', customProps: { tags: ['health-safety'] } },
-        { type: 'doc', id: 'modules/startriage',   label: 'Startriage',   customProps: { tags: ['health-safety'] } },
-        { type: 'doc', id: 'modules/starmind',     label: 'Starmind',     customProps: { tags: ['health-safety', 'daily-life'] } },
-        { type: 'doc', id: 'modules/starmorgue',   label: 'Starmorgue',   customProps: { tags: ['health-safety'] } },
-        { type: 'doc', id: 'modules/starmom',       label: 'Starmom',      customProps: { tags: ['health-safety', 'habitat'] } },
-        { type: 'doc', id: 'modules/starevac',     label: 'Starevac',     customProps: { tags: ['health-safety'] } },
-        { type: 'doc', id: 'modules/starguard',    label: 'Starguard',    customProps: { tags: ['health-safety'] } },
+        mod('starhospital'),
+        mod('startriage'),
+        mod('starmind'),
+        mod('starmorgue'),
+        mod('starmom'),
+        mod('starevac'),
+        mod('starguard'),
       ],
     },
 
@@ -67,10 +87,10 @@ const sidebars = {
       label: 'Getting Around',
       collapsed: true,
       items: [
-        { type: 'doc', id: 'modules/startruck',  label: 'Startruck',        customProps: { tags: ['mobility'] } },
-        { type: 'doc', id: 'modules/starhopper', label: 'Starhopper',       customProps: { tags: ['mobility'] } },
-        { type: 'doc', id: 'modules/starbay',    label: 'Starbay (Airlock)', customProps: { tags: ['mobility'] } },
-        { type: 'doc', id: 'modules/stargarage', label: 'Stargarage',       customProps: { tags: ['mobility', 'work'] } },
+        mod('startruck'),
+        mod('starhopper'),
+        mod('starbay', { label: 'Starbay (Airlock)' }),
+        mod('stargarage'),
       ],
     },
 
@@ -80,12 +100,12 @@ const sidebars = {
       label: 'Work & Operations',
       collapsed: true,
       items: [
-        { type: 'doc', id: 'modules/staroffice',   label: 'Staroffice',   customProps: { tags: ['work'] } },
-        { type: 'doc', id: 'modules/starlab',      label: 'Starlab',      customProps: { tags: ['work'] } },
-        { type: 'doc', id: 'modules/starworkshop', label: 'Starworkshop', customProps: { tags: ['work'] } },
-        { type: 'doc', id: 'modules/starmail',     label: 'Starmail',     customProps: { tags: ['work'] } },
-        { type: 'doc', id: 'modules/stardata',     label: 'Stardata',     customProps: { tags: ['work'] } },
-        { type: 'doc', id: 'modules/starvault',    label: 'Starvault',    customProps: { tags: ['work', 'commercial'] } },
+        mod('staroffice'),
+        mod('starlab'),
+        mod('starworkshop'),
+        mod('starmail'),
+        mod('stardata'),
+        mod('starvault'),
       ],
     },
 
@@ -95,9 +115,9 @@ const sidebars = {
       label: 'Life Support',
       collapsed: true,
       items: [
-        { type: 'doc', id: 'modules/starox',     label: 'Starox',     customProps: { tags: ['life-support'] } },
-        { type: 'doc', id: 'modules/starwater',  label: 'Starwater',  customProps: { tags: ['life-support'] } },
-        { type: 'doc', id: 'modules/stargarden', label: 'Stargarden', customProps: { tags: ['life-support'] } },
+        mod('starox'),
+        mod('starwater'),
+        mod('stargarden'),
       ],
     },
 
@@ -107,9 +127,9 @@ const sidebars = {
       label: 'Power & Heat',
       collapsed: true,
       items: [
-        { type: 'doc', id: 'modules/starpower',  label: 'Starpower',  customProps: { tags: ['power'] } },
-        { type: 'doc', id: 'modules/starfusion', label: 'Starfusion', customProps: { tags: ['power'] } },
-        { type: 'doc', id: 'modules/starheater', label: 'Starheater', customProps: { tags: ['power'] } },
+        mod('starpower'),
+        mod('starfusion'),
+        mod('starheater'),
       ],
     },
 
@@ -119,14 +139,14 @@ const sidebars = {
       label: 'ISRU & Production',
       collapsed: true,
       items: [
-        { type: 'doc', id: 'modules/starlox',     label: 'Starlox',     customProps: { tags: ['isru'] } },
-        { type: 'doc', id: 'modules/starmethane', label: 'Starmethane', customProps: { tags: ['isru'] } },
-        { type: 'doc', id: 'modules/starhelium',  label: 'Starhelium',  customProps: { tags: ['isru'] } },
-        { type: 'doc', id: 'modules/starcrete',   label: 'Starcrete',   customProps: { tags: ['isru', 'construction'] } },
-        { type: 'doc', id: 'modules/starpotash',  label: 'Starpotash',  customProps: { tags: ['isru'] } },
-        { type: 'doc', id: 'modules/starmirror',  label: 'Starmirror',  customProps: { tags: ['isru'] } },
-        { type: 'doc', id: 'modules/starforge',   label: 'Starforge',   customProps: { tags: ['isru', 'construction'] } },
-        { type: 'doc', id: 'modules/starcannon',  label: 'Starcannon',  customProps: { tags: ['isru'] } },
+        mod('starlox'),
+        mod('starmethane'),
+        mod('starhelium'),
+        mod('starcrete'),
+        mod('starpotash'),
+        mod('starmirror'),
+        mod('starforge'),
+        mod('starcannon'),
       ],
     },
 
@@ -136,16 +156,16 @@ const sidebars = {
       label: 'Construction & Site',
       collapsed: true,
       items: [
-        { type: 'doc', id: 'starboost', label: 'Starboost',       customProps: { tags: ['deployment'] } },
-        { type: 'doc', id: 'modules/starnose', label: 'StarNose', customProps: { tags: ['deployment'] } },
-        { type: 'doc', id: 'modules/startower', label: 'Startower', customProps: { tags: ['deployment'] } },
+        mod('starboost'),
+        mod('starnose'),
+        mod('startower'),
         { type: 'doc', id: 'transit',   label: 'Transit System',  customProps: { tags: ['deployment', 'mobility'] } },
-        { type: 'doc', id: 'modules/stardozer',  label: 'Stardozer',  customProps: { tags: ['construction'] } },
-        { type: 'doc', id: 'modules/stardig',    label: 'Stardig',    customProps: { tags: ['construction'] } },
-        { type: 'doc', id: 'modules/starpiles',  label: 'Starpiles',  customProps: { tags: ['construction'] } },
-        { type: 'doc', id: 'modules/starscrew',  label: 'Starscrew',  customProps: { tags: ['construction'] } },
-        { type: 'doc', id: 'modules/startrack',  label: 'Startrack',  customProps: { tags: ['construction', 'mobility'] } },
-        { type: 'doc', id: 'modules/starquiver', label: 'Starquiver', customProps: { tags: ['construction'] } },
+        mod('stardozer'),
+        mod('stardig'),
+        mod('starpiles'),
+        mod('starscrew'),
+        mod('startrack'),
+        mod('starquiver'),
       ],
     },
 
@@ -165,7 +185,7 @@ const sidebars = {
       label: 'Governance',
       collapsed: true,
       items: [
-        { type: 'doc', id: 'modules/stargov', label: 'Stargov', customProps: { tags: ['governance'] } },
+        mod('stargov'),
       ],
     },
 

@@ -1,12 +1,14 @@
 /**
- * Module metadata manifest — single source of truth for all deployed modules.
- * Modules are organized by class and shared infrastructure component.
+ * Module manifest: the single source of truth for every module.
  *
- * This JSON can be used to:
- * - Generate sidebar entries (reduce manual curation drift)
- * - Power the module catalog grid filtering
- * - Enable tooling to validate interface specs
- * - Track deployment status and compatibility
+ * Read by:
+ * - site/sidebars.js — each module's sidebar label and filter tags
+ * - src/components/ModuleCatalogueGrid — the catalogue tiles (title, class, purpose)
+ *
+ * Fields: id (page slug), title, class, purpose (one line, shown on the tile),
+ * tags (sidebar filter values; see `categories`), description, and optional
+ * docId when the page is not docs/modules/<id>.
+ * src/components/__tests__/modules-manifest.test.js checks it against the docs.
  */
 
 module.exports = {
@@ -16,8 +18,8 @@ module.exports = {
       id: 'starhome',
       title: 'Starhome',
       class: 'Habitat',
-      purpose: 'Crew habitat module',
-      tags: ['habitat', 'core'],
+      purpose: 'Upper-stage habitat shell; lands with a detachable reusable nose',
+      tags: ['habitat'],
       description: 'Upper-stage habitat shell; lands with a detachable reusable nose cone',
     },
     {
@@ -25,7 +27,7 @@ module.exports = {
       title: 'Starburrow',
       class: 'Infrastructure / Subterranean Hub',
       purpose: 'Pressurised hub buried vertically in a Stardig-excavated pit',
-      tags: ['habitat', 'infrastructure'],
+      tags: ['habitat'],
       description: 'Underground habitat hub for radiation and thermal shielding',
     },
     {
@@ -33,7 +35,7 @@ module.exports = {
       title: 'Startube',
       class: 'Infrastructure / Tunnel',
       purpose: 'Pressurised inter-module corridor',
-      tags: ['infrastructure', 'connectivity'],
+      tags: ['habitat'],
       description: 'Flexible or rigid connecting tube between modules',
     },
     {
@@ -42,7 +44,7 @@ module.exports = {
       class: 'Habitat',
       purpose: '1–6 tower anti-radiation tent with double-wall water shielding',
       tags: ['habitat', 'health-safety'],
-      description: 'Above-ground inflatable radiation shield structure',
+      description: 'Above-ground inflatable radiation shield structure, temporary or permanent',
     },
     {
       id: 'starspin',
@@ -56,7 +58,7 @@ module.exports = {
       id: 'starcarousel',
       title: 'Starcarousel',
       class: 'Habitat / Centrifuge',
-      purpose: 'Tower-mounted swing-ride centrifuge — rotating crown with 47 m arms and gondola habitats delivering 1G for 16 crew',
+      purpose: 'Tower-mounted swing-ride centrifuge; 1G communal space for 16 crew',
       tags: ['habitat', 'health-safety'],
       description: 'Large-scale tower centrifuge providing communal 1G living and dining space',
     },
@@ -67,7 +69,7 @@ module.exports = {
       title: 'Starcafe',
       class: 'Habitat / Life Support',
       purpose: 'Full galley, communal dining room, cold storage, and coffee bar',
-      tags: ['daily-life', 'life-support'],
+      tags: ['daily-life'],
       description: 'Central food preparation and crew gathering space',
     },
     {
@@ -107,7 +109,7 @@ module.exports = {
       title: 'Starcare',
       class: 'Habitat / Personal Care',
       purpose: 'Barbershop, dental hygiene suite, nail care, and social function',
-      tags: ['daily-life', 'health-safety'],
+      tags: ['daily-life'],
       description: 'Personal hygiene and grooming facilities',
     },
     {
@@ -115,7 +117,7 @@ module.exports = {
       title: 'Starbano',
       class: 'Life Support / ISRU',
       purpose: 'Pressurised restroom; pyrolysis reactor converts waste to useful outputs',
-      tags: ['daily-life', 'life-support', 'isru'],
+      tags: ['daily-life', 'life-support'],
       description: 'Toilet, washing, and waste processing module',
     },
     {
@@ -140,7 +142,7 @@ module.exports = {
       id: 'startriage',
       title: 'Startriage',
       class: 'Medical / Emergency',
-      purpose: 'Standalone emergency trauma bay and surgical suite — deploys before Starhospital; serves as emergency intake once both modules are connected',
+      purpose: 'Standalone trauma bay and surgical suite; the base’s first medical asset',
       tags: ['health-safety'],
       description: 'First on-site emergency medical response: two trauma bays and one operating suite',
     },
@@ -148,7 +150,7 @@ module.exports = {
       id: 'starmorgue',
       title: 'Starmorgue',
       class: 'Medical / Civil',
-      purpose: 'Dignified remains management, forensic examination, and repatriation coordination',
+      purpose: 'Dignified remains management, forensic examination, and repatriation',
       tags: ['health-safety'],
       description: 'Cold storage, forensic examination, civil death registry, and repatriation pathway',
     },
@@ -164,7 +166,7 @@ module.exports = {
       id: 'starmom',
       title: 'Starmom',
       class: 'Medical / Habitat',
-      purpose: 'Progressive prenatal and maternity infrastructure from surface T1 suite to orbital T3 delivery and Starmom N pediatric centre',
+      purpose: 'Prenatal and maternity care in four tiers, surface suite to orbital delivery',
       tags: ['health-safety', 'habitat'],
       description: 'Four-tier maternity module: surface first-trimester care through orbital delivery and neonatal facility',
     },
@@ -181,14 +183,14 @@ module.exports = {
       title: 'Starguard',
       class: 'Security / Safety',
       purpose: 'Perimeter sensors, EVA tracking, and emergency response coordination',
-      tags: ['health-safety', 'work'],
+      tags: ['health-safety'],
       description: 'Security operations center',
     },
     {
       id: 'starschool',
       title: 'Starschool',
       class: 'Habitat / Education',
-      
+      purpose: 'Classrooms, laboratory, library, and maker space on the Pinwheel LLO station',
       tags: ['daily-life', 'habitat'],
       
     },
@@ -215,7 +217,7 @@ module.exports = {
       title: 'Starbay',
       class: 'Infrastructure / Airlock',
       purpose: 'Primary airlock and EVA operations hub',
-      tags: ['mobility', 'infrastructure'],
+      tags: ['mobility'],
       description: 'Depressurisation chamber and EVA staging area',
     },
     {
@@ -282,7 +284,7 @@ module.exports = {
       id: 'starox',
       title: 'Starox',
       class: 'Life Support / ISRU',
-      purpose: 'Water electrolysis and oxygen-hydrogen gas separation module',
+      purpose: 'Electrolyses base water supply into O₂ and H₂',
       tags: ['life-support'],
       description: 'Atmospheric oxygen generation',
     },
@@ -398,10 +400,11 @@ module.exports = {
     // ── Construction & Site ───────────────────────────────────────────────
     {
       id: 'starboost',
+      docId: 'starboost', // page is docs/starboost.mdx, not docs/modules/
       title: 'Starboost',
       class: 'Infrastructure / Launch',
       purpose: 'Reusable Earth–Moon transfer bus. Delivers modules to lunar approach and free-returns to LEO.',
-      tags: ['deployment', 'infrastructure'],
+      tags: ['deployment'],
       description: 'Primary delivery vehicle and orbital stage',
     },
     {
@@ -416,8 +419,8 @@ module.exports = {
       id: 'startower',
       title: 'Startower',
       class: 'Infrastructure / Transit',
-      purpose: 'Self-anchoring gondola support tower. Lands autonomously, drills into regolith, and deploys the cable sheave.',
-      tags: ['deployment', 'infrastructure'],
+      purpose: 'Self-anchoring gondola support tower',
+      tags: ['deployment'],
       description: 'Support tower for transit system',
     },
     {
@@ -453,19 +456,11 @@ module.exports = {
       description: 'Screw anchor system',
     },
     {
-      id: 'startent',
-      title: 'Startent',
-      class: 'Habitat',
-      purpose: 'Deployable radiation shelter tent structure',
-      tags: ['construction'],
-      description: 'Temporary or permanent radiation shield structure',
-    },
-    {
       id: 'startrack',
       title: 'Startrack',
       class: 'Infrastructure',
       purpose: 'Compressed mass driver track section',
-      tags: ['construction', 'infrastructure'],
+      tags: ['construction', 'mobility'],
       description: 'Mass driver track or launcher component',
     },
     {
