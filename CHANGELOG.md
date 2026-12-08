@@ -7,8 +7,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 - `npm --prefix site run renders` / `build-images` no longer re-renders (and re-bills) existing JPEGs when `site/static/img/grok-renders/.cache.json` is missing: they are adopted into the cache. A `.cache.json` that does not parse now stops the run.
-- The render cache is saved after each successful render, so an interrupted run keeps what it paid for.
-- Renders retry only HTTP 429 and server errors, honouring `Retry-After`; a failed render makes the script exit 1, and error messages keep the HTTP status.
+- The render cache is saved after each successful render, and JPEGs and the cache are written via temp file + rename, so an interrupted run keeps what it paid for and never leaves a partial file.
+- Renders retry only HTTP 429, server errors and failures to connect, honouring `Retry-After` up to 120 s. A request that may have reached the server is not repeated. A failed render makes the script exit 1, and error messages keep the HTTP status.
+- Editing a module's render prompt keeps re-rendering it until a render succeeds, instead of keeping the old image after one failed attempt.
 
 ## [0.1.0] — 2026-12-07
 

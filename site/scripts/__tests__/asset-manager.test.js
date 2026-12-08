@@ -1,11 +1,11 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { createRequire } from 'module';
 
 const require = createRequire(import.meta.url);
-const { planAsset, loadCacheIndex, saveCacheIndex, runWithConcurrency } = require('../lib/asset-manager');
+const { planAsset, loadCacheIndex, saveCacheIndex, writeFileAtomic, runWithConcurrency } = require('../lib/asset-manager');
 
 let dir;
 beforeEach(() => {
@@ -56,6 +56,15 @@ describe('cache index', () => {
   });
 });
 
+describe('writeFileAtomic', () => {
+  it('leaves the previous file intact when the write fails', () => {
+    const file = path.join(dir, 'x.jpg');
+    fs.writeFileSync(file, 'old');
+    expect(() => writeFileAtomic(file, { not: 'a buffer' })).toThrow();
+    expect(fs.readFileSync(file, 'utf8')).toBe('old');
+  });
+});
+
 describe('runWithConcurrency', () => {
   it('does not retry an error that is not marked retryable', async () => {
     let calls = 0;
@@ -70,8 +79,10 @@ describe('runWithConcurrency', () => {
       calls++;
       throw Object.assign(new Error('429'), { retryable: true, retryAfterMs: 0 });
     };
-    const [result] = await runWithConcurrency([fail], { maxRetries: 2 });
+    const retries = [];
+    const [result] = await runWithConcurrency([fail], { maxRetries: 2, onRetry: (e, n) => retries.push(n) });
     expect(calls).toBe(3);
+    expect(retries).toEqual([1, 2]);
     expect(result.error.message).toBe('429');
   });
 });

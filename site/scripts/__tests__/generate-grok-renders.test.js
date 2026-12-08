@@ -59,11 +59,14 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   fs.rmSync(root, { recursive: true, force: true });
 });
 
 describe('generate-grok-renders', () => {
   it('makes no API call without a key', async () => {
+    vi.stubEnv('XAI_API_KEY', '');
+    fs.unlinkSync(path.join(rendersDir, 'alpha.jpg')); // would need a render if a key were used
     expect(await run(fetchWith(IMAGE), { apiKey: undefined })).toBe(0);
     expect(calls).toBe(0);
   });
@@ -125,6 +128,59 @@ describe('generate-grok-renders', () => {
     expect(await run(fetchWith(IMAGE, fail))).toBe(1);
     const cache = JSON.parse(fs.readFileSync(cacheFile(), 'utf8'));
     expect(Object.keys(cache)).toHaveLength(1);
+  });
+
+  it('retries a 429 whose Retry-After is an HTTP date', async () => {
+    fs.unlinkSync(path.join(rendersDir, 'alpha.jpg'));
+    const tooMany = response(429, {}, new Date(Date.now() - 1000).toUTCString());
+    expect(await run(fetchWith(tooMany, IMAGE), { manifest: MANIFEST.slice(0, 1) })).toBe(0);
+    expect(calls).toBe(2);
+  });
+
+  it('does not retry when Retry-After exceeds the cap', async () => {
+    fs.unlinkSync(path.join(rendersDir, 'alpha.jpg'));
+    const lines = [];
+    const tooMany = response(429, {}, '86400');
+    expect(await run(fetchWith(tooMany, IMAGE), { manifest: MANIFEST.slice(0, 1), log: (l) => lines.push(l) })).toBe(1);
+    expect(calls).toBe(1);
+    expect(lines.join('\n')).toMatch(/exceeds the 120 s cap/);
+  });
+
+  it('retries a failure to connect, but not a reset after sending', async () => {
+    fs.unlinkSync(path.join(rendersDir, 'alpha.jpg'));
+    const netError = (code) => Object.assign(new TypeError('fetch failed'), { cause: { code } });
+    let replies = [netError('ECONNREFUSED')];
+    const flaky = async () => {
+      calls++;
+      const next = replies.shift();
+      if (next instanceof Error) throw next;
+      return IMAGE;
+    };
+    expect(await run(flaky, { manifest: MANIFEST.slice(0, 1) })).toBe(0);
+    expect(calls).toBe(2);
+
+    fs.unlinkSync(path.join(rendersDir, 'alpha.jpg'));
+    calls = 0;
+    replies = [netError('ECONNRESET')];
+    expect(await run(flaky, { manifest: MANIFEST.slice(0, 1) })).toBe(1);
+    expect(calls).toBe(1);
+  });
+
+  it('keeps re-rendering after a prompt edit until a render succeeds', async () => {
+    await run(fetchWith(IMAGE)); // adopt both under the original prompts
+    const edited = [{ id: 'alpha', prompt: 'alpha prompt v2' }];
+    const fail = response(400, { error: { message: 'rejected' } });
+    expect(await run(fetchWith(fail), { manifest: edited })).toBe(1);
+    calls = 0;
+    expect(await run(fetchWith(IMAGE), { manifest: edited })).toBe(0);
+    expect(calls).toBe(1);
+    expect(fs.readFileSync(path.join(rendersDir, 'alpha.jpg'), 'utf8')).toBe('new-jpeg');
+  });
+
+  it('prunes cache entries for modules no longer in the manifest', async () => {
+    fs.writeFileSync(cacheFile(), JSON.stringify({ 'gone:abc': { sourceHash: 'x' } }));
+    await run(fetchWith(IMAGE));
+    expect(Object.keys(JSON.parse(fs.readFileSync(cacheFile(), 'utf8')))).not.toContain('gone:abc');
   });
 
   it('re-renders after a prompt edit and prunes the old entry', async () => {

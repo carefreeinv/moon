@@ -144,7 +144,7 @@ don't deploy anything. See [GITHUB_PAGES.md](GITHUB_PAGES.md) for the runbook.
 
 ### Grok renders fail or timeout
 - Check `XAI_API_KEY` in `site/.env`
-- Rate limits (HTTP 429) and server errors are retried up to 3 times, honouring `Retry-After`; other errors are not retried, and the script exits 1 if any render failed
+- Rate limits (HTTP 429), server errors and failures to connect are retried up to 3 times, honouring `Retry-After` up to 120 s; other errors, including a connection dropped mid-request, are not retried, and the script exits 1 if any render failed
 - To retry one module, delete only its JPEG and re-run:
   ```bash
   rm site/static/img/grok-renders/<id>.jpg

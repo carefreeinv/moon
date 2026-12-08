@@ -14,14 +14,16 @@
  *     or the recorded source thumbnail hash differs from the current SVG.
  *   - An existing JPEG with no cache entry is adopted into the cache, not
  *     re-rendered. A .cache.json that does not parse aborts the run.
- *   - The cache is saved after every successful render.
+ *   - The cache is saved after every successful render; each JPEG and the
+ *     cache are written via temp file + rename.
  *   - Delete one JPEG to force that one render.
  *   - Without XAI_API_KEY the script exits 0 and makes no API calls.
  *
  * Requests:
  *   - Up to 5 concurrent API calls
- *   - Retries only HTTP 429/5xx and network failures, honouring Retry-After;
- *     at most 3 retries. A request that got any other response is not repeated.
+ *   - Retries only HTTP 429/5xx and failures to connect, at most 3 times,
+ *     honouring Retry-After up to 120 s. A request that may have reached the
+ *     server (reset, timeout) or got any other response is not repeated.
  *   - Exits 1 if any render failed.
  *
  * No external dependencies — PNG encoding is implemented in pure Node.js using
@@ -34,7 +36,7 @@
 const fs   = require('fs');
 const path = require('path');
 const zlib = require('zlib');
-const { hashFile, hashString, loadCacheIndex, saveCacheIndex, planAsset, runWithConcurrency, summarizeResults } = require('./lib/asset-manager');
+const { hashFile, hashString, loadCacheIndex, saveCacheIndex, writeFileAtomic, planAsset, runWithConcurrency, summarizeResults } = require('./lib/asset-manager');
 
 const RENDERS_DIR = path.join(__dirname, '../static/img/grok-renders');
 const THUMBS_DIR  = path.join(__dirname, '../static/img/thumbnails');
@@ -333,6 +335,12 @@ function svgToPng(svgStr) {
 // xAI API call
 // ---------------------------------------------------------------------------
 
+const MAX_RETRY_AFTER_MS = 120 * 1000;
+
+// Errors raised before the request could reach the server. Anything else
+// (reset, timeout) may have been received and billed, so it is not retried.
+const PRE_CONNECT_CODES = new Set(['ENOTFOUND', 'EAI_AGAIN', 'ECONNREFUSED', 'UND_ERR_CONNECT_TIMEOUT']);
+
 /** Seconds or HTTP-date in a Retry-After header → milliseconds, or undefined. */
 function parseRetryAfter(value) {
   if (!value) return undefined;
@@ -359,8 +367,7 @@ async function callEdits({ fetchImpl, apiKey }, pngBase64, prompt) {
       }),
     });
   } catch (err) {
-    // No response arrived (DNS, connection reset): safe to retry.
-    err.retryable = true;
+    err.retryable = PRE_CONNECT_CODES.has(err.cause?.code ?? err.code);
     throw err;
   }
 
@@ -373,6 +380,10 @@ async function callEdits({ fetchImpl, apiKey }, pngBase64, prompt) {
     const err = new Error(`HTTP ${res.status}: ${detail}`);
     err.retryable = res.status === 429 || res.status >= 500;
     err.retryAfterMs = parseRetryAfter(res.headers?.get?.('retry-after'));
+    if (err.retryAfterMs > MAX_RETRY_AFTER_MS) {
+      err.message += ` (Retry-After ${Math.round(err.retryAfterMs / 1000)} s exceeds the 120 s cap; not retried)`;
+      err.retryable = false;
+    }
     throw err;
   }
 
@@ -410,6 +421,7 @@ async function main({
   const cacheIndex = loadCacheIndex(cacheFile);
   const before     = JSON.stringify(cacheIndex);
   const record = (meta) => {
+    for (const key of meta.earlierPrompts) delete cacheIndex[key];
     cacheIndex[meta.cacheKey] = {
       sourceHash: meta.sourceHash,
       promptHash: meta.promptHash,
@@ -420,26 +432,33 @@ async function main({
   const tasks = [];
   const taskMeta = [];
 
+  // Drop entries for modules no longer in the manifest.
+  const ids = new Set(manifest.map((m) => m.id));
+  for (const key of Object.keys(cacheIndex)) {
+    if (!ids.has(key.slice(0, key.indexOf(':')))) delete cacheIndex[key];
+  }
+
   for (const { id, prompt } of manifest) {
     const outPath    = path.join(rendersDir, `${id}.jpg`);
     const svgPath    = path.join(thumbsDir,  `${id}.svg`);
     const promptHash = hashString(prompt);
     const cacheKey   = `${id}:${promptHash}`;
 
-    // Entries under an earlier prompt for this module mean the prompt was
-    // edited: re-render rather than adopt. Drop them either way.
+    // An entry only under an earlier prompt means the prompt was edited:
+    // re-render rather than adopt. The old entry is dropped only once the new
+    // render is recorded, so a failed re-render is retried on the next run.
     const earlierPrompts = Object.keys(cacheIndex).filter((k) => k.startsWith(`${id}:`) && k !== cacheKey);
     const promptChanged = earlierPrompts.length > 0 && !cacheIndex[cacheKey];
-    for (const key of earlierPrompts) delete cacheIndex[key];
 
     if (!fs.existsSync(svgPath)) {
       log(`  ${id}: skipped (no SVG thumbnail)`);
       continue;
     }
 
-    const meta = { id, outPath, svgPath, prompt, cacheKey, promptHash, sourceHash: hashFile(svgPath) };
+    const meta = { id, outPath, svgPath, prompt, cacheKey, promptHash, earlierPrompts, sourceHash: hashFile(svgPath) };
     const action = promptChanged ? 'generate' : planAsset(meta.sourceHash, outPath, cacheIndex[cacheKey]);
     if (action === 'skip') {
+      for (const key of earlierPrompts) delete cacheIndex[key];
       log(`  ${id}: skipped (cache hit)`);
       continue;
     }
@@ -453,7 +472,7 @@ async function main({
     tasks.push(async () => {
       const pngBase64 = svgToPng(fs.readFileSync(svgPath, 'utf8')).toString('base64');
       const b64       = await callEdits({ fetchImpl, apiKey }, pngBase64, prompt);
-      fs.writeFileSync(outPath, Buffer.from(b64, 'base64'));
+      writeFileAtomic(outPath, Buffer.from(b64, 'base64'));
       record(meta);
       saveCacheIndex(cacheFile, cacheIndex);
       return { id, success: true };
@@ -469,7 +488,9 @@ async function main({
   }
 
   log(`  generating ${tasks.length} renders with concurrency=5…`);
-  const results = await runWithConcurrency(tasks, { concurrency: 5, ...retry });
+  const onRetry = (err, attempt, delayMs) =>
+    log(`  retry ${attempt} in ${Math.round(delayMs / 1000)} s: ${err.message}`);
+  const results = await runWithConcurrency(tasks, { concurrency: 5, onRetry, ...retry });
 
   results.forEach((result, i) => {
     const { id } = taskMeta[i];

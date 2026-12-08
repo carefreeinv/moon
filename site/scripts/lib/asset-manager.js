@@ -40,13 +40,18 @@ function loadCacheIndex(cacheFile) {
 }
 
 /**
- * Save the cache index atomically (temp file + rename), so an interrupted run
- * never leaves a half-written index behind.
+ * Write a file via temp file + rename, so an interrupted write never leaves a
+ * partial file at `file` that a later run could mistake for a finished one.
  */
+function writeFileAtomic(file, data) {
+  const tmp = `${file}.tmp-${process.pid}`;
+  fs.writeFileSync(tmp, data);
+  fs.renameSync(tmp, file);
+}
+
+/** Save the cache index atomically. */
 function saveCacheIndex(cacheFile, index) {
-  const tmp = `${cacheFile}.tmp-${process.pid}`;
-  fs.writeFileSync(tmp, JSON.stringify(index, null, 2) + '\n', 'utf8');
-  fs.renameSync(tmp, cacheFile);
+  writeFileAtomic(cacheFile, JSON.stringify(index, null, 2) + '\n');
 }
 
 /**
@@ -73,7 +78,8 @@ function planAsset(sourceHash, outputPath, cacheEntry) {
  * task at once. The wait before a retry is `err.retryAfterMs` when set, else
  * exponential backoff.
  * @param {array} tasks - array of async functions () => Promise<result>
- * @param {object} options - { concurrency, maxRetries, initialDelayMs, backoffFactor }
+ * @param {object} options - { concurrency, maxRetries, initialDelayMs,
+ *   backoffFactor, onRetry(err, attempt, delayMs) }
  * @returns {Promise<array>} results in same order as tasks; a failed task's
  *   result is { error }
  */
@@ -83,6 +89,7 @@ async function runWithConcurrency(tasks, options = {}) {
     maxRetries = 3,
     initialDelayMs = 100,
     backoffFactor = 2,
+    onRetry = () => {},
   } = options;
 
   const results = new Array(tasks.length);
@@ -95,6 +102,7 @@ async function runWithConcurrency(tasks, options = {}) {
       } catch (err) {
         if (!err || !err.retryable || attempt >= maxRetries) throw err;
         const delayMs = err.retryAfterMs ?? initialDelayMs * Math.pow(backoffFactor, attempt);
+        onRetry(err, attempt + 1, delayMs);
         await new Promise((r) => setTimeout(r, delayMs));
       }
     }
@@ -140,6 +148,7 @@ module.exports = {
   hashString,
   loadCacheIndex,
   saveCacheIndex,
+  writeFileAtomic,
   planAsset,
   runWithConcurrency,
   summarizeResults,
