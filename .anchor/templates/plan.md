@@ -11,11 +11,30 @@
      · completed/ = done. -->
 
 - **Value:** high | medium | low          <!-- features only; omit for bugs -->
-- **Priority:** P1 | P2 | P3               <!-- P1 > P2 > P3; default P2 if omitted; orders within a lane -->
+- **Priority:** P1 | P2 | P3 … P100        <!-- lower number first; default P2 if omitted; orders within a lane -->
 - **Slug:** <filename without .md and without .local>
 - **Preferred models:** <names and/or tiers and optional specialty profile tags (`coding-agent`, `terminal-agent`, `critic`, `planner`, `general-chat`, `multimodal`, `swarm-local`) — who should execute this plan; e.g. `mid, coding-agent` or `coding-agent, Claude Sonnet 5`>
 - **Assignee:** ai                          <!-- optional; default ai. A person's name/username/email (or `human`) marks a plan agents must NOT auto-claim — a human completes it; agents may still edit its body for status/comments and commit that -->
 - **Depends on:** <comma-separated plan slugs, or `none`>  <!-- other .plans work that must be done first -->
+- **Release:** <release-slug>                <!-- optional; matches a .plans/.releases/<slug>.md file. Self-declaring — the release file never lists member plans, it's computed by scanning this field. Omit if this plan isn't part of a named release. -->
+
+## Likely touch points
+<!-- Optional, best-effort, advisory only — NOT authoritative and NOT
+     enforced. This is the planner's up-front guess at where an executor will
+     likely need to look, written once other sections below (Context read,
+     Steps) have surfaced real files/symbols — so draft this section last,
+     even though it's placed here for an executor to see immediately. It
+     never changes what's actually enforced: the per-step Steps `Touches`
+     column and a task spec's `## Files in scope` (scope-gate-checked) remain
+     the real boundaries. Verify against the actual code — this list can go
+     stale after edits, and that's an acceptable, known limitation, not a bug
+     to chase. Omit entirely (state "not applicable") rather than invent a
+     plausible-sounding file/function name for a genuinely exploratory plan.
+     One consolidated, deduped list for the whole plan — not repeated per
+     step. File-level alone is fine; name a function/class too when you
+     already know it. -->
+- `path/to/file.ext: function_or_class()` — why an executor would touch it
+- `path/to/other_file.ext` — file-level only, when no specific symbol is known yet
 
 ## Progress
 <!-- Populate LAST, after ## Steps and ## Done when are written below — this
@@ -55,7 +74,8 @@ Write slugs in **Depends on** (header). Executors **must not** start this plan w
 any dependency is unmet (still open outside `completed/`, and not evidenced complete
 in git history of `completed/`). Use `none` if you truly checked and found none.
 
-Optional detail list:
+Optional detail list. The header is authoritative: when it says `none`, the detail list
+is ignored for dependency checks; when the header is absent, its slug bullets count.
 
 ```markdown
 ## Depends on (detail)
@@ -83,7 +103,37 @@ Optional detail list:
 - Step looks overqualified for its assigned tier (boilerplate/rename/formatting on a frontier route) → downgrade to smaller/local model instead
 
 ## Done when
+<!-- Every criterion must be satisfiable on a **green** tree. Never write one
+     that only holds while a gate stays broken (e.g. "`ruff check .` reports
+     exactly one remaining finding"). A scope guardrail — "do not touch the
+     other finding" — belongs under `## Constraints`, where it restricts the
+     diff without becoming an acceptance condition. -->
 - <machine-checkable conditions, all must hold>
+
+## Change map
+<!-- Optional, written LAST: which files and symbols change, and why. The CLI
+     checks it and sends an executor the code each step's entries name. Only list
+     a file or symbol you have actually read; otherwise delete this whole section
+     (a plan without it works as usual). Exactly one `yaml` block:
+       id      C1, C2, ... unique, never reused
+       path    repo-relative file
+       symbol  optional: function, class or Class.method; a heading in Markdown.
+               Never a line number
+       action  modify | add | remove   (modify/remove targets must exist)
+       why     one line of intent, not code; quote it
+       steps   Steps-table numbers, as [1, 2]
+     Strings, integer lists and this one flat list only. Check it with
+     `python scripts/plan_changes.py <plan>` (`.anchor/scripts/` in a scaffolded
+     project). `draft --promote` refuses an invalid map. -->
+```yaml
+version: 1
+changes:
+  - id: C1
+    path: path/to/new_file.ext
+    action: add
+    why: "<one line of intent>"
+    steps: [1]
+```
 
 ---
 
@@ -95,9 +145,9 @@ Use **model names** and/or **tiers** (see `.anchor/ANCHOR.md` routing + `.anchor
 
 | Tier | Typical models | Good for |
 |------|----------------|----------|
-| `small` | Haiku, Qwen3 4–8B, Gemma 3 12B | Boilerplate, renames, formatting, thin docs |
+| `small` | Haiku, Qwen3 4–8B, Gemma 3 12B, Nemotron on NVIDIA Build (rated 2026-12-06) | Boilerplate, renames, formatting, thin docs |
 | `mid` | Sonnet-class, **Grok 4.5** (prefer cheaper), Grok 4.6 @ low/unknown, Qwen3 32B, GPT Terra | Scoped multi-file features, refactors, routine reviews |
-| `reasoner` | Opus-class, Nemotron thinking-on, R1 distill | Architecture, deep single-bug, security-adjacent |
+| `reasoner` | Opus-class, R1 distill | Architecture, deep single-bug, security-adjacent |
 | `frontier` | Fable-class | Multi-hour autonomy, large migrations, multi-service debug |
 
 Examples:
@@ -105,7 +155,8 @@ Examples:
 - `mid` — any solid executor; not worth frontier credits
 - `Claude Sonnet 5, Grok 4.5, Qwen3 32B` — named fleet picks
 - `reasoner, frontier` — needs a strong reasoner; small/mid should skip
-- `small, mid` — keep frontier/Opus off this work
+- `small, mid` — **mid floor**: swarm/4B is underqualified; mid workers are good; frontier stays off
+- `small` — tiny/swarm only (boilerplate, renames)
 
 Omit only when unsure; default assumption for executors is **mid**. Per-step **Route to** still applies inside the plan for mixed-difficulty steps.
 

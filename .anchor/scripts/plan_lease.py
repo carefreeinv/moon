@@ -15,14 +15,30 @@ with the move, so ownership is never skipped. The TTL is long (24h) and a live
 agent refreshes it via :func:`renew` (heartbeat); only a lease left untouched
 past the TTL is reclaimable, and only via an **explicit** recover (``recover=True``)
 — never a silent side effect. An unleased in-progress plan is *not* auto-claimed.
+
+**Shared leases.** When the project has a git remote, claims are also published
+to the orphan ``leases`` branch (see ``lease_branch.py``) *before* the local file
+is written, so another machine sees the claim before it claims. :func:`renew`,
+:func:`release`, :func:`claimed_rels` and :func:`owner_of` mirror/consult that
+branch. With no remote or an unreachable one the local store still works, with a
+one-line warning; ``ANCHOR_LEASE_STRICT=1`` refuses instead. ``*.local.md`` plans
+are never published unless ``ANCHOR_LEASE_PUBLISH_LOCAL=1``;
+``ANCHOR_LEASE_BRANCH=0`` disables the branch layer entirely.
 """
 from __future__ import annotations
 
+import contextlib
 import json
 import os
+import sys
+import threading
 import time
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
+
+import lease_branch
+import plan_store
 
 DEFAULT_TTL_SECONDS = 86400  # 24h: long enough that a live agent never looks
 # orphaned; refreshed by renew() heartbeat. Only leases untouched past this are
@@ -31,6 +47,7 @@ IN_PROGRESS = "in-progress"
 READY_LANES = ("bugs", "features")
 READY_PREFIXES = ("bugs/", "features/")
 PARK_LANES = frozenset({"ambiguous", "blocked"})
+REVIEW_LANE = "review-needed"
 
 
 @dataclass(frozen=True)
@@ -65,6 +82,81 @@ class Lease:
             expires_at=float(data["expires_at"]),
             origin_rel=(str(data["origin"]) if data.get("origin") else None),
         )
+
+
+# --- shared (git-branch) layer --------------------------------------------
+
+_warned: set[str] = set()
+
+
+def _warn_once(key: str, msg: str) -> None:
+    """Warn once per process per *reason* (``key``), not per distinct message text."""
+    if key not in _warned:
+        _warned.add(key)
+        print(f"plan_lease: warning: {msg}", file=sys.stderr)
+
+
+def _branch_enabled() -> bool:
+    return os.environ.get("ANCHOR_LEASE_BRANCH", "1").strip().lower() not in ("0", "off", "false", "no")
+
+
+def _branch_call(plans_root: Path, plan_rel: str | None, fn, *, blocking: bool = True):
+    """Run ``fn(project_root, slug)`` against the leases branch.
+
+    Returns ``(ran, result)``. Skips private (``*.local``) plans and a disabled
+    layer. When ``blocking`` (claims), a conflict or error becomes
+    :class:`ClaimError` and unavailability degrades to the local store with a
+    warning (strict mode raises instead). When not ``blocking`` (renew, release,
+    reads) nothing ever raises: every failure is a one-line warning and the local
+    result stands.
+    """
+    if not _branch_enabled():
+        return False, None
+    slug = lease_branch.slug_of(plan_rel) if plan_rel else ""
+    if plan_rel and not lease_branch.publishable(slug):
+        return False, None
+    root = plans_root.parent
+    try:
+        return True, fn(root, slug)
+    except lease_branch.LeaseConflict as exc:
+        if blocking:
+            raise ClaimError(str(exc)) from exc
+        _warn_once("conflict", f"shared lease not changed ({exc})")
+    except lease_branch.LeaseBranchUnavailable as exc:
+        if lease_branch.strict_mode() and blocking:
+            raise ClaimError(f"strict mode: shared lease unavailable ({exc})") from exc
+        if "not a git repository" not in str(exc):
+            _warn_once("unavailable", f"shared leases unavailable, using local lease only ({exc})")
+    except lease_branch.LeaseBranchError as exc:
+        if blocking:
+            raise ClaimError(f"shared lease error: {exc}") from exc
+        _warn_once("error", f"shared lease error, ignored ({exc})")
+    except OSError as exc:
+        if blocking:
+            raise ClaimError(f"shared lease error: {exc}") from exc
+        _warn_once("error", f"shared lease error, ignored ({exc})")
+    return False, None
+
+
+def _remote_claim(plans_root: Path, plan_rel: str, agent_id: str, ttl: int, recover: bool = False) -> bool:
+    ran, _ = _branch_call(
+        plans_root, plan_rel,
+        lambda root, slug: lease_branch.claim(root, slug, agent_id, ttl_seconds=ttl, recover=recover),
+    )
+    return ran
+
+
+def _remote_live_slugs(plans_root: Path) -> dict[str, str]:
+    """slug -> agent_id for unexpired shared leases (empty when unavailable)."""
+    if not any(
+        lease_branch.publishable(lease_branch.slug_of(ref.name))
+        for ref in plan_store.list_lanes(plans_root, READY_LANES)
+    ):
+        return {}
+    ran, leases = _branch_call(
+        plans_root, None, lambda root, _slug: lease_branch.list_leases(root), blocking=False
+    )
+    return {lz.slug: lz.agent_id for lz in leases or [] if not lz.expired()} if ran else {}
 
 
 def leases_dir(plans_root: Path) -> Path:
@@ -137,7 +229,7 @@ def claim(
     existing = read_lease(plans_root, plan_rel)
     if existing is not None and not existing.expired:
         if existing.agent_id == agent_id:
-            release(plans_root, plan_rel, agent_id=agent_id, force=True)
+            _release_local(plans_root, plan_rel, agent_id=agent_id, force=True)
         else:
             raise ClaimError(
                 f"plan already claimed by {existing.agent_id!r} until "
@@ -195,7 +287,8 @@ def claim_and_move(
     if plan_rel.startswith(f"{IN_PROGRESS}/"):
         existing = active_lease(plans_root, plan_rel)
         if existing and existing.agent_id == agent_id:
-            release(plans_root, plan_rel, agent_id=agent_id, force=True)
+            _remote_claim(plans_root, plan_rel, agent_id, ttl_seconds)
+            _release_local(plans_root, plan_rel, agent_id=agent_id, force=True)
             lease = claim(
                 plans_root,
                 plan_rel,
@@ -203,7 +296,7 @@ def claim_and_move(
                 ttl_seconds=ttl_seconds,
                 origin_rel=existing.origin_rel,
             )
-            return lease, (plans_root / plan_rel).resolve()
+            return lease, _doc_path(plans_root, plan_rel)
         if existing:
             raise ClaimError(
                 f"in-progress plan owned by {existing.agent_id!r} — ignore unless you are that agent"
@@ -218,6 +311,7 @@ def claim_and_move(
                 f"in-progress plan {plan_rel} has no active lease{who}; pass "
                 "recover=True to take over abandoned/expired work, or leave it"
             )
+        _remote_claim(plans_root, plan_rel, agent_id, ttl_seconds, recover=True)
         lease = claim(
             plans_root,
             plan_rel,
@@ -225,21 +319,22 @@ def claim_and_move(
             ttl_seconds=ttl_seconds,
             origin_rel=None,
         )
-        return lease, (plans_root / plan_rel).resolve()
+        return lease, _doc_path(plans_root, plan_rel)
 
     if not plan_rel.startswith(READY_PREFIXES):
         raise ClaimError(
             f"claim_and_move only accepts bugs/|features/ (or own in-progress/); got {plan_rel}"
         )
 
-    src = plans_root / plan_rel
-    if not src.is_file():
+    src = plan_store.get(plans_root, plan_rel)
+    if src is None:
         raise ClaimError(f"plan file missing: {plan_rel}")
+    dupes = plan_store.duplicate_slugs(plans_root).get(src.slug.lower())
+    if dupes:
+        raise ClaimError(f"claim refused: {plan_store.duplicate_message(dupes)}")
 
-    dest_name = src.name
-    dest_rel = f"{IN_PROGRESS}/{dest_name}"
-    dest = plans_root / dest_rel
-    if dest.exists() and dest.resolve() != src.resolve():
+    dest_rel = f"{IN_PROGRESS}/{src.name}"
+    if plan_store.destination_taken(plans_root, plan_rel, IN_PROGRESS):
         other = active_lease(plans_root, dest_rel)
         if other and other.agent_id != agent_id and not other.expired:
             raise ClaimError(
@@ -247,18 +342,35 @@ def claim_and_move(
             )
         raise ClaimError(f"destination already exists: {dest_rel}")
 
-    # Exclusive lease on the ready path first (coordination)
-    claim(plans_root, plan_rel, agent_id, ttl_seconds=ttl_seconds)
-
-    dest.parent.mkdir(parents=True, exist_ok=True)
+    # Shared lease first: refuses before the plan leaves bugs|features/ when
+    # another machine already holds a *live* lease. An *expired* shared lease
+    # on a ready-lane plan is reclaimable (the plan is not in-progress anywhere
+    # live) — recover=True only unlocks expired foreign leases, never live ones.
+    published = _remote_claim(
+        plans_root, plan_rel, agent_id, ttl_seconds, recover=True
+    )
     try:
-        src.rename(dest)
-    except OSError as exc:
-        release(plans_root, plan_rel, force=True)
-        raise ClaimError(f"could not move {plan_rel} → {dest_rel}: {exc}") from exc
+        # Exclusive lease on the ready path (coordination)
+        claim(plans_root, plan_rel, agent_id, ttl_seconds=ttl_seconds)
+    except ClaimError:
+        if published:
+            _branch_call(plans_root, plan_rel,
+                         lambda root, slug: lease_branch.release(root, slug, agent_id),
+                         blocking=False)
+        raise
+
+    try:
+        dest = plan_store.move(plans_root, plan_rel, IN_PROGRESS)
+    except plan_store.PlanMoveError as exc:
+        _release_local(plans_root, plan_rel, force=True)
+        if published:
+            _branch_call(plans_root, plan_rel,
+                         lambda root, slug: lease_branch.release(root, slug, agent_id),
+                         blocking=False)
+        raise ClaimError(str(exc)) from exc
 
     # Move lease key from ready path → in-progress path
-    release(plans_root, plan_rel, force=True)
+    _release_local(plans_root, plan_rel, force=True)
     now = time.time()
     lease = Lease(
         plan_rel=dest_rel,
@@ -276,7 +388,7 @@ def claim_and_move(
             raise ClaimError(f"lease race on {dest_rel}")
         lp.unlink(missing_ok=True)
     _write_lease_force(lp, lease)
-    return lease, dest.resolve()
+    return lease, dest.path.resolve()
 
 
 def renew(
@@ -285,6 +397,7 @@ def renew(
     agent_id: str,
     *,
     ttl_seconds: int = DEFAULT_TTL_SECONDS,
+    shared: bool = True,
 ) -> Lease:
     """Heartbeat: extend a lease you own, pushing ``expires_at`` to now + TTL.
 
@@ -293,7 +406,8 @@ def renew(
     after a pause). Refuses when there is no lease file at all, or when the
     lease — active or expired — belongs to a **different** agent. Heartbeat
     never takes over abandoned work; that is exclusively
-    ``claim_and_move(..., recover=True)``.
+    ``claim_and_move(..., recover=True)``. ``shared=False`` leaves the shared
+    lease branch alone (a machine-local claim such as a review claim).
     """
     plan_rel = plan_rel.replace("\\", "/")
     existing = read_lease(plans_root, plan_rel)
@@ -312,17 +426,65 @@ def renew(
         origin_rel=existing.origin_rel,
     )
     _write_lease_force(lease_path(plans_root, plan_rel), lease)
+    if shared:
+        _remote_renew(plans_root, plan_rel, agent_id, ttl_seconds)
     return lease
 
 
-def release(
+@contextlib.contextmanager
+def heartbeat(
+    plans_root: Path,
+    plan_rel: str,
+    agent_id: str,
+    *,
+    ttl_seconds: int = DEFAULT_TTL_SECONDS,
+    shared: bool = True,
+) -> Iterator[None]:
+    """Renew a lease you own every third of its TTL while the block runs.
+
+    For long work (a model run, a critic) whose lease must not expire mid-run.
+    Renewal stops at the end of the block, or for good the first time
+    :func:`renew` refuses (the lease was released or taken over).
+    """
+    stop = threading.Event()
+    every = max(1.0, int(ttl_seconds) / 3)
+
+    def beat() -> None:
+        while not stop.wait(every):
+            try:
+                renew(plans_root, plan_rel, agent_id, ttl_seconds=ttl_seconds, shared=shared)
+            except (ClaimError, OSError):
+                return
+
+    thread = threading.Thread(target=beat, name=f"lease-heartbeat:{plan_rel}", daemon=True)
+    thread.start()
+    try:
+        yield
+    finally:
+        stop.set()
+        thread.join()
+
+
+def _remote_renew(plans_root: Path, plan_rel: str, agent_id: str, ttl: int) -> None:
+    def go(root: Path, slug: str):
+        try:
+            return lease_branch.renew(root, slug, agent_id, ttl_seconds=ttl)
+        except lease_branch.LeaseConflict as exc:
+            if "no lease" not in str(exc):
+                raise
+            return lease_branch.claim(root, slug, agent_id, ttl_seconds=ttl)
+
+    _branch_call(plans_root, plan_rel, go, blocking=False)
+
+
+def _release_local(
     plans_root: Path,
     plan_rel: str,
     *,
     agent_id: str | None = None,
     force: bool = False,
 ) -> bool:
-    """Drop a lease. Returns True if a file was removed. Does not move plan files."""
+    """Drop the machine-local lease file. Returns True if a file was removed."""
     plan_rel = plan_rel.replace("\\", "/")
     path = lease_path(plans_root, plan_rel)
     if not path.is_file():
@@ -340,18 +502,68 @@ def release(
         return False
 
 
+def release(
+    plans_root: Path,
+    plan_rel: str,
+    *,
+    agent_id: str | None = None,
+    force: bool = False,
+    shared: bool = True,
+) -> bool:
+    """Drop a lease locally and on the shared branch. True if a local file was removed.
+
+    Does not move plan files. ``force`` applies to the local store only: the
+    shared lease is released only when this host (and agent, if given) owns it,
+    so a forced local release can never delete another machine's live lease. A
+    shared-branch failure never blocks or raises. ``shared=False`` drops only
+    the local lease (a machine-local claim never published to the branch).
+    """
+    plan_rel = plan_rel.replace("\\", "/")
+    removed = _release_local(plans_root, plan_rel, agent_id=agent_id, force=force)
+    if not shared:
+        return removed
+    _branch_call(
+        plans_root, plan_rel,
+        lambda root, slug: lease_branch.release(root, slug, agent_id),
+        blocking=False,
+    )
+    return removed
+
+
 def owner_of(plans_root: Path, plan_rel: str) -> str | None:
-    """Return agent_id holding an active lease, or None."""
-    lease = active_lease(plans_root, plan_rel.replace("\\", "/"))
-    return lease.agent_id if lease else None
+    """Return who holds an active lease, or None.
+
+    Local leases return ``agent_id``. A shared lease on **this** host returns
+    ``agent_id`` too. A live shared lease on another host returns
+    ``agent_id@host`` so a same-named agent here does not look like the owner.
+    """
+    plan_rel = plan_rel.replace("\\", "/")
+    lease = active_lease(plans_root, plan_rel)
+    if lease:
+        return lease.agent_id
+    ran, leases = _branch_call(
+        plans_root, None, lambda root, _slug: lease_branch.list_leases(root), blocking=False
+    )
+    slug = lease_branch.slug_of(plan_rel)
+    for lz in leases or []:
+        if lz.slug == slug and not lz.expired():
+            if lz.owned_by(None):
+                return lz.agent_id
+            return f"{lz.agent_id}@{lz.host}"
+    return None
 
 
 def claimed_rels(plans_root: Path) -> set[str]:
-    """Set of plan_rel strings with unexpired leases."""
+    """Set of plan_rel strings with unexpired leases (local, plus ready plans leased on the shared branch)."""
+    out: set[str] = set()
+    remote = _remote_live_slugs(plans_root)
+    if remote:
+        for ref in plan_store.list_lanes(plans_root, READY_LANES):
+            if lease_branch.slug_of(ref.name) in remote:
+                out.add(ref.rel)
     d = leases_dir(plans_root)
     if not d.is_dir():
-        return set()
-    out: set[str] = set()
+        return out
     for p in d.glob("*.json"):
         try:
             data = json.loads(p.read_text(encoding="utf-8"))
@@ -365,17 +577,11 @@ def claimed_rels(plans_root: Path) -> set[str]:
 
 def in_progress_owned_by(plans_root: Path, agent_id: str) -> list[str]:
     """Relative paths under in-progress/ owned by agent_id (active lease)."""
-    ip = plans_root / IN_PROGRESS
-    if not ip.is_dir():
-        return []
     owned: list[str] = []
-    for path in sorted(ip.glob("*.md")):
-        if path.name == "README.md":
-            continue
-        rel = f"{IN_PROGRESS}/{path.name}"
-        lease = active_lease(plans_root, rel)
+    for ref in plan_store.list_lane(plans_root, IN_PROGRESS):
+        lease = active_lease(plans_root, ref.rel)
         if lease and lease.agent_id == agent_id:
-            owned.append(rel)
+            owned.append(ref.rel)
     return owned
 
 
@@ -399,22 +605,18 @@ def _assert_owner_if_in_progress(
     return existing
 
 
+def _doc_path(plans_root: Path, plan_rel: str) -> Path:
+    ref = plan_store.get(plans_root, plan_rel)
+    return ref.path.resolve() if ref else (plans_root / plan_rel).resolve()
+
+
 def _move_file(plans_root: Path, plan_rel: str, dest_lane: str) -> tuple[str, Path]:
     """Rename plan into dest_lane; return (new_rel, absolute path)."""
-    plan_rel = plan_rel.replace("\\", "/")
-    src = plans_root / plan_rel
-    if not src.is_file():
-        raise ClaimError(f"plan file missing: {plan_rel}")
-    dest_rel = f"{dest_lane}/{src.name}"
-    dest = plans_root / dest_rel
-    if dest.exists() and dest.resolve() != src.resolve():
-        raise ClaimError(f"destination already exists: {dest_rel}")
-    dest.parent.mkdir(parents=True, exist_ok=True)
     try:
-        src.rename(dest)
-    except OSError as exc:
-        raise ClaimError(f"could not move {plan_rel} → {dest_rel}: {exc}") from exc
-    return dest_rel, dest.resolve()
+        ref = plan_store.move(plans_root, plan_rel.replace("\\", "/"), dest_lane)
+    except plan_store.PlanMoveError as exc:
+        raise ClaimError(str(exc)) from exc
+    return ref.rel, ref.path.resolve()
 
 
 def park(
@@ -491,6 +693,25 @@ def return_to_ready(
 
     release(plans_root, plan_rel, force=True)
     _dest_rel, dest_path = _move_file(plans_root, plan_rel, dest_lane)
+    return dest_path
+
+
+def finish_to_review(plans_root: Path, plan_rel: str, agent_id: str) -> Path:
+    """Move your own in-progress plan to ``review-needed/`` and drop the lease.
+
+    The default agent finish ("Done when holds"). Only the lease holder may do
+    it; ``review-needed/`` → ``completed/`` stays a human ``/review`` decision.
+    """
+    plans_root = plans_root.resolve()
+    plan_rel = plan_rel.replace("\\", "/")
+    if not plan_rel.startswith(f"{IN_PROGRESS}/"):
+        raise ClaimError(f"finish only from {IN_PROGRESS}/, got {plan_rel}")
+    lease = active_lease(plans_root, plan_rel)
+    if lease is None or lease.agent_id != agent_id:
+        who = f"held by {lease.agent_id!r}" if lease else "has no active lease"
+        raise ClaimError(f"{plan_rel} {who}; only its lease holder may finish it")
+    release(plans_root, plan_rel, force=True)
+    _dest_rel, dest_path = _move_file(plans_root, plan_rel, REVIEW_LANE)
     return dest_path
 
 

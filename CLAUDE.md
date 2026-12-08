@@ -27,7 +27,10 @@ Before dispatching any frontier-model run, rewrite the task on a cheap model int
 ## Standing rules (apply to every model tier)
 
 - Fit check first (**dual-axis, bidirectional**), on every user prompt that sets/redirects work: (1) **Power** — if the pending task lands in the current model's weak column or is orchestration-class work you should not own (see `.anchor/model-fitness.md` and the model-routing section of `.anchor/conventions.md`), open with `SUGGEST-ESCALATE: <model> — <reason>` and stop; if it's clearly **over-tier** instead (boilerplate, rename, format-only, a single well-specified function), open with `SUGGEST-DOWNGRADE: <cheaper model or tier> — <reason>` and stop. (2) **Specialty** — if power is OK but you are the wrong *kind* of model (e.g. pure chat for multi-file software, critic for bulk implement), open with `SUGGEST-REROUTE: <model or profile> — <reason>` (profiles: `coding-agent`, `terminal-agent`, `critic`, `planner`, `general-chat`, `multimodal`, `swarm-local`) and stop. Proceed only if the user insists. Good fit on every axis → silence. Do not escalate, downgrade, or re-route because a stronger model exists, because a plan's **Preferred models** names one (only listed *tiers* set the power floor), or because one step looks hard. Do not spam downgrade on normal mid multi-file work. Declining work that fits you stalls the backlog just as badly as overreaching.
+- **Prefer `anchor` for the plan loop** when `anchor` is on PATH (or `./bin/anchor`) or `scripts/work_once.py` exists: **`anchor work`** (pick highest-priority ready plan and execute; `--no-run` claims only), **`anchor review`** (pick highest-priority `review-needed/` plan and run the critic; empty queue with integration ahead of mainline exits 2 and names **`anchor review --promote`** — never auto-promote), **`anchor draft "<desc>"`** (planner fills a draft; default `*.local.md`; `--no-delegate` keeps the skeleton). Also `anchor work --list|--finish|--return`, `anchor models list|nick`, `anchor fleet-watch`, `anchor plans`. Unattended `python scripts/work_once.py --once --run --ensure-worktree --endpoint …` is the fallback when `anchor` is missing. Slash `/work` `/review` `/draft` stay the operator-facing skills; do not re-implement lane moves in chat when the CLI can do them. Probe once this session (`anchor work --help`); last-known-good CLI wins over re-implementation in later turns. If `anchor` is missing, fall back to `python scripts/…` then in-session, and mention `/install-anchor`. Runtime CLI failure (crash, empty critic, hang, unexpected exit 2, critic not delegated) → file `.plans/bugs/<slug>.local.md` (verb, argv, error), drop CLI ownership of that verb this session, and continue with this skill's in-session logic — do not wait for the operator to say “do it yourself.” Idle/usage (empty queue, missing slug) does not file. **One critic engine:** when `anchor review` owns the critic this session, do not also spawn a Claude reviewer; a second engine is operator-opt-in only. **Delegate by default:** once `anchor work --help` succeeds, every work request runs `anchor work`; the session implements a plan itself only when `anchor work` exits 4 (`cannot delegate`, said before any claim), the CLI is missing or fails at runtime, the operator asks, or the project is the Anchor checkout itself. `anchor review` (critic) and `anchor draft` (planner) follow the same default; the `/review` survey and merge, and `/draft` discussion, stay in the session because they are the operator's decisions, not model work.
 - **Surface the best-fit skill:** before acting, judge whether a skill or slash-command **available in this session** (harness skill roster, `.claude/commands/`) would do the request faster or more correctly than working by hand. If one clearly fits, prepend a **single line** naming it and offering to use it, then proceed the same turn — a suggestion, not a gate (never make the user run it first and come back). Only suggest commands actually loaded (never invent one); at most once per capability per session; only when you can name the concrete win. This surfaces cutting-edge features the user may not know exist — it is not a pre-flight item and never a per-prompt nag.
+- **Push back once** on a **materially sub-par** path (security hole, abandoned dep, known-broken pattern, clearly worse default than a nameable alternative): name the concern and at least one concrete better alternative with a one-line reason each; mark unverifiable facts `(unverified)`. If you cannot name a concrete alternative, stay silent. After that one push-back, the user's call is final — execute it in good faith (no nagging, no silent sandbagging). Style and taste never trigger this. See `.anchor/ANCHOR.md` / mythos-core rule 16.
+- **Product-dev research nudge:** when the work looks like building something to sell, launch, or compete (not internal tooling, infra, doctrine, or scaffolding), suggest — do not perform unless asked — a deep research pass covering practicality, competition, marketability, and difficulty before heavy build-out. Once per project or major feature. See `.anchor/ANCHOR.md` / mythos-core rule 17.
 - Restate goal + acceptance criteria before acting; ask one clarifying question if ambiguous, then stop.
 - One step at a time; unrelated findings go in a `## Deferred` note, never fixed opportunistically.
 - Never claim success — state how to verify, then run the verification.
@@ -65,8 +68,10 @@ explicit named claim you own); bugs before features; honor **Preferred models**
 and **Depends on** (skip unmet deps); never execute `drafts/` / `completed/` /
 `ambiguous/` / `blocked/`; ignore foreign `in-progress/`; claim ready →
 `in-progress/` (atomic move + required lease); park half-baked → `ambiguous/` or
-stuck → `blocked/`; finish `in-progress/` → `review-needed/` (required; human
-**`/review`** → `completed/`).
+stuck → `blocked/`; **two finish workflows** — human-assisted: `in-progress/` →
+`review-needed/` (human **`/review`** → `completed/`); autonomous/cloud: critic
+**ACCEPT** then `in-progress/` → `completed/` on `feature/<slug>` + PR (never
+merge; never on REVISE).
 Do not promote drafts from `/work` (use `/draft --promote`). If Preferred orchestrator is unset, frontier/near-frontier
 may act as temporary coordinator (`TEMPORARY-COORDINATOR:`). On Git projects: **worktree per agent**
 (`.anchor/scripts/worktree_for_agent.py ensure --agent-id … --slug …`); feature-branch
@@ -77,7 +82,9 @@ from **`dev`**/`develop` (**create `dev` from main/master if missing**);
 ## /review
 
 Human sign-off for **one** plan under `.plans/review-needed/`: checkout
-`feature/<slug>` when safe, fresh-context AI critic, survey (Approve / Needs
+`feature/<slug>` when safe, **one** fresh-context AI critic (CLI when `anchor`
+is configured this session; harness spawn if the CLI is missing, the verb
+failed this session, or the operator asks for a second opinion), survey (Approve / Needs
 Work / Skip). **Approve merges `feature/<slug>` → `dev`**, then → `completed/`;
 Needs Work → `bugs|features/`. Empty queue with `dev` ahead of `main` offers a
 **promotion** survey (**Promote** merges `dev` → `main`). Command:
@@ -118,7 +125,7 @@ reasoner` preference, no refuse gate. Default write lane `.plans/drafts/`;
 
 Configure durable plan pollers for a project: `/fleet-watch` (CWD) or
 `/fleet-watch other-app`. Watchers run a work-style claim/execute loop in the
-background. Command: `.claude/commands/fleet-watch.md`. Prefer the skill over raw CLI.
+background. Command: `.claude/commands/fleet-watch.md`. Prefer `anchor fleet-watch` when the CLI is on PATH; `/fleet-watch` remains the operator slash entry.
 
 ## /install-anchor
 
@@ -180,6 +187,6 @@ merge, and `main` only via `/review`'s promotion survey. Command:
 not scaffolded. It sets *your* operator defaults (platform(s)/fleet tooling, model
 priority, preferred orchestrator) by running `./config.sh`, and there is nothing for
 it to act on inside a scaffolded tree. Run it from the Anchor checkout
-(`.claude/commands/config.md` there), then scaffold with `anchor <project-dir>`.
+(`.claude/commands/config.md` there), then scaffold with `anchor init <project-dir>`.
 To change just this project's orchestrator: `anchor <dir> --set-orchestrator <token>`.
 Help: https://carefreeinv.com/anchor

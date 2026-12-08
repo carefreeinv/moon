@@ -12,9 +12,39 @@ metadata:
 
 # /draft — planning mode → `./.plans/drafts`
 
-Operate on plans under **`.plans/drafts/`**. Modes: **create/refine**, **list**,
-**load/discuss**, and **promote** (to the ready lane the plan implies: `bugs/`
-or `features/`) when the user explicitly requests promote.
+CLI equivalent when `anchor` is on PATH: **`anchor draft "a short brief"`**
+asks the planner for a full plan under `drafts/` (remainder after flags is the
+description, not always a slug; default `*.local.md`; `--no-delegate` keeps the
+skeleton). Also `anchor draft --list`, `anchor draft --promote <slug>`.
+Operate on plans under **`.plans/drafts/`**.
+Modes: **create/refine**, **list**, **load/discuss**, and **promote** (to the
+ready lane the plan implies: `bugs/` or `features/`) when the user explicitly
+requests promote.
+
+## CLI this session
+
+Probe **once**: `command -v anchor` (or `./bin/anchor`) **and** `anchor draft --help`.
+Success → list/create/promote are **owned by the CLI** for the rest of the session.
+Do not re-probe every turn. Last-known-good this session wins over walking
+`.plans/drafts/` by hand.
+
+**Runtime failure** of that verb (crash, traceback, unexpected exit 2, rejected
+planner body after retries, hang the operator kills) is **not** idle/usage
+(empty drafts, missing slug — those stay as reported). On a runtime failure:
+(1) file `.plans/bugs/<slug>.local.md` (verb, argv, error, date) from the plan
+template — prefer `python scripts/incident_plan.py` when that module exists;
+skip if already working a `cli-fail-*` plan or `ANCHOR_NO_INCIDENT_PLANS=1`;
+(2) drop CLI ownership of **that verb** for the rest of this session; (3) fall
+back **immediately** to `ls .plans/drafts` / in-session write. Do not wait for
+the operator to say “do it yourself.” Mention `/install-anchor` if the binary
+is missing.
+
+| Intent | argv |
+|--------|------|
+| List drafts | `anchor draft --list` |
+| Planner fill | `anchor draft "a short brief"` (remainder is the description; default `*.local.md`) |
+| Skeleton only | `anchor draft --no-delegate --title '…' --goal '…'` |
+| Promote | `anchor draft --promote <slug>` (`--to bugs\|features` when the lane is known) |
 
 Do **not** implement product code in this skill. Do **not** run `/work` here.
 Promotion is allowed **only** via the promote subcommand below — never as a
@@ -93,19 +123,44 @@ only when no matching draft file exists.
 1. Ensure `.plans/drafts/` exists.
 2. Inventory `.plans/**` for **Depends on** / duplicates; read conventions + enough code.
 3. Write `.anchor/templates/plan.md` shape: Value, Priority, Slug, Preferred models,
-   Depends on, Progress, Goal, Context, Constraints, Steps, Risks, Done when. No
-   `Lane:` / `Status:`. **Human-owned work:** add `- **Assignee:** <name|username|email>`
-   (or `human`) for plans a person must complete — agents auto-skip claiming them but
-   may still update status/comments. Absent or `ai` = agent-eligible (default).
+   Depends on, Likely touch points, Progress, Goal, Context, Constraints, Steps,
+   Risks, Done when. No `Lane:` / `Status:`. **Human-owned work:** add
+   `- **Assignee:** <name|username|email>` (or `human`) for plans a person must
+   complete — agents auto-skip claiming them but may still update status/comments.
+   Absent or `ai` = agent-eligible (default).
 4. **Populate `## Progress` last**, after Steps/Done when exist — one
    `- [ ] Step N: <short label>` bullet per Steps-table row plus a trailing
    `- [ ] Done when holds` bullet, all `[ ]` at draft time. Advisory only;
    `/work` keeps it in sync during execution.
-5. Path only under `drafts/`. **Default filename `<slug>.local.md`** (private,
+5. **Populate `## Likely touch points` last too**, once Context read/Steps have
+   surfaced real files/symbols — a short, deduped, whole-plan list (file, and a
+   function/class name when known) so a lesser executor sees roughly where to
+   look. Advisory/best-effort only — never invent a plausible file/symbol; write
+   "not applicable" for a genuinely exploratory plan. Never changes what's
+   enforced: the per-step `Touches` column and a task spec's `## Files in scope`
+   (scope-gate-checked) stay authoritative.
+   **Write `## Change map` last of all**, only for files you have actually read: one
+   fenced `yaml` block listing each file (and symbol, when known) that must change,
+   with `id`, `path`, `action` (`modify` / `add` / `remove`), `why` and `steps`.
+   Never guess a file or symbol; leave the section out instead, and the plan works
+   as usual. The format is in the plan template. Check it with
+   `python scripts/plan_changes.py <plan>` (`.anchor/scripts/` in a scaffolded
+   project); promotion requires it to pass.
+   **Whole-tree gates: one plan, not several.** Findings that share one **whole-
+   tree** gate (`ruff check .`, `mypy .`, `tsc --noEmit`, a full `pytest`, any
+   check CI runs without path scoping) belong in **one** plan with per-file
+   Steps. A step's `Verify by` may still be scoped (`ruff check <one file>`),
+   which keeps the isolation a split was reaching for. Splitting them across
+   plans makes every branch fail the gate — each is uncommittable until the other
+   lands.
+6. Path only under `drafts/`. **Default filename `<slug>.local.md`** (private,
    gitignored); `--shared`/`--tracked` writes a committable `<slug>.md`. Report
    path; do not promote unless asked.
 
 ## Mode: promote (user-authorized)
+
+Before moving a plan by hand, run `python scripts/plan_changes.py <plan>`
+(`.anchor/scripts/` in a scaffolded project) and refuse to promote it if that fails.
 
 **Only** when args include `--promote` or bare `promote` plus a resolvable
 slug/path. Do **not** require a `bugs`/`features` flag — **infer the ready lane

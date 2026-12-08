@@ -24,15 +24,25 @@ Usage::
   python scripts/worktree_for_agent.py path --project . --agent-id mid-1
   python scripts/worktree_for_agent.py remove --project . --agent-id mid-1
 
+Several processes (watchers in different terminals) may share one repository:
+:func:`repo_lock` is the per-repository lock, shared by every worktree, that
+serializes their git changes (branch and worktree creation, lane commits, pulls,
+merges, promotion, release). It is an OS file lock, so the kernel frees it when
+its holder dies, and it is never held during a model call.
+
 Exit codes: 0 ok, 1 nothing / missing, 2 usage or hard error.
 """
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
+import os
 import re
 import subprocess
 import sys
+import time
+from collections.abc import Iterator
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -40,10 +50,188 @@ INTEGRATION_CANDIDATES = ("dev", "develop")
 TRUNK_CANDIDATES = ("main", "master")
 DEFAULT_REL_ROOT = Path("var") / "worktrees"
 REGISTRY_NAME = "registry.json"
+LOCKS_DIRNAME = "anchor-locks"
+REPO_LOCK_NAME = "repo.lock"
+REPO_LOCK_TIMEOUT_ENV = "ANCHOR_REPO_LOCK_TIMEOUT"
+DEFAULT_REPO_LOCK_TIMEOUT = 60.0
+_LOCK_POLL_S = 0.05
 
 
 class WorktreeError(Exception):
     """User-facing failure (missing git, no trunk, etc.)."""
+
+
+class DirtyWorktreeError(WorktreeError):
+    """Switching feature branches would carry uncommitted files onto the next slug."""
+
+
+class RepoBusy(WorktreeError):
+    """Another process held the repository lock for the whole bounded wait."""
+
+
+# --- OS file locks ------------------------------------------------------------
+
+
+def _try_os_lock(fd: int) -> bool:
+    if os.name == "nt":
+        import msvcrt
+
+        try:
+            msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+        except OSError:
+            return False
+        return True
+    import fcntl
+
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        return False
+    return True
+
+
+def _os_unlock(fd: int) -> None:
+    if os.name == "nt":
+        import msvcrt
+
+        os.lseek(fd, 0, os.SEEK_SET)
+        msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+        return
+    import fcntl
+
+    fcntl.flock(fd, fcntl.LOCK_UN)
+
+
+class FileLock:
+    """An exclusive OS lock on ``path``; the kernel frees it when the holder dies.
+
+    The file is never deleted (deleting a lock file races other openers), so a
+    file left by a dead process is simply free. The holder writes its pid into
+    the file for messages only; the lock itself, never the pid, decides.
+    """
+
+    def __init__(self, path: Path) -> None:
+        self.path = Path(path)
+        self._fd: int | None = None
+
+    @property
+    def held(self) -> bool:
+        return self._fd is not None
+
+    def acquire(self, timeout: float = 0.0) -> bool:
+        """Take the lock, waiting at most ``timeout`` seconds. False when busy."""
+        if self._fd is not None:
+            return True
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        fd = os.open(self.path, os.O_RDWR | os.O_CREAT, 0o644)
+        deadline = time.monotonic() + max(0.0, timeout)
+        while not _try_os_lock(fd):
+            if time.monotonic() >= deadline:
+                os.close(fd)
+                return False
+            time.sleep(_LOCK_POLL_S)
+        os.ftruncate(fd, 0)
+        os.lseek(fd, 0, os.SEEK_SET)
+        os.write(fd, f"{os.getpid()}\n".encode("ascii"))
+        self._fd = fd
+        return True
+
+    def release(self) -> None:
+        fd, self._fd = self._fd, None
+        if fd is None:
+            return
+        try:
+            _os_unlock(fd)
+        finally:
+            os.close(fd)
+
+    def holder_pid(self) -> int | None:
+        """The pid the last holder wrote (diagnostics only; may be stale)."""
+        try:
+            return int(self.path.read_text(encoding="ascii").strip() or "0") or None
+        except (OSError, ValueError):
+            return None
+
+    def is_held_elsewhere(self) -> bool:
+        """True when a live process (or this one, via another handle) holds it."""
+        if self._fd is not None or not self.path.is_file():
+            return self._fd is not None
+        try:
+            fd = os.open(self.path, os.O_RDWR)
+        except OSError:
+            return False
+        try:
+            if not _try_os_lock(fd):
+                return True
+            _os_unlock(fd)
+            return False
+        finally:
+            os.close(fd)
+
+
+def git_common_dir(project: Path) -> Path | None:
+    """The git dir every worktree of ``project`` shares, or None outside git."""
+    try:
+        r = _run(["git", "rev-parse", "--git-common-dir"], cwd=Path(project), check=False)
+    except OSError:
+        return None
+    if r.returncode != 0 or not r.stdout.strip():
+        return None
+    return (Path(project) / r.stdout.strip()).resolve()
+
+
+def locks_dir(project: Path) -> Path | None:
+    """Anchor's per-repository lock directory (inside the shared git dir)."""
+    common = git_common_dir(project)
+    return common / LOCKS_DIRNAME if common is not None else None
+
+
+def repo_lock_timeout() -> float:
+    raw = os.environ.get(REPO_LOCK_TIMEOUT_ENV, "").strip()
+    try:
+        return max(0.0, float(raw)) if raw else DEFAULT_REPO_LOCK_TIMEOUT
+    except ValueError:
+        return DEFAULT_REPO_LOCK_TIMEOUT
+
+
+_held_repo_locks: dict[Path, int] = {}
+
+
+@contextlib.contextmanager
+def repo_lock(project: Path, *, timeout: float | None = None) -> Iterator[None]:
+    """Hold the per-repository git lock (shared across worktrees) for the block.
+
+    Re-entrant within one process. Waits at most ``timeout`` seconds (default
+    ``$ANCHOR_REPO_LOCK_TIMEOUT`` or 60), then raises :class:`RepoBusy`. Outside
+    a git repository there is nothing to serialize and the block just runs.
+    Never touches git's own lock files (``index.lock`` and friends).
+    """
+    where = locks_dir(Path(project))
+    if where is None:
+        yield
+        return
+    path = where / REPO_LOCK_NAME
+    if _held_repo_locks.get(path):
+        _held_repo_locks[path] += 1
+        try:
+            yield
+        finally:
+            _held_repo_locks[path] -= 1
+        return
+    lock = FileLock(path)
+    wait = repo_lock_timeout() if timeout is None else timeout
+    if not lock.acquire(wait):
+        pid = lock.holder_pid()
+        raise RepoBusy(
+            f"repository busy: another anchor process{f' (pid {pid})' if pid else ''} "
+            f"held {path} for {wait:g}s; retry later"
+        )
+    _held_repo_locks[path] = 1
+    try:
+        yield
+    finally:
+        _held_repo_locks.pop(path, None)
+        lock.release()
 
 
 @dataclass
@@ -151,6 +339,11 @@ def ensure_integration_branch(
 ) -> tuple[str, bool]:
     """Return (branch_name, created). Prefer dev/develop; else create dev from trunk."""
     assert_git_repo(project)
+    with repo_lock(project):
+        return _ensure_integration_branch(project, push=push)
+
+
+def _ensure_integration_branch(project: Path, *, push: bool) -> tuple[str, bool]:
     local = _local_branches(project)
     remote = _remote_branches(project)
 
@@ -307,6 +500,31 @@ def _worktree_registered(project: Path, path: Path) -> bool:
     return False
 
 
+def _worktree_path_for_branch(project: Path, branch: str) -> Path | None:
+    """Path of the worktree that currently has ``branch`` checked out, if any."""
+    want = branch.strip()
+    if not want:
+        return None
+    for e in list_git_worktrees(project):
+        if e.get("branch") == want and e.get("path"):
+            try:
+                return Path(e["path"]).resolve()
+            except OSError:
+                continue
+    return None
+
+
+def _dirty_paths(path: Path) -> list[str]:
+    """Porcelain status lines (tracked changes and untracked files) under ``path``."""
+    r = _run(["git", "status", "--porcelain"], cwd=path, check=False)
+    return [ln for ln in (r.stdout or "").splitlines() if ln.strip()]
+
+
+def _current_branch(path: Path) -> str:
+    r = _run(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=path, check=False)
+    return (r.stdout or "").strip()
+
+
 def feature_branch_name(slug: str) -> str:
     s = re.sub(r"[^a-zA-Z0-9._/-]+", "-", slug.strip())
     s = s.strip("/-") or "work"
@@ -327,21 +545,60 @@ def ensure_worktree(
     slug: str | None = None,
     push_integration: bool = False,
 ) -> WorktreeRecord:
-    """Create or reuse a worktree for agent_id; optional feature branch for slug."""
+    """Create or reuse a worktree for agent_id; optional feature branch for slug.
+
+    Runs under :func:`repo_lock`, so parallel agents never race on branch or
+    worktree creation; a lock held past the wait raises :class:`RepoBusy`.
+    """
     project = project.resolve()
     assert_git_repo(project)
     if not agent_id or not str(agent_id).strip():
         raise WorktreeError("--agent-id is required")
+    with repo_lock(project):
+        return _ensure_worktree(
+            project, agent_id, slug=slug, push_integration=push_integration,
+        )
 
+
+def _ensure_worktree(
+    project: Path,
+    agent_id: str,
+    *,
+    slug: str | None,
+    push_integration: bool,
+) -> WorktreeRecord:
     integration, created_int = ensure_integration_branch(
         project, push=push_integration
     )
     # Ensure var/ exists and is ignored even if project was never re-scaffolded
     worktrees_root(project).mkdir(parents=True, exist_ok=True)
     _ensure_var_gitignored(project)
+    records = load_registry(project)
+    if slug:
+        feat_early = feature_branch_name(slug)
+        holder = _worktree_path_for_branch(project, feat_early)
+        if holder is not None:
+            wt_root = worktrees_root(project).resolve()
+            try:
+                holder.relative_to(wt_root)
+            except ValueError:
+                raise WorktreeError(
+                    f"feature branch {feat_early!r} is already checked out at "
+                    f"{holder} (not under {wt_root}); free that checkout or "
+                    f"continue there"
+                ) from None
+            rec = WorktreeRecord(
+                agent_id=agent_id,
+                path=str(holder),
+                branch=feat_early,
+                integration=integration,
+                project=str(project),
+            )
+            records[agent_id] = rec
+            save_registry(project, records)
+            return rec
     path = worktree_path_for(project, agent_id)
     base_branch = agent_base_branch(agent_id)
-    records = load_registry(project)
 
     # Create agent base branch from integration if missing
     if not _ref_exists(project, base_branch):
@@ -393,13 +650,43 @@ def ensure_worktree(
         # Create/switch feature branch inside the worktree
         if not _ref_exists(project, feat):
             _run(["git", "branch", feat, integration], cwd=project)
+        previous = _current_branch(path)
+        if previous != feat:
+            dirty = _dirty_paths(path)
+            if dirty:
+                shown = "\n  ".join(dirty[:20])
+                more = f"\n  ... and {len(dirty) - 20} more" if len(dirty) > 20 else ""
+                raise DirtyWorktreeError(
+                    f"worktree {path} is dirty on {previous!r}; refusing to "
+                    f"check out {feat!r} on top of it (files left intact). "
+                    f"Commit or discard them, then retry:\n  {shown}{more}"
+                )
         r = _run(
             ["git", "checkout", feat],
             cwd=path,
             check=False,
         )
         if r.returncode != 0:
-            # try create in worktree
+            err = (r.stderr or r.stdout or "").strip()
+            # `feat` is guaranteed to already exist by this point (created just
+            # above, or pre-existing). A plain checkout can only fail here for one
+            # common real-world reason: it's already checked out in another
+            # worktree. Refuse rather than fall through to `git checkout -B`,
+            # which would force-reset `feat` to `integration`'s tip and silently
+            # discard every commit it had — the same failure mode the sibling
+            # `base_branch` fallback above deliberately avoids by creating a
+            # *new* branch name instead of resetting an existing one. See
+            # .plans/bugs/worktree-for-agent-branch-reset(.local).md for the
+            # reproduced data-loss incident this guards against.
+            if "already used by worktree" in err or "already checked out" in err:
+                raise WorktreeError(
+                    f"feature branch {feat!r} is already checked out in another "
+                    f"worktree, so it was left untouched (not reset): {err}. "
+                    f"Free that worktree, run ensure() with a different --slug, "
+                    f"or check out {feat!r} there and continue manually."
+                )
+            # Some other, unconfirmed failure reason — keep the previous
+            # create-in-worktree behavior rather than assuming it's unsafe too.
             r2 = _run(
                 ["git", "checkout", "-B", feat, integration],
                 cwd=path,
@@ -408,7 +695,7 @@ def ensure_worktree(
             if r2.returncode != 0:
                 raise WorktreeError(
                     f"could not checkout feature branch {feat!r} in worktree: "
-                    f"{(r2.stderr or r2.stdout or r.stderr or '').strip()}"
+                    f"{(r2.stderr or r2.stdout or err).strip()}"
                 )
         branch = feat
 

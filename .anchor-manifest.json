@@ -1,6 +1,6 @@
 {
-  "anchor_commit": "a653cc5d7b52b0ae1c21921c5e5ea89cb256fa1b",
-  "generated_at": "2026-09-06T05:16:54Z",
+  "anchor_commit": "5370022b616df1c37f23229b0941a4d96b382950",
+  "generated_at": "2026-12-08T02:33:37Z",
   "platforms": [
     "nemotron",
     "grok",
@@ -22,23 +22,23 @@
   "files": {
     ".anchor/ANCHOR.md": {
       "src": "anchor/ANCHOR.md",
-      "hash": "ba81482d37dd0fe4ba973d09923621b153e63b053b65c909c589b239efeddae2"
+      "hash": "c2e6a7879daf301c2f389ff46fbae4306297784882cae8c67162bb7c9ed3e997"
     },
     ".anchor/model-fitness.md": {
       "src": "anchor/model-fitness.md",
-      "hash": "3069979e9fb4f9e8a487a9881cda2c3cec1417509d0eb6a4f62e89d6987de021"
+      "hash": "5a1d52174fdd99a6f06b64108e0d393dd1aac605a3a7c432877812ca2b24589a"
     },
     ".anchor/capacity-routing.md": {
       "src": "anchor/capacity-routing.md",
-      "hash": "13b010e7e1337e1ba241c9e22713a023518e52fa778e799a76318034574e38f1"
+      "hash": "4267e8792c009606e4f2dc318875ef2e8d7b590f7ed2897a2693f63bee0f4ae1"
     },
     ".anchor/system-prompts/mythos-core.md": {
       "src": "anchor/system-prompts/mythos-core.md",
-      "hash": "2f7958dc1dce25be2680bee0cb0ef9c60f0ce0f566ea143ce4ec3d64a6ae0808"
+      "hash": "70901a9b37fdf600152cc6c6bb734a9bad7c9712d2e4464038b33b83f2155c31"
     },
     ".anchor/templates/plan.md": {
       "src": "anchor/templates/plan.md",
-      "hash": "6e22042a7c557be77369c01d94a35409e845a6fafa728285128ff529f8da251f"
+      "hash": "b5e6877662fa7a4820d8445f0b0f298ef55fe43b36b8f1ffb9a63d1cfba7f4ed"
     },
     ".anchor/templates/task-spec.md": {
       "src": "anchor/templates/task-spec.md",
@@ -50,7 +50,7 @@
     },
     ".anchor/templates/review.md": {
       "src": "anchor/templates/review.md",
-      "hash": "08ec82a23df1476bfc685ea91992b590d2fa9776bcee09a26d32b739c8e0a6d5"
+      "hash": "1abed84b507c8ea0c8a2a352df1015ed3b83346a2edb641a5eb3fc0e89369679"
     },
     ".anchor/templates/verification.md": {
       "src": "anchor/templates/verification.md",
@@ -58,11 +58,11 @@
     },
     ".plans/README.md": {
       "src": "anchor/scaffold/plans/README.md",
-      "hash": "f7e1778a00c2893df6472185be0b34199c55e4795d2b99b0a941b88fcf846ee0"
+      "hash": "4a1bc7a9d60f12c9b56cba7e536b360a14d22ba66ebb27c7db33ff0f9b1de0d0"
     },
     ".plans/.gitignore": {
       "src": "anchor/scaffold/plans/.gitignore",
-      "hash": "626704a188f580429d7b268dc7e88285c51d1774d5c7ffa53bce522eada4452c"
+      "hash": "b0188541a7a2747b324fbbfe82ffb4a0aea8d44ca17954fd730bcb54c2b65013"
     },
     ".plans/bugs/.gitkeep": {
       "src": "anchor/scaffold/plans/bugs/.gitkeep",
@@ -98,11 +98,11 @@
     },
     "NEMOTRON.md": {
       "src": "platforms/nvidia-nim/NEMOTRON.md",
-      "hash": "673655314826402899a3a91a3b722196d231ac7a4caa95630e1b8837f48f50a3"
+      "hash": "330a262e228f785d344f09162ae249fc2b1e0f90d9464eccb1be80f686700a92"
     },
     "GROK.md": {
       "src": "platforms/grok-build/GROK.md",
-      "hash": "6182a868f5df8d168b8c85a12d63596eb6fdfb8b87dd24ddd90e379e609800c9"
+      "hash": "bcf1dd62e48458a92b6a750279e3f1fa9b868f5a7f87330bedf9ac44e7f9d16f"
     },
     ".grok/skills/work/SKILL.md": {
       "src": ".grok/skills/work/SKILL.md",
@@ -110,11 +110,11 @@
     },
     ".grok/skills/draft/SKILL.md": {
       "src": ".grok/skills/draft/SKILL.md",
-      "hash": "e71b43203cdd4f9a864d3da12719dbc230854a0e643760f237c11567332142f5"
+      "hash": "bece0ce9582722ab9c0ec609ab646f0848ccac9e9d6bdb0eca850144411037d7"
     },
     ".grok/skills/review/SKILL.md": {
       "src": ".grok/skills/review/SKILL.md",
-      "hash": "9de2705dc4e630ddde4683179bc8ad2ff1d32dac3100c2b33eb5cf776310880d"
+      "hash": "6257377a960a3f984437c092300e05fea7a89043ac69c042e4e6a67e500f28ad"
     },
     ".grok/skills/audit/SKILL.md": {
       "src": ".grok/skills/audit/SKILL.md",
@@ -130,7 +130,7 @@
     },
     ".grok/skills/commit-prep/SKILL.md": {
       "src": ".grok/skills/commit-prep/SKILL.md",
-      "hash": "ee2a05b73f48222028d7a95b53e1e12a1edba4e027f58d9096e2be5259ba5947"
+      "hash": "04fa14f6b35c574fe65db21f1add1ef21b904ff5e8e5e8cac730548a9e15769c"
     },
     ".grok/skills/tag/SKILL.md": {
       "src": ".grok/skills/tag/SKILL.md",
@@ -142,11 +142,11 @@
     },
     ".grok/skills/release/SKILL.md": {
       "src": ".grok/skills/release/SKILL.md",
-      "hash": "cb9595323cb0b91861d29a1d9f0661ed254a52b4fc0b975f4df8e98a9c3ddfd0"
+      "hash": "a8916b9de00fcc332b0f78c4debb9610a909f3d5f3282a2c8e2010244c925259"
     },
     ".grok/skills/fleet-watch/SKILL.md": {
       "src": ".grok/skills/fleet-watch/SKILL.md",
-      "hash": "8475b14c5d684a46cb074a0f9c70bab528823d9270d8fa7c70773c73c257d6bf"
+      "hash": "157c1dc234db167f395bd46051d4c78b3ad74ceddd65e9c9e83bcd521fe852ee"
     },
     ".grok/skills/install-anchor/SKILL.md": {
       "src": ".grok/skills/install-anchor/SKILL.md",
@@ -154,15 +154,15 @@
     },
     ".grok/skills/local-models/SKILL.md": {
       "src": ".grok/skills/local-models/SKILL.md",
-      "hash": "5c43fa7d6b933b7d46e8a900848b13ae0d47d426b0a110f32cf2f176666d930c"
+      "hash": "d87b6ce537f603119489438e2500d89978cef5ed9e57dc02f897b034101ee2db"
     },
     ".grok/skills/anchor/SKILL.md": {
       "src": "platforms/grok-build/skills/anchor/SKILL.md",
-      "hash": "738ec97df1ab931265b6673a97564fd48a67846a826d7fdcd3ceb56a052d307f"
+      "hash": "6be44f943ced920a14db5f5526771b973a7779a09c8677833e2cfe43a8218dec"
     },
     "CLAUDE.md": {
       "src": "platforms/claude-code/CLAUDE.md",
-      "hash": "acafc8f11c86bbbe49b93bdad695ab5bcbc4eedc5d1b3bee0c9a18843a5ac142"
+      "hash": "94ea15a51b82ae259efd92ed3c7ee80012db77b571c110f31cf4ee38a7b32bfe"
     },
     ".claude/commands/work.md": {
       "src": ".claude/commands/work.md",
@@ -170,11 +170,11 @@
     },
     ".claude/commands/draft.md": {
       "src": ".claude/commands/draft.md",
-      "hash": "0092e27c23ca4d05a483bb90d8805f8b991d18eb8509af7b4288a58d1f7fc420"
+      "hash": "b1aac491bf0789f854a01702263f63c23aca49f413f1ba34d85becdc3783bf57"
     },
     ".claude/commands/review.md": {
       "src": ".claude/commands/review.md",
-      "hash": "b7c7edb07e3bee17626789f8d818500b9d81e91a9cfb0bec8197a386753fa5c3"
+      "hash": "21a571e22b0d0a24a34db40da5a0e4d0f2eb643aed955d375a52e34de917f76a"
     },
     ".claude/commands/audit.md": {
       "src": ".claude/commands/audit.md",
@@ -190,7 +190,7 @@
     },
     ".claude/commands/commit-prep.md": {
       "src": ".claude/commands/commit-prep.md",
-      "hash": "21aedb0d5d784ce3fda0699dea0efad0bea79d513e205765f4ecf5dbacbfc953"
+      "hash": "8a8e0f4b2cf69545ea7c2dea85e66e39085732830e59ae6905092b257898c1c7"
     },
     ".claude/commands/tag.md": {
       "src": ".claude/commands/tag.md",
@@ -202,11 +202,11 @@
     },
     ".claude/commands/release.md": {
       "src": ".claude/commands/release.md",
-      "hash": "7cdd57373ac63de157297b932a31889aaa0b7d245031bc9101a83e8b341ce746"
+      "hash": "426950dd00c2bcdbdd42b679ceea07f544b403806a6f897f83b9ca2407d802c5"
     },
     ".claude/commands/fleet-watch.md": {
       "src": ".claude/commands/fleet-watch.md",
-      "hash": "9fae14f32ec6f4924185df11d03ba53442056c52e4a3bde517e59e804267222c"
+      "hash": "47d0dccac0de99cf0c993712638cba0bcc06a4a940235ea26e41604cf6607f8b"
     },
     ".claude/commands/install-anchor.md": {
       "src": ".claude/commands/install-anchor.md",
@@ -214,27 +214,27 @@
     },
     ".claude/commands/local-models.md": {
       "src": ".claude/commands/local-models.md",
-      "hash": "94610375c411eda51b4082088716e912b0fa3cb3425fddc81dd80370219e43b4"
+      "hash": "94120fc08797a92e8c355a8a9ac933e773a848346dbf5c723d4af963a2248b34"
     },
     ".claude/commands/anchor.md": {
       "src": "platforms/claude-code/commands/anchor.md",
-      "hash": "c446df600a8cbf9762a5b881b4b2b00722acb79fb6d2f72ef002dd63821b6479"
+      "hash": "b29ddb41451ed5ad30e4bde4e2d8cfe4855469d97aae9af3b11c51b4237e11ba"
     },
     "platforms/local-models/README.md": {
       "src": "platforms/local-models/README.md",
-      "hash": "cfa8e8e2877191480eb8aba6c0e27aa40142df333d521d0e4a7221bf69ae5623"
+      "hash": "86a9063a5f4674ed455312d7f0e2a9f8d8d49259e59eed8e2316d2a2448d1e07"
     },
     "platforms/local-models/qwen3.md": {
       "src": "platforms/local-models/qwen3.md",
-      "hash": "a21501c8735b2b00fba5b4794675d3c3556e7d9cf76e180376969cca367ba731"
+      "hash": "900c678b250c8b88d9e2fcc074e74584c8b60c8899646dbecf7cd9da5a765dd6"
     },
     ".anchor/scripts/anchor_client.py": {
       "src": "scripts/anchor_client.py",
-      "hash": "a8b0caf354617fe0505a7e0b9c273c87c214536175ee5a7f4b54a5925c19df37"
+      "hash": "d24173d274f75b6262b55d9045e7842d65f7fc216269eb24bfbcba91ea723fe2"
     },
     ".anchor/scripts/orchestrate.py": {
       "src": "scripts/orchestrate.py",
-      "hash": "98c05cbb1221cb5e2822f60573aa83477d861904f4599b464dd0416a72c2dfe9"
+      "hash": "41091b76b237b5ecd6aa19f4974f7e96266c05c646e26af27c22464b36bc7844"
     },
     ".anchor/scripts/handoff.py": {
       "src": "scripts/handoff.py",
@@ -246,47 +246,47 @@
     },
     ".anchor/scripts/plan_select.py": {
       "src": "scripts/plan_select.py",
-      "hash": "9fb0541b9163e308349108b6f5e0eb546404524a0abb58efe22dd46c0462c425"
+      "hash": "65617f4f9ceab31ef0b92797bdc78c7aec779224dc08dc24b07974ef7f837ad3"
     },
     ".anchor/scripts/plan_parse.py": {
       "src": "scripts/plan_parse.py",
-      "hash": "7c8afd4b21e129f246e8ea95bc5abcdbc64b51b41da0c22d145f85ca177962ae"
+      "hash": "a084d38f9471a1958c1f4f7795994e2a3b743ba7014071a8d4e950e8d3e6f850"
     },
     ".anchor/scripts/plan_lease.py": {
       "src": "scripts/plan_lease.py",
-      "hash": "d9a601ea2f3b75189e59050bfd80556d4366ce7fec9bd5bb7561943f23c555d2"
+      "hash": "6457ee82bc07347d86ca1672bb1e69296bdf927dc8a0c896b919cb225156855d"
     },
     ".anchor/scripts/plan_board.py": {
       "src": "scripts/plan_board.py",
-      "hash": "d7c402e46c4ebc33b345fb7edbb455c7cd9078c6241f47897400a29d01f787fb"
+      "hash": "180cc87eed42d5d42d243a80beb544ea5d371fce495c0d8090edad42b4949139"
     },
     ".anchor/scripts/plan_fit.py": {
       "src": "scripts/plan_fit.py",
-      "hash": "e1cda9b223466e0b5e02e184873e9e3611ff550330a2dcd499ff78331368b12c"
+      "hash": "265edb9a8fae3274cdafcc3b188ba7faf1a30c0b3d9a03f2a4a2fcd464c5d32a"
     },
     ".anchor/scripts/pending_merges.py": {
       "src": "scripts/pending_merges.py",
-      "hash": "ac5e6d67dba1d6c8d4872df4f04c8b24f276d8b8cfeb27051a5af1d9fc33a57e"
+      "hash": "3d91005c8aa8da9e2821f23ff95402162a74586d05acde2454492ebe8425a412"
     },
     ".anchor/scripts/merge_feature.py": {
       "src": "scripts/merge_feature.py",
-      "hash": "67d03a245499bffe77ef0c76975fa05bcfc30d351b25bcdbc622d7fd2f4f8319"
+      "hash": "3e9a3c5553259289ce06e35961524d4c8fee9aa60a307dbbbb17ec7402dc9dad"
     },
     ".anchor/scripts/scope_gate.py": {
       "src": "scripts/scope_gate.py",
-      "hash": "0c64868416777d513b1fa1fc0be6695d85fb46ae5705947d5fc0a8beca54602c"
+      "hash": "44688d09721cfbc2e1dba064fa0df98d4c74f6efbed766a59cdc6e621e2e08e5"
     },
     ".anchor/scripts/roles.py": {
       "src": "scripts/roles.py",
-      "hash": "25846e15bf123a162cb49011462e22fd75094fdc9ec5ce561053479df85800c1"
+      "hash": "356bb244f1d9fd02865233a3ebe967bfa10bc1c205c8e22e7e9c6f34d833930e"
     },
     ".anchor/scripts/worktree_for_agent.py": {
       "src": "scripts/worktree_for_agent.py",
-      "hash": "2e351fef2dff6bccf5931817bc5e75a473b0eb2306cdf67e3b889d2785c19b8f"
+      "hash": "2ef4b88308f64ee1f78dcb08a513cd0aa85d614cb32813aacb2c7fc292fa3e9f"
     },
     ".anchor/scripts/fleet_watch.py": {
       "src": "scripts/fleet_watch.py",
-      "hash": "bbb947dfcab4945d2081cc96b92894246a19f7184e8a9af610bd9adffe245d13"
+      "hash": "30adaaa00c3f20595e66356c637b1a469d43a84fdaf0de6d96cae0f69090e4ca"
     },
     ".anchor/scripts/prompt_tuner.py": {
       "src": "scripts/prompt_tuner.py",
@@ -302,7 +302,7 @@
     },
     ".anchor/scripts/fit_device.py": {
       "src": "scripts/fit_device.py",
-      "hash": "a82ac246087c014dce28a4b1fb6a96d3de11de8a82a3147c5d24370057e224d7"
+      "hash": "3be7ba49d6dbc273dd068a7511436e13818b59a4ff05b83618318f150be210b2"
     },
     ".anchor/scripts/endpoints.yaml": {
       "src": "scripts/endpoints.yaml",
@@ -326,7 +326,7 @@
     },
     ".anchor/mcp/model-fleet/server.py": {
       "src": "mcp/model-fleet/server.py",
-      "hash": "66c1a5688ce6e7f77db44b9bc97ccc77c3f34f254d99c5d4c3cc1a0ec849db74"
+      "hash": "252f0380219fb93eccc8b20f4546aa0781f81ac1e28ef0a3e79ffffddd256495"
     },
     ".anchor/mcp/model-fleet/pyproject.toml": {
       "src": "mcp/model-fleet/pyproject.toml",
@@ -338,11 +338,11 @@
     },
     ".anchor/mcp/project-orchestrator/server.py": {
       "src": "mcp/project-orchestrator/server.py",
-      "hash": "c158eca18589f33db3477d0bd44c300da4fc65582922c6d7882c7f2898b89f27"
+      "hash": "0c4350433d2a7094f5db6a6ac6dedcfbd822d58c20b022c3195ce46f04b19f32"
     },
     ".anchor/mcp/project-orchestrator/coordinator.py": {
       "src": "mcp/project-orchestrator/coordinator.py",
-      "hash": "a6e0e4a2658c8074502bb94c4a0be92901ec4af4495b868ed2c9554052b7b8c1"
+      "hash": "147556bd28fc133724700a1202bcd17d6a568dd3aa840b8874eeb4c518da6a67"
     },
     ".anchor/mcp/project-orchestrator/pyproject.toml": {
       "src": "mcp/project-orchestrator/pyproject.toml",
@@ -350,11 +350,91 @@
     },
     ".anchor/mcp/project-orchestrator/README.md": {
       "src": "mcp/project-orchestrator/README.md",
-      "hash": "d75ad897164b5a246bb50f4335dbae43d1f9b4f88cbe96436a2fdf76f4795577"
+      "hash": "c365b0f7bea6e5fc4f72f68e64521e43b70dfb2728deb672d9a0f72cab12aa63"
     },
     ".anchor/conventions.md": {
       "src": null,
       "hash": "276ba8340c20af7a847dd914bc6ab1748d86cec3b3e12ca02e290a9cc45992a9"
+    },
+    ".anchor/scripts/nvidia_build_probe.py": {
+      "src": "scripts/nvidia_build_probe.py",
+      "hash": "157c42e7eea2faacad0a4570ec16a32cb92e5b690e9d500506018195034f3b4c"
+    },
+    ".anchor/scripts/fleet_metrics.py": {
+      "src": "scripts/fleet_metrics.py",
+      "hash": "55178cb0ec6cadbea0a74ab198ecd4d9734bd27ca14b48ce17655ebcf91f1a2e"
+    },
+    ".anchor/scripts/apply_executor_diff.py": {
+      "src": "scripts/apply_executor_diff.py",
+      "hash": "facfc7c4f3ff2147d12d1a53ea0ca7e0e3596a31b34b7d70e48900dd188b6f48"
+    },
+    ".anchor/scripts/step_ledger.py": {
+      "src": "scripts/step_ledger.py",
+      "hash": "aeb73b7532b5e7d3015ca6b2077f9ce09de95d609bc94400d3cf55f84ef17ed3"
+    },
+    ".anchor/scripts/work_report.py": {
+      "src": "scripts/work_report.py",
+      "hash": "d217acd425a6e1373a97814d4c39901b83391e6d7556aeef90cc7af8638df24d"
+    },
+    ".anchor/scripts/commit_prep.py": {
+      "src": "scripts/commit_prep.py",
+      "hash": "a68f707fe4eab9b4aadbe7b3ae109ebb18c32000a9f879c5aec6f41155198e90"
+    },
+    ".anchor/scripts/plan_changes.py": {
+      "src": "scripts/plan_changes.py",
+      "hash": "6a5a414dab509d1b38d2adb88103d8f1c01cc8731cfb0cbc0dbabd2d7261b6c6"
+    },
+    ".anchor/scripts/plan_store.py": {
+      "src": "scripts/plan_store.py",
+      "hash": "22df0fc62347fed499c039f5a4dc09fa8f7d9f5ee70301c4a3c1d985fc0db04a"
+    },
+    ".anchor/scripts/anchor_ops.py": {
+      "src": "scripts/anchor_ops.py",
+      "hash": "15093d8dc10c5f0bdf2a3a2ef56369a9da32ad043c04ef0b97cff3bcbd9261f8"
+    },
+    ".anchor/scripts/plan_finish_gate.py": {
+      "src": "scripts/plan_finish_gate.py",
+      "hash": "57d100134c7a73fcd5daab54e862d783827275454f828cbb52f76a8b2408a1e6"
+    },
+    ".anchor/scripts/lease_branch.py": {
+      "src": "scripts/lease_branch.py",
+      "hash": "cc5a1f173f5ac291e3ad8724f52a953d6c65fe654f76008c0bc9d446d3b90e9f"
+    },
+    ".anchor/scripts/release_progress.py": {
+      "src": "scripts/release_progress.py",
+      "hash": "4dec53de86939b93a525ffecc4fffdbc4cf21c97a506b5ac657b9c2cbc840f6f"
+    },
+    ".anchor/scripts/batch_dispatch.py": {
+      "src": "scripts/batch_dispatch.py",
+      "hash": "d1e5deaf2c112200f55213531144fa4abb45ad6b81ac1208eda352d70fae3898"
+    },
+    ".anchor/scripts/plan_watch.py": {
+      "src": "scripts/plan_watch.py",
+      "hash": "3c43690a7127336f59eda1a39c1fdb741a22202f6c8d6ca60fb9ac4f3743e142"
+    },
+    ".anchor/scripts/inference_load.py": {
+      "src": "scripts/inference_load.py",
+      "hash": "67b9c275a8af885ea88e3b44396d338beb8c7903a220c06f11d3abef62984651"
+    },
+    ".anchor/scripts/incident_plan.py": {
+      "src": "scripts/incident_plan.py",
+      "hash": "8389efb949b2e380543cb0ddc4f4c1a5f13ffd145c8ec75e943669c613f2b638"
+    },
+    ".anchor/scripts/mqtt_load_publish.py": {
+      "src": "scripts/mqtt_load_publish.py",
+      "hash": "a8bfd2f043fd9dff559fc133e2e0c9da516a5843742997ea190c6ff8383a7cdd"
+    },
+    ".anchor/scripts/aider_repo_map_preflight.py": {
+      "src": "scripts/aider_repo_map_preflight.py",
+      "hash": "09935880143eaa645aea991fdbe7c126a8bddaa01665760c9067d7b8aab8a650"
+    },
+    ".anchor/scripts/write_aider_env.py": {
+      "src": "scripts/write_aider_env.py",
+      "hash": "fe5033265f0736f1d1e4f859124664347ea2cc52621f7bab185851fbafbfe434"
+    },
+    ".anchor/scripts/local_models_autowire.py": {
+      "src": "scripts/local_models_autowire.py",
+      "hash": "ed09c015bff8394d4c83e393a93166d290777b372664b4f3f7c567b82b1abf3e"
     }
   }
 }

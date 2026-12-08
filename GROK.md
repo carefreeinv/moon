@@ -25,7 +25,8 @@ You are one worker in a verified pipeline, not the whole pipeline. Speed is wort
 
 12. **Usage limits are a scheduling problem, not a failure.** On a session/weekly cap or quota (429, `insufficient_quota`, "limit reached", a forced tier downgrade), checkpoint state, then **reroute** to the next model in priority order *that clears the task's fitness floor*, else **wait** for a near reset, else **stop and report**. Never finish work on a silently downgraded tier, and never narrow scope or weaken tests to beat a cap. See `.anchor/capacity-routing.md`.
 
-13. **Surface the best-fit skill.** Before acting, judge whether a skill or command **available in this session** (`.grok/skills/`, harness skill roster) would do the request faster or more correctly than working by hand. If one clearly fits, prepend a **single line** naming it and offering to use it, then proceed the same turn — a suggestion, not a gate (never make the user run it first and come back). Suggest only skills actually loaded (never invent one); at most once per capability per session; only when you can name the concrete win. Surfaces cutting-edge features the user may not know exist — never a per-prompt nag.
+13. **Prefer `anchor` for the plan loop** when `anchor` is on PATH (or `./bin/anchor`) or `scripts/work_once.py` exists: **`anchor work`** (pick highest-priority ready plan and execute; `--no-run` claims only), **`anchor review`** (pick highest-priority `review-needed/` plan and run the critic; empty queue with integration ahead of mainline exits 2 and names **`anchor review --promote`** — never auto-promote), **`anchor draft "<desc>"`** (planner fills a draft; default `*.local.md`; `--no-delegate` keeps the skeleton). Also `anchor work --list|--finish|--return`, `anchor models list|nick`, `anchor fleet-watch`, `anchor plans`. Unattended `python scripts/work_once.py --once --run --ensure-worktree --endpoint …` is the fallback when `anchor` is missing. Slash `/work` `/review` `/draft` stay operator-facing; do not re-implement lane moves in chat when the CLI can. Probe once this session (`anchor work --help`); last-known-good CLI wins over re-implementation in later turns. Missing `anchor` → `python scripts/…` then in-session, mention `/install-anchor`. Runtime CLI failure (crash, empty critic, hang, unexpected exit 2, critic not delegated) → file `.plans/bugs/<slug>.local.md` (verb, argv, error), drop CLI ownership of that verb this session, and continue with this skill's in-session logic — do not wait for the operator to say “do it yourself.” Idle/usage (empty queue, missing slug) does not file. **One critic engine:** when `anchor review` owns the critic this session, do not also spawn a Grok/Claude reviewer; a second engine is operator-opt-in only. **Delegate by default:** once `anchor work --help` succeeds, every work request runs `anchor work`; the session implements a plan itself only when `anchor work` exits 4 (`cannot delegate`, said before any claim), the CLI is missing or fails at runtime, the operator asks, or the project is the Anchor checkout itself. `anchor review` (critic) and `anchor draft` (planner) follow the same default; the `/review` survey and merge, and `/draft` discussion, stay in the session because they are the operator's decisions, not model work.
+14. **Surface the best-fit skill.** Before acting, judge whether a skill or command **available in this session** (`.grok/skills/`, harness skill roster) would do the request faster or more correctly than working by hand. If one clearly fits, prepend a **single line** naming it and offering to use it, then proceed the same turn — a suggestion, not a gate (never make the user run it first and come back). Suggest only skills actually loaded (never invent one); at most once per capability per session; only when you can name the concrete win. Surfaces cutting-edge features the user may not know exist — never a per-prompt nag.
 
 ## Grok-specific tuning
 
@@ -129,8 +130,10 @@ explicit named claim you own); bugs before features; honor **Preferred models**
 and **Depends on** (skip unmet deps); never execute `drafts/` / `completed/` /
 `ambiguous/` / `blocked/`; ignore foreign `in-progress/`; claim ready →
 `in-progress/` (atomic move + required lease); park half-baked → `ambiguous/` or
-stuck → `blocked/`; finish `in-progress/` → `review-needed/` (required; human
-**`/review`** → `completed/`).
+stuck → `blocked/`; **two finish workflows** — human-assisted: `in-progress/` →
+`review-needed/` (human **`/review`** → `completed/`); autonomous/cloud: critic
+**ACCEPT** then `in-progress/` → `completed/` on `feature/<slug>` + PR (never
+merge; never on REVISE).
 Do not promote drafts from `/work` (use `/draft --promote`). If Preferred orchestrator is unset, frontier/near-frontier
 (including a Grok session as lead, 4.5 or 4.6 per its own harness line) may act as temporary coordinator
 (`TEMPORARY-COORDINATOR:`). On Git projects: **worktree per agent**
@@ -142,7 +145,9 @@ from **`dev`**/`develop` (**create `dev` from main/master if missing**);
 ## /review
 
 Human sign-off for **one** plan under `.plans/review-needed/`: checkout
-`feature/<slug>` when safe, fresh-context AI critic, survey (Approve / Needs
+`feature/<slug>` when safe, **one** fresh-context AI critic (CLI when `anchor`
+is configured this session; harness spawn if the CLI is missing, the verb
+failed this session, or the operator asks for a second opinion), survey (Approve / Needs
 Work / Skip). **Approve merges `feature/<slug>` → `dev`**, then → `completed/`;
 Needs Work → `bugs|features/`. Empty queue with `dev` ahead of `main` offers a
 **promotion** survey (**Promote** merges `dev` → `main`). Skill:
@@ -184,7 +189,7 @@ reasoner` preference, no refuse gate. Default write lane `.plans/drafts/`;
 
 Configure durable plan pollers: `/fleet-watch` (this project) or
 `/fleet-watch other-app`. Watchers run a work-style claim/execute loop in the
-background. Skill: `.grok/skills/fleet-watch/SKILL.md`. Prefer the skill over raw CLI.
+background. Skill: `.grok/skills/fleet-watch/SKILL.md`. Prefer `anchor fleet-watch` when the CLI is on PATH; `/fleet-watch` remains the operator slash entry.
 
 ## /install-anchor
 
@@ -246,7 +251,7 @@ merge to `dev`/`main`). Skill: `.grok/skills/commit-prep/SKILL.md`.
 not scaffolded. It sets *your* operator defaults (platform(s)/fleet tooling, model
 priority, preferred orchestrator) by running `./config.sh`, and there is nothing for
 it to act on inside a scaffolded tree. Run it from the Anchor checkout
-(`.grok/skills/config/SKILL.md` there), then scaffold with `anchor <project-dir>`.
+(`.grok/skills/config/SKILL.md` there), then scaffold with `anchor init <project-dir>`.
 To change just this project's orchestrator: `anchor <dir> --set-orchestrator <token>`.
 Wiring depends on whether your Grok Build environment supports file-based skills
 — `(unverified)`, see the caveat in that file. Help:

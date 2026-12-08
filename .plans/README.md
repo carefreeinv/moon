@@ -29,7 +29,7 @@ files freely; do **not** put `Lane:` or `Status:` inside plan markdown.
 | `in-progress/` | claimed / being worked | **only the agent that moved it there** |
 | `ambiguous/` | half-baked / needs clarification | **no** (parked; not auto-picked) |
 | `blocked/` | cannot proceed with current means | **no** (parked; not auto-picked) |
-| `review-needed/` | agent asserts Done when; await human `/review` | **no** (`/review` Approve merges feature→dev then → `completed/`; empty queue may Promote dev→main) |
+| `review-needed/` | agent asserts Done when; await human `/review` (human-assisted finish) | **no** (`/review` Approve merges feature→dev then → `completed/`; empty queue may Promote dev→main). Not the autonomous finish lane |
 | `drafts/` | not ready (edit / design) | no one (edit only) |
 | `completed/` | finished archive | no one |
 
@@ -39,10 +39,13 @@ Agents may relocate plan files **only** as follows:
 
 ```text
 bugs|features/<slug>.md     ──mv──►  in-progress/     (starting work + lease)
-in-progress/<slug>.md       ──mv──►  review-needed/   (Done when holds — default)
-in-progress/<slug>.md       ──mv──►  completed/       (ONLY via /work culmination
-                                                      merge: operator answers in
-                                                      session + scoped gate passes)
+in-progress/<slug>.md       ──mv──►  review-needed/   (human-assisted: Done when holds)
+in-progress/<slug>.md       ──mv──►  completed/       (1) /work culmination merge:
+                                                      operator answers in session +
+                                                      scoped gate passes
+                                                      (2) autonomous: critic ACCEPT
+                                                      on feature/<slug>, immediately
+                                                      before opening a PR — never a merge)
 review-needed/<slug>.md     ──mv──►  completed/       (HUMAN ONLY via /review Approve)
 review-needed/<slug>.md     ──mv──►  bugs|features/   (Needs Work / release)
 bugs|features|in-progress/  ──mv──►  ambiguous/       (half-baked / underspecified)
@@ -59,6 +62,24 @@ and only via an explicit recover. There is **no silent reclaim**. Headless:
 `work_once.py` claim/heartbeat/recover/park/return helpers, or
 `plan_select.py --next --claim`.
 
+**Shared leases.** When the project has a git remote, a claim is also published to
+an orphan **`leases`** branch (`leases/<slug>.json`) *before* the plan moves, so a
+second clone sees it and is refused; the remote push is the lock. That branch is
+the only place lease files are committed — it is never merged and `/work`,
+`/review` and `/release` never touch it. `python scripts/lease_branch.py --status`
+lists live leases after a fetch. With no remote or an unreachable one, the local
+lease still works with a one-line warning (`ANCHOR_LEASE_STRICT=1` refuses
+instead). `*.local.md` plans are not published unless
+`ANCHOR_LEASE_PUBLISH_LOCAL=1`; `ANCHOR_LEASE_BRANCH=0` turns the layer off.
+Ownership is agent id **plus host** (`ANCHOR_LEASE_HOST` overrides the hostname), so
+same-named agents on different machines never share a lease, and a forced local
+release never deletes another host's live lease. Heartbeats push at most every
+`min(2h, ttl/3)`. A live foreign lease is never taken. Same agent+host may
+refresh without recover. An *expired* shared lease on a **ready** plan
+(`bugs/`/`features/`) is reclaimable after the 5 min clock-skew slack; an
+expired lease on **in-progress/** still needs an explicit recover. A remote `leases` branch that is not an
+isolated orphan is never adopted — claims fall back to local with a warning.
+
 Agents must **never**:
 
 - Promote `drafts/` → ready **except** via explicit **`/draft --promote <slug>`**
@@ -69,7 +90,11 @@ Agents must **never**:
 - Swap `bugs/` ↔ `features/` except via explicit return targeting a lane
 - Move anything out of `completed/`
 - **Move `in-progress/` → `completed/`** on your own judgment — that transition
-  exists only as the tail of an operator-authorized `/work` culmination merge
+  exists only as (1) the tail of an operator-authorized `/work` culmination merge
+  or (2) the tail of a fresh-context critic **ACCEPT** on an autonomous/cloud run,
+  immediately before opening a PR. Neither path is a self-certified merge
+- **Open a PR or archive to `completed/`** after a critic **REVISE** (loop:
+  write notes, stay claimed, fix, critic again; cap 3 cycles then stop)
 - **Move `review-needed/` → `completed/`** except under human **`/review` Approve**
 - **Touch another agent’s `in-progress/` plan** (ignore it)
 
@@ -115,9 +140,9 @@ one writer per clone/worktree.
 Ready lanes only — bare `/work` never scans `in-progress/`.
 
 1. All `bugs/*.md` before any feature
-2. Within each lane by header `Priority: P1 | P2 | P3` (default **P2**), then
+2. Within each lane by header `Priority: P1` … `P100` (default **P2**), then
    `Value: high | medium | low` (default medium), then oldest first (mtime):
-   P1 → P2 → P3, then high → medium → low
+   lower number first (P5 before P16), then high → medium → low
 3. Keep only **model-fit** plans unless `--no-fit-check` or user names a plan
 4. Never `drafts/`, `completed/`, `ambiguous/`, `blocked/`, `review-needed/`,
    **any** `in-progress/`, or this README
@@ -133,11 +158,14 @@ Claim:    agent → move into in-progress/ + lease (path = working)
 Execute:  /work → follow Steps; verify each step
 Park:     agent → ambiguous/ (half-baked) or blocked/ (cannot fix)
 Release:  agent → bugs|features/ (give up claim; still ready for others)
-Finish:   agent: git mv in-progress/ → review-needed/; human /review Approve
-          merges feature → dev then → completed/; empty queue may Promote dev → main
-          — OR the operator answers /work's culmination question with "merge to dev
-          now": scoped gate runs, branch lands on dev, plan → completed/ with a
-          ## Handoff note recording the skipped review
+Finish:   two workflows. Human-assisted: git mv in-progress/ → review-needed/;
+          human /review Approve merges feature → dev then → completed/; empty
+          queue may Promote dev → main — OR the operator answers /work's
+          culmination question with "merge to dev now": scoped gate runs, branch
+          lands on dev, plan → completed/ with a ## Handoff note. Human-assisted
+          never auto-opens a PR. Autonomous/cloud: critic loop until ACCEPT, then
+          in-progress/ → completed/ on feature/<slug>, push, open a PR targeting
+          integration; never merge. REVISE never archives and never opens a PR.
 Worktree: parallel agents use .anchor/scripts/worktree_for_agent.py ensure
           --agent-id … [--slug …] (var/worktrees/<id>/); or work_once --ensure-worktree
 Branch:   from **dev** (else **develop**); if neither exists, **create dev**
@@ -166,11 +194,12 @@ blocker is cleared.
 # Plan: <title>
 
 - **Value:** high | medium | low    # features only; omit for bugs
-- **Priority:** P1 | P2 | P3         # P1 > P2 > P3; default P2; orders within a lane
+- **Priority:** P1 | P2 | P3 … P100  # lower number first; default P2; orders within a lane
 - **Slug:** <filename-without-md>
 - **Preferred models:** <names and/or tiers>
 - **Assignee:** ai                   # optional; default ai. A name/username/email (or `human`) = a person completes it, agents auto-skip claiming
 - **Depends on:** <slug-a, slug-b | none>
+- **Release:** <release-slug>        # optional; see ## Releases below
 
 ## Goal
 ...
@@ -207,12 +236,46 @@ sign-off, manual QA, anything gated on human judgment or access. Agents then
 MCP), whatever its fit; they may still read it and edit its body for
 status/comments and commit that. Only *completing* it is reserved to the human.
 
+## Releases
+
+A plan may optionally point at a named **release** via its own header:
+
+```markdown
+- **Release:** v0.3.0   # slug matches a .plans/.releases/<slug>.md file
+```
+
+The release file under **`.plans/.releases/<slug>.md`** holds only
+release-level metadata — status and an optional target version — **never**
+a list of member plans:
+
+```markdown
+# Release: v0.3.0 — <name>
+
+- **Status:** open   # open | ready | shipped
+- **Target:** v0.3.0 # optional; matches /tag scheme if used
+```
+
+Membership always flows **plan → release**, computed by scanning every
+plan's `Release:` field — never the other way around. This matters because
+a release's membership grows over time: a new plan joining an existing
+release only needs its own `Release:` line set, never a second file edited.
+Unlike `.leases/`, **`.releases/` is tracked** (not gitignored) — it's a
+durable planning decision, not ephemeral claim state.
+
+`/work` gives ready plans in the release closest to complete a **soft**
+tiebreak — inserted only between `Priority`/`Value` and the existing
+oldest-mtime tiebreak, so it can never promote a lower-priority or
+lower-value plan ahead of a higher one. When every plan pointing at an
+`open` release has reached `completed/`, `/work` or `/review` asks once
+whether to prepare it (hands off to `/release` — never runs it
+automatically), then marks the release `ready` so it doesn't ask again.
+
 ## Cross-model handoff
 
 | Role | Writes / reads |
 |------|----------------|
 | Planner (NIM, local, human) | Write under `drafts/` only; **human** moves when ready |
-| Executor (`/work`, Fable, Sonnet, Grok, …) | Ready → own `in-progress/` → `review-needed/`; human `/review` Approve merges feature→dev then → `completed/`; ignore others’ in-progress |
+| Executor (`/work`, Fable, Sonnet, Grok, …) | Ready → own `in-progress/`. Human-assisted → `review-needed/` then human `/review`. Autonomous → critic ACCEPT → `completed/` on the feature branch + PR (never merge). Ignore others’ in-progress |
 | Critic | Plan **Done when** + diff |
 
 Plans must be **self-contained** (Goal, Steps with verify commands, Done when).

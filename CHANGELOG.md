@@ -5,13 +5,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-### Added
-- On-site Contributing page at `/docs/contributing` (sidebar + Welcome link). Footer **Contribute** now opens that page instead of a GitHub blob.
-
-### Changed
-- Agent fleet tools read `var/endpoints.yaml` (untracked) when present; the tracked `.anchor/scripts/endpoints.yaml` is now a placeholder example.
-- `scripts/README.md` marks the Python mesh and docs codemods as already applied; do not re-run them.
-
 ## [0.1.0] — 2026-12-07
 
 First public release, published at **https://carefreeinv.com/moon/**.
@@ -30,11 +23,14 @@ First public release, published at **https://carefreeinv.com/moon/**.
 - 22 new module pages, a Mission Plan page and a Low Lunar Orbit section; all module docs are now MDX with an embedded 3D viewer.
 - Contributor documentation: `CONTRIBUTING.md` (fork/PR workflow, local artwork regeneration) and `MODULE_SYSTEM.md`.
 - Deploy runbook: `GITHUB_PAGES.md`.
+- On-site Contributing page at `/docs/contributing` (sidebar + Welcome link). Footer **Contribute** now opens that page instead of a GitHub blob.
 
 ### Changed
 - Site canonical URL is `https://carefreeinv.com` with `baseUrl: '/moon/'` and `trailingSlash: false`; components resolve static asset paths through `useBaseUrl`.
 - Pull-request CI now runs the site test suite and fails on test failures.
 - `site` lint now also covers `server.js` and `lib/`.
+- Agent fleet tools read `var/endpoints.yaml` (untracked) when present; the tracked `.anchor/scripts/endpoints.yaml` is now a placeholder example.
+- `scripts/README.md` marks the Python mesh and docs codemods as already applied; do not re-run them.
 
 ### Removed
 - `POST /api/imagine` (Grok Imagine proxy) and its rate limiter from the Express server. The site never generates images at request time.

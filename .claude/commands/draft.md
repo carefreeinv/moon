@@ -13,6 +13,29 @@ subcommand. Do not run `/work` here.
 
 `$ARGUMENTS` is everything after `/draft`.
 
+## CLI this session
+
+Probe **once**: `command -v anchor` **and** `anchor draft --help`. Success →
+list/create/promote owned by the CLI for the rest of the session.
+
+**Runtime failure** of that verb (crash, traceback, unexpected exit 2, rejected
+planner body after retries, hang the operator kills) is **not** idle/usage
+(empty drafts, missing slug — those stay as reported). On a runtime failure:
+(1) file `.plans/bugs/<slug>.local.md` (verb, argv, error, date) from the plan
+template — prefer `python scripts/incident_plan.py` when that module exists;
+skip if already working a `cli-fail-*` plan or `ANCHOR_NO_INCIDENT_PLANS=1`;
+(2) drop CLI ownership of **that verb** for the rest of this session; (3) fall
+back **immediately** to `ls .plans/drafts` / in-session write. Do not wait for
+the operator to say “do it yourself.” Mention `/install-anchor` if the binary
+is missing.
+
+| Intent | argv |
+|--------|------|
+| List | `anchor draft --list` |
+| Planner fill | `anchor draft "a short brief"` (remainder is the description; default `*.local.md`) |
+| Skeleton only | `anchor draft --no-delegate --title '…' --goal '…'` |
+| Promote | `anchor draft --promote <slug>` |
+
 ## Usage
 
 | Invocation | Behavior |
@@ -57,6 +80,31 @@ row's Task text, shortened) plus a trailing `- [ ] Done when holds` bullet,
 all `[ ]` at draft time. Advisory only; `/work` keeps it in sync during
 execution.
 
+**Populate `## Likely touch points` last too**, once `## Context read` and
+`## Steps` have surfaced real files/symbols — a short, deduped, whole-plan
+list (file, and a function/class name when you already know it) so a lesser
+executor sees roughly where to look before reading the rest of the plan.
+Advisory/best-effort only: never invent a plausible-sounding file or symbol
+you haven't actually seen — write "not applicable" instead for a genuinely
+exploratory plan. This never changes what's enforced: the per-step Steps
+`Touches` column and a task spec's `## Files in scope` (scope-gate-checked)
+stay authoritative.
+
+**Write `## Change map` last of all**, only for files you have actually read: one
+fenced `yaml` block listing each file (and symbol, when known) that must change,
+with `id`, `path`, `action` (`modify` / `add` / `remove`), `why` and `steps`.
+Never guess a file or symbol; leave the section out instead, and the plan works
+as usual. The format is in the plan template. Check it with
+`python scripts/plan_changes.py <plan>` (`.anchor/scripts/` in a scaffolded
+project); promotion requires it to pass.
+
+**Whole-tree gates: one plan, not several.** Findings that share one
+**whole-tree** gate (`ruff check .`, `mypy .`, `tsc --noEmit`, a full `pytest`,
+any check CI runs without path scoping) belong in **one** plan with per-file
+Steps. A step's `Verify by` may still be scoped (`ruff check <one file>`), which
+keeps the isolation a split was reaching for. Splitting them across plans makes
+every branch fail the gate — each is uncommittable until the other lands.
+
 **Human-owned plans:** if the work must be completed by a person (release
 sign-off, manual QA, anything gated on human judgment/access), set
 `- **Assignee:** <name|username|email>` (or `human`) in the header. The plan
@@ -71,6 +119,9 @@ Resolve draft under `drafts/`; read fully; **infer** ready lane:
 | Fix / regression / crash / incorrect behavior | New capability, add/support/enable |
 | Repair existing behavior | Header **Value:** high\|medium\|low |
 | Pure defect language in Goal | Expansion of product surface |
+
+Before moving a plan by hand, run `python scripts/plan_changes.py <plan>`
+(`.anchor/scripts/` in a scaffolded project) and refuse to promote it if that fails.
 
 If ambiguous: ask once (bug vs feature), then stop. Optional user wording
 (“as a bug”, “as a feature”) overrides. Then `git mv` (or `mv`) to

@@ -34,10 +34,11 @@ import re
 import shutil
 import subprocess
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from registry_path import default_registry
+import plan_store
 
 SCRIPTS_DIR = Path(__file__).resolve().parent
 DEFAULT_PYTHON = sys.executable
@@ -58,6 +59,18 @@ class WorkerSpec:
     model: str | None = None
     registry: str | None = None
     run: bool = False
+    # Endpoint-less workers are not local as far as work_once can tell; local=1
+    # says "this tier runs on hardware I power", so the site load cap applies.
+    local: bool = False
+    # Event-driven long-running unit (work_once --watch). Default on; watch=0
+    # restores oneshot + timer polling only.
+    watch: bool = True
+    # loop=watch emits `anchor watch` instead of work_once --watch.
+    loop: str | None = None
+    land: bool = False
+    promote: bool = False
+    release: bool = False
+    push: bool = False
 
     def unit_stem(self, project_slug: str) -> str:
         safe_agent = re.sub(r"[^a-zA-Z0-9_.@-]+", "-", self.agent_id)
@@ -114,7 +127,7 @@ def parse_interval_to_cron_step_minutes(interval: str) -> int | None:
 
 
 def parse_worker(spec: str) -> WorkerSpec:
-    """Parse tier=mid,agent=mid-1,interval=5m,endpoint=h100,run=1."""
+    """Parse tier=mid,agent=mid-1,interval=5m,endpoint=h100,run=1,local=1."""
     parts: dict[str, str] = {}
     for chunk in spec.split(","):
         chunk = chunk.strip()
@@ -133,6 +146,17 @@ def parse_worker(spec: str) -> WorkerSpec:
     endpoint = parts.get("endpoint")
     if not tier and not endpoint:
         raise SystemExit(f"worker spec requires tier=… or endpoint=… : {spec!r}")
+    loop_raw = (parts.get("loop") or "").strip().lower()
+    if loop_raw in ("", "work"):
+        loop: str | None = None
+    elif loop_raw == "watch":
+        loop = "watch"
+    else:
+        raise SystemExit(f"worker spec loop= must be watch or work, got {loop_raw!r}")
+    if "run" in parts:
+        run = _flag(parts.get("run"), default=False)
+    else:
+        run = loop == "watch"
     return WorkerSpec(
         tier=tier,
         agent_id=agent,
@@ -140,8 +164,21 @@ def parse_worker(spec: str) -> WorkerSpec:
         endpoint=endpoint,
         model=parts.get("model"),
         registry=parts.get("registry"),
-        run=parts.get("run", "").lower() in {"1", "true", "yes", "on"},
+        run=run,
+        local=parts.get("local", "").lower() in {"1", "true", "yes", "on"},
+        watch=_flag(parts.get("watch"), default=True),
+        loop=loop,
+        land=_flag(parts.get("land"), default=False),
+        promote=_flag(parts.get("promote"), default=False),
+        release=_flag(parts.get("release"), default=False),
+        push=_flag(parts.get("push"), default=False),
     )
+
+
+def _flag(raw: str | None, *, default: bool) -> bool:
+    if raw is None or raw == "":
+        return default
+    return raw.lower() in {"1", "true", "yes", "on"}
 
 
 def project_slug(project: Path) -> str:
@@ -186,11 +223,79 @@ def work_once_cmd(
         reg = default_registry(scripts)
         if reg.is_file():
             cmd.extend(["--registry", str(reg)])
+    if worker.local:
+        cmd.append("--local-worker")
     if worker.run:
         cmd.append("--run")
+    else:
+        cmd.append("--no-run")
+    if worker.watch:
+        cmd.append("--watch")
+        hb = parse_interval_to_seconds(worker.interval)
+        if hb is not None:
+            cmd.extend(["--watch-heartbeat", str(hb)])
     if extra:
         cmd.extend(extra)
     return cmd
+
+
+def watch_cmd(
+    scripts: Path,
+    project: Path,
+    worker: WorkerSpec,
+    *,
+    python: str,
+) -> list[str]:
+    interval = parse_interval_to_seconds(worker.interval) or 600
+    cmd = [
+        python,
+        str(scripts / "anchor.py"),
+        "watch",
+        "--root",
+        str(project.resolve()),
+        "--interval",
+        str(interval),
+        "--agent-id",
+        worker.agent_id,
+    ]
+    if worker.endpoint:
+        cmd.extend(["--endpoint", worker.endpoint])
+    if worker.registry:
+        cmd.extend(["--registry", worker.registry])
+    elif worker.endpoint:
+        reg = default_registry(scripts)
+        if reg.is_file():
+            cmd.extend(["--registry", str(reg)])
+    if not worker.run:
+        cmd.append("--no-run")
+    if not worker.watch:
+        cmd.append("--once")
+    if worker.land:
+        cmd.append("--land")
+    if worker.promote:
+        cmd.append("--promote")
+    if worker.release:
+        cmd.append("--release")
+    if worker.push:
+        cmd.append("--push")
+    return cmd
+
+
+def parse_interval_to_seconds(interval: str) -> int | None:
+    sysd = parse_interval_to_systemd(interval)
+    m = re.fullmatch(r"(\d+)s", sysd)
+    if m:
+        return max(1, int(m.group(1)))
+    m = re.fullmatch(r"(\d+)min", sysd)
+    if m:
+        return max(1, int(m.group(1)) * 60)
+    m = re.fullmatch(r"(\d+)h", sysd)
+    if m:
+        return max(1, int(m.group(1)) * 3600)
+    m = re.fullmatch(r"(\d+)d", sysd)
+    if m:
+        return max(1, int(m.group(1)) * 86400)
+    return None
 
 
 def cmd_status(project: Path, scripts: Path) -> int:
@@ -208,9 +313,9 @@ def cmd_status(project: Path, scripts: Path) -> int:
             "drafts",
             "completed",
         ):
-            d = plans / lane
-            n = len(list(d.glob("*.md"))) if d.is_dir() else 0
-            print(f"  {lane:12s} {n} plan(s)" + ("" if d.is_dir() else " (no dir)"))
+            present = plan_store.lane_exists(plans, lane)
+            n = plan_store.count(plans, lane)
+            print(f"  {lane:12s} {n} plan(s)" + ("" if present else " (no dir)"))
     conv = None
     for rel in (".anchor/conventions.md", "ANCHOR-CONVENTIONS.md"):
         p = project / rel
@@ -259,6 +364,20 @@ def cmd_status(project: Path, scripts: Path) -> int:
     except (OSError, subprocess.TimeoutExpired):
         print("linger:    (loginctl unavailable)")
 
+    # Site inference-load policy (opt-in; silent when unconfigured)
+    try:
+        from inference_load import get_load_policy, load_config
+
+        cfg = load_config(project)
+        if cfg.enabled:
+            policy = get_load_policy(project, cfg)
+            print(
+                f"load:      {policy.describe()} "
+                f"(allowed tiers: {', '.join(policy.tiers()) or 'none'})"
+            )
+    except ImportError:
+        pass
+
     print(
         "\nTip: persistent user timers need:\n"
         "  loginctl enable-linger $USER\n"
@@ -283,6 +402,7 @@ def cmd_list_or_once(
         model=args.model,
         registry=args.registry,
         run=args.run,
+        watch=False,
     )
     if mode == "once":
         cmd = work_once_cmd(
@@ -314,17 +434,76 @@ def cmd_list_or_once(
     return subprocess.call(cmd, env={**os.environ, "PYTHONPATH": str(scripts)})
 
 
+# Site inference-load settings a timer-driven worker must inherit: a unit gets a
+# clean environment, so without these the governor is simply "not configured" and
+# the cap silently does nothing.
+#
+# Secrets are deliberately absent — a unit file and a crontab are world-readable.
+# That means BOTH halves: ANCHOR_MQTT_PASSWORD is never emitted, and any
+# ``user:pass@`` userinfo inside ANCHOR_MQTT_URL is stripped before it is written
+# (the standard MQTT URL form carries credentials, and emitting the variable
+# verbatim leaked them). Point the broker at a credential file or a drop-in.
+LOAD_ENV_KEYS = (
+    "ANCHOR_MQTT_URL",
+    "ANCHOR_MQTT_SITE",
+    "ANCHOR_MQTT_TOPIC",
+    "ANCHOR_MQTT_PLANS_TOPIC",
+    "ANCHOR_MQTT_PROJECT",
+    "ANCHOR_MQTT_USERNAME",
+    "ANCHOR_LOAD_FAILSAFE",
+    "ANCHOR_LOAD_CACHE",
+    "ANCHOR_LOAD_MAX_AGE",
+    "ANCHOR_LOAD_DISABLE",
+)
+
+
+def load_env_value(key: str, raw: str) -> str:
+    """The value safe to write into a world-readable unit/crontab for *key*."""
+    if key == "ANCHOR_MQTT_URL":
+        try:
+            from inference_load import sanitize_broker_url
+        except ImportError:  # standalone copy without the load governor
+            return raw
+        return sanitize_broker_url(raw)
+    return raw
+
+
+def load_env_lines(env: dict | None = None) -> list[str]:
+    """``Environment=`` lines for whichever load settings are configured here."""
+    src = os.environ if env is None else env
+    lines = []
+    for key in LOAD_ENV_KEYS:
+        val = str(src.get(key, "") or "").strip()
+        if not val:
+            continue
+        safe = load_env_value(key, val)
+        if safe:
+            lines.append(f"Environment={key}={_shell_quote(safe)}")
+    return lines
+
+
 def render_service_unit(
     project: Path,
     scripts: Path,
     worker: WorkerSpec,
     *,
     python: str,
+    env: dict | None = None,
 ) -> str:
-    cmd = work_once_cmd(scripts, project, worker, python=python)
+    if worker.loop == "watch":
+        cmd = watch_cmd(scripts, project, worker, python=python)
+    else:
+        cmd = work_once_cmd(scripts, project, worker, python=python)
     # systemd ExecStart wants argv-style; quote paths with spaces
     exec_start = " ".join(_shell_quote(c) for c in cmd)
     desc = f"Anchor plan watcher {worker.agent_id} ({worker.tier or worker.endpoint})"
+    load_env = "".join(line + "\n" for line in load_env_lines(env))
+    if worker.watch:
+        svc_type = "simple"
+        restart = "Restart=always\nRestartSec=30\n"
+    else:
+        svc_type = "oneshot"
+        restart = ""
     return f"""# Generated by fleet_watch.py — do not hand-edit without need
 [Unit]
 Description={desc}
@@ -332,13 +511,13 @@ After=network-online.target
 Wants=network-online.target
 
 [Service]
-Type=oneshot
+Type={svc_type}
 WorkingDirectory={_shell_quote(str(project.resolve()))}
 Environment=PYTHONPATH={_shell_quote(str(scripts))}
-ExecStart={exec_start}
+{load_env}ExecStart={exec_start}
 # work_once exit 1 = idle backlog (not a failure)
 SuccessExitStatus=0 1
-
+{restart}
 [Install]
 WantedBy=default.target
 """
@@ -367,23 +546,94 @@ def _shell_quote(s: str) -> str:
     return "'" + s.replace("'", "'\"'\"'") + "'"
 
 
+def load_watcher_unit_name(project_slug: str) -> str:
+    return f"anchor-load-watch-{project_slug}.service"
+
+
+def render_load_watcher_unit(project: Path, scripts: Path, *, python: str,
+                             env: dict | None = None) -> str:
+    """A long-running unit for ``inference_load.py --watch``.
+
+    The readers are timers; the **writer** is a daemon, and nothing supervised it.
+    With the default `hold` fail-safe, an operator who configures a broker and
+    forgets to run the watcher gets a permanently capped fleet whose only
+    explanation is `source=failsafe:hold`. Restart=always is the point.
+    """
+    exec_start = " ".join(
+        _shell_quote(c) for c in
+        [python, str(scripts / "inference_load.py"), "--root",
+         str(project.resolve()), "--watch"]
+    )
+    load_env = "".join(line + "\n" for line in load_env_lines(env))
+    return f"""# Generated by fleet_watch.py — mirrors the site load policy for readers
+[Unit]
+Description=Anchor site inference-load watcher ({project.resolve().name})
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory={_shell_quote(str(project.resolve()))}
+Environment=PYTHONPATH={_shell_quote(str(scripts))}
+{load_env}ExecStart={exec_start}
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=default.target
+"""
+
+
 def emit_systemd(
     project: Path,
     scripts: Path,
     workers: list[WorkerSpec],
     *,
     python: str,
+    env: dict | None = None,
+    load_watcher: bool = False,
 ) -> list[tuple[str, str]]:
     """Return list of (filename, content) for service+timer pairs."""
     slug = project_slug(project)
     files: list[tuple[str, str]] = []
+    if load_watcher:
+        files.append((load_watcher_unit_name(slug),
+                      render_load_watcher_unit(project, scripts, python=python,
+                                               env=env)))
     for w in workers:
         stem = w.unit_stem(slug)
         svc = f"{stem}.service"
         tmr = f"{stem}.timer"
-        files.append((svc, render_service_unit(project, scripts, w, python=python)))
-        files.append((tmr, render_timer_unit(w, svc)))
+        files.append((svc, render_service_unit(project, scripts, w, python=python, env=env)))
+        # Heartbeat timer: for event-driven work_once units it starts a oneshot
+        # poll companion so OnUnitActiveSec does not restart the long-running
+        # watch. `loop=watch` already heartbeats inside `anchor watch`.
+        if w.loop == "watch":
+            if not w.watch:
+                files.append((tmr, render_timer_unit(w, svc)))
+        elif w.watch:
+            poll = replace(w, watch=False)
+            poll_svc = f"{stem}-poll.service"
+            files.append((poll_svc, render_service_unit(
+                project, scripts, poll, python=python, env=env,
+            )))
+            files.append((tmr, render_timer_unit(w, poll_svc)))
+        else:
+            files.append((tmr, render_timer_unit(w, svc)))
     return files
+
+
+def units_to_enable(files: list[tuple[str, str]]) -> list[str]:
+    """Timers plus standalone services (the load-watcher has no companion timer)."""
+    names = [n for n, _ in files]
+    timers = [n for n in names if n.endswith(".timer")]
+    timer_stems = {n[: -len(".timer")] for n in timers}
+    extra = [
+        n
+        for n in names
+        if n.endswith(".service") and n[: -len(".service")] not in timer_stems
+    ]
+    return timers + extra
 
 
 def emit_cron_lines(
@@ -392,20 +642,51 @@ def emit_cron_lines(
     workers: list[WorkerSpec],
     *,
     python: str,
+    env: dict | None = None,
+    load_watcher: bool = False,
 ) -> list[str]:
     lines = [
         f"# Anchor fleet_watch for {project.resolve()} — add to crontab -e",
     ]
+    # cron gives an even barer environment than systemd; carry the same load
+    # settings inline so a capped site is honored from crontab too.
+    load_env = " ".join(
+        line[len("Environment="):] for line in load_env_lines(env)
+    )
+    if load_watcher:
+        watch = " ".join(
+            _shell_quote(c)
+            for c in [
+                python,
+                str(scripts / "inference_load.py"),
+                "--root",
+                str(project.resolve()),
+                "--watch",
+            ]
+        )
+        log = project / ".plans" / "load-watch.log"
+        lines.append(
+            f"@reboot  cd {_shell_quote(str(project.resolve()))} && "
+            f"PYTHONPATH={_shell_quote(str(scripts))} "
+            + (load_env + " " if load_env else "")
+            + f"{watch} >>{_shell_quote(str(log))} 2>&1"
+        )
     for w in workers:
         mins = parse_interval_to_cron_step_minutes(w.interval)
         schedule = f"*/{mins} * * * *" if mins else "*/5 * * * *"
-        cmd = work_once_cmd(scripts, project, w, python=python)
+        if w.loop == "watch":
+            cmd = watch_cmd(
+                scripts, project, replace(w, watch=False), python=python,
+            )
+        else:
+            cmd = work_once_cmd(scripts, project, w, python=python)
         # log to project-local file
         log = project / ".plans" / f"watch-{w.agent_id}.log"
         line = (
             f"{schedule}  cd {_shell_quote(str(project.resolve()))} && "
             f"PYTHONPATH={_shell_quote(str(scripts))} "
-            f"{' '.join(_shell_quote(c) for c in cmd)} "
+            + (load_env + " " if load_env else "")
+            + f"{' '.join(_shell_quote(c) for c in cmd)} "
             f">>{_shell_quote(str(log))} 2>&1"
         )
         lines.append(line)
@@ -419,7 +700,6 @@ def install_user_units(
 ) -> int:
     user_dir = Path.home() / ".config" / "systemd" / "user"
     user_dir.mkdir(parents=True, exist_ok=True)
-    timers: list[str] = []
     for name, content in files:
         dest = user_dir / name
         if dest.exists() and not yes:
@@ -427,8 +707,7 @@ def install_user_units(
             return 2
         dest.write_text(content, encoding="utf-8")
         print(f"wrote {dest}")
-        if name.endswith(".timer"):
-            timers.append(name)
+    timers = units_to_enable(files)
     if not shutil.which("systemctl"):
         print("systemctl not found; units written but not enabled", file=sys.stderr)
         return 0
@@ -448,16 +727,41 @@ def install_user_units(
 
 
 def print_enable_commands(files: list[tuple[str, str]]) -> None:
-    timers = [n for n, _ in files if n.endswith(".timer")]
-    print("\n# --- install (user systemd; survives reboot with linger) ---")
-    print("mkdir -p ~/.config/systemd/user")
+    print(enable_commands_text(files), end="")
+
+
+def enable_commands_text(files: list[tuple[str, str]]) -> str:
+    timers = units_to_enable(files)
+    lines = [
+        "",
+        "# --- install (user systemd; survives reboot with linger) ---",
+        "mkdir -p ~/.config/systemd/user",
+    ]
     for name, _ in files:
-        print(f"# write unit body to ~/.config/systemd/user/{name}")
-    print("systemctl --user daemon-reload")
+        lines.append(f"# write unit body to ~/.config/systemd/user/{name}")
+    lines.append("systemctl --user daemon-reload")
     for t in timers:
-        print(f"systemctl --user enable --now {t}")
-    print("loginctl enable-linger $USER   # important for reboot persistence")
-    print("systemctl --user list-timers 'anchor-watch-*'")
+        lines.append(f"systemctl --user enable --now {t}")
+    lines.append("loginctl enable-linger $USER   # important for reboot persistence")
+    lines.append("systemctl --user list-timers 'anchor-watch-*'")
+    return "\n".join(lines) + "\n"
+
+
+def format_emit_text(
+    files: list[tuple[str, str]],
+    cron_lines: list[str],
+    emit: str | None,
+) -> str:
+    """Stdout of ``--emit systemd|cron|both`` (no write-dir lines)."""
+    parts: list[str] = []
+    if emit in ("systemd", "both"):
+        for name, content in files:
+            parts.append(f"### {name}\n{content}")
+        parts.append(enable_commands_text(files).rstrip("\n"))
+    if emit in ("cron", "both"):
+        parts.append("### crontab")
+        parts.extend(cron_lines)
+    return "\n".join(parts) + ("\n" if parts else "")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -490,13 +794,22 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--endpoint", help="endpoint name for --list/--once/--triage")
     ap.add_argument("--model", help="model name for --list/--once/--triage")
     ap.add_argument("--registry", help="endpoints.yaml path")
-    ap.add_argument("--run", action="store_true", help="with --once, pass --run to work_once")
+    ap.add_argument(
+        "--run", action="store_true",
+        help="with --once, execute (omit to pass --no-run to work_once)",
+    )
     ap.add_argument(
         "--worker",
         action="append",
         default=[],
         metavar="SPEC",
-        help="worker tier=mid,agent=id,interval=5m[,endpoint=name][,run=1] (repeatable)",
+        help="worker tier=mid,agent=id,interval=5m[,endpoint=name][,run=1][,watch=0] (repeatable)",
+    )
+    ap.add_argument(
+        "--load-watcher",
+        action="store_true",
+        help="also emit a supervised unit for inference_load.py --watch "
+             "(the process that keeps the site load mirror current)",
     )
     ap.add_argument(
         "--emit",
@@ -547,7 +860,8 @@ def main(argv: list[str] | None = None) -> int:
         if not args.worker:
             ap.error("--emit / --install-user / --write-dir require at least one --worker")
         workers = [parse_worker(w) for w in args.worker]
-        files = emit_systemd(project, scripts, workers, python=args.python)
+        files = emit_systemd(project, scripts, workers, python=args.python,
+                             load_watcher=args.load_watcher)
 
         if args.write_dir:
             out = Path(args.write_dir)
@@ -556,16 +870,14 @@ def main(argv: list[str] | None = None) -> int:
                 (out / name).write_text(content, encoding="utf-8")
                 print(f"wrote {out / name}")
 
-        if args.emit in ("systemd", "both"):
-            for name, content in files:
-                print(f"### {name}")
-                print(content)
-            print_enable_commands(files)
-
+        cron = []
         if args.emit in ("cron", "both"):
-            print("### crontab")
-            for line in emit_cron_lines(project, scripts, workers, python=args.python):
-                print(line)
+            cron = emit_cron_lines(
+                project, scripts, workers, python=args.python,
+                load_watcher=args.load_watcher,
+            )
+        if args.emit:
+            print(format_emit_text(files, cron, args.emit), end="")
 
         if args.install_user:
             return install_user_units(files, yes=args.yes)

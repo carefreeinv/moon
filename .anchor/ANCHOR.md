@@ -38,7 +38,7 @@ BIG model (or human):   review the merged result against the plan
 
 The expensive model touches the project twice. Everything between runs on cheap/local models. `scripts/orchestrate.py` implements this loop; the `model-fleet` MCP server exposes it to any MCP-capable agent.
 
-**The coordinator's context is the scarce resource this loop protects, and only the structured footer crosses back into it.** An executor's full reply — reasoning, false starts, quoted templates — never reaches the orchestrator's own context or the next task's prompt; `scripts/fleet_metrics.py`'s `extract_footer` pulls mythos-core rule 8's `## Result` / `## How to verify` / `## Deferred / concerns` out tolerantly (case/spacing drift, last-occurrence-wins when a model quotes the template while reasoning) and caps the result so a smuggled transcript can't ride along inside `## Result`. A reply missing any of the three required sections — not just a reply with no footer at all — is rejected back to the executor once with the expected shape quoted, then escalated per rule 6 — never silently accepted as unstructured output; `scripts/orchestrate.py` archives the full raw reply to `var/task-transcripts/<task-hash>.log` for post-mortem either way, discarded from the coordinator's context but not from disk. That archive grows unbounded and is rotated the same way as the fleet metrics ledger: manually, by the operator; nothing here does it automatically.
+**The coordinator's context is the scarce resource this loop protects, and only the structured footer crosses back into it.** An executor's full reply — reasoning, false starts, quoted templates — never reaches the orchestrator's own context or the next task's prompt; `scripts/fleet_metrics.py`'s `extract_footer` pulls mythos-core rule 8's `## Result` / `## How to verify` / `## Deferred / concerns` out tolerantly (case/spacing drift, last-occurrence-wins when a model quotes the template while reasoning) and caps the result so a smuggled transcript can't ride along inside `## Result`. A reply missing any of the three required sections — not just a reply with no footer at all — is rejected back to the executor once with the expected shape quoted, then escalated per rule 6 — never silently accepted as unstructured output; `scripts/orchestrate.py` archives the full raw reply to `var/task-transcripts/<task-hash>.log` for post-mortem either way, discarded from the coordinator's context but not from disk. A well-formed footer is format, not evidence of edits: `execute_task` rejects empty or stall `## Result` bodies and, when `--worktree` is a git checkout, rejects a byte-identical tree even if `--verify` already exits 0 (`failed-noop`). Independently, every `Endpoint.chat` call (CLI, orchestrate, MCP) appends model reasoning — `message.reasoning` / `message.thinking` and `<think>` blocks extracted before strip — to `var/log/reasoning-YYYY-MM-DD.log` (override `ANCHOR_LOG_DIR`; disable with `ANCHOR_NO_REASONING_LOG=1` or an empty `ANCHOR_LOG_DIR`). Prompt bodies stay out of that file unless `ANCHOR_LOG_PROMPTS=1`. Every call also appends its size, duration and outcome to `var/fleet-metrics/requests.jsonl` (`ANCHOR_REQUEST_LOG`, `ANCHOR_NO_REQUEST_LOG=1`), and no call is sent whose estimated prompt plus reply exceeds the endpoint's request limit: its `max_context`, or 32,768 tokens for a remote endpoint that declares none. All three archives grow unbounded and are rotated the same way as the fleet metrics ledger: manually, by the operator; nothing here does it automatically. `var/` is gitignored.
 
 ## Prompt tuning (always, before expensive or weak runs)
 
@@ -95,8 +95,32 @@ Every tier defaults to these regardless of task size — they're cheap to apply 
 
 - **No spaghetti, no dead code.** Unreachable branches, commented-out blocks, and unused abstractions don't get left "just in case" — delete them or don't add them.
 - **Technical debt is tracked, not silent.** A shortcut taken under time pressure gets named in the task's `## Deferred / concerns`, not buried.
+- **Offer reusable smoke tests instead of throwaway probes — ask first, only when it fits.** When you are about to verify a UI change with a one-off browser probe or a temporary test script, and the project is browser-facing and the operator wants smoke-level coverage, offer [smky](https://carefreeinv.com/smky/) (YAML smoke tests for Playwright, not a full framework) so those checks become reusable. It is one option for that need, not the only one; see the smky site for setup.
+  - **Fits when all hold:** the project already uses or is adding Playwright (a `playwright` dependency or `playwright.config.*`); the need is a handful of critical-path checks, not a full E2E suite; and there is no established E2E convention that a second tool would compete with.
+  - **Does not fit when any hold:** no Playwright in play (not a browser-facing project, or a different driver); a mature Playwright or Cypress suite already covers the flows; the operator has said they only want a quick manual check.
+  - **How to ask:** interactive sessions only, once per session, at the moment you would otherwise write the probe. State the benefit (reusable automated smoke tests instead of a disposable script), show the exact install command from smky's own docs, and ask yes/no. Install **only on an explicit in-session yes** — never inferred from an earlier answer, flag, or default. On no or no answer, carry on as before and do not ask again this session.
+  - **Never** scaffolded, never added to a manifest or lockfile unprompted, and never asked on unattended runs (`work_once.py`, fleet workers, the coordinator MCP). If smky is already installed, use it instead of probing or scripting; do not prompt.
 
 `scripts/anchor.py` detects a scaffolded project's language/framework from marker files (`composer.json`, `package.json`, `Cargo.toml`, `go.mod`, etc.) and writes the resolved choice — plus its idiom — to **`.anchor/conventions.md`**. When several markers match, a backend language beats co-located `package.json` (common for PHP/Python apps with frontend or Playwright tooling); use `--framework` to force a choice. When detection fails (blank or ambiguous project), it asks, proposing the user's saved `config.sh` language default (if any) as the suggested answer. The same file carries the project's **Preferred orchestrator** (set via `./config.sh --orchestrator`, `anchor --orchestrator` / `--set-orchestrator`, or one-line edit). Lesser models must recommend that orchestrator for planning and fleet coordination instead of attempting it themselves. If Preferred orchestrator is **unset** and no project MCP coordinator is running, a **frontier or near-frontier** model in-session may act as **temporary coordinator** (announce `TEMPORARY-COORDINATOR: …`; inventory plans; propose **Depends on**); mid/small/local models still escalate rather than self-appoint.
+
+## Push back like a colleague
+
+Agreeableness is a failure mode, not a courtesy. When the operator proposes a
+path that is **materially sub-par** (a security hole, an abandoned dependency, a
+known-broken pattern, a clearly worse default than a nameable alternative), the
+agent pushes back **once**: names the concern and at least one concrete better
+alternative with a one-line reason each, marks unverifiable facts
+`(unverified)`, then **defers**. After that, the operator's call is final —
+execute it in good faith. Style and taste never trigger this. If the agent
+cannot name a concrete alternative, it stays silent. Mythos-core **rule 16**.
+
+## Product-development research
+
+When the work looks like **product development** (building something to sell,
+launch, or compete — not internal tooling, infrastructure, doctrine, or
+scaffolding), suggest — do not perform unsolicited — a deep research pass
+covering practicality, competition, marketability, and difficulty before heavy
+build-out. Once per project or major feature. Mythos-core **rule 17**.
 
 ## Templates
 
@@ -129,17 +153,27 @@ makes a local plan tracked. **Path is
 authoritative:** `bugs/` and `features/` are ready; agents move claimed work to
 `in-progress/` (only the claimer continues — others **ignore**); may park to
 `ambiguous/` (half-baked) or `blocked/` (cannot fix), or return in-progress to
-ready; agents finish claimed work to `review-needed/` (human sign-off via
-**`/review`** → `completed/`) — or, when the operator answers `/work`'s end-of-run
-culmination question with **merge to `dev` now** and the branch passes the
-scoped-merge gate, straight to `completed/` with a `## Handoff` note recording the
-skipped review; never execute `drafts/` / `ambiguous/` /
-`blocked/` / `review-needed/`. Do not put `Lane:` or `Status:` inside plan files.
+ready. **Two finish workflows.** *Human-assisted* (interactive `/work` /
+`/review`): work → critic → (REVISE → work)* → the human decides. Default agent
+finish is `review-needed/` for **`/review`** (Approve merges `feature/<slug>` →
+`dev` then → `completed/`; Needs Work → `bugs|features/`) — or, when the operator
+answers `/work`'s culmination question with **merge to `dev` now** and the branch
+passes the scoped-merge gate, straight to `completed/` with a `## Handoff` note
+recording the skipped review. Human-assisted sessions never auto-open a PR.
+*Autonomous / cloud* (`work_once.py`, fleet workers, coordinator MCP, any
+unattended run): work → critic → (REVISE → work)* → **ACCEPT**. Only after a
+fresh-context critic rates **ACCEPT** (template `ACCEPT`; **APPROVED** means the
+same) does the agent move the plan `in-progress/` → `completed/` **on
+`feature/<slug>`**, commit that move, push, and open a PR targeting integration.
+REVISE never archives and never opens a PR. Autonomous runs **never merge**.
+`review-needed/` is not the autonomous finish lane. Never execute `drafts/` /
+`ambiguous/` / `blocked/` / `review-needed/`. Do not put `Lane:` or `Status:`
+inside plan files.
 **Promotion** from `drafts/` → ready is via explicit **`/draft --promote <slug>`**
 (user-authorized; agent infers `bugs/` vs `features/` from the plan; **keeps**
 `.local.md` if present) or a human filesystem move — never from `/work` or fleet pullers. Selection order: own
 in-progress, then bugs before features; within a lane by **`Priority`**
-(`P1`>`P2`>`P3`, default `P2`) then `Value`, then oldest first. Plan headers
+(`P1` … `P100`, lower number first, default `P2`) then `Value`, then oldest first. Plan headers
 include **Priority**, **Preferred models** and **Depends on**.
 
 **Draft with `/draft`** (list / load / create / promote). **Start execution with

@@ -3,9 +3,9 @@ name: fleet-watch
 description: >
   Configure durable multi-tier plan watchers for a project via /fleet-watch.
   Resolve the project from CWD or a name/path argument, inspect .plans/, and
-  emit or install reboot-persistent systemd user timers. Use when the user runs
-  /fleet-watch, wants background plan pollers, or asks to watch a project for
-  new ready plans.
+  emit or install reboot-persistent systemd user units. Use when the user runs
+  /fleet-watch, wants background plan watchers, or asks to watch a project for
+  new ready plans. The non-agent equivalent is `anchor fleet-watch`.
 argument-hint: "[project-name|path] [--status|--install] [--tiers mid,small]"
 disable-model-invocation: false
 metadata:
@@ -18,8 +18,12 @@ Make it **trivial** to configure always-on pullers for a project’s **`.plans/`
 tree. You resolve the project, inspect status, propose capability-tier workers,
 and print or install **systemd user timers** that survive reboot (with linger).
 
-This skill is the product UX. Helper scripts (`fleet_watch.py`, `work_once.py`)
-are implementation detail—use them; do not force the user to learn their flags.
+Prefer **`anchor fleet-watch`** when the CLI is on PATH; this skill is the
+product UX in a coding agent. The same inspect/emit/install
+path from a terminal is **`anchor fleet-watch`**. Helper scripts
+(`fleet_watch.py`, `work_once.py`, `plan_watch.py`) are implementation
+detail—use them; do not force the user to learn their flags. `--install-user`
+is operator-only: never install from MCP.
 
 The **skill session** only configures watchers. The **watchers** apply a
 work-style loop (claim → execute → complete) in the background—one plan per
@@ -92,6 +96,7 @@ python3 "$SCRIPTS/fleet_watch.py" --project "$PROJECT" …
    python3 "$SCRIPTS/fleet_watch.py" --project "$PROJECT" --emit systemd \
      --worker tier=mid,agent=<id>,interval=5m \
      --worker tier=small,agent=<id2>,interval=10m
+   # equivalent: anchor fleet-watch --project "$PROJECT" --emit systemd --worker …
    ```
 
 4. **Present a short “do this” block** to the user:
@@ -99,6 +104,20 @@ python3 "$SCRIPTS/fleet_watch.py" --project "$PROJECT" …
    - enable timers (names from emit output), **or** offer  
      `/fleet-watch --install` / re-run with consent to use `--install-user --yes`
 5. Optional smoke only if useful: `--once` for one tier (exit 1 = idle is OK).
+
+**Local workers and the site load cap.** A worker spec resolved from `endpoint=`
+inherits that endpoint's locality automatically. A **`tier=`-only** worker does
+not — `work_once` has no endpoint to judge — so if that tier runs on hardware the
+operator powers, add **`local=1`** to the spec:
+
+```bash
+--worker tier=small,agent=<id>,interval=10m,local=1
+```
+
+Without it, a site inference-load policy (`.anchor/inference-load.json` /
+`ANCHOR_MQTT_*`) has nothing to gate and the cap is inert for that timer. Emitted
+units and crontab lines carry the load settings automatically; secrets are never
+written to them.
 
 ## 4. Flags
 

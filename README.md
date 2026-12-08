@@ -8,21 +8,7 @@ Design documentation for a modular lunar base built entirely from Starship-diame
 
 ## Modules
 
-32 deployable Stage 3 modules across 11 classes:
-
-| Class | Modules |
-|-------|---------|
-| **Airlock** | Starbay |
-| **Anchor** | Starpiles, Starscrew |
-| **Habitat** | Starcafe, Starcare, Stargym, Starhome, Starhospital, Staroffice, Startheater, Startent, Starwash |
-| **ISRU** | Starcrete, Starhelium, Starlox, Starmethane, Starmirror |
-| **Life Support** | Starbano, Stargarden, Starox |
-| **Mobility** | Starhopper |
-| **Power** | Starfusion, Starpower |
-| **Research** | Starlab |
-| **Tunnel** | Startube |
-| **Workshop** | Stargarage, Starworkshop |
-| **Utility** | Stardozer, Starheater, Starpotash, Startrack |
+Deployable Stage 3 modules covering habitat, life support, medical, power, ISRU, mobility and infrastructure. Browse them in the [module catalogue](https://carefreeinv.com/moon/docs/modules); the sources are in `site/docs/modules/`.
 
 ## Vehicles
 
