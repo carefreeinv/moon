@@ -8,9 +8,9 @@ at 22% and 78% of body height.
 Only models with BODY_RADIUS and ADAPTER_H (standard Starboost Stage 3
 cylinder) are modified.  Tower / tube / nose are skipped.
 """
-import os, re
+import os, pathlib, re
 
-MODELS_DIR = 'site/static/models'
+MODELS_DIR = pathlib.Path(__file__).resolve().parent.parent / 'site' / 'static' / 'models'
 
 # --------------------------------------------------------------------------
 # Module → accent colour [R, G, B]  (0.0 – 1.0, anodised metal palette)

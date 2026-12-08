@@ -37,6 +37,8 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+from registry_path import default_registry
+
 SCRIPTS_DIR = Path(__file__).resolve().parent
 DEFAULT_PYTHON = sys.executable
 DEFAULT_INTERVAL = "5m"
@@ -181,7 +183,7 @@ def work_once_cmd(
     if worker.registry:
         cmd.extend(["--registry", worker.registry])
     elif worker.endpoint:
-        reg = scripts / "endpoints.yaml"
+        reg = default_registry(scripts)
         if reg.is_file():
             cmd.extend(["--registry", str(reg)])
     if worker.run:
@@ -305,7 +307,7 @@ def cmd_list_or_once(
         if worker.registry:
             cmd.extend(["--registry", worker.registry])
         elif worker.endpoint:
-            reg = scripts / "endpoints.yaml"
+            reg = default_registry(scripts)
             if reg.is_file():
                 cmd.extend(["--registry", str(reg)])
     print(f"+ {' '.join(cmd)}", file=sys.stderr)

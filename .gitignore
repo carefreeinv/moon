@@ -33,3 +33,6 @@ node_modules/
 
 # Wrangler / Cloudflare local state
 .wrangler/
+
+# Python bytecode (embeds absolute local paths)
+__pycache__/

@@ -42,7 +42,7 @@ The expensive model touches the project twice. Everything between runs on cheap/
 
 ## Prompt tuning (always, before expensive or weak runs)
 
-A sloppy prompt costs a frontier model money and costs a small model *correctness*. Before dispatch, rewrite every task with `scripts/prompt_tuner.py` (or the `tune_prompt` MCP tool) into the task-spec template: goal, files in scope, constraints, acceptance criteria, definition of done. Small models are prompt-fragile; this one step buys more quality than any sampling parameter.
+A sloppy prompt costs a frontier model money and costs a small model *correctness*. Before dispatch, rewrite every task with `.anchor/scripts/prompt_tuner.py` (or the `tune_prompt` MCP tool) into the task-spec template: goal, files in scope, constraints, acceptance criteria, definition of done. Small models are prompt-fragile; this one step buys more quality than any sampling parameter.
 
 ## Routing rules of thumb
 
@@ -71,7 +71,7 @@ Stop after a suggest line unless the operator insists. Prefer project model-prio
 interactive agents use the first-line protocol, not silent model swap.
 
 
-Routing awareness itself follows the same right-size rule its own registry gets: a coordinator or planner role never receives the raw `scripts/endpoints.yaml` in context — `scripts/router.py`'s `summarize_endpoints()` generates a one-line-per-endpoint summary (name, tier, context size, one capability phrase; no `base_url`, model name, or quirk values) that the orchestrator injects wherever a routing decision is actually being made. An executor's task spec gets that summary only when the task itself is routing-related (picking a tier, an endpoint, an escalation target); ordinary implementation work never sees it. Full endpoint detail is a deliberate, on-demand lookup — the model-fleet MCP's `lookup_endpoint(name)` tool, or `router.endpoint_detail()` directly — never a default include. Secrets never leave tooling either way: `ANCHOR_API_KEY` is read from the environment at request time, not stored in or returned from the registry.
+Routing awareness itself follows the same right-size rule its own registry gets: a coordinator or planner role never receives the raw `.anchor/scripts/endpoints.yaml` in context — `scripts/router.py`'s `summarize_endpoints()` generates a one-line-per-endpoint summary (name, tier, context size, one capability phrase; no `base_url`, model name, or quirk values) that the orchestrator injects wherever a routing decision is actually being made. An executor's task spec gets that summary only when the task itself is routing-related (picking a tier, an endpoint, an escalation target); ordinary implementation work never sees it. Full endpoint detail is a deliberate, on-demand lookup — the model-fleet MCP's `lookup_endpoint(name)` tool, or `router.endpoint_detail()` directly — never a default include. Secrets never leave tooling either way: `ANCHOR_API_KEY` is read from the environment at request time, not stored in or returned from the registry.
 
 ### When the tier you want is rationed
 
@@ -146,7 +146,7 @@ include **Priority**, **Preferred models** and **Depends on**.
 `/work`** (Claude: `.claude/commands/work.md`; Grok: `.grok/skills/work/SKILL.md`;
 Chat: follow the `/work` section in `CHAT.md`). **Human sign-off with `/review`**
 for `review-needed/` plans. Optional: `/work --list`, `/work <slug>`,
-`/work --no-fit-check`. Headless pull: `scripts/work_once.py --once --tier mid`
+`/work --no-fit-check`. Headless pull: `.anchor/scripts/work_once.py --once --tier mid`
 (claim + print path; same fit rules). Multi-tier always-on pollers:
 `docs/docs/tooling/fleet-workers.md`. Operator-named:
 `scripts/orchestrate.py --plan-file .plans/features/<slug>.md` (refuses `drafts/`

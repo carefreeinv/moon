@@ -48,6 +48,7 @@ from plan_lease import (
     return_to_ready,
 )
 from plan_parse import TriageAction, triage_plan
+from registry_path import default_registry
 from plan_select import (
     REGISTRY_TIER_TO_FIT,
     Fit,
@@ -69,7 +70,7 @@ def _load_endpoint(registry: Path | None, name: str) -> tuple[str, str]:
     except ImportError:
         yaml = None
 
-    path = registry or Path(__file__).resolve().parent / "endpoints.yaml"
+    path = registry or default_registry()
     if not path.is_file():
         raise SystemExit(f"registry not found: {path}")
 

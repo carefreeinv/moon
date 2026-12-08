@@ -8,7 +8,7 @@ worse, because the work looks done.
 
 This file is doctrine for both cases. It applies to any Anchor-using agent, but it
 pays off most in multi-provider harnesses (Cursor, Cline, OpenRouter-backed tools,
-`scripts/endpoints.yaml` fleets) where a second model is genuinely one config line
+`.anchor/scripts/endpoints.yaml` fleets) where a second model is genuinely one config line
 away.
 
 ## Recognize the limit

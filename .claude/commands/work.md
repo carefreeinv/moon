@@ -11,11 +11,7 @@ markdown under **`.plans/`** (dotdir — use that path explicitly; many UIs hide
 If `.plans/README.md` exists, treat it as the process contract. This command is
 the entrypoint; do not re-derive priority rules from chat history alone.
 
-**Fleet script paths in this file assume the Anchor source tree's own
-`scripts/`.** This same file is also scaffolded verbatim into every dependent
-project, where fleet tooling lives under **`.anchor/scripts/`** instead —
-substitute that prefix throughout when `scripts/<name>.py` isn't at the
-project root but `.anchor/scripts/<name>.py` is.
+**Fleet scripts live under `.anchor/scripts/` in this project.**
 
 **Path is authoritative.** A plan’s lane and lifecycle are determined only by
 which directory it lives in — never by `Lane:` or `Status:` fields inside the
@@ -115,9 +111,9 @@ deterministic picker, which only ever returns ready work and claims it atomicall
 (move + lease together):
 
 ```bash
-python scripts/plan_fit.py --tier <yours> --effort <current>   # what fits me, and why
-python scripts/plan_select.py --next            # print the next ready plan
-python scripts/plan_select.py --next --claim --agent-id <id>   # + claim it
+python .anchor/scripts/plan_fit.py --tier <yours> --effort <current>   # what fits me, and why
+python .anchor/scripts/plan_select.py --next            # print the next ready plan
+python .anchor/scripts/plan_select.py --next --claim --agent-id <id>   # + claim it
 ```
 
 If multiple plans share the top priority, **just pick the first in sorted order**
@@ -170,7 +166,7 @@ Do not judge fit by reading plan headers — it is a mechanical rule, and models
 get it wrong in both directions. Ask:
 
 ```bash
-python scripts/plan_fit.py --tier <yours> [--model <name>] [--effort <current>]
+python .anchor/scripts/plan_fit.py --tier <yours> [--model <name>] [--effort <current>]
 ```
 
 One `take:`/`skip:` line per ready plan with the reason, plus an effort note when
@@ -184,7 +180,8 @@ rules below; if your judgment disagrees with it, the script is right.
 Before hard-skipping overqualified work, and when about to burn a high-cost
 session on `small`/`mid` Preferred, probe for a **lesser configured executor**:
 
-1. **Fleet registry:** `scripts/endpoints.yaml` (or project registry). Map
+1. **Fleet registry:** `var/endpoints.yaml` when present, else the example
+   `.anchor/scripts/endpoints.yaml` (or `--registry <path>`). Map
    registry tiers → fit tiers: `swarm`→`small`,
    `executor`|`executor-heavy`|`detached`→`mid`, `reasoner`→`reasoner`,
    `frontier`→`frontier`. Keep endpoints whose mapped tier is **≤** the plan’s
@@ -200,7 +197,7 @@ session on `small`/`mid` Preferred, probe for a **lesser configured executor**:
 `/work` in this expensive session. Print one line with the dispatch path, e.g.:
 
 ```text
-python scripts/work_once.py --once --endpoint <name> --registry scripts/endpoints.yaml
+python .anchor/scripts/work_once.py --once --endpoint <name>
 ```
 
 (or “open a session on \<model\>”). Leave the plan unclaimed for that worker.
@@ -279,7 +276,7 @@ classify yourself **underqualified**, check all four:
    **good** fit for any `mid` worker, named or not.
 2. **Names-only lists do not gate.** A list of only names, none of them you, is
    **unknown** — eligible after a one-line fit note. (`classify_fit` in
-   `scripts/plan_select.py` returns `unknown` here; a session that skips is
+   `.anchor/scripts/plan_select.py` returns `unknown` here; a session that skips is
    stricter than the harness, and wrong.)
 3. **A missing Preferred line does not gate.** Unlabeled work is unlabeled, not
    reserved for a higher tier.
@@ -316,7 +313,7 @@ use tiers + names only — profile tags guide self-assessment.
 
    ```text
    skip: features/<slug> — underqualified (Preferred: reasoner; you: Sonnet 5/mid)
-   → python scripts/work_once.py --once --endpoint example-reasoner --registry scripts/endpoints.yaml
+   → python .anchor/scripts/work_once.py --once --endpoint example-reasoner
    → /work --no-fit-check <slug> to run it here anyway
    ```
 
@@ -393,7 +390,7 @@ the queue moving. Small models do not grab architecture plans to "try hard."
   `.plans/in-progress/` (same filename) **and record a lease** with your stable
   agent id, together. The claim is **required**, not optional: it is what marks
   the plan as yours so other agents skip it. Do this atomically with the picker
-  (`python scripts/plan_select.py --next --claim --agent-id <id>`, or
+  (`python .anchor/scripts/plan_select.py --next --claim --agent-id <id>`, or
   `work_once.py --once --agent-id <id>`), which writes the lease under
   `.plans/.leases/` as it moves the file. A bare `git mv` with no lease leaves the
   plan looking unowned — don't do that.
@@ -477,7 +474,7 @@ All six must hold, else **refuse and fall back to `/review`**:
 Checks 1–5 are mechanical; run them with the helper rather than by eye:
 
 ```bash
-python scripts/merge_feature.py --root <checkout> --slug <slug> \
+python .anchor/scripts/merge_feature.py --root <checkout> --slug <slug> \
   --touched <file-with-one-path-per-line> --expect-head <sha you committed> --dry-run
 # exit 0 would merge · 3 scope violation · 4 precondition · 5 conflict · 2 git error
 #      6 merge staged, NOT committed — finish it with the flags below
@@ -499,8 +496,8 @@ failure: never report it as merged. Run `/commit-prep` against the merged tree,
 then finish it with **one** of:
 
 ```bash
-python scripts/merge_feature.py --root <checkout> --commit-staged   # prep green
-python scripts/merge_feature.py --root <checkout> --abort-staged    # prep red
+python .anchor/scripts/merge_feature.py --root <checkout> --commit-staged   # prep green
+python .anchor/scripts/merge_feature.py --root <checkout> --abort-staged    # prep red
 ```
 
 A fast-forward exits `0` with a real SHA and owes nothing further.
@@ -603,7 +600,7 @@ On a turn that finished a plan, `## Result` also carries the handoff outcome
 (reviewed / merged to `dev` / held) and the one-line unmerged summary:
 
 ```bash
-python scripts/pending_merges.py --root <repo> --brief
+python .anchor/scripts/pending_merges.py --root <repo> --brief
 # handoff: 3 branch(es) ahead of dev · 1 completed awaiting merge · 1 held
 ```
 
@@ -617,7 +614,7 @@ Before substantive code edits, ensure a **per-agent worktree** and do all file
 work there:
 
 ```bash
-python scripts/worktree_for_agent.py ensure \
+python .anchor/scripts/worktree_for_agent.py ensure \
   --project <repo> --agent-id <your-id> --slug <plan-slug>
 # or after claim: work_once.py … --ensure-worktree
 ```

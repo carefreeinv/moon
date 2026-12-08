@@ -236,7 +236,7 @@ Ask (yes/no; may combine):
    “default install / default local preference” that follows the operator across
    scaffolds **on this host**.
 2. **Optional draft** under `./.plans/drafts/` (`.local.md`) to register a
-   **verified** endpoint for **this host** in `scripts/endpoints.yaml` only when
+   **verified** endpoint for **this host** in `.anchor/scripts/endpoints.yaml` only when
    it is a **LAN/shared** URL, or to document a **machine-local** overlay path
    for localhost. Install stays in **Prerequisites**.
 

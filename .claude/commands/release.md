@@ -12,11 +12,7 @@ feature-branch commit plus an optional plain [`/push`](/skills/push).
 `/release` is the moment pending branches are offered for inclusion and a
 version goes out.
 
-**Fleet script paths in this file assume the Anchor source tree's own
-`scripts/`.** This same file is also scaffolded verbatim into every dependent
-project, where fleet tooling lives under **`.anchor/scripts/`** instead —
-substitute that prefix throughout when `scripts/<name>.py` isn't at the
-project root but `.anchor/scripts/<name>.py` is.
+**Fleet scripts live under `.anchor/scripts/` in this project.**
 
 `$ARGUMENTS` is everything after `/release`.
 
@@ -47,7 +43,7 @@ a model that can catch scope creep and incomplete work` for the review step
 ### 1. Resolve release base
 
 Default: `dev` if it exists, else `develop`, else `main`/`master` — same
-order `scripts/pending_merges.py` uses. `--base <branch>` overrides.
+order `.anchor/scripts/pending_merges.py` uses. `--base <branch>` overrides.
 
 ### 2. Unmerged-work report (required before any tag)
 
@@ -56,8 +52,8 @@ its job here is to make loudly visible any finished work that will **not** be in
 this release — the failure mode is shipping a version that silently omits it.
 
 1. **Inventory candidates** — branches with unmerged commits relative to the
-   base. Reuse `scripts/pending_merges.py` (`find_pending`, or the CLI:
-   `python scripts/pending_merges.py --since <Nd>` / `--all-pending` /
+   base. Reuse `.anchor/scripts/pending_merges.py` (`find_pending`, or the CLI:
+   `python .anchor/scripts/pending_merges.py --since <Nd>` / `--all-pending` /
    `--json`) for ahead-count, last-commit age, worktree, plan lane, and
    `.plans/completed/` slug match — do not hand-roll this in the skill.
 2. **Recency filter** (default `30d`, `--since` overrides, `--all-pending`
@@ -113,7 +109,7 @@ concern is recorded rather than discovered later.
    version bump if one is needed.
 4. [`/tag`](/skills/tag) an annotated tag at the release commit, on the
    release base.
-5. Push the release base and the tag (`python scripts/pending_merges.py`
+5. Push the release base and the tag (`python .anchor/scripts/pending_merges.py`
    again is a cheap sanity check that nothing else got left behind) — or
    `gh release create` when `gh` is available and the user wants a GitHub
    Release.

@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 - On-site Contributing page at `/docs/contributing` (sidebar + Welcome link). Footer **Contribute** now opens that page instead of a GitHub blob.
 
+### Changed
+- Agent fleet tools read `var/endpoints.yaml` (untracked) when present; the tracked `.anchor/scripts/endpoints.yaml` is now a placeholder example.
+- `scripts/README.md` marks the Python mesh and docs codemods as already applied; do not re-run them.
+
 ## [0.1.0] — 2026-12-07
 
 First public release, published at **https://carefreeinv.com/moon/**.

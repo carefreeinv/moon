@@ -14,11 +14,7 @@ Two modes, **one decision per invocation**:
    and integration is **ahead of mainline**: evidence for `main`…`dev`, survey.
    **Promote** merges integration → **mainline** (`main` / `master`).
 
-**Fleet script paths in this file assume the Anchor source tree's own
-`scripts/`.** This same file is also scaffolded verbatim into every dependent
-project, where fleet tooling lives under **`.anchor/scripts/`** instead —
-substitute that prefix throughout when `scripts/<name>.py` isn't at the
-project root but `.anchor/scripts/<name>.py` is.
+**Fleet scripts live under `.anchor/scripts/` in this project.**
 
 This is **not** free-form “code review any PR.” Ad-hoc diffs belong to the
 platform’s code-review tools. This skill’s home is **`review-needed/`** plus
@@ -85,21 +81,21 @@ Flags may combine with a slug: `/review --no-launch my-slug`.
 8. **Executors never merge; `/work` may land only what its operator just watched.**
    A `/work` session may merge `feature/<slug>` → **integration only**, and only
    when the operator answers its end-of-run culmination question in-session *and*
-   the branch passes the scoped-merge gate (`scripts/merge_feature.py`). Everything
+   the branch passes the scoped-merge gate (`.anchor/scripts/merge_feature.py`). Everything
    else stays here: unattended/fleet runs never merge, and **this skill is the only
    route to `main`/`master`** (empty-queue Promote). A plan that arrives in
    `review-needed/` was not merged by `/work` — review it normally.
 
 ## Integration / mainline resolution
 
-Same order as `scripts/worktree_for_agent.py` / `scripts/pending_merges.py`:
+Same order as `.anchor/scripts/worktree_for_agent.py` / `.anchor/scripts/pending_merges.py`:
 
 | Role | Candidates (first that exists) |
 |------|--------------------------------|
 | **Integration** | `dev`, then `develop`. If neither exists, **create `dev`** from mainline (`main`, else `master`) before merging. |
 | **Mainline** | `main`, then `master` |
 
-Optional ahead advisory: `python scripts/pending_merges.py`.
+Optional ahead advisory: `python .anchor/scripts/pending_merges.py`.
 
 ## 1. Resolve project
 
@@ -157,14 +153,14 @@ Read the full file. Restate **Goal**, **Done when**, **Preferred models**,
 ## 4. Branch checkout (safe only, plan mode)
 
 Feature branch: `feature/<slug>` (same idea as
-`scripts/worktree_for_agent.py` `feature_branch_name`).
+`.anchor/scripts/worktree_for_agent.py` `feature_branch_name`).
 
 | Situation | Action |
 |-----------|--------|
 | Already on `feature/<slug>` | Leave it; report status |
 | Clean tree, branch exists locally | `git checkout feature/<slug>` |
 | Clean tree, only on remote | Check out tracking branch from `origin/feature/<slug>` |
-| Dirty tree / other feature work | **Do not** switch. Offer worktree: `python scripts/worktree_for_agent.py ensure --project <root> --agent-id review --slug <slug>` or stop |
+| Dirty tree / other feature work | **Do not** switch. Offer worktree: `python .anchor/scripts/worktree_for_agent.py ensure --project <root> --agent-id review --slug <slug>` or stop |
 | Branch missing | Continue with plan + any available refs; never invent a branch |
 
 Report `git status` and shortstat vs integration.
@@ -389,7 +385,7 @@ If not ahead: report and stop (with `--promote`, say why).
 
 - `git log --oneline <mainline>..<integration>`
 - `git diff --stat <mainline>...<integration>`
-- Optional: `python scripts/pending_merges.py`
+- Optional: `python .anchor/scripts/pending_merges.py`
 - Optional AI critic (`--skip-ai` to skip) on that range — same
   `templates/review.md` verdict shape; advisory only
 
@@ -456,6 +452,6 @@ after a plan Approve in the same invocation (human re-runs `/review`).
 ls -la .plans/review-needed
 ls .plans/bugs .plans/features .plans/in-progress \
    .plans/completed 2>/dev/null
-python scripts/pending_merges.py
+python .anchor/scripts/pending_merges.py
 git rev-list --count main..dev 2>/dev/null
 ```

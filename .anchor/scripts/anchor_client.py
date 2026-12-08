@@ -33,6 +33,8 @@ from pathlib import Path
 import requests
 import yaml
 
+from registry_path import default_registry
+
 
 def project_root_from(start: Path | None = None) -> Path:
     """Resolve the project (or Anchor) root from a scripts/MCP file path.
@@ -70,7 +72,7 @@ def project_root_from(start: Path | None = None) -> Path:
 
 
 REPO_ROOT = project_root_from()
-DEFAULT_REGISTRY = Path(__file__).resolve().parent / "endpoints.yaml"
+DEFAULT_REGISTRY = default_registry()
 THINK_RE = re.compile(r"<think>.*?</think>\s*", re.DOTALL)
 
 MAX_RETRIES = 2  # matches the Anchor stop condition elsewhere: retry twice, then surface the failure

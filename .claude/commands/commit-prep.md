@@ -100,8 +100,8 @@ After Gate 3, show what finished work is still sitting outside integration. This
 **information, not a fourth gate**: unmerged branches are the normal state of a
 healthy repo, they never make prep red, and prep still commits nothing.
 
-1. If `scripts/pending_merges.py` exists, run it:
-   `python scripts/pending_merges.py --root <repo>` (add `--brief` for the one-line
+1. If `.anchor/scripts/pending_merges.py` exists, run it:
+   `python .anchor/scripts/pending_merges.py --root <repo>` (add `--brief` for the one-line
    form). It shows each unmerged branch, its target, how far ahead it is, its
    worktree, the plan's current lane, and whether the plan is **held**.
 2. If the project has no Anchor scripts, fall back to

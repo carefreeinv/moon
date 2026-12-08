@@ -69,7 +69,7 @@ After Gate 3, show what finished work is still outside integration. **Informatio
 not a fourth gate**: unmerged branches never make prep red, and prep still commits
 nothing.
 
-1. `python scripts/pending_merges.py --root <repo>` when the script exists
+1. `python .anchor/scripts/pending_merges.py --root <repo>` when the script exists
    (`--brief` for the one-line form) — branch, target, ahead-count, worktree, the
    plan's current lane, and whether it is **held**.
 2. No Anchor scripts → `git branch --no-merged dev`; outside Git → skip with a note.

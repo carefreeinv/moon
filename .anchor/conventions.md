@@ -76,7 +76,7 @@ For **swarm-tier** work (rename, single-function edit, thin boilerplate), prefer
 **local Qwen3** via Aider when an endpoint answers on this machine — do not burn
 Claude/Grok credits on over-tier easy work (`SUGGEST-DOWNGRADE` applies).
 
-- Launcher: `scripts/aider-qwen.sh` (resolves WSL→Windows Ollama; refreshes
+- Launcher: `scripts/aider-qwen.sh` (resolves the Ollama host; refreshes
   `var/endpoints.local.yaml`, which is gitignored).
 - Default model: **`qwen3:4b`** (memory-safer). Use `--8b` only with clear
   free-RAM headroom. Host-specific notes belong in `var/` (untracked).
@@ -84,5 +84,5 @@ Claude/Grok credits on over-tier easy work (`SUGGEST-DOWNGRADE` applies).
 - Fleet smoke: `python3 .anchor/scripts/…` with `--registry var/endpoints.local.yaml`
 - Tier ceiling: **swarm only**. Architecture, multi-file refactors, and reviews
   stay on mid/frontier (Grok/Claude) or LAN fleet endpoints in
-  `.anchor/scripts/endpoints.yaml`.
-- Other clones: re-run `/local-models`; do not assume this host's Ollama URL.
+  `var/endpoints.yaml`.
+- Other clones: re-run `/local-models`; do not assume another host's Ollama URL.

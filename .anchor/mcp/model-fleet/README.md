@@ -4,7 +4,7 @@ The delegation arm of the orchestrator pattern: the frontier agent plans, then c
 
 Tools:
 
-- `list_fleet` — one capped summary line per endpoint (name, tier, context size, capability phrase) + role routing, generated from `scripts/endpoints.yaml`; no `base_url`, model name, or quirk detail
+- `list_fleet` — one capped summary line per endpoint (name, tier, context size, capability phrase) + role routing, generated from `.anchor/scripts/endpoints.yaml`; no `base_url`, model name, or quirk detail
 - `lookup_endpoint(name)` — full non-secret detail for one endpoint, on demand (never a default include; `ANCHOR_API_KEY` stays an environment read, never a registry field)
 - `delegate(task_spec, role, thinking)` — send a self-contained spec to a worker; output is format-gated
 - `delegate_parallel_review(task_spec, work)` — two independent critics must agree (Space-1 verify-twice rule); disagreement → HOLD
@@ -17,4 +17,4 @@ cd mcp/model-fleet && pip install "mcp[cli]>=1.2.0,<3" requests pyyaml
 claude mcp add model-fleet -- python /abs/path/mcp/model-fleet/server.py
 ```
 
-Point `scripts/endpoints.yaml` at your real nodes first; `fleet_health` confirms wiring.
+List your real nodes in `var/endpoints.yaml` (untracked; copy `.anchor/scripts/endpoints.yaml`) first; `fleet_health` confirms wiring.

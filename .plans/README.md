@@ -93,10 +93,10 @@ or `/draft --promote …` then `/work` on the ready path.
 Headless pull (companion to `/work`, not a replacement):
 
 ```bash
-python scripts/work_once.py --list --tier mid --agent-id worker-1
-python scripts/work_once.py --once --tier mid --agent-id worker-1   # → in-progress/
-python scripts/work_once.py --max-plans 3 --tier small --agent-id swarm-a
-python scripts/work_once.py --triage --tier mid --agent-id worker-1  # accept/skip/reject; no LLM, no claim
+python .anchor/scripts/work_once.py --list --tier mid --agent-id worker-1
+python .anchor/scripts/work_once.py --once --tier mid --agent-id worker-1   # → in-progress/
+python .anchor/scripts/work_once.py --max-plans 3 --tier small --agent-id swarm-a
+python .anchor/scripts/work_once.py --triage --tier mid --agent-id worker-1  # accept/skip/reject; no LLM, no claim
 ```
 
 Uses the same priority + Preferred-models rules; moves claimed plans into
@@ -138,7 +138,7 @@ Finish:   agent: git mv in-progress/ → review-needed/; human /review Approve
           — OR the operator answers /work's culmination question with "merge to dev
           now": scoped gate runs, branch lands on dev, plan → completed/ with a
           ## Handoff note recording the skipped review
-Worktree: parallel agents use scripts/worktree_for_agent.py ensure
+Worktree: parallel agents use .anchor/scripts/worktree_for_agent.py ensure
           --agent-id … [--slug …] (var/worktrees/<id>/); or work_once --ensure-worktree
 Branch:   from **dev** (else **develop**); if neither exists, **create dev**
           from **main** (else **master**) and push origin when possible
