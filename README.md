@@ -31,3 +31,7 @@ npm --prefix site start      # http://localhost:3000/moon/
 ```
 
 To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+[Apache License 2.0](LICENSE).

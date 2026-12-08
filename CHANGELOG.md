@@ -23,6 +23,7 @@ First public release, published at **https://carefreeinv.com/moon/**.
 - 22 new module pages, a Mission Plan page and a Low Lunar Orbit section; all module docs are now MDX with an embedded 3D viewer.
 - Contributor documentation: `CONTRIBUTING.md` (fork/PR workflow, local artwork regeneration) and `MODULE_SYSTEM.md`.
 - Deploy runbook: `GITHUB_PAGES.md`.
+- Apache License 2.0 (`LICENSE`).
 - On-site Contributing page at `/docs/contributing` (sidebar + Welcome link). Footer **Contribute** now opens that page instead of a GitHub blob.
 
 ### Changed

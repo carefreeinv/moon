@@ -42,7 +42,7 @@ module.exports = {
       class: 'Habitat',
       purpose: '1–6 tower anti-radiation tent with double-wall water shielding',
       tags: ['habitat', 'health-safety'],
-      description: 'Above-ground inflatable radiation shield structure',
+      description: 'Above-ground inflatable radiation shield structure, temporary or permanent',
     },
     {
       id: 'starspin',
@@ -451,14 +451,6 @@ module.exports = {
       purpose: 'Giant screw that rotates itself into regolith under rocket torque',
       tags: ['construction'],
       description: 'Screw anchor system',
-    },
-    {
-      id: 'startent',
-      title: 'Startent',
-      class: 'Habitat',
-      purpose: 'Deployable radiation shelter tent structure',
-      tags: ['construction'],
-      description: 'Temporary or permanent radiation shield structure',
     },
     {
       id: 'startrack',
