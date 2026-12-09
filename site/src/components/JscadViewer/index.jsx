@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import { useBaseUrlUtils } from '@docusaurus/useBaseUrl';
 import styles from './styles.module.css';
+import { isModelSourcePath, resizeToContainer, disposeViewer } from './lifecycle';
 
 // ---------------------------------------------------------------------------
 // Predefined camera views — pos/tgt arrays are multiplied by maxDim at runtime
@@ -407,6 +408,7 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
     if (!el) return;
 
     let renderer         = null;
+    let controls         = null;
     let animId           = null;
     let disposed         = false;
     let cleanupRo        = null;
@@ -418,7 +420,7 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
         import('three'),
         import('three/examples/jsm/controls/OrbitControls.js'),
         import('@jscad/modeling'),
-        sourceUrl
+        sourceUrl && isModelSourcePath(sourceUrl)
           ? fetch(withBaseUrl(sourceUrl))
               .then(r => r.ok ? r.text() : Promise.reject(new Error(`${r.status} ${r.statusText}`)))
               .catch(err => { console.warn(`JscadViewer: source fetch failed — ${err.message}`); return null; })
@@ -430,6 +432,9 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
 
       if (disposed) return;
 
+      if (sourceUrl && !isModelSourcePath(sourceUrl)) {
+        console.warn(`JscadViewer: sourceUrl must be a /models/*.jscad.js path, got "${sourceUrl}"`);
+      }
       if (starlibSource !== null) starlibSrcRef.current = starlibSource;
 
       // Update source state when fetched
@@ -476,7 +481,7 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
       el.appendChild(renderer.domElement);
 
       // ── Controls ─────────────────────────────────────────────────────────
-      const controls = new OrbitControls(camera, renderer.domElement);
+      controls = new OrbitControls(camera, renderer.domElement);
       controls.enableDamping    = true;
       controls.dampingFactor    = 0.08;
       controls.screenSpacePanning = true;
@@ -548,11 +553,7 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
       // Resize observer
       const ro = new ResizeObserver(() => {
         if (disposed) return;
-        const nw = el.clientWidth;
-        renderer.setSize(nw, height);
-        camera.aspect = nw / height;
-        camera.updateProjectionMatrix();
-        needsRenderRef.current = true;
+        if (resizeToContainer({ el, renderer, camera, height })) needsRenderRef.current = true;
       });
       ro.observe(el);
       cleanupRo = () => ro.disconnect();
@@ -601,25 +602,9 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
     return () => {
       disposed = true;
       if (animId != null) cancelAnimationFrame(animId);
-      // Free GPU resources held by the scene graph before dropping the context
-      const three = threeRef.current;
-      if (three) {
-        three.scene.traverse((obj) => {
-          obj.geometry?.dispose();
-          if (Array.isArray(obj.material)) obj.material.forEach(m => { m.map?.dispose(); m.dispose(); });
-          else if (obj.material) { obj.material.map?.dispose(); obj.material.dispose(); }
-        });
-      }
-      if (renderer) {
-        renderer.dispose();
-        // dispose() alone does not release the WebGL context — the browser
-        // caps live contexts (~16), so navigating across module pages in the
-        // SPA exhausts them and the next viewer fails to create a context.
-        renderer.forceContextLoss();
-        if (renderer.domElement.parentNode === el) el.removeChild(renderer.domElement);
-      }
       cleanupRo?.();
       cleanupListeners?.();
+      disposeViewer({ controls, scene: threeRef.current?.scene, renderer, container: el });
       threeRef.current = null;
     };
   }, [height, glRetry]); // glRetry re-runs init after a WebGL context failure
@@ -687,10 +672,6 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
       e.preventDefault();
       compileAndRender(modes[modeIdx]?.params ?? {});
     }
-  };
-
-  const handleSourceBlur = () => {
-    compileAndRender(modes[modeIdx]?.params ?? {});
   };
 
   // ── Derived display values ────────────────────────────────────────────────
@@ -880,7 +861,6 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
             value={source}
             onChange={e => setSource(e.target.value)}
             onKeyDown={handleSourceKeyDown}
-            onBlur={handleSourceBlur}
             spellCheck={false}
             autoComplete="off"
             autoCorrect="off"
@@ -888,7 +868,7 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
             aria-label="JSCAD model source code"
           />
           <div className={styles.sourceHint}>
-            Ctrl/Cmd+Enter to recompile &nbsp;·&nbsp; auto-recompiles on focus leave &nbsp;·&nbsp; switch to View to preview
+            Ctrl/Cmd+Enter to recompile &nbsp;·&nbsp; switch to View to preview
           </div>
         </div>
       )}

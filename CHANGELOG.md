@@ -15,8 +15,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The Hohmann transfer animation continues around the arrival orbit from the arrival point instead of jumping to the far side.
 - The module catalogue shows all 57 modules (it was missing 12) and tries every module's render and thumbnail before falling back to a placeholder.
 - The nose descent planner includes lunar gravity between gates. Its default profile touches down at about 0.5 m/s (it was 50 m/s). It warns when a phase's delta-v overshoots or the touchdown is faster than 3 m/s, instead of silently clamping. Altitude labels show the value actually used, and the page reports touchdown speed and the minimum gravity loss.
+- The 3D model viewer (JscadViewer) releases its camera controls when it unmounts. Each module page visited no longer leaves a keyboard listener and the old viewer's camera and canvas behind.
+- Switching the 3D viewer to Edit no longer squashes the camera to zero width.
 
 ### Changed
+- The 3D viewer only loads model sources from site-relative `/models/*.jscad.js` paths. Any other `sourceUrl` is refused with a console warning, because the fetched source is run as code.
+- The viewer's Edit tab recompiles on Ctrl/Cmd+Enter or when you switch back to View. It no longer recompiles whenever the editor loses focus, which ran half-typed code.
 - `site/data/modules.js` is now the single list of modules. The catalogue grid reads it, and `site/sidebars.js` builds each module entry with `mod('<id>')`, taking the label and filter tags from it. To add a module, see `MODULE_SYSTEM.md` and `CONTRIBUTING.md`. `npm run test` checks the manifest against the module pages.
 - Removed the duplicate Startent entry from `site/data/modules.js`.
 
