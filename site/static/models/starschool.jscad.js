@@ -9,7 +9,7 @@
  *     ring, and capture guide petals — extended only when docked
  *   - Classroom band: large rectangular windows at mid-body
  *   - Library / maker-space porthole rows
- 
+ *   - Observation cupola at the free end (Earth/Moon viewing)
  *   - Radiator panels (no solar — power comes from the Pinwheel bus)
  *   - RCS quads near the docking end (visible in transit mode)
  *

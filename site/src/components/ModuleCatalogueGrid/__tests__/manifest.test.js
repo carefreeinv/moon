@@ -1,12 +1,19 @@
 import { describe, it, expect } from 'vitest';
-import { readdirSync, existsSync } from 'fs';
+import { readdirSync, existsSync, readFileSync } from 'fs';
 import { resolve } from 'path';
 import manifest from '../../../../data/modules';
 
 const site = resolve(__dirname, '../../../..');
 const docPath = (m) => m.docId ?? `modules/${m.id}`;
-const docExists = (id) =>
-  ['.md', '.mdx'].some((ext) => existsSync(resolve(site, 'docs', `${id}${ext}`)));
+const docFile = (id) =>
+  ['.md', '.mdx'].map((ext) => resolve(site, 'docs', `${id}${ext}`)).find((p) => existsSync(p));
+const docExists = (id) => docFile(id) !== undefined;
+const frontMatterTags = (text) =>
+  (text.match(/^tags:\s*\[([^\]]*)\]/m)?.[1] ?? '')
+    .split(',')
+    .map((t) => t.trim())
+    .filter(Boolean);
+const classLine = (text) => text.match(/^\*\*Class:\s*([^·*]+?)\s*(?:·|\*\*)/m)?.[1];
 
 describe('data/modules.js', () => {
   const { modules } = manifest;
@@ -53,5 +60,20 @@ describe('data/modules.js', () => {
       expect(entry, m.id).toBeDefined();
       expect(entry.customProps.tags).toEqual(m.tags);
     }
+  });
+
+  it("each page's front-matter tags match the manifest", () => {
+    const drift = modules
+      .map((m) => ({ id: m.id, doc: frontMatterTags(readFileSync(docFile(docPath(m)), 'utf8')), manifest: m.tags }))
+      .filter((d) => [...d.doc].sort().join() !== [...d.manifest].sort().join());
+    expect(drift).toEqual([]);
+  });
+
+  it("each module page's Class line matches the manifest class", () => {
+    const drift = modules
+      .filter((m) => docPath(m).startsWith('modules/'))
+      .map((m) => ({ id: m.id, doc: classLine(readFileSync(docFile(docPath(m)), 'utf8')), manifest: m.class }))
+      .filter((d) => d.doc !== d.manifest);
+    expect(drift).toEqual([]);
   });
 });

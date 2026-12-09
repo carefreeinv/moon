@@ -1,17 +1,17 @@
 /**
- * StarNose — Reusable Descent & Landing Module
+ * Starnose — Reusable Descent & Landing Module
  *
  * A self-contained terminal-descent lander that is stacked on top of each
  * Stage 3 habitat module during transit and through most of the lunar
  * landing burn.  Once the habitat is precisely set down and the legs are
- * stable, the StarNose fires its four engines, separates from the crown
+ * stable, the Starnose fires its four engines, separates from the crown
  * plate, and hops to a staging area for refuelling and reuse on the next
  * delivery flight.
  *
  * The skirt that wraps around the habitat crown during flight creates a
  * protected void between the engine bells and the habitat roof — this space
  * is used to stow each module's deployable rooftop equipment during transit
- * (dishes, masts, radiators, vent stacks).  After the StarNose departs,
+ * (dishes, masts, radiators, vent stacks).  After the Starnose departs,
  * these accessories are deployed automatically.
  *
  * Key real-world dimensions:
@@ -23,7 +23,7 @@
  *   Void depth:       ~0.8 m (skirt to crown plate, where accessories hide)
  *
  * Modes:
- *   stacked  — StarNose sitting on a generic habitat crown (transit config)
+ *   stacked  — Starnose sitting on a generic habitat crown (transit config)
  *   surface  — standalone on the lunar surface after separating from a module
  *   descent  — in powered flight with legs folded
  *
@@ -43,7 +43,7 @@ const { colorize }                                     = jscad.colors
 const SCALE = 100  // 1 unit = 1 cm
 
 // ── Z origin: interface plane ──────────────────────────────────────────────
-// Z = 0  →  bottom face of the StarNose skirt = habitat crown plate top.
+// Z = 0  →  bottom face of the Starnose skirt = habitat crown plate top.
 // Positive Z goes UP (toward nose tip).
 // Negative Z goes DOWN (toward engine bells and leg tips).
 
@@ -258,7 +258,7 @@ function habitatCrownStub () {
   return union(body, crownDisk)
 }
 
-// ── Assemble the StarNose proper ───────────────────────────────────────────
+// ── Assemble the Starnose proper ───────────────────────────────────────────
 function starNoseBody (legsDeployed) {
   const angles  = [0, Math.PI / 2, Math.PI, 3 * Math.PI / 2]
   const tanks   = angles.map(a => propTank(a))
@@ -285,13 +285,13 @@ function main (params) {
   const mode = (params && params.mode) || 'stacked'
 
   if (mode === 'stacked') {
-    // StarNose sitting on top of a habitat (transit / pre-landing config).
+    // Starnose sitting on top of a habitat (transit / pre-landing config).
     // Z=0 is the interface plane; we show the habitat crown stub below.
     return [starNoseBody(false), habitatCrownStub()]
   }
 
   if (mode === 'surface') {
-    // StarNose alone on the lunar surface after separating from the module.
+    // Starnose alone on the lunar surface after separating from the module.
     // Translate so leg tips (LEG_TIP_Z) are at Z=0.
     const liftZ = -LEG_TIP_Z   // positive — lifts the model up so tips are at 0
     return [translate([0, 0, liftZ], starNoseBody(true))]

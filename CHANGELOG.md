@@ -21,7 +21,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The Starspin model places its sleeping pods 47 m from the rotation axis, as its page states (they were at 51.5 m).
 - Starnose dimensions are consistent between the model and its page: the landing legs span about 14 m tip to tip (7.0 m from the axis), and the outer diameter at the skirt is 9.3 m.
 
+- The Startruck page no longer repeats itself: two older drafts appended below the page have been removed.
+- Each module's catalogue tile shows the same class as its page's **Class:** line, and each page's tags match the module list (Starbano is now also tagged ISRU; Starcannon is no longer tagged construction). Startower has a Class line.
+- Links to the Pinwheel LLO station go to the Pinwheel page.
+
 ### Added
+- `npm run test` checks that every module page's tags and Class line match `site/data/modules.js`.
 - `npm run test` builds every 3D model in every mode its doc page can open it in, so a model that throws fails the tests.
 
 ### Changed
@@ -29,6 +34,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The viewer's Edit tab recompiles on Ctrl/Cmd+Enter or when you switch back to View. It no longer recompiles whenever the editor loses focus, which ran half-typed code.
 - `site/data/modules.js` is now the single list of modules. The catalogue grid reads it, and `site/sidebars.js` builds each module entry with `mod('<id>')`, taking the label and filter tags from it. To add a module, see `MODULE_SYSTEM.md` and `CONTRIBUTING.md`. `npm run test` checks the manifest against the module pages.
 - Removed the duplicate Startent entry from `site/data/modules.js`.
+- The Starmom and Starschool pages, and the pages that reference them, describe the modules' equipment, capacity and deployment only.
+- "StarNose" is spelled Starnose, like every other module.
 
 ## [0.1.0] — 2026-12-07
 

@@ -1,10 +1,10 @@
 /**
- * Starmom — prenatal care and maternity module (surface + orbital tiers)
+ * Starmom — prenatal, obstetric and neonatal medical module (surface + orbital tiers)
  * OpenJSCAD V2 model, 1:10 scale
  *
  * Exterior matches the Starhome family (9 m diameter). Per the module
  * description, Starmom exists as a surface suite (T1 — Starhospital-adjacent,
- * Startube-docked) and orbital Pinwheel modules (T2/T3/N — 1G continuous):
+ * Startube-docked) and orbital Pinwheel modules (T2/T3/N — continuous spin gravity):
  *   surface — base adapter, roof cap, Startube port (Starhospital link),
  *             medical cross panel, porthole rows
  *   orbital — no adapter; Pinwheel docking collar + solar panels

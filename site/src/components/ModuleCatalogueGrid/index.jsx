@@ -55,7 +55,7 @@ function ModuleTile({ module }) {
 // ---------------------------------------------------------------------------
 // Exported grid component
 // ---------------------------------------------------------------------------
-export default function ModuleCatalogGrid() {
+export default function ModuleCatalogueGrid() {
   return (
     <div className={styles.grid}>
       {manifest.modules.map(m => <ModuleTile key={m.id} module={m} />)}

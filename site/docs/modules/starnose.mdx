@@ -1,5 +1,5 @@
 ---
-title: StarNose
+title: Starnose
 description: Reusable terminal-descent and landing module — stacks on top of each Stage 3 habitat during transit, lands the payload precisely, then hops away for refuelling and reuse.
 tags: [deployment]
 ---
@@ -7,7 +7,7 @@ tags: [deployment]
 import JscadViewer from '@site/src/components/JscadViewer';
 import NoseDescentPlanner from '@site/src/components/NoseDescentPlanner';
 
-# StarNose
+# Starnose
 
 **Class: Reusable Lander · Works with [Starboost](../starboost)**
 
@@ -39,7 +39,7 @@ import NoseDescentPlanner from '@site/src/components/NoseDescentPlanner';
 
 ## What it is
 
-StarNose is a self-contained terminal-descent lander that sits on top of every [Stage 3 habitat module](./index.mdx) during the final leg of the lunar delivery sequence.  It contains its own propellant, four vacuum-optimised methalox engines, and four deployable landing legs.  When the habitat is set down and confirmed stable, StarNose fires its engines, separates from the crown plate, and hops to a designated staging area — leaving the module behind.
+Starnose is a self-contained terminal-descent lander that sits on top of every [Stage 3 habitat module](./index.mdx) during the final leg of the lunar delivery sequence.  It contains its own propellant, four vacuum-optimised methalox engines, and four deployable landing legs.  When the habitat is set down and confirmed stable, Starnose fires its engines, separates from the crown plate, and hops to a designated staging area — leaving the module behind.
 
 It is then refuelled in-situ from [Starlox](./starlox) and [Starmethane](./starmethane) production, and is ready for the next incoming Starship before it arrives.
 
@@ -47,7 +47,7 @@ It is then refuelled in-situ from [Starlox](./starlox) and [Starmethane](./starm
 
 ## The protected void
 
-StarNose's lower skirt wraps around the habitat crown plate during transit, creating roughly **0.8 m of protected void** between the engine bell exits and the habitat roof.  Every module uses this void to carry its rooftop equipment in stowed configuration during flight — dishes, mast segments, radiator panels, vent stacks, and instrument arms are all tucked in here.  Once StarNose departs, the equipment unfolds automatically under control of the module's management system.
+Starnose's lower skirt wraps around the habitat crown plate during transit, creating roughly **0.8 m of protected void** between the engine bell exits and the habitat roof.  Every module uses this void to carry its rooftop equipment in stowed configuration during flight — dishes, mast segments, radiator panels, vent stacks, and instrument arms are all tucked in here.  Once Starnose departs, the equipment unfolds automatically under control of the module's management system.
 
 ---
 
@@ -73,22 +73,22 @@ The propellant is stored in four cylindrical tanks arranged symmetrically around
 
 ## Flight sequence
 
-1. **Starship fairing** — StarNose occupies the top of the payload stack inside the Starship upper fairing.  Total stacked height is compatible with Starship's ~22 m payload bay via a slightly compressed profile.
-2. **Orbital insertion & TLI** — Starboost handles the trans-lunar injection burn.  StarNose is passive throughout.
-3. **Lunar approach & retro burn** — At module release, StarNose executes the first braking event for high-mass payloads.  The stack remains nose-first for the initial retro burn while Starboost departs on its free-return trajectory.
-4. **Attitude transition** — Before final approach, StarNose rotates the stack from nose-first to base-first, then transitions to the landing profile.
+1. **Starship fairing** — Starnose occupies the top of the payload stack inside the Starship upper fairing.  Total stacked height is compatible with Starship's ~22 m payload bay via a slightly compressed profile.
+2. **Orbital insertion & TLI** — Starboost handles the trans-lunar injection burn.  Starnose is passive throughout.
+3. **Lunar approach & retro burn** — At module release, Starnose executes the first braking event for high-mass payloads.  The stack remains nose-first for the initial retro burn while Starboost departs on its free-return trajectory.
+4. **Attitude transition** — Before final approach, Starnose rotates the stack from nose-first to base-first, then transitions to the landing profile.
 5. **Terminal braking & touchdown** — Main descent engines handle vertical deceleration while lateral control engines trim horizontal velocity and cross-range drift for precision touchdown.
-6. **Separation** — Habitat landing legs lock; StarNose separation ring fires; four engines ignite at minimum throttle.  StarNose rises to ~50 m, translates laterally, then accelerates toward its staging area.
-7. **Hop to staging** — A short ballistic hop (typically 3–15 km) brings StarNose to the refuelling pad adjacent to [Starlox](./starlox) and [Starmethane](./starmethane).
-8. **Refuel & standby** — StarNose is fully autonomous after separation.  Refuelling takes 4–8 hours.  It is ready for the next mission before the next Starship departs Earth.
+6. **Separation** — Habitat landing legs lock; Starnose separation ring fires; four engines ignite at minimum throttle.  Starnose rises to ~50 m, translates laterally, then accelerates toward its staging area.
+7. **Hop to staging** — A short ballistic hop (typically 3–15 km) brings Starnose to the refuelling pad adjacent to [Starlox](./starlox) and [Starmethane](./starmethane).
+8. **Refuel & standby** — Starnose is fully autonomous after separation.  Refuelling takes 4–8 hours.  It is ready for the next mission before the next Starship departs Earth.
 
-For very heavy modules, StarNose can be configured with a high-thrust retro package (Dragon-class performance or equivalent) and enlarged propellant load.  This profile reserves more propellant margin for the early lunar braking burn and the attitude-transition phase.
+For very heavy modules, Starnose can be configured with a high-thrust retro package (Dragon-class performance or equivalent) and enlarged propellant load.  This profile reserves more propellant margin for the early lunar braking burn and the attitude-transition phase.
 
 ---
 
 ## Interactive descent planning
 
-The planner below mirrors the same interactive style used by the mission-orbit graph and lets you size StarNose for heavy detachable-nose operations.  It visualises the descent profile and computes wet mass / propellant requirements from your phase delta-v assumptions.
+The planner below mirrors the same interactive style used by the mission-orbit graph and lets you size Starnose for heavy detachable-nose operations.  It visualises the descent profile and computes wet mass / propellant requirements from your phase delta-v assumptions.
 
 <NoseDescentPlanner />
 
@@ -96,26 +96,26 @@ The planner below mirrors the same interactive style used by the mission-orbit g
 
 ## Reuse logic
 
-StarNose is designed for **100+ reuse cycles**.  It sees only a fraction of the delta-v of a full Earth-launch vehicle, operates in a benign vacuum environment, and lands on prepared pads with low touchdown velocity.  The main consumables are propellant and pyrotechnic separation charges.
+Starnose is designed for **100+ reuse cycles**.  It sees only a fraction of the delta-v of a full Earth-launch vehicle, operates in a benign vacuum environment, and lands on prepared pads with low touchdown velocity.  The main consumables are propellant and pyrotechnic separation charges.
 
-The economic case is straightforward: one StarNose serves as the reusable last-mile lander for an indefinite series of Starship deliveries.  Every habitat, workshop, or ISRU unit that arrives at the base lands via StarNose.  The alternative — throwing away a dedicated lander on every flight — was never seriously considered.
+The economic case is straightforward: one Starnose serves as the reusable last-mile lander for an indefinite series of Starship deliveries.  Every habitat, workshop, or ISRU unit that arrives at the base lands via Starnose.  The alternative — throwing away a dedicated lander on every flight — was never seriously considered.
 
 ---
 
 ## Interface with each module
 
-Every Stage 3 module has an identical crown plate at the top of its roof cone.  The separation ring pyrotechnics are indexed to a standard bolt pattern.  The StarNose management system receives a discrete "stable" signal from the habitat landing leg sensors over a short-range RF link; this is the only inter-module communication required for separation.
+Every Stage 3 module has an identical crown plate at the top of its roof cone.  The separation ring pyrotechnics are indexed to a standard bolt pattern.  The Starnose management system receives a discrete "stable" signal from the habitat landing leg sensors over a short-range RF link; this is the only inter-module communication required for separation.
 
-The habitat crown plate also carries the connectors for the rooftop accessory power and data bus.  These connectors mate automatically when StarNose is stacked and disconnect cleanly at separation.
+The habitat crown plate also carries the connectors for the rooftop accessory power and data bus.  These connectors mate automatically when Starnose is stacked and disconnect cleanly at separation.
 
 ---
 
 ## See also
 
-- [Starboost](../starboost) — the upper-stage carrier that brings StarNose and the module from LEO to lunar approach
-- [Starlox](./starlox) — produces the liquid oxygen used to refuel StarNose on the surface
+- [Starboost](../starboost) — the upper-stage carrier that brings Starnose and the module from LEO to lunar approach
+- [Starlox](./starlox) — produces the liquid oxygen used to refuel Starnose on the surface
 - [Starmethane](./starmethane) — produces the methane propellant
-- [Module Catalogue](./index.mdx) — all Stage 3 modules that StarNose delivers
+- [Module Catalogue](./index.mdx) — all Stage 3 modules that Starnose delivers
 
 ---
 

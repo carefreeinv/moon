@@ -41,7 +41,7 @@ module.exports = {
     {
       id: 'startent',
       title: 'Startent',
-      class: 'Habitat',
+      class: 'Habitat / Radiation Shielding',
       purpose: '1–6 tower anti-radiation tent with double-wall water shielding',
       tags: ['habitat', 'health-safety'],
       description: 'Above-ground inflatable radiation shield structure, temporary or permanent',
@@ -83,7 +83,7 @@ module.exports = {
     {
       id: 'startheater',
       title: 'Startheater',
-      class: 'Habitat / Life Support',
+      class: 'Habitat / Recreation',
       purpose: 'Recreation and entertainment venue for crew morale',
       tags: ['daily-life'],
       description: 'Cinema and cultural event space',
@@ -99,7 +99,7 @@ module.exports = {
     {
       id: 'starstudio',
       title: 'Starstudio',
-      class: 'Habitat / Life Support',
+      class: 'Infrastructure / Media',
       purpose: 'Creative workspace for art, music, and media production',
       tags: ['daily-life'],
       description: 'Artist and media production studio',
@@ -117,13 +117,13 @@ module.exports = {
       title: 'Starbano',
       class: 'Life Support / ISRU',
       purpose: 'Pressurised restroom; pyrolysis reactor converts waste to useful outputs',
-      tags: ['daily-life', 'life-support'],
+      tags: ['daily-life', 'life-support', 'isru'],
       description: 'Toilet, washing, and waste processing module',
     },
     {
       id: 'starwash',
       title: 'Starwash',
-      class: 'Life Support',
+      class: 'Habitat / Sanitation',
       purpose: 'Laundry, dishwashing, water reclamation, and grey-water processing',
       tags: ['daily-life', 'life-support'],
       description: 'Cleaning and water recycling facility',
@@ -166,9 +166,9 @@ module.exports = {
       id: 'starmom',
       title: 'Starmom',
       class: 'Medical / Habitat',
-      purpose: 'Prenatal and maternity care in four tiers, surface suite to orbital delivery',
+      purpose: 'Prenatal, obstetric and neonatal medical modules in four tiers',
       tags: ['health-safety', 'habitat'],
-      description: 'Four-tier maternity module: surface first-trimester care through orbital delivery and neonatal facility',
+      description: 'Four-tier medical module: surface prenatal suite, then orbital prenatal, delivery and neonatal modules on the Pinwheel',
     },
     {
       id: 'starevac',
@@ -192,7 +192,7 @@ module.exports = {
       class: 'Habitat / Education',
       purpose: 'Classrooms, laboratory, library, and maker space on the Pinwheel LLO station',
       tags: ['daily-life', 'habitat'],
-      
+      description: 'Classroom, laboratory and library module docked to the Pinwheel LLO station; not a surface module',
     },
 
     // ── Mobility ──────────────────────────────────────────────────────────
@@ -241,7 +241,7 @@ module.exports = {
     {
       id: 'starlab',
       title: 'Starlab',
-      class: 'Infrastructure / Research',
+      class: 'Research',
       purpose: 'Scientific laboratory for materials, geology, and life sciences research',
       tags: ['work'],
       description: 'Research and experimentation facility',
@@ -299,7 +299,7 @@ module.exports = {
     {
       id: 'stargarden',
       title: 'Stargarden',
-      class: 'Life Support',
+      class: 'Life Support / Food Production',
       purpose: 'Pressurised greenhouse with water-shell shielding and hydroponics',
       tags: ['life-support'],
       description: 'Food production greenhouse',
@@ -325,7 +325,7 @@ module.exports = {
     {
       id: 'starheater',
       title: 'Starheater',
-      class: 'Utility',
+      class: 'Utility / Power',
       purpose: 'Nuclear heating stage; distributes hot water to nearby modules',
       tags: ['power'],
       description: 'Thermal management and heating system',
@@ -335,7 +335,7 @@ module.exports = {
     {
       id: 'starlox',
       title: 'Starlox',
-      class: 'ISRU / Propellant',
+      class: 'ISRU / Propellant Production',
       purpose: 'Electrolyses polar water ice to produce LOX for propellant',
       tags: ['isru'],
       description: 'Liquid oxygen production plant',
@@ -343,7 +343,7 @@ module.exports = {
     {
       id: 'starmethane',
       title: 'Starmethane',
-      class: 'ISRU / Propellant',
+      class: 'ISRU / Propellant Production',
       purpose: 'Sabatier reactor synthesises liquid methane from CO₂ and H₂',
       tags: ['isru'],
       description: 'Propellant synthesis facility',
@@ -367,7 +367,7 @@ module.exports = {
     {
       id: 'starpotash',
       title: 'Starpotash',
-      class: 'Chemical Production',
+      class: 'Chemical Production / ISRU',
       purpose: 'Extracts potassium carbonate and KOH from char ash and crop residue',
       tags: ['isru'],
       description: 'Chemical extraction and processing',
@@ -409,8 +409,8 @@ module.exports = {
     },
     {
       id: 'starnose',
-      title: 'StarNose',
-      class: 'Deployment',
+      title: 'Starnose',
+      class: 'Reusable Lander',
       purpose: 'Autonomous powered descent system for module landing',
       tags: ['deployment'],
       description: 'Powered descent and landing guidance',
@@ -426,7 +426,7 @@ module.exports = {
     {
       id: 'stardozer',
       title: 'Stardozer',
-      class: 'Utility / Excavation',
+      class: 'Utility / Construction',
       purpose: 'Wheeled lunar bulldozer; adapter ring detaches on touchdown',
       tags: ['construction'],
       description: 'Earthmoving and grading equipment',
