@@ -1,0 +1,90 @@
+// Every model in static/models must build in every mode a doc page can open it
+// in. The viewer opens a model straight into one of these modes, so a throw here
+// is an error banner on that module's page.
+import { describe, it, expect } from 'vitest';
+import fs from 'fs';
+import path from 'path';
+import { createRequire } from 'module';
+
+const require = createRequire(import.meta.url);
+const jscad = require('@jscad/modeling');
+
+const SITE = path.resolve(__dirname, '../..');
+const MODELS_DIR = path.join(SITE, 'static/models');
+const DOCS_DIR = path.join(SITE, 'docs');
+
+// Same sandbox as scripts/generate-stl.js and the in-browser viewer.
+let starlib = null;
+function loadModel(file) {
+  const fakeModule = { exports: {} };
+  // eslint-disable-next-line no-new-func
+  new Function('require', 'module', 'exports', fs.readFileSync(file, 'utf8'))(
+    (name) => {
+      if (name === '@jscad/modeling') return jscad;
+      if (name === 'starlib' || name === './starlib.jscad.js') {
+        starlib ??= loadModel(path.join(MODELS_DIR, 'starlib.jscad.js'));
+        return starlib;
+      }
+      throw new Error(`unknown module "${name}" in ${path.basename(file)}`);
+    },
+    fakeModule,
+    fakeModule.exports,
+  );
+  return fakeModule.exports;
+}
+
+function docFiles(dir) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) return docFiles(p);
+    return /\.mdx?$/.test(e.name) ? [p] : [];
+  });
+}
+
+// model file → set of modes some doc page passes it
+function docModes() {
+  const byModel = new Map();
+  for (const doc of docFiles(DOCS_DIR)) {
+    const text = fs.readFileSync(doc, 'utf8');
+    const models = [...text.matchAll(/sourceUrl=["']\/models\/([\w.-]+\.jscad\.js)["']/g)].map((m) => m[1]);
+    const modes = [...text.matchAll(/\bmode:\s*['"]([\w-]+)['"]/g)].map((m) => m[1]);
+    for (const model of models) {
+      const set = byModel.get(model) ?? new Set();
+      modes.forEach((m) => set.add(m));
+      byModel.set(model, set);
+    }
+  }
+  return byModel;
+}
+
+const modesFromDocs = docModes();
+const modelFiles = fs
+  .readdirSync(MODELS_DIR)
+  .filter((f) => f.endsWith('.jscad.js') && f !== 'starlib.jscad.js')
+  .sort();
+
+describe('model library', () => {
+  it('finds the models and the doc pages that use them', () => {
+    expect(modelFiles.length).toBeGreaterThan(50);
+    expect(modesFromDocs.size).toBeGreaterThan(50);
+  });
+
+  it('every model a doc page names exists', () => {
+    const missing = [...modesFromDocs.keys()].filter((m) => !fs.existsSync(path.join(MODELS_DIR, m)));
+    expect(missing).toEqual([]);
+  });
+
+  describe.each(modelFiles)('%s', (file) => {
+    const mod = loadModel(path.join(MODELS_DIR, file));
+    const declared = mod.getParameterDefinitions?.().find((d) => d.name === 'mode')?.values ?? [];
+    const modes = [...new Set([...declared, ...(modesFromDocs.get(file) ?? [])])];
+
+    it.each([undefined, ...modes])('builds in mode %s', (mode) => {
+      const out = mod.main(mode === undefined ? {} : { mode });
+      const parts = [out].flat(Infinity);
+      expect(parts.length).toBeGreaterThan(0);
+      const polygons = parts.reduce((n, g) => n + (g.polygons?.length ?? 0), 0);
+      expect(polygons).toBeGreaterThan(0);
+    });
+  });
+});

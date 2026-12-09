@@ -359,7 +359,7 @@ function networkCore () {
   }
   // Fibre patch panel wall
   parts.push(block(0, -3.9 * SCALE, zFloor + 1.5 * SCALE, 6.0 * SCALE, 0.2 * SCALE, 2.5 * SCALE, 'darkslategray'))
-  parts.push(block(0, -3.72 * SCALE, zFloor + 1.5 * SCALE, 5.5 * SCALE, 0.06 * SCALE, 2.0 * SCALE, [0.8, 0.5, 0.0, 1]))
+  parts.push(block(0, -3.72 * SCALE, zFloor + 1.5 * SCALE, 5.5 * SCALE, 0.06 * SCALE, 2.0 * SCALE, 'darkgoldenrod'))
   // Maintenance bench + workstation
   parts.push(block(0, -1.5 * SCALE, zFloor + 0.75 * SCALE, 3.0 * SCALE, 0.75 * SCALE, 0.9 * SCALE, 'lightgray'))
   parts.push(block(-0.5 * SCALE, -1.14 * SCALE, zFloor + 1.2 * SCALE, 0.06 * SCALE, 0.8 * SCALE, 0.5 * SCALE, 'midnightblue'))

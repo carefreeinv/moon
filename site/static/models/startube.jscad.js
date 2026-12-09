@@ -1,7 +1,7 @@
 'use strict'
 /**
  * Startube — pressurised interconnect tunnel
- * Scale 1:10 — 1 real metre = 100 model units (1 unit = 1 cm modelled)
+ * SCALE: 100 — 1 real metre = 100 model units (1 unit = 1 cm modelled)
  *
  * Real-world dimensions:
  *   Outer diameter:        3.7 m  (Falcon 9 second-stage compatible)

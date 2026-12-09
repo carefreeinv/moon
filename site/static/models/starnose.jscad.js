@@ -15,10 +15,10 @@
  * these accessories are deployed automatically.
  *
  * Key real-world dimensions:
- *   Outer diameter:   9.0 m  (Starship-fairing compatible — matches habitat)
+ *   Outer diameter:   9.3 m  (skirt; 9.0 m body interface matches habitat)
  *   Propellant tanks: 4 × cylindrical, 1.0 m radius, arranged around central spine
  *   Engine count:     4 × vacuum-optimised methalox bells
- *   Landing legs:     4 × deployable, 7.0 m tip-to-tip when open
+ *   Landing legs:     4 × deployable, ~14 m tip-to-tip when open (7.0 m from axis)
  *   Total height:     ~8.5 m (nose tip to bottom of engine bells)
  *   Void depth:       ~0.8 m (skirt to crown plate, where accessories hide)
  *

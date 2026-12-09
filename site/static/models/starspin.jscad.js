@@ -17,6 +17,7 @@ const { colorize, colorNameToRgb }            = jscad.colors
 const SCALE = 100
 const BODY_RADIUS = 4.5 * SCALE
 const BODY_HEIGHT = 18.0 * SCALE
+const POD_RADIUS  = 47 * SCALE   // pod centre to rotation axis (the 47 m in starspin.mdx)
 
 function hub () {
   return colorize(colorNameToRgb('silver'),
@@ -26,15 +27,15 @@ function hub () {
 
 function arm () {
   return colorize(colorNameToRgb('dimgray'),
-    translate([BODY_RADIUS + 23.5 * SCALE, 0, -BODY_HEIGHT * 0.3],
-      cuboid({ size: [47 * SCALE, SCALE * 0.6, SCALE * 0.6] })
+    translate([(BODY_RADIUS + POD_RADIUS) / 2, 0, -BODY_HEIGHT * 0.3],
+      cuboid({ size: [POD_RADIUS - BODY_RADIUS, SCALE * 0.6, SCALE * 0.6] })
     )
   )
 }
 
 function pod () {
   return colorize(colorNameToRgb('lightsteelblue'),
-    translate([BODY_RADIUS + 47 * SCALE, 0, -BODY_HEIGHT * 0.3],
+    translate([POD_RADIUS, 0, -BODY_HEIGHT * 0.3],
       cylinder({ radius: SCALE * 2, height: SCALE * 4, segments: 32 })
     )
   )

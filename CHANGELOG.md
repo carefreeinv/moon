@@ -17,6 +17,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The nose descent planner includes lunar gravity between gates. Its default profile touches down at about 0.5 m/s (it was 50 m/s). It warns when a phase's delta-v overshoots or the touchdown is faster than 3 m/s, instead of silently clamping. Altitude labels show the value actually used, and the page reports touchdown speed and the minimum gravity loss.
 - The 3D model viewer (JscadViewer) releases its camera controls when it unmounts. Each module page visited no longer leaves a keyboard listener and the old viewer's camera and canvas behind.
 - Switching the 3D viewer to Edit no longer squashes the camera to zero width.
+- The Stardata page's 3D model opens in its Interior view again; it showed an error because one interior part passed a colour the model's helper could not read.
+- The Starspin model places its sleeping pods 47 m from the rotation axis, as its page states (they were at 51.5 m).
+- Starnose dimensions are consistent between the model and its page: the landing legs span about 14 m tip to tip (7.0 m from the axis), and the outer diameter at the skirt is 9.3 m.
+
+### Added
+- `npm run test` builds every 3D model in every mode its doc page can open it in, so a model that throws fails the tests.
 
 ### Changed
 - The 3D viewer only loads model sources from site-relative `/models/*.jscad.js` paths. Any other `sourceUrl` is refused with a console warning, because the fetched source is run as code.
