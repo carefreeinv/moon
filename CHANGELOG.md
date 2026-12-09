@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Fixed
+- MODULE_SYSTEM.md now gives the real steps for adding a 3D model (`site/static/models/`, the `MANIFEST` arrays in `generate-stl.js` and `generate-thumbnails.js`, `npm --prefix site run build-images`) and the real sidebar check (`node -c site/sidebars.js`), and no longer lists unbuilt manifest features.
+- CONTRIBUTING.md now says the build's `prebuild` creates any missing SVG thumbnail, and advises formatting only changed files, since `npm run format` would rewrite many unrelated files.
+- Starvault no longer carries the undeclared `commercial` tag. `npm run test` now fails if any module tag is not a declared category.
 - `npm --prefix site run renders` / `build-images` no longer re-renders (and re-bills) existing JPEGs when `site/static/img/grok-renders/.cache.json` is missing: they are adopted into the cache. A `.cache.json` that does not parse now stops the run.
 - The render cache is saved after each successful render, and JPEGs and the cache are written via temp file + rename, so an interrupted run keeps what it paid for and never leaves a partial file.
 - Renders retry only HTTP 429, server errors and failures to connect, honouring `Retry-After` up to 120 s. A request that may have reached the server is not repeated. A failed render makes the script exit 1, and error messages keep the HTTP status.

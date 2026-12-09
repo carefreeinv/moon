@@ -10,7 +10,7 @@ The file `site/data/modules.js` exports a complete module manifest containing:
 
 - **57 modules** with metadata (id, title, class, purpose, tags, description, and an optional docId)
 - **12 categories** for filtering (habitat, daily-life, health-safety, mobility, work, life-support, power, isru, construction, deployment, infrastructure, governance)
-- **Interface specification template** for future tooling (power, data, thermal, mechanical)
+- **Interface specification template** (`interfaceSpec`): descriptive power, data, thermal and mechanical headings; no code reads it
 
 This manifest is the **single source of truth** for module information:
 
@@ -96,9 +96,10 @@ mod('starmodule'),
 
 If adding a 3D visualization:
 
-1. Create `site/scripts/models/starmodule.jscad.js` using OpenJSCAD format
-2. Generate thumbnail: `npm --prefix site run gen-thumbnails`
-3. (Optional) Generate Grok render: `npm --prefix site run gen-grok-renders`
+1. Create `site/static/models/starmodule.jscad.js` (JSCAD v2 format; see the existing models in that folder)
+2. Register it in the `MANIFEST` arrays of `site/scripts/generate-stl.js` (STL download) and `site/scripts/generate-thumbnails.js` (catalogue thumbnail)
+3. Generate the missing artwork: `npm --prefix site run build-images` (photoreal renders run only when `XAI_API_KEY` is set; see [CONTRIBUTING.md](CONTRIBUTING.md#asset-generation))
+4. Commit the new thumbnail with the model
 
 ### Step 5: Verify
 
@@ -136,25 +137,14 @@ When maintaining `site/data/modules.js`:
 3. **Class field should follow the pattern:** `"Type"` or `"Type / Subtype"` (e.g., "Habitat", "Life Support / ISRU")
 4. **Sidebar module entries use `mod('<id>')`** — it throws at build time if the id is not in the manifest
 
-## Future Enhancements
-
-The manifest template includes placeholders for:
-
-- **Interface specifications** (power, data, thermal, mechanical) — enables tooling to validate module interconnections
-- **Deployment status** — track which modules are operational, in development, or planned
-- **Compatibility matrix** — document which modules can be co-located or share infrastructure
-
-These can be extended by adding fields to the `modules` array as needed.
-
 ## CI/CD Validation
 
 The build system validates:
 
-1. **Sidebar syntax:** `npm --prefix site run check-sidebars` ensures all sidebar entries are valid markdown references
-2. **Module coverage:** Run `npm run build` to verify all referenced modules exist
-3. **Lint and format:** `npm run lint` checks for style issues
-4. **Manifest consistency:** `npm run test` checks the manifest against `docs/` and the sidebar
+1. **Sidebar syntax:** `node -c site/sidebars.js` (what CI runs); `mod()` also throws at build time on an unknown id
+2. **Lint:** `npm run lint` checks for style issues
+3. **Manifest consistency:** `npm run test` checks the manifest against `docs/` and the sidebar, including that every tag is a declared category
 
 ## Questions?
 
-Refer to [CONTRIBUTING.md](../CONTRIBUTING.md) for general development workflow and GitHub Actions CI/CD details.
+Refer to [CONTRIBUTING.md](CONTRIBUTING.md) for general development workflow and GitHub Actions CI/CD details.

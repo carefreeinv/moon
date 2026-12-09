@@ -37,9 +37,11 @@ npm --prefix site install
    npm run lint
    ```
 
-4. **Format code** (optional, but recommended):
+4. **Format the files you changed** (optional). Run Prettier on those paths
+   only: the repository is not yet Prettier-clean, so `npm run format` would
+   rewrite hundreds of unrelated files.
    ```bash
-   npm run format
+   npx prettier --write <changed files>
    ```
 
 5. **Build the site** to verify everything works:
@@ -65,8 +67,8 @@ npm --prefix site install
 | Command | Purpose |
 |---------|---------|
 | `npm run lint` | Check code quality with ESLint |
-| `npm run format` | Auto-format code with Prettier |
-| `npm run format:check` | Verify code formatting without changes |
+| `npm run format` | Auto-format the whole repository with Prettier (touches many unrelated files today) |
+| `npm run format:check` | Report formatting differences without changing files (currently reports pre-existing issues) |
 | `npm run test` | Run the site test suite (Vitest) |
 | `npm run build` | Full build pipeline (generate assets + Docusaurus build) |
 | `npm run validate-build` | Lint + build (full validation) |
@@ -76,8 +78,10 @@ npm --prefix site install
 ## Asset Generation
 
 Module artwork (SVG thumbnails, SVG textures, photorealistic Grok renders) is
-**committed to git** and served as static files. Neither the build nor the
-public site generates images. To regenerate artwork, run `/build-images`
+**committed to git** and served as static files. The public site never
+generates images, and the build makes no image API calls. The build's
+`prebuild` step does create any **missing** SVG thumbnail (existing ones are
+left alone). To regenerate artwork, run `/build-images`
 locally (agent skill), or call the script it wraps directly:
 
 ```bash
@@ -93,8 +97,8 @@ npm --prefix site run build-images -- --help  # what it does
 - Refreshing thumbnails re-bills renders: a render regenerates whenever its source thumbnail changes, and several committed thumbnails are older than the current generator output. Check `git status site/static/img/thumbnails` before running with a key.
 - Commit the new images **and** `site/static/img/grok-renders/.cache.json`.
 
-STL files are different: `prebuild` regenerates them from source on every
-build, and they are not committed.
+STL files are different: `prebuild` regenerates all of them from source on
+every build, and they are not committed.
 
 ### Sidebar Configuration
 
