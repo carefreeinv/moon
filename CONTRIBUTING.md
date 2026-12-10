@@ -87,10 +87,9 @@ npm --prefix site run build-images -- --help  # what it does
 
 - Thumbnails and textures that already exist are skipped. To force a
   regeneration, delete the file.
-- Grok renders need `XAI_API_KEY` in `site/.env` (paid API). Without the key
-  the step is skipped and the run still succeeds. A render regenerates only when
-  its JPEG is missing or its thumbnail/prompt hash changed.
-- Refreshing thumbnails re-bills renders: a render regenerates whenever its source thumbnail changes, and several committed thumbnails are older than the current generator output. Check `git status site/static/img/thumbnails` before running with a key.
+- Grok renders need `XAI_API_KEY` in `site/.env` (paid API). Without the key the step is skipped and the run still succeeds. The script says how many renders it needs and asks before calling the API; without a terminal it makes nothing unless given `--yes`.
+- There is one render per 3D viewer mode, drawn over the viewer until the reader touches it. Its prompt is that mode's `imaginePrompt`, and its reference image is a snapshot of the model. A render is made when its JPEG is missing or its prompt, model or camera changed.
+- To remake chosen pages, run `/regenerate-images`, or `npm --prefix site run regenerate-images -- --page=starbay,starhome` (`--page='*'` for all; add `--dry-run` to list them without calling the API).
 - Commit the new images **and** `site/static/img/grok-renders/.cache.json`.
 
 STL files are different: `prebuild` regenerates them from source on every
