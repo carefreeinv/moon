@@ -115,9 +115,11 @@ When adding a new module:
    ---
    title: My New Module
    description: Brief description
-   tags: [category, use-case]
+   tags: [habitat]
    ---
    ```
+
+   Use tags from the `categories` list in the manifest, and give the page the same tags as its manifest entry.
 
 2. Add it to its category in [site/sidebars.js](site/sidebars.js). The label and
    filter tags come from the manifest:

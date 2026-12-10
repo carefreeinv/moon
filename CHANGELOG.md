@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 - MODULE_SYSTEM.md now gives the real steps for adding a 3D model (`site/static/models/`, the `MANIFEST` arrays in `generate-stl.js` and `generate-thumbnails.js`, `npm --prefix site run build-images`) and the real sidebar check (`node -c site/sidebars.js`), and no longer lists unbuilt manifest features.
 - CONTRIBUTING.md now says the build's `prebuild` creates any missing SVG thumbnail, and advises formatting only changed files, since `npm run format` would rewrite many unrelated files.
+- The module page template in MODULE_SYSTEM.md now includes front matter, the Class line and a working 3D viewer tag, so a copied page passes the manifest tests. Both contributing guides use a declared category in their tag example and give the same formatting advice.
 - Starvault no longer carries the undeclared `commercial` tag. `npm run test` now fails if any module tag is not a declared category.
 - `npm --prefix site run renders` / `build-images` no longer re-renders (and re-bills) existing JPEGs when `site/static/img/grok-renders/.cache.json` is missing: they are adopted into the cache. A `.cache.json` that does not parse now stops the run.
 - The render cache is saved after each successful render, and JPEGs and the cache are written via temp file + rename, so an interrupted run keeps what it paid for and never leaves a partial file.

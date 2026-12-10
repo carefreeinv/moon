@@ -16,7 +16,14 @@ This manifest is the **single source of truth** for module information:
 
 - `site/sidebars.js` builds each module's sidebar entry with `mod('<id>')`, which takes the label and filter tags from the manifest.
 - The catalogue grid (`site/src/components/ModuleCatalogueGrid`) shows one tile per manifest entry, using `title`, `class` and `purpose`.
-- `site/src/components/ModuleCatalogueGrid/__tests__/manifest.test.js` (part of `npm run test`) fails if a module has no page, a page under `docs/modules/` has no module, or an id is duplicated.
+- `site/src/components/ModuleCatalogueGrid/__tests__/manifest.test.js` (part of `npm run test`) fails if:
+  - an id is duplicated;
+  - a module has no page, or a page under `docs/modules/` has no module;
+  - a tag is not a declared category;
+  - a module is missing its title, class, purpose or tags;
+  - a module's sidebar entry is missing, or its filter tags differ from the manifest;
+  - a page's front-matter tags differ from the manifest;
+  - a module page's `**Class:**` line differs from the manifest `class`.
 
 ## Adding a New Module
 
@@ -32,7 +39,7 @@ Edit `site/data/modules.js` and add a new entry to the `modules` array:
   title: 'Starmodule',           // Display name
   class: 'Infrastructure / Type', // Functional classification
   purpose: 'Brief description of primary function',
-  tags: ['tag1', 'tag2'],        // Category tags for filtering (see categories array)
+  tags: ['habitat'],             // Category ids from the categories array
   description: 'Longer description of module purpose and capabilities',
 }
 ```
@@ -49,12 +56,20 @@ Edit `site/data/modules.js` and add a new entry to the `modules` array:
 
 ### Step 2: Create Module Documentation
 
-Create `site/docs/modules/starmodule.mdx`:
+Create `site/docs/modules/starmodule.mdx`. The `tags` and the `**Class:**` line must match the manifest entry, or the tests fail. Keep the viewer lines only if you add a model (Step 4):
 
 ```mdx
+---
+title: Starmodule
+description: Longer description of module purpose and capabilities
+tags: [habitat]
+---
+
+import JscadViewer from '@site/src/components/JscadViewer';
+
 # Starmodule
 
-*Short one-liner purpose.*
+**Class: Infrastructure / Type**
 
 ## Overview
 
@@ -75,7 +90,7 @@ Main description of the module.
 
 ## 3D Model
 
-<JscadViewer model="starmodule" />
+<JscadViewer sourceUrl="/models/starmodule.jscad.js" />
 
 ## References
 
