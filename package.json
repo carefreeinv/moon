@@ -2,6 +2,7 @@
   "name": "device-tram-lunar",
   "version": "0.1.0",
   "private": true,
+  "license": "Apache-2.0",
   "scripts": {
     "start": "node site/server.js",
     "build": "npm --prefix site run build",

@@ -2,6 +2,7 @@
   "name": "luna-base-alpha-docs",
   "version": "0.1.0",
   "private": true,
+  "license": "Apache-2.0",
   "scripts": {
     "prebuild": "node scripts/generate-stl.js && node scripts/generate-thumbnails.js",
     "start": "docusaurus start",

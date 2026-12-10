@@ -25,6 +25,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Links to the Pinwheel LLO station go to the Pinwheel page.
 
 ### Added
+- Apache License 2.0 (`LICENSE`).
 - `npm run test` checks that every module page's tags and Class line match `site/data/modules.js`.
 - `npm run test` builds every 3D model in every mode its doc page can open it in, so a model that throws fails the tests.
 
