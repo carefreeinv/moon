@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Fixed
+- 3D viewer name labels wrap the module's own hull. Before, they floated off it, read mirrored through the model, circled the removed half of cutaways, and appeared on rovers and towers with nothing to hold them. Starnose (stacked) no longer puts its name on the habitat below, nor Startower on the Starboost carrying it.
+- 3D viewer: each mode opens with its own camera view (it got the previous mode's, often inside a wall), and the model stays centred when it re-renders.
+- 3D viewer: the previous/next arrows no longer move as names change length; a cut-off name shows in full on hover.
+- Starcafe's weather-mast cross-arm sits on the mast instead of 25 m out to one side.
 - The home page title, card titles and text are readable in light mode; they were dark on the page's dark background.
 - The local Express server (`npm start` at the repo root) serves the site at `/moon/`. Before, scripts and styles came back as the home page, so the site loaded unstyled and without interactive parts. A path that is not in the build now returns 404.
 - `npm --prefix site run renders` / `build-images` no longer re-renders (and re-bills) existing JPEGs when `site/static/img/grok-renders/.cache.json` is missing: they are adopted into the cache. A `.cache.json` that does not parse now stops the run.

@@ -44,9 +44,13 @@
   color: #99bbff;
 }
 
+/* The label and pager have widths that don't depend on their text, so the
+   arrows either side of them never move. */
 .modeLabel {
   color: #c8d4f0;
   font-size: 0.82rem;
+  flex: 0 0 min(13rem, 34vw);
+  text-align: center;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -55,6 +59,10 @@
 .pager {
   color: #334466;
   font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+  min-width: 3.2em;
+  text-align: center;
+  white-space: nowrap;
   flex-shrink: 0;
 }
 
