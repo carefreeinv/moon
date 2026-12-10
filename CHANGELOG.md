@@ -38,6 +38,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `npm run test` builds every 3D model in every mode its doc page can open it in, so a model that throws fails the tests.
 
 ### Changed
+- The 3D viewer's Edit button now keeps the model on screen and opens its source in a floating panel over the right side (the bottom on narrow screens), with Run and close buttons and Esc to close. Recompiling or closing keeps your camera angle and zoom, and the mode, view, Pan and help controls stay available while editing.
+- Every page with a 3D viewer gives the same hint: drag pans, scroll zooms, right-drag orbits, and the Edit button edits the model live.
 - Renders are made for every viewer mode (148), from each mode's `imaginePrompt` and a snapshot of its model, in place of the 24 exterior prompts and thumbnail references. Existing images are kept until remade.
 - Every paid render run now asks before calling the API, including `build-images` and `renders`; without a terminal it needs `--yes`.
 - The local Express server (`npm start`) no longer asks for a username and password, and `AUTH_USER` / `AUTH_PASS` are no longer used.

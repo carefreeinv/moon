@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import { useBaseUrlUtils } from '@docusaurus/useBaseUrl';
 import styles from './styles.module.css';
-import { isModelSourcePath, resizeToContainer, disposeViewer } from './lifecycle';
+import { isModelSourcePath, resizeToContainer, applyPanelInset, disposeViewer } from './lifecycle';
 import cameraViews from './cameraViews';
 import RenderOverlay, { renderPath } from './RenderOverlay';
 import { findHull } from './findHull';
@@ -24,6 +24,9 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
   const threeRef  = useRef(null);  // { scene, camera, renderer, controls, group, THREE }
   const jscadRef  = useRef(null);  // loaded @jscad/modeling module
   const sourceRef = useRef(initialSource || '');
+  const panelRef   = useRef(null);  // floating source editor, while open
+  const editorRef  = useRef(null);
+  const editBtnRef = useRef(null);
   const starlibSrcRef = useRef(null);  // fetched starlib source (shared parts library)
   const starlibModRef = useRef(null);  // memoized evaluated starlib exports
 
@@ -61,7 +64,8 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
   useEffect(() => { sourceRef.current = source; }, [source]);
 
   // ── Compile & render ─────────────────────────────────────────────────────
-  const compileAndRender = useCallback((params) => {
+  // keepCamera holds the reader's angle and zoom, for recompiles of edited source.
+  const compileAndRender = useCallback((params, { keepCamera = false } = {}) => {
     const three = threeRef.current;
     const jscad  = jscadRef.current;
     if (!three || !jscad || !sourceRef.current) return;
@@ -180,17 +184,19 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
         const maxDim = Math.max(size.x, size.y, size.z);
         group.position.set(-centre.x, -centre.y, -centre.z);
         maxDimRef.current = maxDim;
-        // Apply the current camera view; view 0 = overview (matches default fit).
-        const modeViews = getViewsForMode(modesRef.current[modeIdxRef.current]);
-        const view      = modeViews[viewIdxRef.current] ?? modeViews[0];
-        if (view) {
-          camera.position.set(view.pos[0] * maxDim, view.pos[1] * maxDim, view.pos[2] * maxDim);
-          controls.target.set(view.tgt[0] * maxDim, view.tgt[1] * maxDim, view.tgt[2] * maxDim);
-          camera.lookAt(controls.target);
-        } else {
-          // Safe fallback: slight offset right, slightly above centre, well in front
-          camera.position.set(maxDim * 0.20, maxDim * 0.15, maxDim * 1.80);
-          camera.lookAt(0, 0, 0);
+        if (!keepCamera) {
+          // Apply the current camera view; view 0 = overview (matches default fit).
+          const modeViews = getViewsForMode(modesRef.current[modeIdxRef.current]);
+          const view      = modeViews[viewIdxRef.current] ?? modeViews[0];
+          if (view) {
+            camera.position.set(view.pos[0] * maxDim, view.pos[1] * maxDim, view.pos[2] * maxDim);
+            controls.target.set(view.tgt[0] * maxDim, view.tgt[1] * maxDim, view.tgt[2] * maxDim);
+            camera.lookAt(controls.target);
+          } else {
+            // Safe fallback: slight offset right, slightly above centre, well in front
+            camera.position.set(maxDim * 0.20, maxDim * 0.15, maxDim * 1.80);
+            camera.lookAt(0, 0, 0);
+          }
         }
         controls.update();
 
@@ -524,7 +530,7 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
       // Resize observer
       const ro = new ResizeObserver(() => {
         if (disposed) return;
-        if (resizeToContainer({ el, renderer, camera, height })) needsRenderRef.current = true;
+        if (resizeToContainer({ el, renderer, camera, height, panel: panelRef.current })) needsRenderRef.current = true;
       });
       ro.observe(el);
       cleanupRo = () => ro.disconnect();
@@ -580,32 +586,41 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
     };
   }, [height, glRetry]); // glRetry re-runs init after a WebGL context failure
 
-  // Recompile when the gallery index changes (only when in View mode)
+  // Recompile when the gallery index changes
   useEffect(() => {
     // The render below picks its camera from this ref, so set it first.
     modeIdxRef.current = modeIdx;
-    if (uiMode !== 'view') return;
     if (modes.length > 0 && jscadRef.current && threeRef.current) {
       setViewIdx(0);
       viewIdxRef.current = 0;
       compileAndRender(modes[modeIdx]?.params ?? {});
     }
-  }, [modeIdx]); // uiMode / modes / compileAndRender are stable
+  }, [modeIdx]); // modes / compileAndRender are stable
 
   // Animate camera to selected view when viewIdx changes
   useEffect(() => {
-    if (uiMode !== 'view' || !threeRef.current) return;
+    if (!threeRef.current) return;
     const views = getViewsForMode(modes[modeIdx]);
     if (views.length > 0) applyView(views[viewIdx]);
-  }, [viewIdx]); // uiMode / modeIdx / modes / applyView are stable
+  }, [viewIdx]); // modeIdx / modes / applyView are stable
 
-  // Recompile when switching back to View (picks up any edits made in Edit mode)
+  // Recompile when the editor closes (picks up edits), keeping the camera
   useEffect(() => {
     if (uiMode !== 'view') return;
     if (jscadRef.current && threeRef.current) {
-      compileAndRender(modes[modeIdx]?.params ?? {});
+      compileAndRender(modes[modeIdx]?.params ?? {}, { keepCamera: true });
     }
   }, [uiMode]); // modeIdx / modes / compileAndRender are stable
+
+  // Centre the model in the part of the canvas the editor leaves uncovered.
+  useEffect(() => {
+    const three = threeRef.current;
+    const el = mountRef.current;
+    if (uiMode === 'edit') editorRef.current?.focus({ preventScroll: true });
+    if (!three || !el) return;
+    applyPanelInset({ camera: three.camera, width: el.clientWidth, height, panel: panelRef.current });
+    needsRenderRef.current = true;
+  }, [uiMode, height]);
 
   // ── Keep stable-callback refs in sync ────────────────────────────────────
   useEffect(() => { modesRef.current   = modes;   }, [modes]);
@@ -655,12 +670,25 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
   const currentViewLabel = currentViews[viewIdx]?.label ?? '';
 
   // ── Edit mode handlers ────────────────────────────────────────────────────
+  const runSource = () => compileAndRender(modes[modeIdx]?.params ?? {}, { keepCamera: true });
+  const openEditor = () => { setRenderDismissed(true); setUiMode('edit'); };
+  const closeEditor = () => {
+    setUiMode('view');
+    editBtnRef.current?.focus({ preventScroll: true });
+  };
   const handleSourceKeyDown = (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
       e.preventDefault();
-      compileAndRender(modes[modeIdx]?.params ?? {});
+      runSource();
     }
   };
+  const handlePanelKeyDown = (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeEditor();
+    }
+  };
+  const sourceName = sourceUrl?.split('/').pop() ?? 'source';
 
   // ── Derived display values ────────────────────────────────────────────────
   const currentLabel = modes[modeIdx]?.label ?? '';
@@ -690,7 +718,7 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
 
         {/* View / Edit toggle + compile status — right side */}
         <div className={styles.toolbarRight}>
-          {uiMode === 'view' && compileStatus !== 'idle' && (
+          {compileStatus !== 'idle' && (
             <span
               className={
                 compileStatus === 'ok'    ? styles.statusOk        :
@@ -702,20 +730,16 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
               {compileStatus === 'ok' ? '●' : compileStatus === 'error' ? '●' : '○'}
             </span>
           )}
-          {uiMode === 'view' && (
-            <button
-              className={`${styles.panBtn} ${panMode ? styles.panBtnActive : ''}`}
-              onClick={() => { setRenderDismissed(true); setPanMode(m => !m); }}
-              title={panMode ? 'Pan mode active — click for orbit' : 'Orbit mode — click to enable pan'}
-            >{panMode ? 'Pan' : 'Orbit'}</button>
-          )}
-          {uiMode === 'view' && (
-            <button
-              className={styles.helpBtn}
-              onClick={() => setShowHelp(true)}
-              aria-label="Controls help"
-            >?</button>
-          )}
+          <button
+            className={`${styles.panBtn} ${panMode ? styles.panBtnActive : ''}`}
+            onClick={() => { setRenderDismissed(true); setPanMode(m => !m); }}
+            title={panMode ? 'Pan mode active — click for orbit' : 'Orbit mode — click to enable pan'}
+          >{panMode ? 'Pan' : 'Orbit'}</button>
+          <button
+            className={styles.helpBtn}
+            onClick={() => setShowHelp(true)}
+            aria-label="Controls help"
+          >?</button>
           <div className={styles.viewToggle} role="group" aria-label="Display mode">
             <button
               className={`${styles.toggleBtn} ${uiMode === 'view' ? styles.toggleBtnActive : ''}`}
@@ -723,14 +747,15 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
             >View</button>
             <button
               className={`${styles.toggleBtn} ${uiMode === 'edit' ? styles.toggleBtnActive : ''}`}
-              onClick={() => { setRenderDismissed(true); setUiMode('edit'); }}
+              ref={editBtnRef}
+              onClick={openEditor}
             >Edit</button>
           </div>
         </div>
       </div>
 
       {/* ── Camera view navigation ───────────────────────────────────────── */}
-      {uiMode === 'view' && viewTotal > 1 && (
+      {viewTotal > 1 && (
         <div className={styles.viewBar}>
           <button className={styles.navBtn} onClick={prevView} aria-label="Previous view">‹</button>
           <span className={styles.modeLabel} title={currentViewLabel}>{currentViewLabel}</span>
@@ -751,10 +776,7 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
       )}
 
       {/* ── Three.js canvas ─────────────────────────────────────────────── */}
-      <div
-        className={styles.canvasWrap}
-        style={{ display: uiMode === 'edit' ? 'none' : undefined }}
-      >
+      <div className={styles.canvasWrap}>
         <div ref={mountRef} className={styles.canvas} style={{ height }} />
 
         {renderFile && !renderDismissed && !glError && (
@@ -823,8 +845,8 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
           </div>
         )}
 
-        {/* Joystick hint — bottom-left of canvas, visible in view mode */}
-        {uiMode !== 'edit' && compileStatus === 'ok' && (
+        {/* Joystick hint — bottom-left of canvas */}
+        {compileStatus === 'ok' && (
           <div className={styles.joystick} title="Drag to pan · Alt+drag to orbit · scroll to zoom">
             <svg viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
               {/* outer ring */}
@@ -840,30 +862,43 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
           </div>
         )}
 
-      </div>
 
-      {/* ── Source editor — only rendered in Edit mode ───────────────────── */}
-      {uiMode === 'edit' && (
-        <div className={styles.sourcePane} style={{ height }}>
-          {compileError && (
-            <div className={styles.errorBanner}>{compileError}</div>
-          )}
-          <textarea
-            className={styles.sourceEditor}
-            value={source}
-            onChange={e => setSource(e.target.value)}
-            onKeyDown={handleSourceKeyDown}
-            spellCheck={false}
-            autoComplete="off"
-            autoCorrect="off"
-            autoCapitalize="off"
-            aria-label="JSCAD model source code"
-          />
-          <div className={styles.sourceHint}>
-            Ctrl/Cmd+Enter to recompile &nbsp;·&nbsp; switch to View to preview
+        {/* ── Source editor — floats over the right (bottom on narrow screens) */}
+        {uiMode === 'edit' && (
+          <div ref={panelRef} className={styles.sourcePane} onKeyDown={handlePanelKeyDown}>
+            <div className={styles.sourceHeader}>
+              <span className={styles.sourceName} title={sourceName}>{sourceName}</span>
+              <button type="button" className={styles.runBtn} onClick={runSource}>Run</button>
+              <button
+                type="button"
+                className={styles.closeBtn}
+                onClick={closeEditor}
+                aria-label="Close editor"
+              >×</button>
+            </div>
+            {compileError && (
+              <div className={styles.errorBanner} role="alert">{compileError}</div>
+            )}
+            <textarea
+              ref={editorRef}
+              className={styles.sourceEditor}
+              value={source}
+              onChange={e => setSource(e.target.value)}
+              onKeyDown={handleSourceKeyDown}
+              wrap="off"
+              spellCheck={false}
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="off"
+              aria-label="JSCAD model source code"
+            />
+            <div className={styles.sourceHint}>
+              Ctrl/Cmd+Enter to run &nbsp;·&nbsp; Esc to close
+            </div>
           </div>
-        </div>
-      )}
+        )}
+
+      </div>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { isModelSourcePath, resizeToContainer, disposeViewer } from '../lifecycle';
+import { isModelSourcePath, resizeToContainer, applyPanelInset, disposeViewer } from '../lifecycle';
 
 describe('isModelSourcePath', () => {
   it('accepts site-relative model sources', () => {
@@ -25,7 +25,7 @@ describe('isModelSourcePath', () => {
 describe('resizeToContainer', () => {
   const setup = (width) => {
     const renderer = { setSize: vi.fn() };
-    const camera = { aspect: 2, updateProjectionMatrix: vi.fn() };
+    const camera = { aspect: 2, updateProjectionMatrix: vi.fn(), setViewOffset: vi.fn(), clearViewOffset: vi.fn() };
     return { el: { clientWidth: width }, renderer, camera, height: 400 };
   };
 
@@ -43,6 +43,32 @@ describe('resizeToContainer', () => {
     expect(resizeToContainer(a)).toBe(false);
     expect(a.renderer.setSize).not.toHaveBeenCalled();
     expect(a.camera.aspect).toBe(1.5);
+  });
+});
+
+describe('applyPanelInset', () => {
+  const camera = () => ({ updateProjectionMatrix: vi.fn(), setViewOffset: vi.fn(), clearViewOffset: vi.fn() });
+  const apply = (panel) => {
+    const c = camera();
+    applyPanelInset({ camera: c, width: 800, height: 500, panel });
+    return c;
+  };
+
+  it('moves the model left of a side panel', () => {
+    expect(apply({ offsetWidth: 400, offsetHeight: 500 }).setViewOffset).toHaveBeenCalledWith(800, 500, 200, 0, 800, 500);
+  });
+
+  it('moves the model above a bottom panel and zooms out', () => {
+    const c = apply({ offsetWidth: 800, offsetHeight: 300 });
+    expect(c.setViewOffset).toHaveBeenCalledWith(800, 500, 0, 150, 800, 500);
+    expect(c.zoom).toBeCloseTo(0.55);
+  });
+
+  it('restores the centred view when the editor is closed', () => {
+    const c = apply(null);
+    expect(c.clearViewOffset).toHaveBeenCalled();
+    expect(c.zoom).toBe(1);
+    expect(c.setViewOffset).not.toHaveBeenCalled();
   });
 });
 

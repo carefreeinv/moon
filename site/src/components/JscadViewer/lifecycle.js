@@ -21,13 +21,34 @@ export function isModelSourcePath(url) {
  *
  * @returns {boolean} whether anything was resized
  */
-export function resizeToContainer({ el, renderer, camera, height }) {
+export function resizeToContainer({ el, renderer, camera, height, panel = null }) {
   const width = el.clientWidth;
   if (!width) return false;
   renderer.setSize(width, height);
   camera.aspect = width / height;
-  camera.updateProjectionMatrix();
+  applyPanelInset({ camera, width, height, panel });
   return true;
+}
+
+/**
+ * Shift the projection so the model sits in the middle of whatever the floating
+ * editor leaves uncovered: left of a side panel, above a bottom one. Above a
+ * bottom panel little height is left, so the view also zooms out.
+ *
+ * @param {{offsetWidth: number, offsetHeight: number}|null} panel
+ */
+export function applyPanelInset({ camera, width, height, panel }) {
+  if (!width) return;
+  const side = panel && panel.offsetWidth < width - 2;
+  camera.zoom = !panel || side ? 1 : Math.max(0.5, 1 - panel.offsetHeight / height + 0.15);
+  if (!panel) camera.clearViewOffset();
+  else camera.setViewOffset(
+    width, height,
+    side ? panel.offsetWidth / 2 : 0,
+    side ? 0 : panel.offsetHeight / 2,
+    width, height,
+  );
+  camera.updateProjectionMatrix();
 }
 
 /**
