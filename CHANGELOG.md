@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Fixed
+- The home page title, card titles and text are readable in light mode; they were dark on the page's dark background.
 - The local Express server (`npm start` at the repo root) serves the site at `/moon/`. Before, scripts and styles came back as the home page, so the site loaded unstyled and without interactive parts. A path that is not in the build now returns 404.
 - `npm --prefix site run renders` / `build-images` no longer re-renders (and re-bills) existing JPEGs when `site/static/img/grok-renders/.cache.json` is missing: they are adopted into the cache. A `.cache.json` that does not parse now stops the run.
 - The render cache is saved after each successful render, and JPEGs and the cache are written via temp file + rename, so an interrupted run keeps what it paid for and never leaves a partial file.
@@ -31,6 +32,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `npm run test` builds every 3D model in every mode its doc page can open it in, so a model that throws fails the tests.
 
 ### Changed
+- The local Express server (`npm start`) no longer asks for a username and password, and `AUTH_USER` / `AUTH_PASS` are no longer used.
+- The home page has a short summary of the project, and its four cards sit in one row on wide screens (two or one on narrow ones).
 - The 3D viewer only loads model sources from site-relative `/models/*.jscad.js` paths. Any other `sourceUrl` is refused with a console warning, because the fetched source is run as code.
 - The viewer's Edit tab recompiles on Ctrl/Cmd+Enter or when you switch back to View. It no longer recompiles whenever the editor loses focus, which ran half-typed code.
 - `site/data/modules.js` is now the single list of modules. The catalogue grid reads it, and `site/sidebars.js` builds each module entry with `mod('<id>')`, taking the label and filter tags from it. To add a module, see `MODULE_SYSTEM.md` and `CONTRIBUTING.md`. `npm run test` checks the manifest against the module pages.
