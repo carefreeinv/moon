@@ -21,14 +21,11 @@ Starboost enters a **free-return Earth–Moon orbit** with a Stage 3 payload att
 
 Back in LEO, it rendezvouses with a tanker, refuels, and is ready for the next mission.
 
-```
-LEO (fuelled) ──► TLI burn ──► cruise ──► release payload at lunar approach
-                                                         │
-                         ◄── free-return to LEO ◄────────┘
-                         │
-                    rendezvous with tanker
-                    refuel
-                    next mission
+```mermaid
+flowchart TD
+  A["LEO (fuelled)"] --> B["TLI burn"] --> C["cruise"] --> D["release payload at lunar approach"]
+  D --> E["free-return to LEO"]
+  E --> F["rendezvous with tanker<br/>refuel<br/>next mission"]
 ```
 
 ---

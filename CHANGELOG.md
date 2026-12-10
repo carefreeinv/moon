@@ -36,6 +36,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `npm run test` builds every 3D model in every mode its doc page can open it in, so a model that throws fails the tests.
 
 ### Changed
+- 32 process and sequence flows in the docs are Mermaid diagrams, in light and dark mode, instead of text drawn with box characters. Wide ones scroll sideways on small screens. Layout drawings and chemical equations stay as text.
 - The local Express server (`npm start`) no longer asks for a username and password, and `AUTH_USER` / `AUTH_PASS` are no longer used.
 - The home page has a short summary of the project, and its four cards sit in one row on wide screens (two or one on narrow ones).
 - The 3D viewer only loads model sources from site-relative `/models/*.jscad.js` paths. Any other `sourceUrl` is refused with a console warning, because the fetched source is run as code.

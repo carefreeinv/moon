@@ -162,41 +162,14 @@ Mars ops preparation is the final research tree. It converts Luna Base Alpha fro
 
 ## Playable paths through the game — quick reference
 
-```
-Phase 1: Starbase MC ─► first crew survives, Staroffice landed
-         │
-         ▼
-Phase 2: Dual control ─► ISRU >50%, 12 crew, first autonomous emergency
-         │
-         ├─ Fast-ISRU track: prioritise Starlox → Starmethane → logistics loop
-         ├─ Safety-first track: Starevac × crew count, Starhospital first, then expand
-         └─ Science track: Starlab + Starhelium early, sell data for manifest slots
-         │
-         ▼
-Phase 3: Moon MCC ─► 50 crew, methalox loop closed, governance vote
-         │
-         ├─ Deep base track: Stardig + Starburrow subterranean expansion
-         ├─ Rim expansion: more Startowers, longer gondola, Startrack tram
-         └─ Export economy: Lox/methane manifest to orbit
-         │
-         ▼
-Phase 4: Stargov activated ─► endgame path selection
-         │
-         ├─ Corporate continuity
-         ├─ Scientific commonwealth
-         ├─ Self-sufficient settlement
-         └─ Commercial hub (Mars staging point)
-         │
-         ▼
-Phase 5: Mega-infrastructure (any order, coalition-dependent)
-         │
-         ├─ Mass driver ─► export economy at scale
-         ├─ Moon crane ─► crater-floor heavy industry
-         ├─ Gateway (partners) ─► international legitimacy + NRHO staging
-         ├─ Lunar Starlink ─► full-surface coverage, far-side science
-         └─ Mars prep track:
-              Starlink Mars design → ISRU cert year → crew selection
-                       └─► "First Mars Window" endgame event
+```mermaid
+flowchart TD
+  P1["Phase 1: Starbase MC<br/>first crew survives, Staroffice landed"]
+  P2["Phase 2: Dual control<br/>ISRU #gt;50%, 12 crew, first autonomous emergency<br/>• Fast-ISRU track: prioritise Starlox → Starmethane → logistics loop<br/>• Safety-first track: Starevac × crew count, Starhospital first, then expand<br/>• Science track: Starlab + Starhelium early, sell data for manifest slots"]
+  P3["Phase 3: Moon MCC<br/>50 crew, methalox loop closed, governance vote<br/>• Deep base track: Stardig + Starburrow subterranean expansion<br/>• Rim expansion: more Startowers, longer gondola, Startrack tram<br/>• Export economy: Lox/methane manifest to orbit"]
+  P4["Phase 4: Stargov activated<br/>endgame path selection<br/>• Corporate continuity<br/>• Scientific commonwealth<br/>• Self-sufficient settlement<br/>• Commercial hub (Mars staging point)"]
+  P5["Phase 5: Mega-infrastructure (any order, coalition-dependent)<br/>• Mass driver → export economy at scale<br/>• Moon crane → crater-floor heavy industry<br/>• Gateway (partners) → international legitimacy + NRHO staging<br/>• Lunar Starlink → full-surface coverage, far-side science<br/>• Mars prep track: Starlink Mars design → ISRU cert year → crew selection → “First Mars Window” endgame event"]
+  P1 --> P2 --> P3 --> P4 --> P5
 ```
 
 ---

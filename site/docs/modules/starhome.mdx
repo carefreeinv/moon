@@ -18,20 +18,15 @@ Once Starhome is on the surface and secured, the nose detaches, lifts off under 
 
 ## Concept
 
-```
-   Starboost releases at lunar approach
-              │
-              ▼
-       [nose / lander]
-       [   Starhome   ]   ← pressurised habitat volume
-              │
-              ▼ descent + touchdown
-       ──────────────   surface
-       [   Starhome   ]   now on surface
-       [nose detaches ]
-              │
-              ▼ nose lifts off
-       [nose] → lands at collection area → recovered for reuse
+```mermaid
+flowchart TD
+  A["Starboost releases at lunar approach"]
+  B["nose / lander<br/>Starhome (pressurised habitat volume)"]
+  C["Surface: Starhome now on surface<br/>nose detaches"]
+  D["nose → lands at collection area → recovered for reuse"]
+  A --> B
+  B -->|descent + touchdown| C
+  C -->|nose lifts off| D
 ```
 
 ---

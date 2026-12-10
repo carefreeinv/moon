@@ -51,32 +51,22 @@ Routing all of these through Starlox — a kilometre away at the polar extractio
 
 ## Electrolysis process
 
-```
-   Water input (liquid, any source)
-          │
-          ▼
-   ┌─────────────────────────────────┐
-   │  PEM Electrolyser stack         │
-   │  2H₂O → 2H₂ + O₂              │
-   │  ~80 °C, 30–50 bar operating   │
-   └──────────┬──────────────────────┘
-              │
-     ┌────────┴──────────┐
-     │                   │
-     ▼                   ▼
-   Oxygen stream      Hydrogen stream
-     │                   │
-     ▼                   ▼
-  ┌──────────┐       ┌──────────────────────┐
-  │ O₂ dryer │       │ H₂ dryer + compressor│
-  │ + buffer │       │ + storage tank       │
-  │ tank     │       └──────────────────────┘
-  └────┬─────┘            │
-       │              ┌───┴──────────────────────────────┐
-       ▼              │                                  │
-  Habitat air     Starmethane                     Fuel cell H₂
-  O₂ makeup       Sabatier feed                   (power backup)
-  + PLSS fill     (4H₂ + CO₂ → CH₄)
+```mermaid
+flowchart TD
+  W["Water input (liquid, any source)"]
+  P["PEM Electrolyser stack<br/>2H₂O → 2H₂ + O₂<br/>~80 °C, 30–50 bar operating"]
+  O["Oxygen stream"]
+  H["Hydrogen stream"]
+  OD["O₂ dryer + buffer tank"]
+  HD["H₂ dryer + compressor<br/>+ storage tank"]
+  AIR["Habitat air O₂ makeup<br/>+ PLSS fill"]
+  M["Starmethane Sabatier feed<br/>(4H₂ + CO₂ → CH₄)"]
+  F["Fuel cell H₂<br/>(power backup)"]
+  W --> P
+  P --> O --> OD --> AIR
+  P --> H --> HD
+  HD --> M
+  HD --> F
 ```
 
 Water purity is critical — feed water passes through a deionising column before the electrolyser stack to prevent membrane degradation. The deioniser resin is regenerated using a small potassium hydroxide flush supplied by [Starpotash](./starpotash).

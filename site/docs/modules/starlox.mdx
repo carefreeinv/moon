@@ -60,35 +60,18 @@ The Moon's permanently shadowed craters at both poles contain water ice deposite
 
 ## Process
 
-```
-   [Ice mining front-end]
-          │ H₂O (liquid or slurry)
-          ▼
-   ┌───────────────────────────────────┐
-   │  Proton Exchange Membrane (PEM)   │
-   │  Electrolyser                     │
-   │  H₂O  →  H₂  +  ½O₂             │
-   │  ~80 °C, 30–50 bar               │
-   └────────────┬──────────────────────┘
-                │
-         ┌──────┴──────┐
-         │             │
-        H₂            O₂
-         │             │
-         ▼             ▼
-   [→ Starmethane]  ┌──────────────────┐
-   (Sabatier feed)  │  O₂ Liquefier    │
-                    │  Joule-Thomson   │
-                    │  or Stirling     │
-                    │  cycle, ~90 K    │
-                    └────────┬─────────┘
-                             │
-                        [LOX storage]
-                             │
-                        ┌────┴──────────────┐
-                        │ Transfer to        │
-                        │ Starboost / Starship│
-                        └────────────────────┘
+```mermaid
+flowchart TD
+  I["Ice mining front-end"]
+  P["Proton Exchange Membrane (PEM) Electrolyser<br/>H₂O → H₂ + ½O₂<br/>~80 °C, 30–50 bar"]
+  M["→ Starmethane<br/>(Sabatier feed)"]
+  L["O₂ Liquefier<br/>Joule-Thomson or Stirling cycle, ~90 K"]
+  S["LOX storage"]
+  T["Transfer to Starboost / Starship"]
+  I -->|"H₂O (liquid or slurry)"| P
+  P -->|H₂| M
+  P -->|O₂| L
+  L --> S --> T
 ```
 
 Additional oxygen is recovered from the [Starmethane](./starmethane) electrolysis by-product (the water produced in the Sabatier reaction is split again, yielding more hydrogen for methane synthesis and more oxygen for Starlox). The two plants share oxygen streams bidirectionally.
