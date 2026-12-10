@@ -216,97 +216,35 @@
   flex-shrink: 0;
 }
 
-/* ── Grok Imagine overlay ─────────────────────────────────────────────────── */
-.imagineOverlay {
+/* ── AI render over the canvas, until the reader touches the viewer ───────── */
+.renderOverlay {
   position: absolute;
-  inset: 0;
-  z-index: 10;
-  cursor: grab;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
-  overflow: hidden;
-}
-.imagineOverlay:active {
-  cursor: grabbing;
 }
 
-.imagineImg {
+.renderImage {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  display: block;
-  pointer-events: none;
-  animation: imageFadeZoomIn var(--fade-dur, 300ms) ease-out both;
 }
 
-@keyframes imageFadeZoomIn {
-  from { opacity: 0; transform: scale(1.08); }
-  to   { opacity: 1; transform: scale(1);    }
-}
-
-.imagineBar {
+.renderCaption {
   position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  padding: 8px 14px;
-  background: rgba(0, 0, 0, 0.56);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.imagineDragHint {
-  color: #667;
-  font-size: 0.72rem;
-  font-style: italic;
-}
-
-.downloadBtn {
-  color: #c8d4f0;
-  border: 1px solid #3a3a5c;
+  left: 8px;
+  bottom: 8px;
+  padding: 3px 8px;
   border-radius: 4px;
-  padding: 3px 11px;
-  font-size: 0.78rem;
-  text-decoration: none;
-  background: rgba(20, 20, 48, 0.7);
-  transition: background 0.12s, color 0.12s;
-  pointer-events: all;
-}
-.downloadBtn:hover {
-  background: rgba(30, 30, 68, 0.9);
-  color: #dde6ff;
-}
-
-/* Shared base for spinner + error */
-.imagineSpinner,
-.imagineError {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(10, 10, 24, 0.65);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
-  letter-spacing: 0.06em;
-  font-size: 0.88rem;
-}
-
-.imagineSpinner {
-  color: #88aaee;
-  animation: imaginePulse 1.4s ease-in-out infinite;
-}
-
-.imagineError {
-  color: #cc6666;
-}
-
-@keyframes imaginePulse {
-  0%, 100% { opacity: 1; }
-  50%       { opacity: 0.45; }
+  background: rgba(0, 0, 0, 0.6);
+  color: #c8d4f0;
+  font-size: 0.72rem;
 }
 
 /* ── Pan / Orbit toggle ───────────────────────────────────────────────────── */

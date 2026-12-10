@@ -35,11 +35,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Links to the Pinwheel LLO station go to the Pinwheel page.
 
 ### Added
+- Each 3D viewer shows its mode's Grok render over the model until you click, drag or scroll in it, or use its view, Edit or Pan controls. The mode arrows switch renders. Modes without a committed image look as before.
+- `/regenerate-images` and `npm --prefix site run regenerate-images -- --page=<slug,…|*>` remake the renders of chosen pages, or all of them; `--dry-run` lists them without calling the API.
 - Apache License 2.0 (`LICENSE`).
 - `npm run test` checks that every module page's tags and Class line match `site/data/modules.js`.
 - `npm run test` builds every 3D model in every mode its doc page can open it in, so a model that throws fails the tests.
 
 ### Changed
+- Renders are made for every viewer mode (148), from each mode's `imaginePrompt` and a snapshot of its model, in place of the 24 exterior prompts and thumbnail references. Existing images are kept until remade.
+- Every paid render run now asks before calling the API, including `build-images` and `renders`; without a terminal it needs `--yes`.
 - The local Express server (`npm start`) no longer asks for a username and password, and `AUTH_USER` / `AUTH_PASS` are no longer used.
 - The home page has a short summary of the project, and its four cards sit in one row on wide screens (two or one on narrow ones).
 - The 3D viewer only loads model sources from site-relative `/models/*.jscad.js` paths. Any other `sourceUrl` is refused with a console warning, because the fetched source is run as code.

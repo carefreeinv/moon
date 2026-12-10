@@ -32,10 +32,13 @@ The script (`site/scripts/build-images.js`) runs, in order:
 
 ## Rules
 
-- **Missing-only.** Existing thumbnails and textures are skipped. Renders
-  regenerate only when the JPEG is missing or the thumbnail/prompt hash changed
-  (`grok-renders/.cache.json`). To force one, delete that file. Never wipe a
-  whole directory.
+- **Missing-only.** Existing thumbnails and textures are skipped. Renders are
+  made only when the JPEG is missing or its prompt, model or camera changed
+  (`grok-renders/.cache.json`). To remake chosen pages use
+  `/regenerate-images`. Never wipe a whole directory.
+- **Paid renders are confirmed.** The render step asks before calling the API.
+  Without a terminal it makes nothing; get the operator's approval, then run
+  `npm --prefix site run renders -- --yes`.
 - **No key, no paid step.** Without `XAI_API_KEY` (env or `site/.env`) the render
   step prints a skip line and the run still succeeds. Do not ask for a key just
   to finish; report which renders are still missing.

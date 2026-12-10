@@ -6,7 +6,8 @@
  *   1. generate-thumbnails.js   isometric SVGs   (skips files that exist)
  *   2. generate-textures.js     UV-wrap SVGs     (skips files that exist)
  *   3. generate-grok-renders.js photoreal JPEGs  (hash cache in .cache.json;
- *                                                skipped without XAI_API_KEY)
+ *                                                paid, asks first; skipped
+ *                                                without XAI_API_KEY)
  *
  * This is a local contributor tool. Neither the site build nor CI runs it,
  * and the public site never calls an image API at request time: the outputs
@@ -34,8 +35,9 @@ Steps, in order:
 ${STEPS.map((s, i) => `  ${i + 1}. ${s.what}`).join('\n')}
 
 Missing-only: thumbnails and textures that already exist are skipped (delete a
-file to force it). Renders are regenerated only when the JPEG is missing or its
-source thumbnail/prompt hash changed (static/img/grok-renders/.cache.json).
+file to force it). Renders are made only when the JPEG is missing or its
+prompt, model or camera changed (static/img/grok-renders/.cache.json), and only
+after you confirm. To remake chosen pages, use the regenerate-images script.
 
 Without XAI_API_KEY (env or site/.env) the paid render step is skipped and the
 run still succeeds.

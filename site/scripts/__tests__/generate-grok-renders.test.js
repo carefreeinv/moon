@@ -5,12 +5,11 @@ import path from 'path';
 import { createRequire } from 'module';
 
 const require = createRequire(import.meta.url);
-const { main } = require('../generate-grok-renders');
+const { main, parseArgs } = require('../generate-grok-renders');
 
-const SVG = '<svg><rect fill="#0a0a18"/><polygon points="10,10 50,10 30,40" fill="#ffffff"/></svg>';
 const MANIFEST = [
-  { id: 'alpha', prompt: 'alpha prompt' },
-  { id: 'beta', prompt: 'beta prompt' },
+  { id: 'alpha', page: 'alpha', prompt: 'alpha prompt', source: 'alpha model' },
+  { id: 'beta', page: 'beta', prompt: 'beta prompt', source: 'beta model' },
 ];
 
 function response(status, body, retryAfter) {
@@ -23,7 +22,7 @@ function response(status, body, retryAfter) {
 }
 const IMAGE = response(200, { data: [{ b64_json: Buffer.from('new-jpeg').toString('base64') }] });
 
-let root, rendersDir, thumbsDir, calls;
+let root, rendersDir, calls;
 const fetchWith = (...replies) => async () => {
   calls++;
   return replies.length > 1 ? replies.shift() : replies[0];
@@ -33,8 +32,9 @@ const run = (fetchImpl, extra = {}) =>
     apiKey: 'test-key',
     fetchImpl,
     rendersDir,
-    thumbsDir,
     manifest: MANIFEST,
+    snapshot: () => Buffer.from('png'),
+    yes: true,
     log: () => {},
     retry: { maxRetries: 3, initialDelayMs: 0, backoffFactor: 2 },
     ...extra,
@@ -49,11 +49,8 @@ beforeEach(() => {
   calls = 0;
   root = fs.mkdtempSync(path.join(os.tmpdir(), 'grok-renders-'));
   rendersDir = path.join(root, 'renders');
-  thumbsDir = path.join(root, 'thumbs');
   fs.mkdirSync(rendersDir);
-  fs.mkdirSync(thumbsDir);
   for (const { id } of MANIFEST) {
-    fs.writeFileSync(path.join(thumbsDir, `${id}.svg`), SVG);
     fs.writeFileSync(path.join(rendersDir, `${id}.jpg`), 'old-jpeg');
   }
 });
@@ -96,10 +93,10 @@ describe('generate-grok-renders', () => {
     expect(fs.readFileSync(path.join(rendersDir, 'alpha.jpg'), 'utf8')).toBe('old-jpeg');
   });
 
-  it('re-renders when the source thumbnail changed', async () => {
+  it('re-renders when the model changed', async () => {
     await run(fetchWith(IMAGE));
-    fs.writeFileSync(path.join(thumbsDir, 'alpha.svg'), SVG.replace('#ffffff', '#ff0000'));
-    expect(await run(fetchWith(IMAGE))).toBe(0);
+    const changed = [{ ...MANIFEST[0], source: 'alpha model v2' }, MANIFEST[1]];
+    expect(await run(fetchWith(IMAGE), { manifest: changed })).toBe(0);
     expect(calls).toBe(1);
   });
 
@@ -168,7 +165,7 @@ describe('generate-grok-renders', () => {
 
   it('keeps re-rendering after a prompt edit until a render succeeds', async () => {
     await run(fetchWith(IMAGE)); // adopt both under the original prompts
-    const edited = [{ id: 'alpha', prompt: 'alpha prompt v2' }];
+    const edited = [{ ...MANIFEST[0], prompt: 'alpha prompt v2' }];
     const fail = response(400, { error: { message: 'rejected' } });
     expect(await run(fetchWith(fail), { manifest: edited })).toBe(1);
     calls = 0;
@@ -184,9 +181,70 @@ describe('generate-grok-renders', () => {
   });
 
   it('re-renders after a prompt edit and prunes the old entry', async () => {
-    fs.writeFileSync(cacheFile(), JSON.stringify({ 'alpha:old-prompt': { sourceHash: 'x' } }));
+    fs.writeFileSync(cacheFile(), JSON.stringify({ 'alpha:old-prompt': { v: 2, sourceHash: 'x' } }));
     expect(await run(fetchWith(IMAGE))).toBe(0);
     expect(calls).toBe(1); // alpha re-rendered; beta (no entry at all) adopted
     expect(Object.keys(JSON.parse(fs.readFileSync(cacheFile(), 'utf8')))).not.toContain('alpha:old-prompt');
+  });
+
+  it('adopts images recorded by the earlier cache format instead of paying again', async () => {
+    fs.writeFileSync(cacheFile(), JSON.stringify({ 'alpha:old-prompt': { sourceHash: 'thumb' } }));
+    expect(await run(fetchWith(IMAGE))).toBe(0);
+    expect(calls).toBe(0);
+    expect(Object.keys(JSON.parse(fs.readFileSync(cacheFile(), 'utf8')))).not.toContain('alpha:old-prompt');
+  });
+
+  it('remakes only the requested pages, even when cached', async () => {
+    await run(fetchWith(IMAGE));
+    expect(await run(fetchWith(IMAGE), { page: 'beta' })).toBe(0);
+    expect(calls).toBe(1);
+    expect(fs.readFileSync(path.join(rendersDir, 'beta.jpg'), 'utf8')).toBe('new-jpeg');
+    expect(fs.readFileSync(path.join(rendersDir, 'alpha.jpg'), 'utf8')).toBe('old-jpeg');
+  });
+
+  it("remakes everything with page '*'", async () => {
+    expect(await run(fetchWith(IMAGE), { page: '*' })).toBe(0);
+    expect(calls).toBe(2);
+  });
+
+  it('refuses an unknown page without calling the API', async () => {
+    await expect(run(fetchWith(IMAGE), { page: 'alpha,alph' })).rejects.toThrow(/unknown page: alph\./);
+    expect(calls).toBe(0);
+  });
+
+  it('fails a page request without a key', async () => {
+    expect(await run(fetchWith(IMAGE), { apiKey: '', page: '*' })).toBe(1);
+    expect(calls).toBe(0);
+  });
+
+  it('makes no call and writes nothing on a dry run', async () => {
+    const lines = [];
+    expect(await run(fetchWith(IMAGE), { page: '*', dryRun: true, apiKey: '', log: (l) => lines.push(l) })).toBe(0);
+    expect(calls).toBe(0);
+    expect(fs.existsSync(cacheFile())).toBe(false);
+    expect(lines.join('\n')).toMatch(/dry run, 2 renders/);
+  });
+
+  it('pays nothing unless the operator confirms', async () => {
+    expect(await run(fetchWith(IMAGE), { page: '*', yes: false, confirm: async () => false })).toBe(1);
+    expect(await run(fetchWith(IMAGE), { page: '*', yes: false, confirm: async () => null })).toBe(1);
+    expect(calls).toBe(0);
+    expect(await run(fetchWith(IMAGE), { page: '*', yes: false, confirm: async () => true })).toBe(0);
+    expect(calls).toBe(2);
+  });
+
+  it('keeps the old image after a failed remake and retries it on a missing-only run', async () => {
+    await run(fetchWith(IMAGE));
+    const fail = response(400, { error: { message: 'rejected' } });
+    expect(await run(fetchWith(fail), { page: 'alpha' })).toBe(1);
+    expect(fs.readFileSync(path.join(rendersDir, 'alpha.jpg'), 'utf8')).toBe('old-jpeg');
+    calls = 0;
+    expect(await run(fetchWith(IMAGE))).toBe(0);
+    expect(calls).toBe(1);
+  });
+
+  it('rejects a mistyped option', () => {
+    expect(() => parseArgs(['--pages=*'])).toThrow(/unknown option/);
+    expect(parseArgs(['--page=*', '--dry-run', '--yes'])).toEqual({ page: '*', dryRun: true, yes: true });
   });
 });
