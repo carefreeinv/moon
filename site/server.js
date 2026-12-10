@@ -7,6 +7,8 @@ const express = require('express');
 const basicAuth = require('express-basic-auth');
 const path = require('path');
 const logger = require('./lib/logger');
+const { mountStaticSite } = require('./lib/static-site');
+const { baseUrl } = require('./docusaurus.config.js');
 
 const PORT = parseInt(process.env.PORT || '3000', 10);
 const AUTH_USER = process.env.AUTH_USER;
@@ -74,16 +76,8 @@ app.use(
   })
 );
 
-// Serve the Docusaurus static build
-const BUILD_DIR = path.join(__dirname, 'build');
-
-app.use(express.static(BUILD_DIR, { index: 'index.html' }));
-
-// Docusaurus generates a static site — all routes map to real HTML files,
-// but fall back to index.html for client-side navigation (e.g. /docs/intro).
-app.get('*', (_req, res) => {
-  res.sendFile(path.join(BUILD_DIR, 'index.html'));
-});
+// Serve the Docusaurus static build under the same base URL it was built for
+mountStaticSite(app, path.join(__dirname, 'build'), baseUrl);
 
 app.listen(PORT, () => {
   logger.info('Server started successfully', { port: PORT, uptime_ms: Date.now() - startTime });
