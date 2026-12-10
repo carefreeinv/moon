@@ -50,6 +50,13 @@ export default function Home() {
         </div>
 
         <section className={styles.cardsSection}>
+          <p className={styles.summary}>
+            Luna Base Alpha is a concept design for a modular base on the rim of Shackleton Crater,
+            near the lunar south pole. Each module is a self-contained unit sized to fit inside, or
+            attach to, a Starship, so the base grows one flight at a time. The catalogue covers
+            habitats, power, resource extraction, construction and transport, with a spec page and 3D
+            model for every module.
+          </p>
           <div className={styles.cardsGrid}>
             {CARDS.map(({ icon, title, desc, to }) => (
               <Link key={title} to={to} className={styles.card}>

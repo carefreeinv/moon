@@ -408,4 +408,9 @@ function main (params) {
   ]
 }
 
-module.exports = { main, getParameterDefinitions }
+// In the launch configuration the only hull is the Starboost's: label nothing.
+function labelHull (params) {
+  return params && params.mode === 'starboost' ? null : undefined
+}
+
+module.exports = { main, getParameterDefinitions, labelHull }

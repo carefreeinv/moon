@@ -5,8 +5,7 @@
 //   pm2 start ecosystem.config.js --env production
 //   pm2 save && pm2 startup   (to auto-start on reboot)
 //
-// Credentials come from site/.env — never set them here.
-// Copy site/.env.example → site/.env and fill in real values before first start.
+// Settings come from site/.env (optional; see site/.env.example).
 
 module.exports = {
   apps: [
@@ -33,7 +32,7 @@ module.exports = {
 
       env_production: {
         NODE_ENV: 'production',
-        // PORT and AUTH_* come from site/.env — loaded by server.js via dotenv.
+        // PORT comes from site/.env — loaded by server.js via dotenv.
         // Set them here ONLY if you want to override .env for a specific PM2 env.
       },
     },

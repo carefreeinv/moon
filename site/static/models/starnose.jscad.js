@@ -305,4 +305,11 @@ function main (params) {
   return [starNoseBody(false)]
 }
 
-module.exports = { main }
+// Stacked, the largest hull in the scene is the habitat stub, not the Starnose,
+// so the viewer is told where this craft's own shell is.
+function labelHull (params) {
+  if (((params && params.mode) || 'stacked') !== 'stacked') return undefined
+  return { radius: BODY_R, z0: 0, z1: PROP_H, thetaStart: 0, thetaLength: Math.PI * 2 }
+}
+
+module.exports = { main, labelHull }

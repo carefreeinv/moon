@@ -4,32 +4,14 @@
 require('dotenv').config({ path: require('path').join(__dirname, '.env') });
 
 const express = require('express');
-const basicAuth = require('express-basic-auth');
 const path = require('path');
 const logger = require('./lib/logger');
+const { mountStaticSite } = require('./lib/static-site');
+const { baseUrl } = require('./docusaurus.config.js');
 
 const PORT = parseInt(process.env.PORT || '3000', 10);
-const AUTH_USER = process.env.AUTH_USER;
-const AUTH_PASS = process.env.AUTH_PASS;
-
-// ── Validate environment on startup ────────────────────────────────────────
 const startTime = Date.now();
-const MISSING_VARS = [];
-if (!AUTH_USER) MISSING_VARS.push('AUTH_USER');
-if (!AUTH_PASS) MISSING_VARS.push('AUTH_PASS');
-
-if (MISSING_VARS.length > 0) {
-  logger.error(
-    'Missing required environment variables',
-    { missing: MISSING_VARS, hint: 'Set in site/.env or environment' }
-  );
-  process.exit(1);
-}
-
-logger.info('Server starting', {
-  port: PORT,
-  auth_configured: true,
-});
+logger.info('Server starting', { port: PORT });
 
 const app = express();
 
@@ -53,8 +35,7 @@ app.use((req, res, next) => {
 });
 
 // ── Health / readiness probes ───────────────────────────────────────────────
-// Registered before the basic-auth gate on purpose: process supervisors and
-// load balancers probe these without credentials. They expose nothing beyond
+// For process supervisors and load balancers. They expose nothing beyond
 // liveness and uptime.
 app.get('/_health', (req, res) => {
   const uptime = Math.round((Date.now() - startTime) / 1000);
@@ -65,25 +46,8 @@ app.get('/_ready', (req, res) => {
   res.json({ ready: true });
 });
 
-// Basic-auth gate — challenge header causes browsers to show a login dialog
-app.use(
-  basicAuth({
-    users: { [AUTH_USER]: AUTH_PASS },
-    challenge: true,
-    realm: 'Luna Base Alpha',
-  })
-);
-
-// Serve the Docusaurus static build
-const BUILD_DIR = path.join(__dirname, 'build');
-
-app.use(express.static(BUILD_DIR, { index: 'index.html' }));
-
-// Docusaurus generates a static site — all routes map to real HTML files,
-// but fall back to index.html for client-side navigation (e.g. /docs/intro).
-app.get('*', (_req, res) => {
-  res.sendFile(path.join(BUILD_DIR, 'index.html'));
-});
+// Serve the Docusaurus static build under the same base URL it was built for
+mountStaticSite(app, path.join(__dirname, 'build'), baseUrl);
 
 app.listen(PORT, () => {
   logger.info('Server started successfully', { port: PORT, uptime_ms: Date.now() - startTime });

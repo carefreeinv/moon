@@ -169,3 +169,7 @@ don't deploy anything. See [GITHUB_PAGES.md](GITHUB_PAGES.md) for the runbook.
 ## Questions?
 
 See the [README.md](README.md) for project overview, or review `site/scripts/` for how asset generation works.
+
+## License
+
+The project is licensed under the [Apache License 2.0](LICENSE). Contributions you submit are under the same license.

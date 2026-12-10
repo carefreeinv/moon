@@ -453,8 +453,8 @@ function roofAccessories () {
     translate([0, 0, Z_CROWN + 380],
       cylinder({ radius: 4, height: 120, segments: 6, center: [0,0,0] })))
   const armV = colorize([0.72, 0.74, 0.78, 1.0],
-    rotate([0, Math.PI/2, 0],
-      translate([0, 0, Z_CROWN + 380],
+    translate([0, 0, Z_CROWN + 380],
+      rotate([0, Math.PI/2, 0],
         cylinder({ radius: 4, height: 120, segments: 6, center: [0,0,0] }))))
   // Solar thermal collector panel — concentrates sunlight to supplement
   // cooking / food-processing heat load.

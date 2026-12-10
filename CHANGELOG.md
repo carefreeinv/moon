@@ -10,6 +10,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - CONTRIBUTING.md now says the build's `prebuild` creates any missing SVG thumbnail, and advises formatting only changed files, since `npm run format` would rewrite many unrelated files.
 - The module page template in MODULE_SYSTEM.md now includes front matter, the Class line and a working 3D viewer tag, so a copied page passes the manifest tests. Both contributing guides use a declared category in their tag example and give the same formatting advice.
 - Starvault no longer carries the undeclared `commercial` tag. `npm run test` now fails if any module tag is not a declared category.
+- 3D viewer name labels wrap the module's own hull. Before, they floated off it, read mirrored through the model, circled the removed half of cutaways, and appeared on rovers and towers with nothing to hold them. Starnose (stacked) no longer puts its name on the habitat below, nor Startower on the Starboost carrying it.
+- 3D viewer: each mode opens with its own camera view (it got the previous mode's, often inside a wall), and the model stays centred when it re-renders.
+- 3D viewer: the previous/next arrows no longer move as names change length; a cut-off name shows in full on hover.
+- Starcafe's weather-mast cross-arm sits on the mast instead of 25 m out to one side.
+- The home page title, card titles and text are readable in light mode; they were dark on the page's dark background.
+- The local Express server (`npm start` at the repo root) serves the site at `/moon/`. Before, scripts and styles came back as the home page, so the site loaded unstyled and without interactive parts. A path that is not in the build now returns 404.
 - `npm --prefix site run renders` / `build-images` no longer re-renders (and re-bills) existing JPEGs when `site/static/img/grok-renders/.cache.json` is missing: they are adopted into the cache. A `.cache.json` that does not parse now stops the run.
 - The render cache is saved after each successful render, and JPEGs and the cache are written via temp file + rename, so an interrupted run keeps what it paid for and never leaves a partial file.
 - Renders retry only HTTP 429, server errors and failures to connect, honouring `Retry-After` up to 120 s. A request that may have reached the server is not repeated. A failed render makes the script exit 1, and error messages keep the HTTP status.
@@ -29,10 +35,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Links to the Pinwheel LLO station go to the Pinwheel page.
 
 ### Added
+- Apache License 2.0 (`LICENSE`).
 - `npm run test` checks that every module page's tags and Class line match `site/data/modules.js`.
 - `npm run test` builds every 3D model in every mode its doc page can open it in, so a model that throws fails the tests.
 
 ### Changed
+- The local Express server (`npm start`) no longer asks for a username and password, and `AUTH_USER` / `AUTH_PASS` are no longer used.
+- The home page has a short summary of the project, and its four cards sit in one row on wide screens (two or one on narrow ones).
 - The 3D viewer only loads model sources from site-relative `/models/*.jscad.js` paths. Any other `sourceUrl` is refused with a console warning, because the fetched source is run as code.
 - The viewer's Edit tab recompiles on Ctrl/Cmd+Enter or when you switch back to View. It no longer recompiles whenever the editor loses focus, which ran half-typed code.
 - `site/data/modules.js` is now the single list of modules. The catalogue grid reads it, and `site/sidebars.js` builds each module entry with `mod('<id>')`, taking the label and filter tags from it. To add a module, see `MODULE_SYSTEM.md` and `CONTRIBUTING.md`. `npm run test` checks the manifest against the module pages.

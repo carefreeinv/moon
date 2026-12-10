@@ -3,6 +3,7 @@ import BrowserOnly from '@docusaurus/BrowserOnly';
 import { useBaseUrlUtils } from '@docusaurus/useBaseUrl';
 import styles from './styles.module.css';
 import { isModelSourcePath, resizeToContainer, disposeViewer } from './lifecycle';
+import { findHull } from './findHull';
 
 // ---------------------------------------------------------------------------
 // Predefined camera views — pos/tgt arrays are multiplied by maxDim at runtime
@@ -168,6 +169,7 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
       const items      = Array.isArray(result) ? result : [result];
       const buckets    = new Map(); // colorKey → { color: [r,g,b]|null, verts: number[] }
       const toPolygons = jscad.geometries?.geom3?.toPolygons;
+      const modelPolys = []; // for placing the name label on the hull
 
       for (const geom of items) {
         if (!geom) continue;
@@ -178,6 +180,7 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
         // JSCAD colorize() stores color on the geometry object, not on individual
         // polygons. Read geom.color first; fall back to poly.color for mixed meshes.
         const geomColor = geom.color; // [r,g,b,a] 0–1 or undefined
+        for (const poly of polys) modelPolys.push(poly);
 
         for (const poly of polys) {
           const c   = poly.color ?? geomColor; // [r,g,b,a] or null/undefined
@@ -216,7 +219,9 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
         group.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: hexColor, metalness, roughness })));
       }
 
-      // Fit camera to assembled model
+      // Fit camera to assembled model. Clear the previous render's centring
+      // offset first, or it is measured as part of this model.
+      group.position.set(0, 0, 0);
       const box = new THREE.Box3().setFromObject(group);
       if (!box.isEmpty()) {
         const centre = box.getCenter(new THREE.Vector3());
@@ -257,7 +262,21 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
         // where the text and accent stripes are painted onto the canvas.
         if (!params?.noGround) {
           const slug = (sourceUrl?.match(/\/([\w]+)\.jscad\.js$/) ?? [])[1];
-          if (slug) {
+          // A model can place its own label (or return null for none) when the
+          // largest hull in the scene isn't the craft the page is about.
+          const own = fakeModule.exports.labelHull?.(params);
+          let hull = own === undefined ? findHull(modelPolys) : own;
+          // In descent the nose sits on top: keep the label on the module itself.
+          const baseMode = modesRef.current[0]?.params;
+          if (own === undefined && hull && params?.mode === 'descent' && baseMode?.mode !== 'descent') {
+            const base = findHull([main(baseMode)].flat().filter(Boolean).flatMap((g) => toPolygons(g)));
+            if (base && base.z1 > hull.z0 && base.z0 < hull.z1) {
+              hull = { ...hull, z0: Math.max(hull.z0, base.z0), z1: Math.min(hull.z1, base.z1) };
+            }
+          }
+          if (slug && hull) {
+            const radius = hull.radius * 1.005; // just proud of the skin
+            const height = (hull.z1 - hull.z0) * 0.9;
             const ACCENT = {
               starhome: '#c03010', starcafe:     '#1a8832',
               stargarden: '#1a8832', starbano:   '#1a8832', stargym:      '#0abab0',
@@ -269,9 +288,11 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
             };
             const acc = ACCENT[slug] ?? '#607090';
 
-            // Canvas is 2048×1024 (2:1 aspect matches CylinderGeometry UV layout).
+            // The canvas has the shape of the surface it wraps, so letters keep
+            // their proportions on short or part-round hulls.
             // U = circumference (left→right); V = height (top→bottom on canvas = top→bottom on cylinder).
-            const CW = 2048, CH = 1024;
+            const CW = 2048;
+            const CH = Math.round(Math.min(1024, Math.max(128, (CW * height) / (radius * hull.thetaLength))));
             const cvs = document.createElement('canvas');
             cvs.width = CW; cvs.height = CH;
             const ctx = cvs.getContext('2d');
@@ -295,7 +316,7 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
             // ── Module name — scale to fill width ─────────────────────────
             const label = slug.toUpperCase();
             // Start at a generous size and measure; scale down to fit with 6% margins.
-            const MAX_FONT = 260;
+            const MAX_FONT = Math.min(260, Math.round(CH * 0.5));
             ctx.font = `bold ${MAX_FONT}px "Courier New", Courier, monospace`;
             const textW  = ctx.measureText(label).width;
             const maxW   = CW * 0.88;
@@ -315,31 +336,30 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
 
             const tex = new THREE.CanvasTexture(cvs);
 
-            // The JSCAD model uses Z-up; the group is rotated -90° around X so
-            // the body cylinder axis maps to Three.js Y.  A THREE.CylinderGeometry
-            // also uses Y as its axis, so it aligns naturally with the model body.
-            //
-            // Radius: use the smaller of X and Z extents, capped by height/4.5
-            // (body diameter ≈ 9 m, typical body height ≈ 20 m → ratio ≈ 4.5).
-            // The cap prevents external protrusions inflating the label beyond the hull.
-            const bodyR = Math.min(Math.min(size.x, size.z) / 2, size.y / 4.5) * 1.008;
-            // Height: 62% of total model height, centred at the bounding-box midpoint
-            // (which is world origin after the group re-centering).
-            const bodyH = size.y * 0.62;
-
-            const geo = new THREE.CylinderGeometry(bodyR, bodyR, bodyH, 72, 1, true);
+            // The group is rotated -90° about X, so model Z is three.js Y and a
+            // model-XY angle φ is CylinderGeometry theta φ + 90°. A full wrap is
+            // started at the back so the name (middle of the canvas) faces the
+            // default camera.
+            const full = hull.thetaLength > Math.PI * 1.99;
+            const thetaStart = full ? -Math.PI : hull.thetaStart + Math.PI / 2;
+            const geo = new THREE.CylinderGeometry(
+              radius, radius, height, 72, 1, true, thetaStart, hull.thetaLength,
+            );
             const mat = new THREE.MeshBasicMaterial({
               map:           tex,
               transparent:   true,
-              side:          THREE.DoubleSide,
+              side:          THREE.FrontSide, // the far side would read mirrored
               depthWrite:    false,
               alphaTest:     0.02,
               clippingPlanes: [],  // never clip the label wrap
             });
             const decal = new THREE.Mesh(geo, mat);
-            // Place at world origin — the group (and therefore the model midpoint)
-            // is already centred at origin by the group.position offset above.
-            decal.position.set(0, 0, 0);
+            // The model's own Z axis, wherever re-centring moved the group.
+            decal.position.set(
+              group.position.x,
+              group.position.y + (hull.z0 + hull.z1) / 2,
+              group.position.z,
+            );
             scene.add(decal);
             three.labelSprite = decal; // reuse existing cleanup path
           }
@@ -611,6 +631,8 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
 
   // Recompile when the gallery index changes (only when in View mode)
   useEffect(() => {
+    // The render below picks its camera from this ref, so set it first.
+    modeIdxRef.current = modeIdx;
     if (uiMode !== 'view') return;
     if (modes.length > 0 && jscadRef.current && threeRef.current) {
       setViewIdx(0);
@@ -636,7 +658,6 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
 
   // ── Keep stable-callback refs in sync ────────────────────────────────────
   useEffect(() => { modesRef.current   = modes;   }, [modes]);
-  useEffect(() => { modeIdxRef.current = modeIdx; }, [modeIdx]);
   useEffect(() => { viewIdxRef.current = viewIdx; }, [viewIdx]);
   useEffect(() => { uiModeRef.current  = uiMode;  }, [uiMode]);
 
@@ -690,7 +711,7 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
             <button className={styles.navBtn} onClick={prevMode} aria-label="Previous mode">‹</button>
           )}
           {total > 0 && (
-            <span className={styles.modeLabel}>{currentLabel}</span>
+            <span className={styles.modeLabel} title={currentLabel}>{currentLabel}</span>
           )}
           {total > 1 && (
             <>
@@ -745,7 +766,7 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
       {uiMode === 'view' && viewTotal > 1 && (
         <div className={styles.viewBar}>
           <button className={styles.navBtn} onClick={prevView} aria-label="Previous view">‹</button>
-          <span className={styles.modeLabel}>{currentViewLabel}</span>
+          <span className={styles.modeLabel} title={currentViewLabel}>{currentViewLabel}</span>
           <span className={styles.pager}>{viewIdx + 1}&thinsp;/&thinsp;{viewTotal}</span>
           <button className={styles.navBtn} onClick={nextView} aria-label="Next view">›</button>
           <div className={styles.viewDots}>

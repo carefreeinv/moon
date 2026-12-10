@@ -75,7 +75,8 @@ Re-run all jobs**).
 
 ## Local Express server (contributors only)
 
-`npm start` runs `site/server.js`: basic-auth (`AUTH_USER`/`AUTH_PASS` from
-`site/.env`) in front of `site/build/`, with unauthenticated `/_health` and
-`/_ready` probes. It is **not** part of the public deployment.
+`npm start` runs `site/server.js`, which serves `site/build/` at `/moon/` (after
+`npm run build`), with `/_health` and `/_ready` probes. It has no login, so
+anyone who can reach the port can read the site. It is **not** part of the
+public deployment.
 `site/static/_headers` is a Cloudflare Pages file. GitHub Pages ignores it.
