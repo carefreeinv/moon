@@ -16,7 +16,7 @@
  * Modes:
  *   exterior — full module on lunar surface, sensor suite visible
  *   interior — −Y half removed: ops console, display wall, sensor rack
- *   descent  — nose lander attached for terminal landing
+ *   descent  — carried under Starnose for terminal landing
  */
 
 'use strict'

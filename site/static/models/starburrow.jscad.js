@@ -11,7 +11,7 @@
  * Modes:
  *   surface  — view from above: regolith disc with collar ring + 6 dock stubs visible
  *   interior — regolith removed, cylinder cut open to show pressurised underground hub
- *   transit  — nose lander + shipping ring (pre-burial delivery config)
+ *   transit  — Starnose + shipping ring (pre-burial delivery config)
  */
 'use strict'
 const jscad = require('@jscad/modeling')
@@ -196,7 +196,7 @@ function main(params = {}) {
   }
 
   if (mode === 'transit') {
-    // Full cylinder, upright, shipping ring around mid section, nose lander on top
+    // Full cylinder, upright, shipping ring around mid section, Starnose on top
     const Z_BASE = BODY_H / 2
     parts.push(c(C_BODY, translate([0, 0, Z_BASE], shell())))
     parts.push(c(C_DARK, adapter()))

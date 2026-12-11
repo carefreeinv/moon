@@ -16,7 +16,7 @@
  * Modes:
  *   exterior — full plant on lunar surface with reactor and storage visible
  *   interior — −Y half removed, showing catalyst bed and electrolyser
- *   descent  — nose lander attached for terminal landing
+ *   descent  — carried under Starnose for terminal landing
  */
 
 const jscad = require('@jscad/modeling')

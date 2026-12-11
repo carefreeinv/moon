@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - CONTRIBUTING.md now says the build's `prebuild` creates any missing SVG thumbnail, and advises formatting only changed files, since `npm run format` would rewrite many unrelated files.
 - The module page template in MODULE_SYSTEM.md now includes front matter, the Class line and a working 3D viewer tag, so a copied page passes the manifest tests. Both contributing guides use a declared category in their tag example and give the same formatting advice.
 - Starvault no longer carries the undeclared `commercial` tag. `npm run test` now fails if any module tag is not a declared category.
+- In the game, the habitat stays on the ground after landing. It used to disappear as the landing stage separated.
 - 3D viewer name labels wrap the module's own hull. Before, they floated off it, read mirrored through the model, circled the removed half of cutaways, and appeared on rovers and towers with nothing to hold them. Starnose (stacked) no longer puts its name on the habitat below, nor Startower on the Starboost carrying it.
 - 3D viewer: each mode opens with its own camera view (it got the previous mode's, often inside a wall), and the model stays centred when it re-renders.
 - 3D viewer: the previous/next arrows no longer move as names change length; a cut-off name shows in full on hover.
@@ -42,7 +43,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `npm run test` builds every 3D model in every mode its doc page can open it in, so a model that throws fails the tests.
 
 ### Changed
-- Starnose is redrawn as an Apollo-style escape tower: a low cap, an open lattice tower and eight canted thrusters near the tip, with no landing legs. Every module's Descent view shows the same stage, seated on its roof with the rooftop equipment stowed.
+- Starnose is redrawn as an Apollo-style escape tower: a low cap, an open lattice tower and eight canted thrusters near the tip, with no landing legs. Every Descent view that uses it shows the same stage, fitted down over the module's own roof, with equipment above the roof stowed. The game flies the same shape, and the page text and render prompts match.
 - Starboost is now a short, flat-topped flying interstage: about 31 m tall in bare stainless steel, with no nose or heat shield and its grid fins mounted high. Its page describes aerobraking home and gives shorter stack lengths, and the Pinwheel ring is built from the same shorter bodies.
 - The 3D viewer's Edit button now keeps the model on screen and opens its source in a floating panel over the right side (the bottom on narrow screens), with Run and close buttons and Esc to close. Recompiling or closing keeps your camera angle and zoom, and the mode, view, Pan and help controls stay available while editing.
 - Every page with a 3D viewer gives the same hint: drag pans, scroll zooms, right-drag orbits, and the Edit button edits the model live.

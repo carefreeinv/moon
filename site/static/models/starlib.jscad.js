@@ -462,11 +462,15 @@ function starnoseStage (zTop = 0) {
 }
 
 /**
- * A module in flight under its Starnose: roof equipment is stowed in the skirt
- * void (anything above zTop goes), and the stage is seated on the roof line.
+ * A module in flight under its Starnose. roofTop is the highest point of the
+ * module's own roof; equipment above it is stowed (cut away). roofH is the
+ * height of a sloped roof: the stage drops over it just far enough for the
+ * cap to cover the cone (0 for a flat roof).
  * moduleParts may be one geometry or any nesting of arrays.
  */
-function seatStarnose (moduleParts, zTop) {
+function seatStarnose (moduleParts, roofTop, roofH = 0) {
+  const zTop = roofTop
+  const seat = roofTop - Math.min(roofH, NOSE_CAP_H)
   const reach = 60 * M
   const footprint = cylinder({ radius: NOSE_SKIRT_R + 1, height: reach, segments: 48,
                                center: [0, 0, zTop + reach / 2] })
@@ -477,7 +481,7 @@ function seatStarnose (moduleParts, zTop) {
     const cut = subtract(geom, footprint)
     return [geom.color ? colorize(geom.color, cut) : cut]
   })
-  return [...stowed, ...starnoseStage(zTop)]
+  return [...stowed, ...starnoseStage(seat)]
 }
 
 module.exports = {

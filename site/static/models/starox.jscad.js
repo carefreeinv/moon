@@ -15,7 +15,7 @@
  * Modes:
  *   exterior — full module on lunar surface, tanks and pipe work visible
  *   interior — −Y half removed, showing electrolyser stack and dryer units
- *   descent  — nose lander attached for terminal landing
+ *   descent  — carried under Starnose for terminal landing
  */
 
 const jscad = require('@jscad/modeling')

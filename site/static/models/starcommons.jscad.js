@@ -70,9 +70,10 @@ function solarPanels () {
 
 function main (params) {
   const mode = (params && params.mode) || 'exterior'
-  const parts = [hull(), entrance(), windowStrip(), solarPanels()]
+  const parts = [hull(), entrance(), windowStrip()]
+  // the roof panels are wider than the stage, so they fly stowed
   if (mode === 'descent') return seatStarnose(union(...parts), BODY_HEIGHT / 2)
-  return union(...parts)
+  return union(...parts, solarPanels())
 }
 
 module.exports = { main }

@@ -16,7 +16,7 @@
  * Modes:
  *   exterior — full module on lunar surface
  *   interior — −Y half removed, showing crane, vehicle pads, drone rack
- *   descent  — nose lander attached for terminal landing
+ *   descent  — carried under Starnose for terminal landing
  */
 
 const jscad = require('@jscad/modeling')
@@ -248,10 +248,6 @@ function droneRack () {
 }
 
 // ---------------------------------------------------------------------------
-// Shared: nose lander (descent mode)
-// ---------------------------------------------------------------------------
-
-// ---------------------------------------------------------------------------
 // Mode assembly
 // ---------------------------------------------------------------------------
 
@@ -288,7 +284,7 @@ function interiorMode () {
 }
 
 function descentMode () {
-  return seatStarnose(exteriorMode(), ADAPTER_H + BODY_H)
+  return seatStarnose(exteriorMode(), ADAPTER_H + BODY_H + 0.8 * SCALE, 0.8 * SCALE)
 }
 
 // ---------------------------------------------------------------------------

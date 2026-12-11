@@ -61,7 +61,7 @@ function main (params) {
   const mode = (params && params.mode) || 'exterior'
   const parts = [hull(), portholes(), greenhouseDome()]
   if (mode === 'descent') {
-    // In descent mode, replace the dome with the nose cone
+    // In descent mode, Starnose takes the place of the dome
     return seatStarnose(union(hull(), portholes()), BODY_HEIGHT / 2)
   }
   return union(...parts)

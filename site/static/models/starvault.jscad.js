@@ -9,7 +9,7 @@
  *   Fixed comms dish: shallow cylinder facing south (Earth direction)
  *
  * Descent (mode: descent):
- *   Single vault cylinder on nose-cone lander — identical to other module stubs
+ *   Single vault cylinder under Starnose, as for other modules
  *
  * Modes: campus · descent
  */
@@ -81,7 +81,7 @@ function commsDish () {
 function main (params) {
   const mode = (params && params.mode) || 'campus'
 
-  // ── descent: single vault on nose-cone ────────────────────────────────────
+  // ── descent: single vault under Starnose ────────────────────────────────────
   if (mode === 'descent') {
     const body = vault('slategrey')
     return seatStarnose(body, VAULT_H / 2)   // the ground berm is not flown

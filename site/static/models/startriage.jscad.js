@@ -12,7 +12,7 @@
  *
  * Modes:
  *   active  — module active on surface
- *   descent — nose lander attached for terminal landing
+ *   descent — carried under Starnose for terminal landing
  */
 
 const jscad = require('@jscad/modeling')
@@ -166,8 +166,7 @@ function main (params) {
   ]
 
   if (mode === 'descent') {
-    const noseBase = ADAPTER_H + BODY_HEIGHT
-    return seatStarnose(parts, noseBase)
+    return seatStarnose([...parts, roofCap()], ADAPTER_H + BODY_HEIGHT + ROOF_H, ROOF_H)
   }
 
   return union(...parts, roofCap(), roofEquipment())

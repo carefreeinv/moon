@@ -133,11 +133,57 @@ describe('starlib seatStarnose', () => {
   const { cuboid } = jscad.primitives;
   const box = (zMin, zMax) => cuboid({ size: [100, 100, zMax - zMin], center: [0, 0, (zMin + zMax) / 2] });
 
+  it('drops the stage over a sloped roof as far as the cap covers it', () => {
+    const roof = box(900, 1100);
+    const seated = lib.seatStarnose([roof], 1100, 250);
+    expect(seated[0]).toBe(roof);
+    const skirt = jscad.measurements.measureBoundingBox(seated[1]);
+    expect(skirt[1][2]).toBeCloseTo(940);
+  });
+
   it('stows what stands above the roof line and seats the stage on it', () => {
     const stage = lib.starnoseStage(1000);
     const seated = lib.seatStarnose([box(0, 900), box(950, 1400), box(1100, 1300)], 1000);
     expect(seated).toHaveLength(2 + stage.length);
     // the straddling box is cut off at the roof line
     expect(jscad.measurements.measureBoundingBox(seated[1])[1][2]).toBeCloseTo(1000);
+  });
+});
+
+describe('Starnose on every Descent view', () => {
+  const box = (g) => jscad.measurements.measureBoundingBox(g);
+  // the skirt is the one 9.3 m wide, 0.8 m deep ring
+  const isSkirt = (g) => {
+    const [a, b] = box(g);
+    return Math.abs(b[0] - a[0] - 930) < 0.5 && Math.abs(b[2] - a[2] - 80) < 0.5;
+  };
+  const carriers = fs
+    .readdirSync(MODELS_DIR)
+    .filter((f) => f.endsWith('.jscad.js') && f !== 'starlib.jscad.js')
+    .filter((f) => fs.readFileSync(path.join(MODELS_DIR, f), 'utf8').includes('seatStarnose('));
+
+  it.each(carriers)('%s seats the cap over the roof with nothing standing above it', (file) => {
+    const { main } = loadModel(path.join(MODELS_DIR, file));
+    const mode = /starburrow|starpiles/.test(file) ? 'transit' : 'descent';
+    const parts = [main({ mode })].flat(Infinity);
+    const at = parts.findIndex(isSkirt);
+    expect(at).toBeGreaterThan(-1);
+    const seat = box(parts[at])[1][2];
+    // the cap is 1.6 m tall, so no part of the module may stand higher than that
+    for (const part of parts.slice(0, at)) expect(box(part)[1][2]).toBeLessThanOrEqual(seat + 160.5);
+  });
+});
+
+describe('Starcommons Descent', () => {
+  const { main } = loadModel(path.join(MODELS_DIR, 'starcommons.jscad.js'));
+
+  it('stows the roof panels instead of leaving their ends beside the cap', () => {
+    // a 2 cm slice at panel height, outside the stage's footprint
+    const parts = [main({ mode: 'descent' })].flat(Infinity);
+    const [min, max] = jscad.measurements.measureAggregateBoundingBox(...parts);
+    const beside = jscad.primitives.cuboid({ size: [150, 200, 2], center: [575, 0, 1110] });
+    const volume = parts.reduce((sum, g) => sum + jscad.measurements.measureVolume(jscad.booleans.intersect(g, beside)), 0);
+    expect(max[2]).toBeGreaterThan(min[2]);
+    expect(volume).toBeCloseTo(0);
   });
 });

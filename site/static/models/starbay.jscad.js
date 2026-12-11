@@ -22,7 +22,7 @@
  * Modes:
  *   exterior — Starbay on the lunar surface, roof cap in place
  *   interior — Y+ half removed to expose three-chamber floor plan
- *   descent  — nose lander attached for terminal landing
+ *   descent  — carried under Starnose for terminal landing
  */
 
 const jscad = require('@jscad/modeling')
@@ -369,8 +369,7 @@ function main (params) {
   }
 
   if (mode === 'descent') {
-    const noseBase = ADAPTER_H + BODY_HEIGHT
-    return seatStarnose(exteriorParts(), noseBase)
+    return seatStarnose([...exteriorParts(), roofCap()], ADAPTER_H + BODY_HEIGHT + ROOF_H, ROOF_H)
   }
 
   return exteriorParts()

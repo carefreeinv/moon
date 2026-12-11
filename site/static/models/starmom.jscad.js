@@ -8,8 +8,7 @@
  *   surface — base adapter, roof cap, Startube port (Starhospital link),
  *             medical cross panel, porthole rows
  *   orbital — no adapter; Pinwheel docking collar + solar panels
- *   descent — nose lander attached (dome, separation collar, engines,
- *             grid fins) for terminal landing
+ *   descent — carried under Starnose for terminal landing
  */
 
 const jscad = require('@jscad/modeling')
@@ -159,8 +158,7 @@ function main (params) {
   ]
 
   if (mode === 'descent') {
-    const noseBase = ADAPTER_H + BODY_HEIGHT
-    return seatStarnose(surfaceParts, noseBase)
+    return seatStarnose([...surfaceParts, roofCap(ADAPTER_H)], ADAPTER_H + BODY_HEIGHT + ROOF_H, ROOF_H)
   }
 
   // surface

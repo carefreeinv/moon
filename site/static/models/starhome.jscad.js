@@ -5,12 +5,13 @@
  * Real-world dimensions (full scale):
  *   Body diameter:      ~9 m  (Starship-compatible)
  *   Habitat body height:~20 m (upper pressurised volume)
- *   Nose lander height: ~12 m (detachable terminal-descent nose)
+ *   Terminal descent:    under Starnose (starlib), which detaches after landing
+ *   Spoke interface:     ~12 m drum, station mode only
  *   Base adapter height: ~1 m
  *   Utility ports:       4 side ports at body base
  *   Tube ports:          2 × Startube-compatible tunnel ports (mid-body)
  *   Solar panels:        Two fold-out panels at ~55% body height
- *   Nose engines:        3 methalox bells (terminal descent, nose-mounted)
+ *   Drum engines:        3 bells on the station-mode drum
  *
  * Modes:
  *   surface  — Starhome on the lunar surface; nose detached and departed
@@ -200,10 +201,10 @@ function solarPanels () {
 }
 
 // ---------------------------------------------------------------------------
-// Nose lander
+// Spoke interface drum (station mode only; Descent uses Starnose)
 // ---------------------------------------------------------------------------
 
-/** The nose lander body — hollow cylinder + dome cap */
+/** The drum body — hollow cylinder + dome cap */
 function noseLanderBody (zBase) {
   const bodyOuter = cylinder({ radius: NOSE_RADIUS, height: NOSE_HEIGHT,
                                 segments: 32, center: [0, 0, zBase + NOSE_HEIGHT / 2] })
@@ -368,8 +369,7 @@ function main (params) {
   }
 
   if (mode === 'descent') {
-    const noseBase = ADAPTER_H + BODY_HEIGHT
-    return seatStarnose(habitatParts(), noseBase)
+    return seatStarnose([...habitatParts(), roofCap()], ADAPTER_H + BODY_HEIGHT + ROOF_H, ROOF_H)
   }
 
   // station — rotate 90° so the nose (now a spoke interface) points sideways

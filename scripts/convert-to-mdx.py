@@ -32,7 +32,7 @@ MODULES = [
             {
                 'label': '🚀 Descent',
                 'params': {'mode': 'descent'},
-                'prompt': 'cylindrical lunar fusion reactor module in powered descent above the moon surface, nose lander engine plumes, photorealistic',
+                'prompt': 'cylindrical lunar fusion reactor module under an Apollo-style escape tower in powered descent above the moon surface, engine plumes from the tower, photorealistic',
             },
         ],
     },
@@ -53,7 +53,7 @@ MODULES = [
             {
                 'label': '🚀 Descent',
                 'params': {'mode': 'descent'},
-                'prompt': 'cylindrical lunar governance module in powered descent above the moon surface, nose lander engine plumes, photorealistic',
+                'prompt': 'cylindrical lunar governance module under an Apollo-style escape tower in powered descent above the moon surface, engine plumes from the tower, photorealistic',
             },
         ],
     },
@@ -74,7 +74,7 @@ MODULES = [
             {
                 'label': '🚀 Descent',
                 'params': {'mode': 'descent'},
-                'prompt': 'cylindrical lunar shipping module in powered descent above the moon surface, nose lander engine plumes, photorealistic',
+                'prompt': 'cylindrical lunar shipping module under an Apollo-style escape tower in powered descent above the moon surface, engine plumes from the tower, photorealistic',
             },
         ],
     },
@@ -95,7 +95,7 @@ MODULES = [
             {
                 'label': '🚀 Descent',
                 'params': {'mode': 'descent'},
-                'prompt': 'cylindrical lunar potash production module in powered descent above the moon surface, nose lander engine plumes, photorealistic',
+                'prompt': 'cylindrical lunar potash production module under an Apollo-style escape tower in powered descent above the moon surface, engine plumes from the tower, photorealistic',
             },
         ],
     },
@@ -116,7 +116,7 @@ MODULES = [
             {
                 'label': '🚀 Transit',
                 'params': {'mode': 'transit'},
-                'prompt': 'Starship-derived cylinder with shipping ring descending toward the moon surface for burial, nose lander on top, photorealistic',
+                'prompt': 'Starship-derived cylinder with shipping ring descending toward the moon surface for burial, an Apollo-style escape tower on top, photorealistic',
             },
         ],
     },
@@ -148,7 +148,7 @@ MODULES = [
             {
                 'label': '🚀 Descent',
                 'params': {'mode': 'descent'},
-                'prompt': 'cylindrical nuclear heating module in powered descent above the moon surface, nose lander engine plumes, photorealistic',
+                'prompt': 'cylindrical nuclear heating module under an Apollo-style escape tower in powered descent above the moon surface, engine plumes from the tower, photorealistic',
             },
         ],
     },

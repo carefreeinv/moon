@@ -19,7 +19,7 @@
  *   landed    — mast erect, anchors deployed; arms not yet fitted (they
  *               arrive on the second Starboost flight) — compressed gondola
  *               pods staged on the surface beside the base
- *   descent   — telescoped transit stack: fairing, nose dome, engines, fins
+ *   descent   — telescoped transit stack: base ring and fairing under Starnose
  */
 
 const jscad = require('@jscad/modeling')

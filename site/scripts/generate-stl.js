@@ -51,6 +51,12 @@ const MANIFEST = [
     out:    'starhome-surface.stl',
     params: { mode: 'surface', noGround: true },
   },
+  // Starnose stage on its own — the game flies it away after touchdown
+  {
+    src:    'starnose.jscad.js',
+    out:    'starnose-stage.stl',
+    params: { mode: 'descent' },
+  },
   // Starcafe
   {
     src:    'starcafe.jscad.js',

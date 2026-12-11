@@ -388,11 +388,11 @@ function main (params) {
   }
 
   if (mode === 'descent') {
-    const noseBase = ADAPTER_H + BODY_HEIGHT
     return seatStarnose([
       gardenExteriorHull(),
       ...sharedNonHullParts(),
-    ], noseBase)
+      roofCap(),
+    ], ADAPTER_H + BODY_HEIGHT + ROOF_H, ROOF_H)
   }
   return [gardenExteriorHull(), ...sharedNonHullParts()]
 }

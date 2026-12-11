@@ -56,13 +56,16 @@ const SH_LAND_X      =  20;           // world X of touchdown (m, slight right o
 const SH_LAND_Z      = 100;           // world Z of touchdown (m, directly ahead of spawn)
 const SH_SCALE       = 0.01;          // JSCAD 1:10 mm → Three.js metres
 const SH_ROT_X       = -Math.PI / 2;  // Z-up (JSCAD) → Y-up (Three.js)
-// Height (Three.js m) of the body/nose junction — where the collar sits and
-// the nose separates.  = (ADAPTER_H + BODY_HEIGHT) real metres = 0.8 + 20.0
+// Height (Three.js m) of Starhome's body top  = (ADAPTER_H + BODY_HEIGHT) real
+// metres = 0.8 + 20.0
 const SH_BODY_TOP    = 20.8;
+// Where the Starnose stage sits and separates: its cap covers the 2.5 m roof,
+// matching seatStarnose() in starlib (body top + 2.5 - 1.6).
+const SH_NOSE_SEAT   = 21.7;
 const SH_START_ALT   = 120;           // m above ground when descent sequence starts
 const SH_DESCENT_DUR =  18;           // s — powered descent to touchdown
 const SH_SETTLE_DUR  =   1.5;         // s — engines cut, dust settles
-const SH_SEP_DUR     =  10;           // s — nose-lander departs and flies away
+const SH_SEP_DUR     =  10;           // s — Starnose departs and flies away
 
 // ---------------------------------------------------------------------------
 // Inner component — browser only, mounts the Three.js scene
@@ -569,7 +572,7 @@ function GameCanvas() {
       // ── Starhome automated landing sequence ────────────────────────────────
       // Two pre-baked binary STL files are loaded once in parallel with the
       // character glTF — one fetch each, no runtime geometry compilation.
-      // The transient nose-lander uses Three.js primitives (no extra asset).
+      // The departing Starnose stage is a third STL from the same models.
       // One PointLight drives the engine glow; no particle system required.
       {
         const sh   = {};
@@ -589,11 +592,13 @@ function GameCanvas() {
           const stlLoader     = new STLLoader();
           const loadStl = (url) => new Promise((res, rej) => stlLoader.load(url, res, undefined, rej));
 
-          // Load both variants in parallel — binary STL, smallest possible wire size
-          const [descentGeo, surfaceGeo] = await Promise.all([
+          // Load in parallel — binary STL, smallest possible wire size
+          const [descentGeo, surfaceGeo, noseGeo] = await Promise.all([
             loadStl(withBaseUrl('/models/starhome-descent.stl')),
             loadStl(withBaseUrl('/models/starhome-surface.stl')),
+            loadStl(withBaseUrl('/models/starnose-stage.stl')),
           ]);
+          noseGeo.computeVertexNormals();
           descentGeo.computeVertexNormals();
           surfaceGeo.computeVertexNormals();
 
@@ -614,6 +619,7 @@ function GameCanvas() {
           const surfaceGroup = new THREE.Group();
           const surfaceMesh  = new THREE.Mesh(surfaceGeo, shMat);
           surfaceMesh.castShadow = surfaceMesh.receiveShadow = true;
+          surfaceGroup.add(surfaceMesh);
           surfaceGroup.scale.setScalar(SH_SCALE);
           surfaceGroup.rotation.x = SH_ROT_X;
           surfaceGroup.position.set(SH_LAND_X, sh.groundY, SH_LAND_Z);
@@ -621,27 +627,14 @@ function GameCanvas() {
           scene.add(surfaceGroup);
           sh.surfaceGroup = surfaceGroup;
 
-          // Nose-lander procedural group — Three.js primitives, no asset needed.
-          // CylinderGeometry body + hemisphere dome + 3 engine bells.
-          const noseMat = new THREE.MeshStandardMaterial({ color: 0xf0f0f0, roughness: 0.6, metalness: 0.2 });
-          const bellMat = new THREE.MeshStandardMaterial({ color: 0x3a7899, roughness: 0.4, metalness: 0.5 });
+          // Starnose stage alone: the same model the module's Descent view carries,
+          // so nothing changes shape when it separates.
           const noseGroup = new THREE.Group();
-          const NOSE_H = 12, NOSE_R = 4.5;  // real metres
-          const noseBody = new THREE.Mesh(new THREE.CylinderGeometry(NOSE_R, NOSE_R, NOSE_H, 24), noseMat);
-          noseBody.position.y = NOSE_H / 2;
-          noseGroup.add(noseBody);
-          const noseDome = new THREE.Mesh(
-            new THREE.SphereGeometry(NOSE_R, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2),
-            noseMat,
-          );
-          noseDome.position.y = NOSE_H;
-          noseGroup.add(noseDome);
-          for (let i = 0; i < 3; i++) {
-            const a = (i / 3) * Math.PI * 2;
-            const bell = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.55, 0.9, 10), bellMat);
-            bell.position.set(NOSE_R * 0.55 * Math.cos(a), -0.45, NOSE_R * 0.55 * Math.sin(a));
-            noseGroup.add(bell);
-          }
+          const noseMesh  = new THREE.Mesh(noseGeo, shMat);
+          noseMesh.castShadow = true;
+          noseMesh.scale.setScalar(SH_SCALE);
+          noseMesh.rotation.x = SH_ROT_X;
+          noseGroup.add(noseMesh);
           noseGroup.visible = false;
           scene.add(noseGroup);
           sh.noseGroup = noseGroup;
@@ -920,7 +913,7 @@ function GameCanvas() {
             if (sh.surfaceGroup && sh.noseGroup) {
               sh.descentGroup.visible = false;
               sh.surfaceGroup.visible = true;
-              sh.noseGroup.position.set(SH_LAND_X, sh.groundY + SH_BODY_TOP, SH_LAND_Z);
+              sh.noseGroup.position.set(SH_LAND_X, sh.groundY + SH_NOSE_SEAT, SH_LAND_Z);
               sh.noseGroup.visible        = true;
               sh.noseGlowLight.intensity  = 4;
               sh.phase = 'separating';
@@ -932,14 +925,14 @@ function GameCanvas() {
             // Quadratic rise + linear lateral drift: suggests a self-guided exit burn
             const rise  = rawSep * rawSep * 100;  // up to 100 m altitude gain
             const drift = rawSep * 50;             // 50 m drift in +X direction
-            sh.noseGroup.position.set(SH_LAND_X + drift, sh.groundY + SH_BODY_TOP + rise, SH_LAND_Z);
+            sh.noseGroup.position.set(SH_LAND_X + drift, sh.groundY + SH_NOSE_SEAT + rise, SH_LAND_Z);
             sh.noseGroup.rotation.z = -rawSep * 0.2;   // slight rightward tilt matching drift
 
             const dim = 1 - rawSep;
             sh.noseGlowLight.intensity = dim * dim * 5;
             sh.noseGlowLight.position.set(
               SH_LAND_X + drift,
-              sh.groundY + SH_BODY_TOP + rise - 2,
+              sh.groundY + SH_NOSE_SEAT + rise - 2,
               SH_LAND_Z,
             );
 

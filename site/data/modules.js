@@ -18,9 +18,9 @@ module.exports = {
       id: 'starhome',
       title: 'Starhome',
       class: 'Habitat',
-      purpose: 'Upper-stage habitat shell; lands with a detachable reusable nose',
+      purpose: 'Upper-stage habitat shell; lands under a detachable reusable Starnose',
       tags: ['habitat'],
-      description: 'Upper-stage habitat shell; lands with a detachable reusable nose cone',
+      description: 'Upper-stage habitat shell; lands under a detachable reusable Starnose',
     },
     {
       id: 'starburrow',
