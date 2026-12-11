@@ -4,7 +4,7 @@ Shackleton Crater rim — Starship-compatible infrastructure for permanent lunar
 
 ## What this is
 
-Design documentation for a modular lunar base built entirely from Starship-diameter payloads. Every component arrives via **Starboost** — a reusable Earth–Moon transfer bus that performs trans-lunar injection, releases its payload at lunar approach, and free-returns to LEO for refuelling.
+Design documentation for a modular lunar base built entirely from Starship-diameter payloads. Every component arrives via **Starboost** — a reusable Earth–Moon transfer bus that performs trans-lunar injection, releases its payload at lunar approach, and free-returns to Earth, then aerobrakes to LEO for refuelling.
 
 ## Modules
 
