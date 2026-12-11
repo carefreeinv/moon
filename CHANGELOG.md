@@ -11,7 +11,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - 3D models: one crew figure, 1.8 m in shirtsleeves and 2.0 m suited, replaces 16 copies.
 - Render references of surface views now include a 2 m suited figure beside
   the model. Their prompts state that height, and all other prompts ask for no
-  extra people. Only Starbay's images have been remade so far.
+  extra people. Only Starbay's images have been remade.
+  The other 23 committed renders showed the old shapes and are removed, so
+  those pages show the 3D model until they are remade.
 - Starbay's interior shows its parts in their own colours, with closed suit
   lockers instead of open racks and the suited figure by the open face.
 
