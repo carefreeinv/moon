@@ -167,14 +167,14 @@ function screenWall () {
   const zBase = TUBE.SILL_Z
   const parts = []
   // Main screen panel — tall, standing clear of the doors on either side of it
-  parts.push(block(0, -2.9 * SCALE, zBase + 4.5 * SCALE, 4.0 * SCALE, 0.2 * SCALE, 8.0 * SCALE, 'royalblue'))
+  parts.push(block(0, -2.9 * SCALE, zBase + 4.15 * SCALE, 4.0 * SCALE, 0.2 * SCALE, 8.0 * SCALE, 'royalblue'))
   // LED tile grid seams (decorative horizontal dividers)
   for (let row = 0; row < 6; row++) {
     parts.push(block(0, -2.8 * SCALE, zBase + 0.7 * SCALE + row * 1.3 * SCALE,
       4.0 * SCALE, 0.08 * SCALE, 0.06 * SCALE, 'midnightblue'))
   }
   // Subtle ambient glow rim around screen (thin lighter border)
-  parts.push(block(0, -2.75 * SCALE, zBase + 4.5 * SCALE, 4.2 * SCALE, 0.1 * SCALE, 8.3 * SCALE, 'slateblue'))
+  parts.push(block(0, -2.75 * SCALE, zBase + 4.15 * SCALE, 4.2 * SCALE, 0.1 * SCALE, 8.3 * SCALE, 'slateblue'))
   return union(...parts)
 }
 
@@ -211,7 +211,7 @@ function stage () {
     ))
   }
   // Acoustic baffle curtain (flat black panel)
-  parts.push(block(0, 3.15 * SCALE, zBase + 4.0 * SCALE, 3.0 * SCALE, 0.15 * SCALE, 5.0 * SCALE, 'black'))
+  parts.push(block(0, 3.15 * SCALE, zBase + 3.75 * SCALE, 3.0 * SCALE, 0.15 * SCALE, 5.5 * SCALE, 'black'))
   return union(...parts)
 }
 

@@ -188,15 +188,16 @@ function labBenches () {
   // Fume hood alcove (-Y end)
   parts.push(block(0, -3.9 * SCALE, zFloor + 1.2 * SCALE, 2.5 * SCALE, 0.3 * SCALE, 2.0 * SCALE, 'whitesmoke'))
   parts.push(block(0, -3.75 * SCALE, zFloor + 0.9 * SCALE, 2.4 * SCALE, 0.0 * SCALE, 0.09 * SCALE, 'lightgray'))
-  // Gas manifold rack (wall-mounted)
-  parts.push(block(3.4 * SCALE, -1.9 * SCALE, zFloor + 1.5 * SCALE, 0.15 * SCALE, 1.4 * SCALE, 2.0 * SCALE, 'silver'))
+  // Gas manifold rack on the wall at 220 degrees, away from the ladder and doors
+  const rack = [block(4.28 * SCALE, 0, zFloor + 1.5 * SCALE, 0.15 * SCALE, 1.4 * SCALE, 2.0 * SCALE, 'silver')]
   for (let v = 0; v < 5; v++) {
-    parts.push(colorize(colorNameToRgb('tomato'),
-      translate([3.35 * SCALE, (-2.45 + v * 0.27) * SCALE, zFloor + 0.8 * SCALE],
+    rack.push(colorize(colorNameToRgb('tomato'),
+      translate([4.2 * SCALE, (-0.54 + v * 0.27) * SCALE, zFloor + 0.8 * SCALE],
         cylinder({ radius: 0.08 * SCALE, height: 0.5 * SCALE, segments: 6, center: [0, 0, 0] })
       )
     ))
   }
+  parts.push(rotate([0, 0, (220 * Math.PI) / 180], union(...rack)))
   return union(...parts)
 }
 
