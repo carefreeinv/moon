@@ -43,10 +43,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The Startruck page no longer repeats itself: two older drafts appended below the page have been removed.
 - Each module's catalogue tile shows the same class as its page's **Class:** line, and each page's tags match the module list (Starbano is now also tagged ISRU; Starcannon is no longer tagged construction). Startower has a Class line.
 - Links to the Pinwheel LLO station go to the Pinwheel page.
-
 - In the Starboost-X seven-unit cluster, neighbouring units no longer pass
   through each other: grid fins fold flat, spacing grows so docking rings only
   touch, and the crew ports sit between the exoskeleton ribs.
+
 ### Added
 - Each 3D viewer shows its mode's Grok render over the model until you click, drag or scroll in it, or use its view, Edit or Pan controls. The mode arrows switch renders. Modes without a committed image look as before.
 - `/regenerate-images` and `npm --prefix site run regenerate-images -- --page=<slug,…|*>` remake the renders of chosen pages, or all of them; `--dry-run` lists them without calling the API.
