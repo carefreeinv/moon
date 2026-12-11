@@ -103,25 +103,8 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
       // ── Tessellate and upload to Three.js ─────────────────────────────
       const { scene, group, camera, controls, THREE } = three;
 
-      // Remove previous module label sprite
-      if (three.labelSprite) {
-        three.labelSprite.geometry.dispose();
-        three.labelSprite.material.map?.dispose();
-        three.labelSprite.material.dispose();
-        scene.remove(three.labelSprite);
-        three.labelSprite = null;
-      }
-
-      // Dispose previous geometry
-      while (group.children.length > 0) {
-        const child = group.children[0];
-        child.geometry?.dispose();
-        if (Array.isArray(child.material)) child.material.forEach(m => m.dispose());
-        else child.material?.dispose();
-        group.remove(child);
-      }
-
-      const items      = Array.isArray(result) ? result : [result];
+      // Tessellate first: a result that cannot be drawn must leave the old model up.
+      const items      = [result].flat(Infinity);
       const buckets    = new Map(); // colorKey → { color: [r,g,b]|null, verts: number[] }
       const toPolygons = jscad.geometries?.geom3?.toPolygons;
       const modelPolys = []; // for placing the name label on the hull
@@ -131,6 +114,7 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
         let polys;
         try { polys = toPolygons ? toPolygons(geom) : (geom.polygons ?? []); }
         catch { continue; }
+        if (!Array.isArray(polys)) throw new Error('main() returned a 2D shape or path; the viewer draws 3D solids only');
 
         // JSCAD colorize() stores color on the geometry object, not on individual
         // polygons. Read geom.color first; fall back to poly.color for mixed meshes.
@@ -154,6 +138,26 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
             );
           }
         }
+      }
+
+      if (!modelPolys.length) throw new Error('main() returned no 3D geometry');
+
+      // Remove previous module label sprite
+      if (three.labelSprite) {
+        three.labelSprite.geometry.dispose();
+        three.labelSprite.material.map?.dispose();
+        three.labelSprite.material.dispose();
+        scene.remove(three.labelSprite);
+        three.labelSprite = null;
+      }
+
+      // Dispose previous geometry
+      while (group.children.length > 0) {
+        const child = group.children[0];
+        child.geometry?.dispose();
+        if (Array.isArray(child.material)) child.material.forEach(m => m.dispose());
+        else child.material?.dispose();
+        group.remove(child);
       }
 
       for (const { color, verts } of buckets.values()) {
@@ -682,12 +686,18 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
       runSource();
     }
   };
-  const handlePanelKeyDown = (e) => {
-    if (e.key === 'Escape') {
+  // Esc closes the editor wherever focus is: dragging the model or using the
+  // toolbar takes it out of the panel.
+  useEffect(() => {
+    if (uiMode !== 'edit') return undefined;
+    const onKeyDown = (e) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
       e.preventDefault();
       closeEditor();
-    }
-  };
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [uiMode]);
   const sourceName = sourceUrl?.split('/').pop() ?? 'source';
 
   // ── Derived display values ────────────────────────────────────────────────
@@ -865,7 +875,7 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
 
         {/* ── Source editor — floats over the right (bottom on narrow screens) */}
         {uiMode === 'edit' && (
-          <div ref={panelRef} className={styles.sourcePane} onKeyDown={handlePanelKeyDown}>
+          <div ref={panelRef} className={styles.sourcePane}>
             <div className={styles.sourceHeader}>
               <span className={styles.sourceName} title={sourceName}>{sourceName}</span>
               <button type="button" className={styles.runBtn} onClick={runSource}>Run</button>

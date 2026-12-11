@@ -10,8 +10,8 @@ import os
 DOCS_DIR = 'site/docs/modules'
 
 VIEWER_HEADER = (
-    "Drag to orbit · scroll to zoom · right-drag to pan. "
-    "Switch to the **&lt;source /&gt;** tab to edit the model live."
+    "Drag to pan · scroll to zoom · right-drag to orbit. "
+    "Click the Edit button to edit the model live."
 )
 
 MODULES = [

@@ -16,7 +16,7 @@ export function isModelSourcePath(url) {
 
 /**
  * Resize the renderer and camera to the container's width. A hidden container
- * (Edit mode) reports width 0; resizing to that would give the camera an
+ * reports width 0; resizing to that would give the camera an
  * aspect of 0 and a degenerate projection, so it is skipped.
  *
  * @returns {boolean} whether anything was resized
