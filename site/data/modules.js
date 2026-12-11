@@ -403,7 +403,7 @@ module.exports = {
       docId: 'starboost', // page is docs/starboost.mdx, not docs/modules/
       title: 'Starboost',
       class: 'Infrastructure / Launch',
-      purpose: 'Reusable Earth–Moon transfer bus. Delivers modules to lunar approach and free-returns to LEO.',
+      purpose: 'Reusable Earth–Moon transfer bus. Delivers modules to lunar approach and free-returns to Earth, then aerobrakes to LEO.',
       tags: ['deployment'],
       description: 'Primary delivery vehicle and orbital stage',
     },

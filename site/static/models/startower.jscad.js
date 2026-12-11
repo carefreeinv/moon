@@ -303,7 +303,7 @@ function baseGussets () {
 
 /**
  * Payload adapter ring — sits at the very base of the tower.
- * Starboost mode: bolts onto the Starship nose ring.
+ * Starboost mode: bolts onto the Starboost top docking ring.
  * Moon mode: primary load-spread contact with the regolith.
  */
 function payloadAdapter () {
