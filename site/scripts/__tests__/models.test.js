@@ -112,6 +112,31 @@ describe('starboost', () => {
     expect(axisVolume(mode, 25, 25.9)).toBeGreaterThan(0);
   });
 
+  it('keeps the seven hex7 units out of each other', () => {
+    const parts = [main({ mode: 'hex7' })].flat(Infinity);
+    const size = parts.length / 7;
+    const units = [...Array(7).keys()].map((i) => jscad.booleans.union(...parts.slice(i * size, (i + 1) * size)));
+    for (let i = 0; i < 7; i++) {
+      for (let j = i + 1; j < 7; j++) {
+        const shared = jscad.measurements.measureVolume(jscad.booleans.intersect(units[i], units[j]));
+        expect(shared, `units ${i} and ${j}`).toBeLessThan(1);
+      }
+    }
+  }, 120000);
+
+  it.each([30, 210])('has nothing across the crew port at %i degrees', (degrees) => {
+    // A probe the width of the port, from the hull to just past the port face.
+    const probe = jscad.transforms.rotateZ((degrees * Math.PI) / 180, jscad.transforms.translate(
+      [475, 0, 265],
+      jscad.primitives.cuboid({ size: [40, 140, 140] }),
+    ));
+    const parts = [main({ mode: 'hex7' })].flat(Infinity);
+    const unit = parts.slice(0, parts.length / 7);
+    const crossing = unit.filter((g) => jscad.measurements.measureVolume(jscad.booleans.intersect(g, probe)) > 1);
+    // only the port itself
+    expect(crossing).toHaveLength(1);
+  });
+
   it('is the same height in the hex7 cluster', () => {
     const [min, max] = jscad.measurements.measureAggregateBoundingBox(...main({ mode: 'hex7' }));
     expect(min[2]).toBeCloseTo(-250);

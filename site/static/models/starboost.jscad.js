@@ -14,7 +14,7 @@
  *
  * Modes:
  *   solo — single standard Starboost (no exoskeleton)
- *   hex7 — Hex-7 cluster: 1 core + 6 Starboost-X units in hex lattice
+ *   hex7 — Hex-7 cluster: 1 core + 6 Starboost-X units in hex lattice, fins stowed
  */
 
 const jscad = require('@jscad/modeling')
@@ -63,9 +63,12 @@ const HULL_COLOUR     = [0.66, 0.68, 0.71, 1.0] // bare stainless
 const TUBE_PORT_R     =  0.8 * SCALE  //   80 mm  Startube-compatible port radius
 const TUBE_PORT_DEPTH =  0.4 * SCALE  //   40 mm
 
-// Hex-7 cluster: centre-to-centre distance between adjacent units.
-// = body diameter + small structural clearance
-const HEX_SPACING     = BODY_RADIUS * 2 + EXO_RIB_R * 8
+// Hex-7 cluster: centre-to-centre distance between adjacent units, so that
+// their docking rings (the widest part with the fins stowed) just meet.
+const HEX_SPACING     = DOCK_R_OUT * 2
+
+// Crew ports sit midway between two of the exoskeleton's ribs.
+const PORT_AZIMUTH    = Math.PI / 6
 
 // ---------------------------------------------------------------------------
 // Geometry helpers
@@ -87,7 +90,7 @@ function tubePort (angleRad) {
 }
 
 /** Two Startube ports — crew boarding access at opposite sides */
-function tubePorts () { return union(tubePort(0), tubePort(Math.PI)) }
+function tubePorts () { return union(tubePort(PORT_AZIMUTH), tubePort(PORT_AZIMUTH + Math.PI)) }
 
 /** Main propellant tank body, ending in an open collar with a flat bulkhead */
 function tankBody () {
@@ -144,11 +147,19 @@ function gridFin (angleRad) {
   return rotateZ(angleRad, fin)
 }
 
-/** Four grid fins equally spaced */
-function gridFins () {
+/** A grid fin folded flat against the hull, outside the ribs */
+function stowedGridFin (angleRad) {
+  const standoff = BODY_RADIUS + EXO_RIB_R * 2 + FIN_THICK / 2
+  return rotateZ(angleRad, translate([standoff, 0, FIN_BOTTOM_Z + FIN_HEIGHT / 2],
+    cuboid({ size: [FIN_THICK, FIN_CHORD, FIN_HEIGHT] })))
+}
+
+/** Four grid fins equally spaced; `stowed` folds them for a cluster */
+function gridFins (stowed) {
   const fins = []
   for (let i = 0; i < FIN_NUM; i++) {
-    fins.push(gridFin((i / FIN_NUM) * Math.PI * 2))
+    const angle = (i / FIN_NUM) * Math.PI * 2
+    fins.push(stowed ? stowedGridFin(angle) : gridFin(angle))
   }
   return colorize(colorNameToRgb('slategray'), union(...fins))
 }
@@ -195,13 +206,13 @@ function exoskeleton () {
  * Single Starboost unit as an array of coloured geometry objects.
  * withExo — true adds the Starboost-X exoskeleton.
  */
-function starboostUnit (withExo) {
+function starboostUnit (withExo, clustered) {
   const parts = [
     tankBody(),
     dockingRing(),
     baseSkirt(),
     engines(),
-    gridFins(),
+    gridFins(clustered),
     tubePorts(),
   ]
   if (withExo) parts.push(exoskeleton())
@@ -216,14 +227,14 @@ function hex7Cluster () {
   const all = []
 
   // Central unit
-  for (const g of starboostUnit(true)) all.push(g)
+  for (const g of starboostUnit(true, true)) all.push(g)
 
   // Six surrounding units
   for (let i = 0; i < 6; i++) {
     const angle = (i / 6) * Math.PI * 2
     const dx = HEX_SPACING * Math.cos(angle)
     const dy = HEX_SPACING * Math.sin(angle)
-    for (const g of starboostUnit(true)) {
+    for (const g of starboostUnit(true, true)) {
       all.push(translate([dx, dy, 0], g))
     }
   }
