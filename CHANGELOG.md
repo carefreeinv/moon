@@ -10,8 +10,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - 3D models: high doors can be reached. Starhopper's cargo hatch and Starevac's capsule hatch have a ladder and landing, Starbay's EVA hatch (now 2.1 m high, at the port sill) has steps, and Stargarage's vehicle door is down at the bay floor with a ramp.
 - 3D models: one crew figure, 1.8 m in shirtsleeves and 2.0 m suited, replaces 16 copies.
 - Render references of surface views now include a 2 m suited figure beside
-  the model, and every render prompt says people are 2 m tall, so images can
-  hold true scale. The images themselves have not been regenerated yet.
+  the model. Their prompts state that height, and all other prompts ask for no
+  extra people. Only Starbay's exterior image has been remade so far.
+- Starbay's interior shows its parts in their own colours, with the suited
+  figure by the open face.
 
 ### Fixed
 - 3D interiors: crew figures stand on a deck instead of floating, sinking into it or passing through equipment, and the equipment rests on the same decks.

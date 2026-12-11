@@ -15,7 +15,10 @@ const SITE_DIR = path.join(__dirname, '../..');
 const PROMPT_LIMIT = 490;
 const STYLE =
   'Photorealistic repaint of the reference image on the Moon. Keep its exact shape, ' +
-  'camera angle and framing; add no new structure. Any person shown is 2 m tall, to scale. Subject: ';
+  'camera angle and framing; add no new structure. ';
+// Naming a size where the reference shows nobody makes the image model add someone.
+const WITH_FIGURE = 'Any person shown is 2 m tall, to scale. ';
+const WITHOUT_FIGURE = 'Add no people absent from the reference. ';
 
 // Modes shown standing on the Moon: their reference gets a suited figure for scale.
 const SURFACE_MODES = new Set([
@@ -71,8 +74,8 @@ function docFiles(dir) {
   });
 }
 
-function buildPrompt(subject, id) {
-  const prompt = STYLE + subject;
+function buildPrompt(subject, id, figure) {
+  const prompt = `${STYLE}${figure ? WITH_FIGURE : WITHOUT_FIGURE}Subject: ${subject}`;
   if (prompt.length > PROMPT_LIMIT) {
     throw new Error(`${id}: prompt is ${prompt.length} characters; shorten imaginePrompt by ${prompt.length - PROMPT_LIMIT}`);
   }
@@ -108,7 +111,7 @@ function loadViewerManifest(siteDir = SITE_DIR) {
         modelFile,
         params,
         view,
-        prompt: buildPrompt(mode.imaginePrompt, id),
+        prompt: buildPrompt(mode.imaginePrompt, id, figure),
         // What the reference image depends on; a change re-renders.
         source: JSON.stringify(figure ? [modelText, params, view, figure] : [modelText, params, view]),
       });

@@ -220,7 +220,7 @@ function outerAirlockChamber () {
   // Inner face of outer EVA hatch (dark panel)
   parts.push(block(-BODY_RADIUS * 0.72, 0, zFloor + HATCH_H / 2,
     0.1 * SCALE, HATCH_W, HATCH_H, 'dimgray'))
-  return union(...parts)
+  return parts
 }
 
 /** Suit-up bay (5–10 m): suit storage, donning bench, shelves */
@@ -249,7 +249,7 @@ function suitUpBay () {
   // Emergency O₂ panel on side wall
   parts.push(block(-3.5 * SCALE, -2.5 * SCALE, zFloor + 1.5 * SCALE,
     0.08 * SCALE, 1.0 * SCALE, 0.8 * SCALE, 'orange'))
-  return union(...parts)
+  return parts
 }
 
 /** Inner airlock / transition chamber (10–15 m) */
@@ -272,16 +272,18 @@ function innerAirlockChamber () {
   // Inner hatch panel (to habitat corridor)
   parts.push(block(BODY_RADIUS * 0.72, 0, zFloor + HATCH_H / 2,
     0.1 * SCALE, HATCH_W, HATCH_H, 'gray'))
-  return union(...parts)
+  return parts
 }
 
+// Left as separate parts: a union would paint the whole interior one colour.
 function airlockInterior () {
-  return union(
+  return [
     outerAirlockChamber(),
     suitUpBay(),
     innerAirlockChamber(),
-    humanFigure(3.2 * SCALE, 1.0 * SCALE, ADAPTER_H + 5.0 * SCALE, { suited: true }),
-  )
+    // by the open face, where nothing hides them
+    humanFigure(3.2 * SCALE, 2.2 * SCALE, ADAPTER_H + 5.0 * SCALE, { suited: true }),
+  ]
 }
 
 function cutawayMask () {
