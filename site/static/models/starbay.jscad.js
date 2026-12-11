@@ -228,18 +228,15 @@ function suitUpBay () {
   const zFloor = ADAPTER_H + 5.0 * SCALE
   const parts  = []
   parts.push(crewDeck(zFloor))
-  // Horizontal suit rail
-  parts.push(block(0, 0, zFloor + 2.2 * SCALE, 6.0 * SCALE, 0.08 * SCALE, 0.08 * SCALE, 'silver'))
-  // 6 hanging suits (body + helmet)
+  // Six closed suit lockers. Open racks of hanging suits read as people in the
+  // renders, which then drew them standing through the deck.
   for (let i = 0; i < 6; i++) {
     const tx = (-2.5 + i * 1.0) * SCALE
-    parts.push(block(tx, -0.5 * SCALE, zFloor + 1.0 * SCALE,
-      0.55 * SCALE, 0.35 * SCALE, 2.0 * SCALE, 'whitesmoke'))
-    parts.push(colorize(colorNameToRgb('white'),
-      translate([tx, -0.5 * SCALE, zFloor + 2.25 * SCALE],
-        sphere({ radius: 0.28 * SCALE, segments: 10 })
-      )
-    ))
+    parts.push(block(tx, -0.5 * SCALE, zFloor + 1.2 * SCALE,
+      0.85 * SCALE, 0.7 * SCALE, 2.4 * SCALE, 'steelblue'))
+    // door handle on the side facing the open face
+    parts.push(block(tx + 0.25 * SCALE, -0.13 * SCALE, zFloor + 1.2 * SCALE,
+      0.06 * SCALE, 0.06 * SCALE, 0.4 * SCALE, 'dimgray'))
   }
   // Donning bench
   parts.push(block(0, 2.5 * SCALE, zFloor + 0.45 * SCALE, 5.0 * SCALE, 0.5 * SCALE, 0.45 * SCALE, 'sandybrown'))
