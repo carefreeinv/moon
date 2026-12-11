@@ -93,9 +93,12 @@ function baseAdapter () {
   return colorize(colorNameToRgb('dimgray'), subtract(outer, inner))
 }
 
+// Vehicles drive straight onto the bay floor, so the door sill is at floor level.
+const VEHICLE_SILL_Z = ADAPTER_H
+
 /** Large vehicle airlock door panel, recessed on +X face */
 function vehicleAirlockDoor () {
-  const z = ADAPTER_H + 2.5 * SCALE
+  const z = VEHICLE_SILL_Z
   return colorize(colorNameToRgb('darkgray'),
     translate([BODY_R - DOOR_D / 2, 0, z + DOOR_H / 2],
       cuboid({ size: [DOOR_D, DOOR_W, DOOR_H] })
@@ -105,13 +108,23 @@ function vehicleAirlockDoor () {
 
 /** Proud frame around the vehicle airlock */
 function vehicleAirlockFrame () {
-  const z     = ADAPTER_H + 2.5 * SCALE
+  const z     = VEHICLE_SILL_Z
   const FRAME = 0.15 * SCALE
   return colorize(colorNameToRgb('steelblue'),
     translate([BODY_R + 0.03 * SCALE, 0, z + DOOR_H / 2],
       cuboid({ size: [0.06 * SCALE, DOOR_W + FRAME * 2, DOOR_H + FRAME * 2] })
     )
   )
+}
+
+/** Ramp from the regolith up to the vehicle door sill, 1 in 4. */
+function vehicleRamp () {
+  const run = 4 * VEHICLE_SILL_Z
+  const slab = cuboid({ size: [Math.hypot(run, VEHICLE_SILL_Z), DOOR_W, 0.10 * SCALE],
+                        center: [0, 0, -0.05 * SCALE] })
+  return colorize(colorNameToRgb('slategray'),
+    translate([BODY_R + run / 2, 0, VEHICLE_SILL_Z / 2],
+      rotate([0, Math.atan2(VEHICLE_SILL_Z, run), 0], slab)))
 }
 
 /** Small drone hatch on +X face, above main airlock */
@@ -291,7 +304,7 @@ function getParameterDefinitions () {
 function main ({ mode = 'exterior' } = {}) {
   if (mode === 'interior') return interiorMode()
   if (mode === 'descent')  return descentMode()
-  return [exteriorMode(), ...portSteps(BODY_R, { angles: PORT_ANGLES })]
+  return [exteriorMode(), vehicleRamp(), ...portSteps(BODY_R, { angles: PORT_ANGLES })]
 }
 
 module.exports = { main, getParameterDefinitions }

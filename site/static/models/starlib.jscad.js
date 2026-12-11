@@ -232,6 +232,24 @@ function accessSteps (angleRad, bodyRadius, opts) {
   return parts.map(p => colorize(colorNameToRgb('lightslategray'), rotate([0, 0, angleRad], p)))
 }
 
+/**
+ * Ladder from the regolith to a landing outside a high door.
+ *
+ *   angleRad  door azimuth
+ *   innerR    radius where the landing meets the hull
+ *   sillZ     height of the door sill, which is the landing's walking surface
+ */
+function accessLadder (angleRad, innerR, sillZ) {
+  const LANDING = 1.20 * M
+  const outerR  = innerR + LANDING
+  const landing = cuboid({ size: [LANDING, 2.00 * M, 0.08 * M],
+                           center: [innerR + LANDING / 2, 0, sillZ - 0.04 * M] })
+  // the posts carry on above the sill, as a handhold for stepping off
+  const rails = rotateZ(Math.PI / 2, ladder(0, sillZ + 1.00 * M, 0, -(outerR + 0.05 * M)))
+  return [colorize(colorNameToRgb('lightslategray'), landing), rails]
+    .map(p => rotateZ(angleRad, p))
+}
+
 /** The hull with a sealed standard port at each of `opts.angles`, ready to spread. */
 function portedHull (hull, bodyRadius, opts) {
   return applyFeatures(hull, [standardTubePorts(bodyRadius, opts)])
@@ -576,6 +594,7 @@ module.exports = {
   startubePort,
   standardTubePorts,
   accessSteps,
+  accessLadder,
   portedHull,
   portSteps,
   utilityFloor,

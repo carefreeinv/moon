@@ -25,6 +25,7 @@ const { hull }                       = jscad.hulls
 const { cylinder, cuboid, sphere }   = jscad.primitives
 const { translate, rotate, rotateZ } = jscad.transforms
 const { colorize, colorNameToRgb }   = jscad.colors
+const { accessLadder } = require('starlib')
 
 // ---------------------------------------------------------------------------
 // Scale
@@ -282,12 +283,23 @@ function enginePlumes () {
 // Vehicle assembly
 // ---------------------------------------------------------------------------
 
+// Side hatch, between the windows and abort engines. It is the Dragon's own
+// hatch, which a crew member climbs through; the standard port does not fit.
+const HATCH_AZIMUTH = Math.PI / 4
+const HATCH_SILL_Z  = Z_CAPS_BOT + 0.5 * SCALE
+
+function capsuleHatch () {
+  return colorize(colorNameToRgb('dimgray'), rotateZ(HATCH_AZIMUTH,
+    translate([1.55 * SCALE, 0, HATCH_SILL_Z + 0.6 * SCALE],
+      cuboid({ size: [0.30 * SCALE, 1.0 * SCALE, 1.2 * SCALE] }))))
+}
+
 function vehicleAssembly () {
   return [
     capsuleBody(), capsuleNoseCone(), heatShield(),
     capsuleWindows(), abortEngines(), drogueChuteCanister(),
     spmShell(), spmEngines(), spmSolarPanels(),
-    interstage(),
+    interstage(), capsuleHatch(),
   ]
 }
 
@@ -308,7 +320,8 @@ function main (params) {
   const mode = params?.mode ?? 'standby'
 
   if (mode === 'standby') {
-    return [...vehicleAssembly(), launchMount(), groundDisk()]
+    return [...vehicleAssembly(), launchMount(), groundDisk(),
+      ...accessLadder(HATCH_AZIMUTH, 1.75 * SCALE, HATCH_SILL_Z)]
   }
 
   if (mode === 'launch') {

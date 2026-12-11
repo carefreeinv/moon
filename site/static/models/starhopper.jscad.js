@@ -20,6 +20,7 @@ const { subtract }                  = jscad.booleans
 const { cylinder, cuboid }          = jscad.primitives
 const { translate, rotate }         = jscad.transforms
 const { colorize }                  = jscad.colors
+const { accessLadder } = require('starlib')
 
 const SCALE  = 100
 const BODY_R = 4.5  * SCALE
@@ -175,6 +176,7 @@ function main(params = {}) {
 
   if (mode === 'landed') {
     landingLegs(Z_BASE).forEach(g => parts.push(g))
+    parts.push(...accessLadder(0, BODY_R, Z_BASE - 2.0 * SCALE - HATCH_H / 2))
     parts.push(groundDisc())
   }
 

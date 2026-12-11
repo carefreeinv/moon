@@ -385,3 +385,32 @@ describe('entry deck', () => {
     expect(next - 22).toBeGreaterThanOrEqual(365);
   });
 });
+
+// Doors a person or a rover uses that are not Startube ports.
+describe('access to other doors', () => {
+  const solidAt = (name, mode) => {
+    const mod = loadModel(path.join(MODELS_DIR, `${name}.jscad.js`));
+    const solids = solidsOf(mod.main({ mode }));
+    return (x, y, z) => isSolid(solids, [x, y, z]);
+  };
+
+  it.each([
+    ['starhopper', 'landed', 0, 450, 575],
+    ['starevac', 'standby', 45, 175, 930],
+    ['starbay', 'exterior', 0, 450, 155],
+  ])('%s has a landing at its door sill, reached from the ground', (name, mode, degrees, innerR, sill) => {
+    const solid = solidAt(name, mode);
+    const a = (degrees * Math.PI) / 180;
+    const at = (out, z) => solid(Math.cos(a) * out - Math.sin(a) * 3, Math.sin(a) * out + Math.cos(a) * 3, z);
+    expect(at(innerR + 92, sill - 3)).toBe(true);
+    // ladder rungs are 30 cm apart; steps are solid
+    const climbs = [...Array(60).keys()].some((z) => at(innerR + (name === 'starbay' ? 180 : 125), z));
+    expect(climbs).toBe(true);
+  });
+
+  it('stargarage has a ramp up to a vehicle door at bay floor level', () => {
+    const solid = solidAt('stargarage', 'exterior');
+    expect(solid(610, 3, 38)).toBe(true);
+    expect(solid(448, 3, 85)).toBe(true); // the door itself starts at the floor
+  });
+});

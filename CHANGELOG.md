@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 - 3D models: every module a person walks into now has the same Startube port at the same height: a 2.0 m × 2.1 m hatch (it was 1.8 m high) with its sill 1.55 m above the regolith, and a landing and steps up to it. Several ports were several metres up or only painted discs, and Starcommons, Starmind and Starspin had none. In the modules with an interior view, the lowest deck is now level with the sill.
+- 3D models: high doors can be reached. Starhopper's cargo hatch and Starevac's capsule hatch have a ladder and landing, Starbay's EVA hatch (now 2.1 m high, at the port sill) has steps, and Stargarage's vehicle door is down at the bay floor with a ramp.
 - 3D models: one crew figure, 1.8 m in shirtsleeves and 2.0 m suited, replaces 16 copies.
 
 ### Fixed
