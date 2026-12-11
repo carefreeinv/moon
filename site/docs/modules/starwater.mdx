@@ -50,48 +50,20 @@ Centralising this function provides:
 
 ## Water treatment process
 
-```
-  Ice / extracted water
-  (from Starlox, Starbano recovery,
-   Stargarden condensate)
-         │
-         ▼
-  ┌──────────────────┐
-  │  Coarse sediment │  ← spun ceramic filter; catches
-  │  filter          │    regolith fines, particulate
-  └────────┬─────────┘
-           │
-           ▼
-  ┌──────────────────┐
-  │  Activated carbon│  ← removes organics, odour,
-  │  block filter    │    chlorinated by-products,
-  └────────┬─────────┘    trace contaminants
-           │
-           ▼
-  ┌──────────────────┐
-  │  Reverse osmosis │  ← removes dissolved salts,
-  │  membrane        │    heavy metals, urea traces,
-  └────────┬─────────┘    microbial material
-           │
-           ▼
-  ┌──────────────────┐
-  │  UV sterilisation│  ← 254 nm germicidal UV;
-  │  chamber         │    inactivates any residual
-  └────────┬─────────┘    pathogens
-           │
-           ▼
-  ┌──────────────────┐
-  │  Quality assay   │  ← automated multi-parameter
-  │  (see below)     │    sensor panel; pass/fail
-  └────────┬─────────┘    certification
-           │
-    ┌──────┴──────┐
-    │ PASS        │ FAIL
-    ▼             ▼
-  Fresh        Recycle loop
-  water        (back to coarse
-  network      filter; alert
-               to Staroffice)
+```mermaid
+flowchart TD
+  IN["Ice / extracted water<br/>(from Starlox, Starbano recovery, Stargarden condensate)"]
+  A["Coarse sediment filter<br/>spun ceramic filter; catches regolith fines, particulate"]
+  B["Activated carbon block filter<br/>removes organics, odour, chlorinated by-products, trace contaminants"]
+  C["Reverse osmosis membrane<br/>removes dissolved salts, heavy metals, urea traces, microbial material"]
+  D["UV sterilisation chamber<br/>254 nm germicidal UV; inactivates any residual pathogens"]
+  E["Quality assay (see below)<br/>automated multi-parameter sensor panel; pass/fail certification"]
+  P["Fresh water network"]
+  F["Recycle loop<br/>(back to coarse filter; alert to Staroffice)"]
+  IN --> A --> B --> C --> D --> E
+  E -->|PASS| P
+  E -->|FAIL| F
+  F --> A
 ```
 
 Water that fails certification is never released to the fresh line. It is recycled through the treatment train until it passes or flagged for manual investigation if repeated cycles fail.

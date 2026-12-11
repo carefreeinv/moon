@@ -99,6 +99,10 @@ npm --prefix site run build-images -- --help  # what it does
 STL files are different: `prebuild` regenerates all of them from source on
 every build, and they are not committed.
 
+### Diagrams
+
+Draw process and sequence flows as ```mermaid blocks (`flowchart TD` reads best on phones; break long labels with `<br/>`). Keep physical layouts, cross-sections and chemical equations as plain text blocks, because Mermaid places nodes itself. `npm run test` checks that every diagram parses, but look at it in the browser too.
+
 ### Sidebar Configuration
 
 Modules are listed once, in [site/data/modules.js](site/data/modules.js). The

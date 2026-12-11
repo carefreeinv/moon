@@ -87,13 +87,14 @@ Multiple receiver units can be served by a single Starpower by time-multiplexing
 
 A single Starpower laser can track and deliver thermal impulse to small incoming bolides. Multiple units compound the effect:
 
-```
-   Incoming micro-meteoroid
-           │
-           ▼
-   [Starpower A]──────►──────┐
-   [Starpower B]──────►──────┤──► converged beam at target
-   [Starpower C]──────►──────┘
+```mermaid
+flowchart LR
+  M["Incoming micro-meteoroid"]
+  T["converged beam at target"]
+  A["Starpower A"] --> T
+  B["Starpower B"] --> T
+  C["Starpower C"] --> T
+  M --> T
 ```
 
 Coordinated tracking is handled by a shared targeting computer on the base mesh network. Each unit contributes its beam to a common aiming point. The combined thermal pulse ablates material from the surface of the incoming object, generating a reactive force that deflects it from its trajectory — or, at close range, fragments smaller bodies outright.

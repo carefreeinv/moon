@@ -95,6 +95,10 @@ npm --prefix site run build-images -- --help
 - Commit new images **and** `site/static/img/grok-renders/.cache.json`.
 - STL files regenerate from source on every `npm run build`; they are not committed.
 
+## Diagrams
+
+Draw process and sequence flows as ```mermaid blocks (`flowchart TD` reads best on phones; break long labels with `<br/>`). Keep physical layouts, cross-sections and chemical equations as plain text blocks, because Mermaid places nodes itself. `npm run test` checks that every diagram parses, but look at it in the browser too.
+
 ## Pull requests
 
 Open a pull request from your fork's branch against `main`. CI lints, tests, and builds the site. Contributors do not deploy: every push to `main` publishes [https://carefreeinv.com/moon/](https://carefreeinv.com/moon/).

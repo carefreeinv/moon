@@ -43,9 +43,20 @@ const config = {
     ],
   ],
 
+  // ```mermaid fences render as diagrams (flows and sequences; layout drawings
+  // stay as text). site/scripts/__tests__/mermaid.test.js checks they parse.
+  markdown: { mermaid: true },
+  themes: ['@docusaurus/theme-mermaid'],
   themeConfig:
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
+      mermaid: {
+        theme: { light: 'neutral', dark: 'dark' },
+        // Lines are broken by hand with <br/>; the 200 px default re-wraps them.
+        // Natural size, so a wide diagram scrolls on a phone instead of
+        // shrinking until its text cannot be read (see custom.css).
+        options: { flowchart: { wrappingWidth: 360, useMaxWidth: false } },
+      },
       colorMode: {
         defaultMode: 'dark',
         disableSwitch: false,

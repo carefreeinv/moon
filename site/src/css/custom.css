@@ -116,3 +116,12 @@
   color: var(--ifm-color-emphasis-600);
   margin: 0;
 }
+
+/* Mermaid diagrams are drawn at natural size; wide ones scroll. */
+.docusaurus-mermaid-container {
+  overflow-x: auto;
+}
+
+.docusaurus-mermaid-container svg {
+  max-width: none;
+}
