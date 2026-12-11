@@ -16,7 +16,7 @@ const { union } = jscad.booleans
 const { cylinder, sphere }                    = jscad.primitives
 const { translate, rotateZ }                  = jscad.transforms
 const { colorize, colorNameToRgb }            = jscad.colors
-const { seatStarnose } = require('starlib')
+const { seatStarnose, portedHull, portSteps } = require('starlib')
 
 const SCALE       = 100
 const BODY_RADIUS = 4.5 * SCALE
@@ -27,6 +27,9 @@ function hull () {
     cylinder({ radius: BODY_RADIUS, height: BODY_HEIGHT, segments: 64 })
   )
 }
+
+const GROUND_Z = -BODY_HEIGHT / 2 // the model is drawn about its own centre
+const PORTS = { angles: [0, Math.PI], groundZ: GROUND_Z }
 
 // Row of five circular portholes at mid-height, evenly spaced around the hull
 function portholes () {
@@ -59,12 +62,12 @@ function greenhouseDome () {
 
 function main (params) {
   const mode = (params && params.mode) || 'exterior'
-  const parts = [hull(), portholes(), greenhouseDome()]
+  const parts = [...portedHull(hull(), BODY_RADIUS, PORTS), portholes(), greenhouseDome()]
   if (mode === 'descent') {
     // In descent mode, Starnose takes the place of the dome
-    return seatStarnose(union(hull(), portholes()), BODY_HEIGHT / 2)
+    return seatStarnose(union(...portedHull(hull(), BODY_RADIUS, PORTS), portholes()), BODY_HEIGHT / 2)
   }
-  return union(...parts)
+  return union(...parts, ...portSteps(BODY_RADIUS, PORTS))
 }
 
 module.exports = { main }

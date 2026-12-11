@@ -26,7 +26,9 @@ const { subtract } = jscad.booleans
 const { cylinder, cuboid, sphere, torus }         = jscad.primitives
 const { translate, rotate } = jscad.transforms
 const { colorize }                                = jscad.colors
-const { seatStarnose } = require('starlib')
+const { seatStarnose, portedHull, portSteps } = require('starlib')
+
+const PORT_ANGLES = [Math.PI / 2, 3 * Math.PI / 2] // standard Startube ports
 
 // ---------------------------------------------------------------------------
 // Scale — 1:10. 1 unit = 1 mm representing 1 cm of real world.
@@ -44,8 +46,6 @@ const ADAPTER_R_OUT = BODY_R * 1.05
 const ADAPTER_R_IN  = BODY_R * 0.3
 
 // Startube ports (±Y)
-const TUBE_PORT_R = 0.8  * SCALE
-const TUBE_PORT_D = 0.4  * SCALE
 
 // Ops console window (+X face)
 const WIN_W   = 2.4 * SCALE
@@ -115,15 +115,6 @@ function adapter() {
   return subtract(
     cylinder({ radius: ADAPTER_R_OUT, height: ADAPTER_H, segments: 64 }),
     cylinder({ radius: ADAPTER_R_IN,  height: ADAPTER_H + 0.01 * SCALE, segments: 64 }),
-  )
-}
-
-function tubePort(ySign) {
-  return translate(
-    [0, ySign * BODY_R, 0],
-    rotate([Math.PI / 2, 0, 0],
-      cylinder({ radius: TUBE_PORT_R, height: TUBE_PORT_D, segments: 32 }),
-    ),
   )
 }
 
@@ -311,19 +302,11 @@ function main(params = {}) {
 
   if (mode === 'exterior' || mode === 'descent') {
     // Body shell
-    parts.push(c(C_BODY,
-      translate([0, 0, Z_BASE], shell()),
-    ))
+    parts.push(...portedHull(c(C_BODY, translate([0, 0, Z_BASE], shell())), BODY_R, { angles: PORT_ANGLES }))
+    if (mode === 'exterior') parts.push(...portSteps(BODY_R, { angles: PORT_ANGLES }))
     // Base adapter
     parts.push(c(C_DARK,
       translate([0, 0, 0], adapter()),
-    ))
-    // Tube ports
-    parts.push(c(C_DARK,
-      translate([0, 0, Z_BASE - 2.0 * SCALE], tubePort(+1)),
-    ))
-    parts.push(c(C_DARK,
-      translate([0, 0, Z_BASE - 2.0 * SCALE], tubePort(-1)),
     ))
     // Roof cap
     parts.push(c(C_BODY,

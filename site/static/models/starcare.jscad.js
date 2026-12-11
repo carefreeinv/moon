@@ -5,7 +5,7 @@
  * Exterior: identical Starhome-family 9 m cylinder.
  *
  * Interior floor plan (bottom → top):
- *   Barbershop deck (~2–7 m):
+ *   Barbershop deck (~0.75–7 m):
  *     3 full barber stations (chair + footrest + headrest + vacuum shroud collar)
  *     Mirror wall panel (backlit slab)
  *     Styling tool storage rail
@@ -30,7 +30,7 @@ const { hull }                                = jscad.hulls
 const { cylinder, cuboid, sphere }            = jscad.primitives
 const { translate, rotate } = jscad.transforms
 const { colorize, colorNameToRgb }            = jscad.colors
-const { seatStarnose, humanFigure, crewDeck } = require('starlib')
+const { seatStarnose, humanFigure, crewDeck, portSteps, portedHull, TUBE } = require('starlib')
 
 const SCALE = 100
 
@@ -42,8 +42,6 @@ const ADAPTER_R_OUT  = BODY_RADIUS * 1.05
 const ADAPTER_R_IN   = BODY_RADIUS * 0.3
 const PORT_R         = 0.35 * SCALE
 const PORT_DEPTH     = 0.5  * SCALE
-const TUBE_PORT_R    = 0.8  * SCALE
-const TUBE_PORT_DEPTH= 0.4  * SCALE
 const WIN_R          = 0.30 * SCALE
 const WIN_DEPTH      = BODY_WALL + 0.01 * SCALE
 const PANEL_W        = 0.5  * SCALE
@@ -59,6 +57,8 @@ const NUM_STUBS      = 8
 // ---------------------------------------------------------------------------
 // Exterior shell helpers
 // ---------------------------------------------------------------------------
+
+const PORT_ANGLES = [0, Math.PI]
 
 function habitatShell () {
   const outer = cylinder({ radius: BODY_RADIUS, height: BODY_HEIGHT,
@@ -105,21 +105,7 @@ function utilityPort (angleRad) {
   )
 }
 
-function utilityPorts () { return union(...[0, 1, 2, 3].map(i => utilityPort((i / 4) * Math.PI * 2))) }
-
-function tubePort (angleRad) {
-  const px = (BODY_RADIUS + TUBE_PORT_DEPTH / 2) * Math.cos(angleRad)
-  const py = (BODY_RADIUS + TUBE_PORT_DEPTH / 2) * Math.sin(angleRad)
-  return colorize(colorNameToRgb('darkgray'),
-    translate([px, py, 2.65 * SCALE], // Startube centreline (1.85+0.80 m above regolith)
-      rotate([0, Math.PI / 2, angleRad],
-        cylinder({ radius: TUBE_PORT_R, height: TUBE_PORT_DEPTH, segments: 16, center: [0, 0, 0] })
-      )
-    )
-  )
-}
-
-function tubePorts () { return union(tubePort(0), tubePort(Math.PI)) }
+function utilityPorts () { return union(...[0, 1, 2, 3].map(i => utilityPort(((i + 0.5) / 4) * Math.PI * 2))) }
 
 function solarPanels () {
   return union(...[-1, 1].map(sign =>
@@ -171,7 +157,7 @@ function block (x, y, z, sx, sy, sz, col) {
 }
 
 // ---------------------------------------------------------------------------
-// Barbershop deck (2–7 m)
+// Barbershop deck (0.75–7 m)
 // ---------------------------------------------------------------------------
 
 function barberChair (cx, cy, zFloor) {
@@ -208,7 +194,7 @@ function barberChair (cx, cy, zFloor) {
 }
 
 function barberDeck () {
-  const zFloor = ADAPTER_H + 2.2 * SCALE
+  const zFloor = TUBE.SILL_Z
   const parts  = []
   // 3 barber chairs across X axis
   for (let i = 0; i < 3; i++) {
@@ -353,13 +339,13 @@ function hygieneZone () {
 }
 
 function deckSlabs () {
-  return union(...[2.2, 7.3, 12.3].map(h => crewDeck(ADAPTER_H + h * SCALE)))
+  return union(...[0.75, 7.3, 12.3].map(h => crewDeck(ADAPTER_H + h * SCALE)))
 }
 
 function careInterior () {
   return union(deckSlabs(), barberDeck(), dentalBay(), hygieneZone(),
-    humanFigure(-2.0 * SCALE, 0.0 * SCALE, ADAPTER_H + 2.2 * SCALE),
-    humanFigure(2.0 * SCALE, 0.5 * SCALE, ADAPTER_H + 2.2 * SCALE),
+    humanFigure(-2.0 * SCALE, 0.0 * SCALE, TUBE.SILL_Z),
+    humanFigure(2.0 * SCALE, 0.5 * SCALE, TUBE.SILL_Z),
   )
 }
 
@@ -374,7 +360,7 @@ function cutawayMask () {
 }
 
 function exteriorParts () {
-  return [habitatShell(), baseAdapter(), windows(), roofAccessories(), tubePorts()]
+  return [...portedHull(habitatShell(), BODY_RADIUS, { angles: PORT_ANGLES }), baseAdapter(), windows(), roofAccessories()]
 }
 
 // ---------------------------------------------------------------------------
@@ -417,7 +403,9 @@ function main (params) {
   const mode = params?.mode ?? 'exterior'
 
   if (mode === 'exterior') {
-    return [...exteriorParts(), roofCap(), roofCrownPlate(), attachmentStubs()]
+    return [
+      ...portSteps(BODY_RADIUS, { angles: PORT_ANGLES }),
+      ...exteriorParts(), roofCap(), roofCrownPlate(), attachmentStubs()]
   }
 
   if (mode === 'interior') {
@@ -434,7 +422,7 @@ function main (params) {
   if (mode === 'descent') {
     return seatStarnose([...exteriorParts(), roofCap()], ADAPTER_H + BODY_HEIGHT + ROOF_H, ROOF_H)
   }
-  return exteriorParts()
+  return [...exteriorParts(), ...portSteps(BODY_RADIUS, { angles: PORT_ANGLES })]
 }
 
 // ---------------------------------------------------------------------------
@@ -475,8 +463,8 @@ function careStairways () {
   const cx = 3.2 * SCALE
   const cy = -1.8 * SCALE
   return union(
-    ladderSection(ADAPTER_H,                ADAPTER_H + 2.2 * SCALE, cx, cy),
-    ladderSection(ADAPTER_H + 2.2 * SCALE,  ADAPTER_H + 7.3 * SCALE, cx, cy),
+    ladderSection(ADAPTER_H,                TUBE.SILL_Z, cx, cy),
+    ladderSection(TUBE.SILL_Z,  ADAPTER_H + 7.3 * SCALE, cx, cy),
     ladderSection(ADAPTER_H + 7.3 * SCALE,  ADAPTER_H + 12.3 * SCALE, cx, cy),
   )
 }

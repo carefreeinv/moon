@@ -27,7 +27,7 @@ const { hull }                                = jscad.hulls
 const { cylinder, cuboid, sphere }            = jscad.primitives
 const { translate, rotate } = jscad.transforms
 const { colorize, colorNameToRgb }            = jscad.colors
-const { seatStarnose, humanFigure, crewDeck } = require('starlib')
+const { seatStarnose, humanFigure, crewDeck, portSteps, portedHull, TUBE } = require('starlib')
 
 const SCALE = 100
 
@@ -39,8 +39,6 @@ const ADAPTER_R_OUT  = BODY_RADIUS * 1.05
 const ADAPTER_R_IN   = BODY_RADIUS * 0.3
 const PORT_R         = 0.35 * SCALE
 const PORT_DEPTH     = 0.5  * SCALE
-const TUBE_PORT_R    = 0.8  * SCALE
-const TUBE_PORT_DEPTH = 0.4 * SCALE
 const WIN_R          = 0.25 * SCALE
 const WIN_DEPTH      = BODY_WALL + 0.01 * SCALE
 const PANEL_W        = 0.5  * SCALE
@@ -52,6 +50,8 @@ const STUB_R         = 0.10 * SCALE
 const STUB_H         = 0.35 * SCALE
 const STUB_RING_R    = ROOF_FLAT_R * 0.72
 const NUM_STUBS      = 8
+
+const PORT_ANGLES = [0, 1, 2, 3, 4, 5].map(i => i * Math.PI / 3)
 
 // ---------------------------------------------------------------------------
 // Shared exterior geometry
@@ -108,26 +108,7 @@ function utilityPort (angleRad) {
 }
 
 function utilityPorts () {
-  return union(...[0, 1, 2, 3].map(i => utilityPort((i / 4) * Math.PI * 2)))
-}
-
-function tubePort (angleRad) {
-  const px = (BODY_RADIUS + TUBE_PORT_DEPTH / 2) * Math.cos(angleRad)
-  const py = (BODY_RADIUS + TUBE_PORT_DEPTH / 2) * Math.sin(angleRad)
-  return colorize(colorNameToRgb('darkgray'),
-    translate([px, py, 2.65 * SCALE], // Startube centreline (1.85+0.80 m above regolith)
-      rotate([0, Math.PI / 2, angleRad],
-        cylinder({ radius: TUBE_PORT_R, height: TUBE_PORT_DEPTH, segments: 16, center: [0, 0, 0] })
-      )
-    )
-  )
-}
-
-function tubePorts () {
-  return union(
-    tubePort(0), tubePort(Math.PI / 3), tubePort(2 * Math.PI / 3),
-    tubePort(Math.PI), tubePort(4 * Math.PI / 3), tubePort(5 * Math.PI / 3)
-  )
+  return union(...[0, 1, 2, 3].map(i => utilityPort([1, 3, 7, 9][i] * Math.PI / 6)))
 }
 
 function solarPanel (sign) {
@@ -183,7 +164,7 @@ function block (x, y, z, sx, sy, sz, col) {
 
 // Large LED screen wall at the -Y end (back of cutaway view — visible)
 function screenWall () {
-  const zBase = ADAPTER_H + 2.0 * SCALE
+  const zBase = TUBE.SILL_Z
   const parts = []
   // Main screen panel — wide, tall, slightly inset from hull wall
   parts.push(block(0, -4.0 * SCALE, zBase + 4.5 * SCALE, 7.5 * SCALE, 0.2 * SCALE, 8.0 * SCALE, 'royalblue'))
@@ -199,7 +180,7 @@ function screenWall () {
 
 // Audience seating — 4 rows of benches facing the screen
 function audienceBenches () {
-  const zBase = ADAPTER_H + 2.0 * SCALE
+  const zBase = TUBE.SILL_Z
   const parts = []
   for (let row = 0; row < 4; row++) {
     const ty = (-2.5 + row * 1.3) * SCALE    // rows from front (-Y) toward +Y
@@ -214,7 +195,7 @@ function audienceBenches () {
 
 // Raised performance stage at +Y end
 function stage () {
-  const zBase = ADAPTER_H + 2.0 * SCALE
+  const zBase = TUBE.SILL_Z
   const parts = []
   // Stage platform
   parts.push(block(0, 3.2 * SCALE, zBase + 0.5 * SCALE, 6.5 * SCALE, 2.2 * SCALE, 1.0 * SCALE, 'sienna'))
@@ -270,7 +251,7 @@ function avTechRoom () {
 
 // Bar and social counter (+X side of audience floor)
 function barCounter () {
-  const zFloor = ADAPTER_H + 2.0 * SCALE
+  const zFloor = TUBE.SILL_Z
   const parts  = []
   parts.push(block(3.5 * SCALE, -1.0 * SCALE, zFloor + 0.9 * SCALE / 2, 1.6 * SCALE, 2.0 * SCALE, 0.9 * SCALE, 'chocolate'))
   // Espresso machine on top
@@ -280,9 +261,9 @@ function barCounter () {
 
 function theaterInterior () {
   return union(screenWall(), audienceBenches(), stage(), mezzanine(), avTechRoom(), barCounter(),
-    crewDeck(ADAPTER_H + 2.0 * SCALE), crewDeck(ADAPTER_H + 14.0 * SCALE),
-    humanFigure(-3.0 * SCALE, 0.5 * SCALE, ADAPTER_H + 2.0 * SCALE),
-    humanFigure(0.0 * SCALE, 0.75 * SCALE, ADAPTER_H + 2.0 * SCALE),
+    crewDeck(TUBE.SILL_Z), crewDeck(ADAPTER_H + 14.0 * SCALE),
+    humanFigure(-3.0 * SCALE, 0.5 * SCALE, TUBE.SILL_Z),
+    humanFigure(0.0 * SCALE, 0.75 * SCALE, TUBE.SILL_Z),
   )
 }
 
@@ -297,7 +278,7 @@ function cutawayMask () {
 }
 
 function exteriorParts () {
-  return [habitatShell(), baseAdapter(), windows(), roofAccessories(), tubePorts()]
+  return [...portedHull(habitatShell(), BODY_RADIUS, { angles: PORT_ANGLES }), baseAdapter(), windows(), roofAccessories()]
 }
 
 // ---------------------------------------------------------------------------
@@ -344,7 +325,9 @@ function main (params) {
   const mode = params?.mode ?? 'exterior'
 
   if (mode === 'exterior') {
-    return [...exteriorParts(), roofCap(), roofCrownPlate(), attachmentStubs()]
+    return [
+      ...portSteps(BODY_RADIUS, { angles: PORT_ANGLES }),
+      ...exteriorParts(), roofCap(), roofCrownPlate(), attachmentStubs()]
   }
 
   if (mode === 'interior') {
@@ -361,7 +344,7 @@ function main (params) {
   if (mode === 'descent') {
     return seatStarnose([...exteriorParts(), roofCap()], ADAPTER_H + BODY_HEIGHT + ROOF_H, ROOF_H)
   }
-  return exteriorParts()
+  return [...exteriorParts(), ...portSteps(BODY_RADIUS, { angles: PORT_ANGLES })]
 }
 
 // ---------------------------------------------------------------------------
@@ -402,8 +385,8 @@ function theaterStairways () {
   const cx = 3.2 * SCALE
   const cy = -1.8 * SCALE
   return union(
-    ladderSection(ADAPTER_H,               ADAPTER_H + 2.0 * SCALE,  cx, cy),
-    ladderSection(ADAPTER_H + 2.0 * SCALE, ADAPTER_H + 9.0 * SCALE,  cx, cy),
+    ladderSection(ADAPTER_H,               TUBE.SILL_Z,  cx, cy),
+    ladderSection(TUBE.SILL_Z, ADAPTER_H + 9.0 * SCALE,  cx, cy),
     ladderSection(ADAPTER_H + 9.0 * SCALE, ADAPTER_H + 14.0 * SCALE, cx, cy),
   )
 }

@@ -19,7 +19,9 @@ const { subtract }                  = jscad.booleans
 const { cylinder, cuboid }          = jscad.primitives
 const { translate, rotate }         = jscad.transforms
 const { colorize }                  = jscad.colors
-const { seatStarnose } = require('starlib')
+const { seatStarnose, portedHull, portSteps } = require('starlib')
+
+const PORT_ANGLES = [Math.PI / 2, 3 * Math.PI / 2] // standard Startube ports
 
 const SCALE = 100
 const BODY_R = 4.5  * SCALE
@@ -27,8 +29,6 @@ const BODY_H = 16.0 * SCALE
 const BODY_W = 0.15 * SCALE
 const ADPT_H = 0.8  * SCALE
 const ROOF_H = 1.5  * SCALE
-const TUBE_R = 0.8  * SCALE
-const TUBE_D = 0.4  * SCALE
 
 // External vessels
 const LEACH_R = 1.25 * SCALE
@@ -69,15 +69,6 @@ function roofCap(Z_BASE) {
     cylinder({ radius: BODY_R, height: ROOF_H, segments: 64 }),
   )
 }
-function tubePort(Z_BASE, ySign) {
-  return c(C_DARK,
-    translate([0, ySign * BODY_R, Z_BASE - 2.0 * SCALE],
-      rotate([Math.PI / 2, 0, 0],
-        cylinder({ radius: TUBE_R, height: TUBE_D, segments: 32 }),
-      ),
-    ),
-  )
-}
 function externalVessels(Z_BASE) {
   const parts = []
   // Leach tank (+X face, mid-upper)
@@ -92,9 +83,9 @@ function externalVessels(Z_BASE) {
       cylinder({ radius: EVAP_R, height: EVAP_H, segments: 20 }),
     ),
   ))
-  // Electrolysis box (+Y lower)
+  // Electrolysis box (+Y, above the Startube port)
   parts.push(c(C_ELEC,
-    translate([0, BODY_R + ELEC_D / 2, Z_BASE - 4.0 * SCALE],
+    translate([0, BODY_R + ELEC_D / 2, Z_BASE - 2.0 * SCALE], // above the door
       cuboid({ size: [ELEC_W, ELEC_D, ELEC_H] }),
     ),
   ))
@@ -158,11 +149,10 @@ function main(params = {}) {
   const parts = []
 
   if (mode === 'exterior' || mode === 'descent') {
-    parts.push(c(C_BODY, translate([0, 0, Z_BASE], shell())))
+    parts.push(...portedHull(c(C_BODY, translate([0, 0, Z_BASE], shell())), BODY_R, { angles: PORT_ANGLES }))
+    if (mode === 'exterior') parts.push(...portSteps(BODY_R, { angles: PORT_ANGLES }))
     parts.push(c(C_DARK, adapter()))
     parts.push(c(C_BODY, roofCap(Z_BASE)))
-    parts.push(tubePort(Z_BASE, +1))
-    parts.push(tubePort(Z_BASE, -1))
     externalVessels(Z_BASE).forEach(g => parts.push(g))
     parts.push(groundDisc())
     if (mode === 'descent') parts.splice(0, Infinity, ...seatStarnose(parts, Z_BASE + BODY_H / 2 + ROOF_H / 2))

@@ -20,7 +20,9 @@ const { union, subtract }                     = jscad.booleans
 const { cylinder, cuboid, sphere }            = jscad.primitives
 const { translate, rotate } = jscad.transforms
 const { colorize, colorNameToRgb }            = jscad.colors
-const { seatStarnose } = require('starlib')
+const { seatStarnose, portedHull, portSteps } = require('starlib')
+
+const PORT_ANGLES = [Math.PI / 2, 3 * Math.PI / 2] // standard Startube ports
 
 const SCALE        = 100
 const BODY_RADIUS  = 4.5  * SCALE
@@ -31,8 +33,6 @@ const ROOF_H       = 2.0  * SCALE
 const ROOF_FLAT_R  = 1.2  * SCALE
 
 // Startube ports — centreline 2.65 m above regolith (matches Starhospital)
-const TUBE_PORT_R  = 0.8  * SCALE
-const TUBE_PORT_Z  = 2.65 * SCALE
 
 // Decontamination anteroom (forward casualty intake)
 const ANTE_W = 2.4 * SCALE   // tangential width — stretcher + two bearers
@@ -104,19 +104,6 @@ function crossPanel (sign) {
   return union(backing, cross)
 }
 
-// ── Startube ports — Starhospital connection, ±Y ────────────────────────────
-function tubePort (angleRad) {
-  const px = (BODY_RADIUS + 0.2 * SCALE) * Math.cos(angleRad)
-  const py = (BODY_RADIUS + 0.2 * SCALE) * Math.sin(angleRad)
-  return colorize(colorNameToRgb('darkgray'),
-    translate([px, py, TUBE_PORT_Z],
-      rotate([0, Math.PI / 2, angleRad],
-        cylinder({ radius: TUBE_PORT_R, height: 0.4 * SCALE, segments: 16, center: [0, 0, 0] })
-      )
-    )
-  )
-}
-
 // ── Roof — emergency beacon + comms whip ────────────────────────────────────
 function roofEquipment () {
   const zTop = ADAPTER_H + BODY_HEIGHT + ROOF_H
@@ -156,12 +143,10 @@ function main (params) {
 
   const parts = [
     baseAdapter(),
-    hullShell(),
+    ...portedHull(hullShell(), BODY_RADIUS, { angles: PORT_ANGLES }),
     decontaminationAnteroom(),
     crossPanel(1),
     crossPanel(-1),
-    tubePort(Math.PI / 2),
-    tubePort(3 * Math.PI / 2),
     portholes(),
   ]
 
@@ -169,7 +154,7 @@ function main (params) {
     return seatStarnose([...parts, roofCap()], ADAPTER_H + BODY_HEIGHT + ROOF_H, ROOF_H)
   }
 
-  return union(...parts, roofCap(), roofEquipment())
+  return union(...parts, roofCap(), roofEquipment(), ...portSteps(BODY_RADIUS, { angles: PORT_ANGLES }))
 }
 
 module.exports = { main }

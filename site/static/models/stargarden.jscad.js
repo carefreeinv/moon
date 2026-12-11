@@ -30,7 +30,7 @@ const { hull }                                = jscad.hulls
 const { cylinder, cuboid, sphere }            = jscad.primitives
 const { translate, rotate } = jscad.transforms
 const { colorize, colorNameToRgb }            = jscad.colors
-const { seatStarnose, humanFigure, crewDeck } = require('starlib')
+const { seatStarnose, humanFigure, crewDeck, portSteps, portedHull, TUBE } = require('starlib')
 
 const SCALE = 100
 
@@ -44,8 +44,6 @@ const ADAPTER_R_OUT  = BODY_RADIUS * 1.05
 const ADAPTER_R_IN   = BODY_RADIUS * 0.3
 const PORT_R         = 0.35 * SCALE
 const PORT_DEPTH     = 0.5  * SCALE
-const TUBE_PORT_R    = 0.8  * SCALE
-const TUBE_PORT_DEPTH = 0.4 * SCALE
 const WIN_R          = 0.25 * SCALE
 const WIN_DEPTH      = BODY_WALL + 0.01 * SCALE
 const PANEL_W        = 0.5  * SCALE
@@ -61,6 +59,8 @@ const NUM_STUBS      = 8
 // ---------------------------------------------------------------------------
 // Structural helpers
 // ---------------------------------------------------------------------------
+
+const PORT_ANGLES = [0, Math.PI / 2, Math.PI, 3 * Math.PI / 2]
 
 function baseAdapter () {
   const outer = cylinder({ radius: ADAPTER_R_OUT, height: ADAPTER_H, segments: 32, center: [0, 0, ADAPTER_H / 2] })
@@ -103,23 +103,7 @@ function utilityPort (angleRad) {
 }
 
 function utilityPorts () {
-  return union(...[0, 1, 2, 3].map(i => utilityPort((i / 4) * Math.PI * 2)))
-}
-
-function tubePort (angleRad) {
-  const px = (BODY_RADIUS + TUBE_PORT_DEPTH / 2) * Math.cos(angleRad)
-  const py = (BODY_RADIUS + TUBE_PORT_DEPTH / 2) * Math.sin(angleRad)
-  return colorize(colorNameToRgb('darkgray'),
-    translate([px, py, 2.65 * SCALE], // Startube centreline (1.85+0.80 m above regolith)
-      rotate([0, Math.PI / 2, angleRad],
-        cylinder({ radius: TUBE_PORT_R, height: TUBE_PORT_DEPTH, segments: 16, center: [0, 0, 0] })
-      )
-    )
-  )
-}
-
-function tubePorts () {
-  return union(tubePort(0), tubePort(Math.PI / 2), tubePort(Math.PI), tubePort(3 * Math.PI / 2))
+  return union(...[0, 1, 2, 3].map(i => utilityPort(((i + 0.5) / 4) * Math.PI * 2)))
 }
 
 function solarPanel (sign) {
@@ -237,7 +221,7 @@ function growTiers () {
   return union(...parts)
 }
 
-const UTILITY_DECK_Z = ADAPTER_H + 0.4 * SCALE
+const UTILITY_DECK_Z = TUBE.SILL_Z
 
 // Base utility deck — pump manifolds, nutrient mixing tanks
 function utilityDeck () {
@@ -297,7 +281,8 @@ function gardenExteriorHull () {
   )
   const glow = colorize([0.5, 1.0, 0.4, 0.4], glowRing)
 
-  return union(lowerShell, upperShell, glow)
+  const [ported, ...ports] = portedHull(lowerShell, BODY_RADIUS, { angles: PORT_ANGLES })
+  return union(ported, upperShell, glow, ...ports)
 }
 
 function cutawayMask () {
@@ -308,7 +293,7 @@ function cutawayMask () {
 }
 
 function sharedNonHullParts () {
-  return [baseAdapter(), windows(), roofAccessories(), tubePorts()]
+  return [baseAdapter(), windows(), roofAccessories()]
 }
 
 // ---------------------------------------------------------------------------
@@ -361,7 +346,8 @@ function main (params) {
   const mode = params?.mode ?? 'exterior'
 
   if (mode === 'exterior') {
-    return [gardenExteriorHull(), ...sharedNonHullParts(), roofCap(), roofCrownPlate(), attachmentStubs()]
+    return [gardenExteriorHull(), ...sharedNonHullParts(), roofCap(), roofCrownPlate(), attachmentStubs(),
+      ...portSteps(BODY_RADIUS, { angles: PORT_ANGLES })]
   }
 
   if (mode === 'interior') {
@@ -382,7 +368,7 @@ function main (params) {
       roofCap(),
     ], ADAPTER_H + BODY_HEIGHT + ROOF_H, ROOF_H)
   }
-  return [gardenExteriorHull(), ...sharedNonHullParts()]
+  return [gardenExteriorHull(), ...sharedNonHullParts(), ...portSteps(BODY_RADIUS, { angles: PORT_ANGLES })]
 }
 
 // ---------------------------------------------------------------------------

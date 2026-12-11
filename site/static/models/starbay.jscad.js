@@ -5,14 +5,14 @@
  * Real-world dimensions (full scale):
  *   Body diameter:       ~9 m  (Starship-compatible)
  *   Body height:         ~16 m (dedicated airlock, shorter than habitat)
- *   Outer EVA hatch:      1.4 m wide × 2.0 m tall pressurised door (+X face)
+ *   Outer EVA hatch:      1.4 m wide × 2.1 m tall pressurised door (+X face)
  *   Habitat tunnel port:  2.8 m diameter Startube docking sleeve (−X face)
  *   Startube ports:       2 side ports (±Y) at Startube centreline height
  *   Solar panels:         Two small panels at upper body (~70% height)
  *   No portholes — utility/operations module; windows are a liability
  *
  * Interior zones (bottom → top):
- *   Outer airlock chamber (1–5 m):  Depressurisation/repressurisation space;
+ *   Outer airlock chamber (0.75–5 m):  Depressurisation/repressurisation space;
  *       HEPA pre-filter canisters, air-line quick-connects, venting manifold
  *   Suit-up bay (5–10 m):  Suit storage rail, 6 suit hangers + helmets,
  *       donning bench, glove/boot shelves, emergency O₂ panel
@@ -31,7 +31,7 @@ const { hull }                                = jscad.hulls
 const { cylinder, cuboid, sphere }            = jscad.primitives
 const { translate, rotate } = jscad.transforms
 const { colorize, colorNameToRgb }            = jscad.colors
-const { seatStarnose, humanFigure, crewDeck } = require('starlib')
+const { seatStarnose, humanFigure, crewDeck, portSteps, portedHull, accessSteps, TUBE } = require('starlib')
 
 // ---------------------------------------------------------------------------
 // Scale
@@ -51,17 +51,14 @@ const ADAPTER_R_IN   = BODY_RADIUS * 0.3
 
 const PORT_R         = 0.35 * SCALE
 const PORT_DEPTH     = 0.5  * SCALE
-const TUBE_PORT_R    = 0.8  * SCALE
-const TUBE_PORT_DEPTH= 0.4  * SCALE
 
 // Outer EVA hatch (pressurised door on +X face)
 const HATCH_W        = 1.4  * SCALE
-const HATCH_H        = 2.0  * SCALE
+const HATCH_H        = TUBE.HATCH_H
+const HATCH_SILL_Z   = TUBE.SILL_Z
 const HATCH_DEPTH    = BODY_WALL + 0.02 * SCALE
 
 // Habitat tunnel port (connects to Starwash — large round docking ring, −X face)
-const HABITAT_PORT_R = 1.4  * SCALE
-const HABITAT_PORT_D = 0.5  * SCALE
 
 // Small solar panels (airlock lighting + lock motors)
 const PANEL_W        = 0.5  * SCALE
@@ -78,6 +75,8 @@ const NUM_STUBS      = 8
 // ---------------------------------------------------------------------------
 // Exterior
 // ---------------------------------------------------------------------------
+
+const PORT_ANGLES = [Math.PI / 2, Math.PI, 3 * Math.PI / 2]
 
 function airlockShell () {
   const outer = cylinder({ radius: BODY_RADIUS, height: BODY_HEIGHT, segments: 32,
@@ -97,7 +96,7 @@ function baseAdapter () {
 
 /** Outer EVA hatch recessed into +X face */
 function evaHatch () {
-  const z = ADAPTER_H + 2.5 * SCALE
+  const z = HATCH_SILL_Z
   return colorize(colorNameToRgb('darkgray'),
     translate([BODY_RADIUS - HATCH_DEPTH / 2, 0, z + HATCH_H / 2],
       cuboid({ size: [HATCH_DEPTH, HATCH_W, HATCH_H] })
@@ -107,25 +106,12 @@ function evaHatch () {
 
 /** Proud frame around the EVA hatch */
 function evaHatchFrame () {
-  const z      = ADAPTER_H + 2.5 * SCALE
+  const z      = HATCH_SILL_Z
   const FRAME_T = 0.12 * SCALE
   const FRAME_D = 0.06 * SCALE
   return colorize(colorNameToRgb('steelblue'),
     translate([BODY_RADIUS, 0, z + HATCH_H / 2],
       cuboid({ size: [FRAME_D, HATCH_W + FRAME_T * 2, HATCH_H + FRAME_T * 2] })
-    )
-  )
-}
-
-/** Large habitat tunnel port on −X face → connects to Starwash */
-function habitatPort () {
-  const z  = ADAPTER_H + BODY_HEIGHT * 0.4
-  const px = -(BODY_RADIUS + HABITAT_PORT_D / 2)
-  return colorize(colorNameToRgb('darkgray'),
-    translate([px, 0, z],
-      rotate([0, Math.PI / 2, 0],
-        cylinder({ radius: HABITAT_PORT_R, height: HABITAT_PORT_D, segments: 16, center: [0, 0, 0] })
-      )
     )
   )
 }
@@ -143,23 +129,7 @@ function utilityPort (angleRad) {
 }
 
 function utilityPorts () {
-  return union(...[0, 1, 2, 3].map(i => utilityPort((i / 4) * Math.PI * 2)))
-}
-
-function tubePort (angleRad) {
-  const px = (BODY_RADIUS + TUBE_PORT_DEPTH / 2) * Math.cos(angleRad)
-  const py = (BODY_RADIUS + TUBE_PORT_DEPTH / 2) * Math.sin(angleRad)
-  return colorize(colorNameToRgb('darkgray'),
-    translate([px, py, 2.65 * SCALE],
-      rotate([0, Math.PI / 2, angleRad],
-        cylinder({ radius: TUBE_PORT_R, height: TUBE_PORT_DEPTH, segments: 16, center: [0, 0, 0] })
-      )
-    )
-  )
-}
-
-function tubePorts () {
-  return union(tubePort(Math.PI / 2), tubePort(3 * Math.PI / 2))
+  return union(...[0, 1, 2, 3].map(i => utilityPort(((i + 0.5) / 4) * Math.PI * 2)))
 }
 
 function solarPanel (sign) {
@@ -226,9 +196,9 @@ function block (x, y, z, sx, sy, sz, col) {
   )
 }
 
-/** Outer airlock chamber (0–5 m): depressurise / repressurise space */
+/** Outer airlock chamber (0.75–5 m): depressurise / repressurise space */
 function outerAirlockChamber () {
-  const zFloor = ADAPTER_H + 0.1 * SCALE // clear of the base adapter's top face
+  const zFloor = TUBE.SILL_Z
   const parts  = []
   // Floor slab
   parts.push(crewDeck(zFloor))
@@ -246,9 +216,9 @@ function outerAirlockChamber () {
       0.08 * SCALE, 0.25 * SCALE, 0.25 * SCALE, 'steelblue'))
   }
   // Venting manifold pipe along chamber ceiling
-  parts.push(block(0, 0, zFloor + 4.7 * SCALE, 7.0 * SCALE, 0.15 * SCALE, 0.15 * SCALE, 'silver'))
+  parts.push(block(0, 0, zFloor + 3.9 * SCALE, 7.0 * SCALE, 0.15 * SCALE, 0.15 * SCALE, 'silver'))
   // Inner face of outer EVA hatch (dark panel)
-  parts.push(block(-BODY_RADIUS * 0.72, 0, zFloor + 2.5 * SCALE,
+  parts.push(block(-BODY_RADIUS * 0.72, 0, zFloor + HATCH_H / 2,
     0.1 * SCALE, HATCH_W, HATCH_H, 'dimgray'))
   return union(...parts)
 }
@@ -300,7 +270,7 @@ function innerAirlockChamber () {
   // Regolith boot-scraper mat
   parts.push(block(-2.8 * SCALE, 0, zFloor + 0.08 * SCALE, 1.5 * SCALE, 3.5 * SCALE, 0.08 * SCALE, 'dimgray'))
   // Inner hatch panel (to habitat corridor)
-  parts.push(block(BODY_RADIUS * 0.72, 0, zFloor + 2.5 * SCALE,
+  parts.push(block(BODY_RADIUS * 0.72, 0, zFloor + HATCH_H / 2,
     0.1 * SCALE, HATCH_W, HATCH_H, 'gray'))
   return union(...parts)
 }
@@ -323,9 +293,9 @@ function cutawayMask () {
 
 function exteriorParts () {
   return [
-    airlockShell(), baseAdapter(),
-    evaHatch(), evaHatchFrame(), habitatPort(),
-    utilityPorts(), tubePorts(), solarPanels(), airPressurePanel(),
+    ...portedHull(airlockShell(), BODY_RADIUS, { angles: PORT_ANGLES }), baseAdapter(),
+    evaHatch(), evaHatchFrame(),
+    utilityPorts(), solarPanels(), airPressurePanel(),
   ]
 }
 
@@ -346,7 +316,10 @@ function main (params) {
   const mode = params?.mode ?? 'exterior'
 
   if (mode === 'exterior') {
-    return [...exteriorParts(), roofCap(), roofCrownPlate(), attachmentStubs()]
+    return [
+      ...portSteps(BODY_RADIUS, { angles: PORT_ANGLES }),
+      ...accessSteps(0, BODY_RADIUS, { clear: 0.07 * SCALE }),
+      ...exteriorParts(), roofCap(), roofCrownPlate(), attachmentStubs()]
   }
 
   if (mode === 'interior') {
@@ -363,7 +336,8 @@ function main (params) {
     return seatStarnose([...exteriorParts(), roofCap()], ADAPTER_H + BODY_HEIGHT + ROOF_H, ROOF_H)
   }
 
-  return exteriorParts()
+  return [...exteriorParts(), ...portSteps(BODY_RADIUS, { angles: PORT_ANGLES }),
+      ...accessSteps(0, BODY_RADIUS, { clear: 0.07 * SCALE })]
 }
 
 module.exports = { main, getParameterDefinitions }

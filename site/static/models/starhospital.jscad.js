@@ -5,7 +5,7 @@
  * Exterior identical to Starhome family (9 m diameter, 18 m body).
  *
  * Interior floor plan (bottom → top):
- *   Trauma bay     (~2–5 m): two treatment stations + overhead light rigs
+ *   Trauma bay     (~0.75–5 m): two treatment stations + overhead light rigs
  *                            + emergency equipment alcoves
  *   Surgical suite (~5–9 m): sterile table + articulated robot-arm stub
  *                            + anaesthetic/ventilator tower
@@ -25,7 +25,7 @@ const { hull }                                = jscad.hulls
 const { cylinder, cuboid, sphere }            = jscad.primitives
 const { translate, rotate } = jscad.transforms
 const { colorize, colorNameToRgb }            = jscad.colors
-const { seatStarnose, humanFigure, crewDeck } = require('starlib')
+const { seatStarnose, humanFigure, crewDeck, portSteps, portedHull, TUBE } = require('starlib')
 
 const SCALE = 100
 
@@ -37,8 +37,6 @@ const ADAPTER_R_OUT  = BODY_RADIUS * 1.05
 const ADAPTER_R_IN   = BODY_RADIUS * 0.3
 const PORT_R         = 0.35 * SCALE
 const PORT_DEPTH     = 0.5  * SCALE
-const TUBE_PORT_R    = 0.8  * SCALE
-const TUBE_PORT_DEPTH= 0.4  * SCALE
 const WIN_R          = 0.25 * SCALE
 const WIN_DEPTH      = BODY_WALL + 0.01 * SCALE
 const PANEL_W        = 0.5  * SCALE
@@ -50,6 +48,8 @@ const STUB_R         = 0.10 * SCALE
 const STUB_H         = 0.35 * SCALE
 const STUB_RING_R    = ROOF_FLAT_R * 0.72
 const NUM_STUBS      = 8
+
+const PORT_ANGLES = [0, Math.PI / 2, Math.PI, 3 * Math.PI / 2]
 
 // ---------------------------------------------------------------------------
 // Shared exterior geometry
@@ -104,23 +104,7 @@ function utilityPort (angleRad) {
 }
 
 function utilityPorts () {
-  return union(...[0, 1, 2, 3].map(i => utilityPort((i / 4) * Math.PI * 2)))
-}
-
-function tubePort (angleRad) {
-  const px = (BODY_RADIUS + TUBE_PORT_DEPTH / 2) * Math.cos(angleRad)
-  const py = (BODY_RADIUS + TUBE_PORT_DEPTH / 2) * Math.sin(angleRad)
-  return colorize(colorNameToRgb('darkgray'),
-    translate([px, py, 2.65 * SCALE], // Startube centreline (1.85+0.80 m above regolith)
-      rotate([0, Math.PI / 2, angleRad],
-        cylinder({ radius: TUBE_PORT_R, height: TUBE_PORT_DEPTH, segments: 16, center: [0, 0, 0] })
-      )
-    )
-  )
-}
-
-function tubePorts () {
-  return union(tubePort(0), tubePort(Math.PI / 2), tubePort(Math.PI), tubePort(3 * Math.PI / 2))
+  return union(...[0, 1, 2, 3].map(i => utilityPort(((i + 0.5) / 4) * Math.PI * 2)))
 }
 
 function solarPanel (sign) {
@@ -175,12 +159,12 @@ function block (x, y, z, sx, sy, sz, col) {
 
 // Deck slabs — 4 levels
 function deckSlabs () {
-  return union(...[2.0, 5.1, 9.3, 12.8, 15.8].map(h => crewDeck(ADAPTER_H + h * SCALE)))
+  return union(...[0.75, 5.1, 9.3, 12.8, 15.8].map(h => crewDeck(ADAPTER_H + h * SCALE)))
 }
 
-// Trauma bay — bottom zone (~2–5 m)
+// Trauma bay — bottom zone (~0.75–5 m)
 function traumaBay () {
-  const zFloor = ADAPTER_H + 2.0 * SCALE
+  const zFloor = TUBE.SILL_Z
   const parts  = []
   for (const [tx, ty] of [[-1.8, -2.0], [1.8, -2.0]]) {
     // Treatment stretcher
@@ -313,8 +297,8 @@ function pharmacyBay () {
 
 function hospitalInterior () {
   return union(deckSlabs(), traumaBay(), surgicalSuite(), diagnosticSuite(), recoveryWard(), pharmacyBay(),
-    humanFigure(-2.0 * SCALE, 0.3 * SCALE, ADAPTER_H + 2.0 * SCALE),
-    humanFigure(2.0 * SCALE, 1.0 * SCALE, ADAPTER_H + 2.0 * SCALE),
+    humanFigure(-2.0 * SCALE, 0.3 * SCALE, TUBE.SILL_Z),
+    humanFigure(2.0 * SCALE, 1.0 * SCALE, TUBE.SILL_Z),
   )
 }
 
@@ -329,7 +313,7 @@ function cutawayMask () {
 }
 
 function exteriorParts () {
-  return [habitatShell(), baseAdapter(), windows(), roofAccessories(), tubePorts()]
+  return [...portedHull(habitatShell(), BODY_RADIUS, { angles: PORT_ANGLES }), baseAdapter(), windows(), roofAccessories()]
 }
 
 // ---------------------------------------------------------------------------
@@ -372,7 +356,9 @@ function main (params) {
   const mode = params?.mode ?? 'exterior'
 
   if (mode === 'exterior') {
-    return [...exteriorParts(), roofCap(), roofCrownPlate(), attachmentStubs()]
+    return [
+      ...portSteps(BODY_RADIUS, { angles: PORT_ANGLES }),
+      ...exteriorParts(), roofCap(), roofCrownPlate(), attachmentStubs()]
   }
 
   if (mode === 'interior') {
@@ -389,7 +375,7 @@ function main (params) {
   if (mode === 'descent') {
     return seatStarnose([...exteriorParts(), roofCap()], ADAPTER_H + BODY_HEIGHT + ROOF_H, ROOF_H)
   }
-  return exteriorParts()
+  return [...exteriorParts(), ...portSteps(BODY_RADIUS, { angles: PORT_ANGLES })]
 }
 
 // ---------------------------------------------------------------------------
@@ -430,8 +416,8 @@ function hospitalStairways () {
   const cx = 3.2 * SCALE
   const cy = -1.8 * SCALE
   return union(
-    ladderSection(ADAPTER_H,                ADAPTER_H + 2.0 * SCALE,  cx, cy),
-    ladderSection(ADAPTER_H + 2.0 * SCALE,  ADAPTER_H + 5.1 * SCALE,  cx, cy),
+    ladderSection(ADAPTER_H,                TUBE.SILL_Z,  cx, cy),
+    ladderSection(TUBE.SILL_Z,  ADAPTER_H + 5.1 * SCALE,  cx, cy),
     ladderSection(ADAPTER_H + 5.1 * SCALE,  ADAPTER_H + 12.8 * SCALE, cx, cy),
     ladderSection(ADAPTER_H + 12.8 * SCALE, ADAPTER_H + 15.8 * SCALE, cx, cy),
   )

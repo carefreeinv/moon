@@ -23,7 +23,9 @@ const { union, subtract }                     = jscad.booleans
 const { cylinder, cuboid } = jscad.primitives
 const { translate, rotate }                   = jscad.transforms
 const { colorize, colorNameToRgb }            = jscad.colors
-const { seatStarnose } = require('starlib')
+const { seatStarnose, portedHull, portSteps } = require('starlib')
+
+const PORT_ANGLES = [Math.PI / 2, 3 * Math.PI / 2] // standard Startube ports
 
 // ---------------------------------------------------------------------------
 // Scale
@@ -41,8 +43,6 @@ const ADAPTER_R_OUT = BODY_R * 1.05
 const ADAPTER_R_IN  = BODY_R * 0.3
 
 // Startube ports (±Y)
-const TUBE_PORT_R = 0.8  * SCALE
-const TUBE_PORT_D = 0.4  * SCALE
 
 // Exterior O₂ buffer tanks (horizontal, on −X face) — 3 tanks stacked vertically
 const OX_TANK_R   = 0.55 * SCALE
@@ -131,21 +131,6 @@ function pipeHeader () {
   }))
 }
 
-/** Startube port (±Y face) */
-function tubePort (ySign) {
-  const py = ySign * (BODY_R + TUBE_PORT_D / 2)
-  const z  = ADAPTER_H + BODY_H * 0.3
-  return colorize(colorNameToRgb('darkgray'),
-    translate([0, py, z],
-      rotate([Math.PI / 2, 0, 0],
-        cylinder({ radius: TUBE_PORT_R, height: TUBE_PORT_D, segments: 16, center: [0, 0, 0] })
-      )
-    )
-  )
-}
-
-function tubePorts () { return union(tubePort(1), tubePort(-1)) }
-
 // ---------------------------------------------------------------------------
 // Interior helpers
 // ---------------------------------------------------------------------------
@@ -179,22 +164,20 @@ function dryerUnits () { return union(dryerUnit(-1.8 * SCALE), dryerUnit(1.8 * S
 function exteriorMode () {
   return union(
     baseAdapter(),
-    bodyShell(),
+    ...portedHull(bodyShell(), BODY_R, { angles: PORT_ANGLES }),
     o2Tanks(),
     h2Tanks(),
     pipeHeader(),
-    tubePorts()
   )
 }
 
 function interiorMode () {
   const full = union(
     baseAdapter(),
-    bodyShell(),
+    ...portedHull(bodyShell(), BODY_R, { angles: PORT_ANGLES }),
     o2Tanks(),
     h2Tanks(),
     pipeHeader(),
-    tubePorts(),
     electrolyserStack(),
     dryerUnits()
   )
@@ -226,7 +209,7 @@ function getParameterDefinitions () {
 function main ({ mode = 'exterior' } = {}) {
   if (mode === 'interior') return interiorMode()
   if (mode === 'descent')  return descentMode()
-  return exteriorMode()
+  return [exteriorMode(), ...portSteps(BODY_R, { angles: PORT_ANGLES })]
 }
 
 module.exports = { main, getParameterDefinitions }

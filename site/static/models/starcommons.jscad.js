@@ -15,7 +15,7 @@ const { union }                               = jscad.booleans
 const { cylinder, cuboid }                    = jscad.primitives
 const { translate, rotateZ }                  = jscad.transforms
 const { colorize, colorNameToRgb }            = jscad.colors
-const { seatStarnose } = require('starlib')
+const { seatStarnose, portedHull, portSteps } = require('starlib')
 
 const SCALE       = 100
 const BODY_RADIUS = 4.5 * SCALE
@@ -27,14 +27,8 @@ function hull () {
   )
 }
 
-// Entrance canopy — a small rectangular overhang at the base
-function entrance () {
-  return colorize(colorNameToRgb('gainsboro'),
-    translate([0, BODY_RADIUS + SCALE * 0.5, -BODY_HEIGHT / 2 + SCALE * 2],
-      cuboid({ size: [SCALE * 3, SCALE * 1, SCALE * 0.4] })
-    )
-  )
-}
+const GROUND_Z = -BODY_HEIGHT / 2 // the model is drawn about its own centre
+const PORTS = { angles: [Math.PI / 2, 3 * Math.PI / 2], groundZ: GROUND_Z }
 
 // Panoramic window strip — a band of eight evenly-spaced rectangular windows
 // at mid-height, wrapping the cylinder exterior
@@ -70,10 +64,10 @@ function solarPanels () {
 
 function main (params) {
   const mode = (params && params.mode) || 'exterior'
-  const parts = [hull(), entrance(), windowStrip()]
+  const parts = [...portedHull(hull(), BODY_RADIUS, PORTS), windowStrip()]
   // the roof panels are wider than the stage, so they fly stowed
   if (mode === 'descent') return seatStarnose(union(...parts), BODY_HEIGHT / 2)
-  return union(...parts, solarPanels())
+  return union(...parts, solarPanels(), ...portSteps(BODY_RADIUS, PORTS))
 }
 
 module.exports = { main }

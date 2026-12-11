@@ -31,7 +31,7 @@ const { hull }                                = jscad.hulls
 const { cylinder, cuboid, sphere }            = jscad.primitives
 const { translate, rotate } = jscad.transforms
 const { colorize, colorNameToRgb }            = jscad.colors
-const { seatStarnose, humanFigure, crewDeck } = require('starlib')
+const { seatStarnose, humanFigure, crewDeck, portSteps, portedHull, TUBE } = require('starlib')
 
 // ---------------------------------------------------------------------------
 // Scale
@@ -51,8 +51,6 @@ const ADAPTER_R_IN   = BODY_RADIUS * 0.3
 
 const PORT_R         = 0.35 * SCALE
 const PORT_DEPTH     = 0.5  * SCALE
-const TUBE_PORT_R    = 0.8  * SCALE
-const TUBE_PORT_DEPTH= 0.4  * SCALE
 
 // Water pipe ports (large bore — water in/out on +X face)
 const PIPE_R         = 0.55 * SCALE
@@ -73,6 +71,8 @@ const PANEL_H_SOL    = 3.5  * SCALE
 // ---------------------------------------------------------------------------
 // Exterior
 // ---------------------------------------------------------------------------
+
+const PORT_ANGLES = [Math.PI / 2, 3 * Math.PI / 2]
 
 function waterShell () {
   const outer = cylinder({ radius: BODY_RADIUS, height: BODY_HEIGHT, segments: 32,
@@ -120,22 +120,6 @@ function condensateDrain () {
   )
 }
 
-function tubePort (angleRad) {
-  const px = (BODY_RADIUS + TUBE_PORT_DEPTH / 2) * Math.cos(angleRad)
-  const py = (BODY_RADIUS + TUBE_PORT_DEPTH / 2) * Math.sin(angleRad)
-  return colorize(colorNameToRgb('darkgray'),
-    translate([px, py, 2.65 * SCALE],
-      rotate([0, Math.PI / 2, angleRad],
-        cylinder({ radius: TUBE_PORT_R, height: TUBE_PORT_DEPTH, segments: 16, center: [0, 0, 0] })
-      )
-    )
-  )
-}
-
-function tubePorts () {
-  return union(tubePort(Math.PI / 2), tubePort(3 * Math.PI / 2))
-}
-
 function utilityPort (angleRad) {
   const px = (BODY_RADIUS + PORT_DEPTH / 2) * Math.cos(angleRad)
   const py = (BODY_RADIUS + PORT_DEPTH / 2) * Math.sin(angleRad)
@@ -149,7 +133,7 @@ function utilityPort (angleRad) {
 }
 
 function utilityPorts () {
-  return union(...[0, 1, 2, 3].map(i => utilityPort((i / 4) * Math.PI * 2)))
+  return union(...[0, 1, 2, 3].map(i => utilityPort(((i + 0.5) / 4) * Math.PI * 2)))
 }
 
 function solarPanel (sign) {
@@ -251,7 +235,7 @@ function block (x, y, z, sx, sy, sz, col) {
 
 /** Coarse sediment filter column (lower zone, 1–6 m) */
 function coarseFilterColumn () {
-  const zFloor = ADAPTER_H + 1.0 * SCALE
+  const zFloor = TUBE.SILL_Z
   return colorize(colorNameToRgb('peru'),
     translate([1.2 * SCALE, -2.0 * SCALE, zFloor + 2.5 * SCALE],
       cylinder({ radius: 1.0 * SCALE, height: 5.0 * SCALE, segments: 16, center: [0, 0, 0] })
@@ -261,7 +245,7 @@ function coarseFilterColumn () {
 
 /** Activated carbon block filter column */
 function carbonFilterColumn () {
-  const zFloor = ADAPTER_H + 1.0 * SCALE
+  const zFloor = TUBE.SILL_Z
   return colorize(colorNameToRgb('saddlebrown'),
     translate([-1.2 * SCALE, -2.0 * SCALE, zFloor + 2.25 * SCALE],
       cylinder({ radius: 0.9 * SCALE, height: 4.5 * SCALE, segments: 16, center: [0, 0, 0] })
@@ -272,7 +256,7 @@ function carbonFilterColumn () {
 /** Feed pipe header connecting filter inputs */
 function pipeHeader () {
   return colorize(colorNameToRgb('steelblue'),
-    translate([0, -2.0 * SCALE, ADAPTER_H + 1.0 * SCALE + 5.2 * SCALE],
+    translate([0, -2.0 * SCALE, TUBE.SILL_Z + 5.2 * SCALE],
       cuboid({ size: [3.5 * SCALE, 0.2 * SCALE, 0.2 * SCALE] })
     )
   )
@@ -344,7 +328,7 @@ function waterInterior () {
     coarseFilterColumn(), carbonFilterColumn(), pipeHeader(),
     roUnit(), uvLamps(), bufferTanks(),
     qualityLab(),
-    ...[1.0, 7.0, 13.0].map(h => crewDeck(ADAPTER_H + h * SCALE)),
+    ...[0.75, 7.0, 13.0].map(h => crewDeck(ADAPTER_H + h * SCALE)),
     humanFigure(-2.6 * SCALE, 1.5 * SCALE, ADAPTER_H + 13.0 * SCALE),
   )
 }
@@ -361,9 +345,9 @@ function cutawayMask () {
 
 function exteriorParts () {
   return [
-    waterShell(), baseAdapter(),
+    ...portedHull(waterShell(), BODY_RADIUS, { angles: PORT_ANGLES }), baseAdapter(),
     waterPipePorts(), condensateDrain(),
-    utilityPorts(), tubePorts(), solarPanels(),
+    utilityPorts(), solarPanels(),
   ]
 }
 
@@ -384,7 +368,9 @@ function main (params) {
   const mode = params?.mode ?? 'exterior'
 
   if (mode === 'exterior') {
-    return [...exteriorParts(), roofCap(), roofCrownPlate(), sensorMasts(), attachmentStubs()]
+    return [
+      ...portSteps(BODY_RADIUS, { angles: PORT_ANGLES }),
+      ...exteriorParts(), roofCap(), roofCrownPlate(), sensorMasts(), attachmentStubs()]
   }
 
   if (mode === 'interior') {
@@ -392,7 +378,7 @@ function main (params) {
     return [
       colorize(colorNameToRgb('lightsteelblue'), subtract(waterShell(), mask)),
       colorize(colorNameToRgb('dimgray'),         subtract(baseAdapter(), mask)),
-      waterPipePorts(), tubePorts(), roofCap(), sensorMasts(),
+      waterPipePorts(), roofCap(), sensorMasts(),
       waterInterior(),
     ]
   }
@@ -401,7 +387,7 @@ function main (params) {
     return seatStarnose([...exteriorParts(), roofCap()], ADAPTER_H + BODY_HEIGHT + ROOF_H, ROOF_H)
   }
 
-  return exteriorParts()
+  return [...exteriorParts(), ...portSteps(BODY_RADIUS, { angles: PORT_ANGLES })]
 }
 
 module.exports = { main, getParameterDefinitions }

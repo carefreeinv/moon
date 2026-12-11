@@ -17,7 +17,9 @@ const { subtract } = jscad.booleans
 const { cylinder, cuboid } = jscad.primitives
 const { translate, rotate }         = jscad.transforms
 const { colorize }                  = jscad.colors
-const { seatStarnose } = require('starlib')
+const { seatStarnose, portedHull, portSteps } = require('starlib')
+
+const PORT_ANGLES = [Math.PI / 2, 3 * Math.PI / 2] // standard Startube ports
 
 const SCALE = 100
 const BODY_R = 4.5  * SCALE
@@ -25,8 +27,6 @@ const BODY_H = 16.0 * SCALE
 const BODY_W = 0.15 * SCALE
 const ADPT_H = 0.8  * SCALE
 const ROOF_H = 1.5  * SCALE
-const TUBE_R = 0.8  * SCALE
-const TUBE_D = 0.4  * SCALE
 
 const C_BODY   = [0.82, 0.84, 0.87]   // light silver
 const C_DARK   = [0.22, 0.24, 0.28]
@@ -53,15 +53,6 @@ function adapter() {
 function roofCap(Z_BASE) {
   return translate([0, 0, Z_BASE + BODY_H / 2],
     cylinder({ radius: BODY_R, height: ROOF_H, segments: 64 }),
-  )
-}
-function tubePort(Z_BASE, ySign) {
-  return c(C_DARK,
-    translate([0, ySign * BODY_R, Z_BASE - 2.0 * SCALE],
-      rotate([Math.PI / 2, 0, 0],
-        cylinder({ radius: TUBE_R, height: TUBE_D, segments: 32 }),
-      ),
-    ),
   )
 }
 // Civic facade strip
@@ -136,11 +127,10 @@ function main(params = {}) {
   const parts = []
 
   if (mode === 'exterior' || mode === 'descent') {
-    parts.push(c(C_BODY, translate([0, 0, Z_BASE], shell())))
+    parts.push(...portedHull(c(C_BODY, translate([0, 0, Z_BASE], shell())), BODY_R, { angles: PORT_ANGLES }))
+    if (mode === 'exterior') parts.push(...portSteps(BODY_R, { angles: PORT_ANGLES }))
     parts.push(c(C_DARK, adapter()))
     parts.push(c(C_BODY, roofCap(Z_BASE)))
-    parts.push(tubePort(Z_BASE, +1))
-    parts.push(tubePort(Z_BASE, -1))
     parts.push(civicFacade(Z_BASE))
     chamberWindows(Z_BASE).forEach(g => parts.push(g))
     parts.push(groundDisc())

@@ -5,7 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+- 3D models: every module a person walks into now has the same Startube port at the same height: a 2.0 m × 2.1 m hatch (it was 1.8 m high) with its sill 1.55 m above the regolith, and a landing and steps up to it. Several ports were several metres up or only painted discs, and Starcommons, Starmind and Starspin had none. In the modules with an interior view, the lowest deck is now level with the sill.
+- 3D models: one crew figure, 1.8 m in shirtsleeves and 2.0 m suited, replaces 16 copies.
+
 ### Fixed
+- 3D interiors: crew figures stand on a deck instead of floating, sinking into it or passing through equipment, and the equipment rests on the same decks.
 - MODULE_SYSTEM.md now gives the real steps for adding a 3D model (`site/static/models/`, the `MANIFEST` arrays in `generate-stl.js` and `generate-thumbnails.js`, `npm --prefix site run build-images`) and the real sidebar check (`node -c site/sidebars.js`), and no longer lists unbuilt manifest features.
 - CONTRIBUTING.md now says the build's `prebuild` creates any missing SVG thumbnail, and advises formatting only changed files, since `npm run format` would rewrite many unrelated files.
 - The module page template in MODULE_SYSTEM.md now includes front matter, the Class line and a working 3D viewer tag, so a copied page passes the manifest tests. Both contributing guides use a declared category in their tag example and give the same formatting advice.

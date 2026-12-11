@@ -16,7 +16,9 @@ const { union, subtract }                     = jscad.booleans
 const { cylinder, cuboid } = jscad.primitives
 const { translate, rotate } = jscad.transforms
 const { colorize, colorNameToRgb }            = jscad.colors
-const { seatStarnose } = require('starlib')
+const { seatStarnose, portedHull, portSteps } = require('starlib')
+
+const PORT_ANGLES = [0] // standard Startube ports
 
 const SCALE        = 100
 const BODY_RADIUS  = 4.5  * SCALE
@@ -29,8 +31,6 @@ const ROOF_H       = 2.0  * SCALE
 const ROOF_FLAT_R  = 1.2  * SCALE
 
 // Startube port — centreline 2.65 m above regolith (matches Starhospital)
-const TUBE_PORT_R  = 0.8  * SCALE
-const TUBE_PORT_Z  = 2.65 * SCALE
 
 function hullShell (zBase) {
   const outer = cylinder({ radius: BODY_RADIUS, height: BODY_HEIGHT,
@@ -95,18 +95,6 @@ function portholeRow (zBase, frac, count) {
   return colorize([0.5, 0.75, 1.0, 1.0], union(...parts))
 }
 
-// ── Startube port — connection to Starhospital (T1 surface tier) ────────────
-function tubePort () {
-  const px = BODY_RADIUS + 0.2 * SCALE
-  return colorize(colorNameToRgb('darkgray'),
-    translate([px, 0, TUBE_PORT_Z],
-      rotate([0, Math.PI / 2, 0],
-        cylinder({ radius: TUBE_PORT_R, height: 0.4 * SCALE, segments: 16, center: [0, 0, 0] })
-      )
-    )
-  )
-}
-
 // ── Orbital tier hardware — Pinwheel docking collar + solar panels ──────────
 function dockingCollar (zBase) {
   const zTop = zBase + BODY_HEIGHT
@@ -150,11 +138,10 @@ function main (params) {
 
   const surfaceParts = [
     baseAdapter(),
-    hullShell(ADAPTER_H),
+    ...portedHull(hullShell(ADAPTER_H), BODY_RADIUS, { angles: PORT_ANGLES }),
     crossPanel(ADAPTER_H),
     portholeRow(ADAPTER_H, 0.35, 6),
     portholeRow(ADAPTER_H, 0.75, 6),
-    tubePort(),
   ]
 
   if (mode === 'descent') {
@@ -162,7 +149,7 @@ function main (params) {
   }
 
   // surface
-  return union(...surfaceParts, roofCap(ADAPTER_H))
+  return union(...surfaceParts, roofCap(ADAPTER_H), ...portSteps(BODY_RADIUS, { angles: PORT_ANGLES }))
 }
 
 module.exports = { main }

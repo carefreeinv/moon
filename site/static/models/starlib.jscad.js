@@ -21,7 +21,7 @@
  *   Tube outer radius           1.85 m     Collar ring outer radius  2.03 m
  *   Tube centreline height      2.65 m     Corridor floor (sill)     1.55 m
  *   Corridor clear section      2.4 × 2.2 m
- *   Module hatch clear opening  2.0 m wide × 1.8 m high
+ *   Module hatch clear opening  2.0 m wide × 2.1 m high, from the sill
  * Every pressurised module port must present this face at this height so any
  * Startube segment can auto-mate with any module.
  *
@@ -55,7 +55,7 @@ const TUBE = {
   CORR_W:     2.40 * M,  // corridor clear width
   CORR_H:     2.20 * M,  // corridor clear height
   HATCH_W:    2.00 * M,  // module hatch clear opening width
-  HATCH_H:    1.80 * M,  // module hatch clear opening height
+  HATCH_H:    2.10 * M,  // module hatch clear opening height
   SILL_Z:     1.55 * M,  // hatch sill height (matches Startube corridor floor)
 }
 
@@ -86,7 +86,8 @@ function applyFeatures (hullGeom, features) {
     if (f.cut) cuts.push(...f.cut)
     if (f.add) adds.push(...f.add)
   }
-  const body = cuts.length ? subtract(hullGeom, ...cuts) : hullGeom
+  let body = cuts.length ? subtract(hullGeom, ...cuts) : hullGeom
+  if (hullGeom.color && body !== hullGeom) body = colorize(hullGeom.color, body)
   return [body, ...adds]
 }
 
@@ -112,7 +113,7 @@ function mergeFeatures (...features) {
  *   bodyRadius  module hull outer radius at the port
  *   opts.hatchOpen   true → leave the doorway clear (interior/cutaway modes);
  *                    false (default) → sealed hatch plate in the opening
- *   opts.centerZ     override tube centreline height (default TUBE.CENTER_Z)
+ *   opts.groundZ     height of the regolith under the module (default 0)
  *
  * Returns { add, cut }:
  *   add — collar ring, port face plate / hatch door, sill step plate
@@ -121,8 +122,10 @@ function mergeFeatures (...features) {
  */
 function startubePort (angleRad, bodyRadius, opts) {
   const o        = opts || {}
-  const cz       = o.centerZ ?? TUBE.CENTER_Z
-  const sillZ    = cz - TUBE.HATCH_H / 2 - 0.10 * M // sill sits just below opening
+  const groundZ  = o.groundZ ?? 0
+  const cz       = groundZ + TUBE.CENTER_Z
+  const sillZ    = groundZ + TUBE.SILL_Z
+  const hatchZ   = sillZ + TUBE.HATCH_H / 2 // the opening starts at the sill
   const standoff = TUBE.COLLAR_LEN
 
   // Radial orientation helper: build parts with local axis = X (outward),
@@ -130,10 +133,14 @@ function startubePort (angleRad, bodyRadius, opts) {
   const aim = (geom) => rotate([0, 0, angleRad], geom)
 
   // Collar ring — protrudes from the hull, matches Startube collar OD
-  const ringOuter = cylinder({ radius: TUBE.COLLAR_OR, height: standoff, segments: 32 })
-  const ringInner = cylinder({ radius: TUBE.OR - TUBE.WALL, height: standoff + 2, segments: 32 })
-  const ring = aim(translate([bodyRadius + standoff / 2, 0, cz],
-    rotate([0, Math.PI / 2, 0], subtract(ringOuter, ringInner))))
+  const saddle    = 0.55 * M // how far the ring reaches back to meet the curved hull
+  const ringOuter = cylinder({ radius: TUBE.COLLAR_OR, height: standoff + saddle, segments: 32 })
+  const ringInner = cylinder({ radius: TUBE.OR - TUBE.WALL, height: standoff + saddle + 2, segments: 32 })
+  const ring = subtract(
+    aim(translate([bodyRadius + (standoff - saddle) / 2, 0, cz],
+      rotate([0, Math.PI / 2, 0], subtract(ringOuter, ringInner)))),
+    cylinder({ radius: bodyRadius - 1, height: 3 * TUBE.COLLAR_OR, segments: 32, center: [0, 0, cz] }),
+  )
 
   // Flange face plate — thin annulus on the outboard face of the collar
   const flange = aim(translate([bodyRadius + standoff + 0.03 * M, 0, cz],
@@ -151,13 +158,13 @@ function startubePort (angleRad, bodyRadius, opts) {
   // Hatch opening — rectangular cut through the hull wall, spanning from
   // inside the pressure shell to beyond the collar face
   const cutDepth = TUBE.COLLAR_LEN + 1.2 * M // reaches well inside the hull wall
-  const opening = aim(translate([bodyRadius + standoff / 2 - 0.4 * M, 0, cz],
+  const opening = aim(translate([bodyRadius + standoff / 2 - 0.4 * M, 0, hatchZ],
     cuboid({ size: [cutDepth, TUBE.HATCH_W, TUBE.HATCH_H] })))
   const cut = [opening]
 
   if (o.hatchOpen) {
     // Open doorway: add a door frame and a sill step plate
-    const frame = aim(translate([bodyRadius - 0.02 * M, 0, cz],
+    const frame = aim(translate([bodyRadius - 0.02 * M, 0, hatchZ],
       subtract(
         cuboid({ size: [0.10 * M, TUBE.HATCH_W + 0.24 * M, TUBE.HATCH_H + 0.24 * M] }),
         cuboid({ size: [0.10 * M + 2, TUBE.HATCH_W, TUBE.HATCH_H] }),
@@ -170,10 +177,10 @@ function startubePort (angleRad, bodyRadius, opts) {
     // Sealed pressure hatch — door plate with a round viewing port, sitting
     // in the opening flush with the collar face
     const doorX = bodyRadius + standoff - 0.10 * M
-    const door = aim(translate([doorX, 0, cz],
+    const door = aim(translate([doorX, 0, hatchZ],
       cuboid({ size: [0.14 * M, TUBE.HATCH_W + 0.20 * M, TUBE.HATCH_H + 0.20 * M] })))
     add.push(colorize(colorNameToRgb('darkslategray'), door))
-    const view = aim(translate([doorX + 0.08 * M, 0, cz + 0.45 * M],
+    const view = aim(translate([doorX + 0.08 * M, 0, hatchZ + 0.45 * M],
       rotate([0, Math.PI / 2, 0],
         cylinder({ radius: 0.16 * M, height: 0.04 * M, segments: 16 }))))
     add.push(colorize([0.5, 0.75, 1.0, 1.0], view))
@@ -191,6 +198,48 @@ function standardTubePorts (bodyRadius, opts) {
   const o = opts || {}
   const angles = o.angles ?? [0, Math.PI]
   return mergeFeatures(...angles.map(a => startubePort(a, bodyRadius, o)))
+}
+
+/**
+ * Platform and steps from the regolith up to an outside door, so that someone
+ * can walk to it before (or without) a Startube being docked there.
+ *
+ *   angleRad     door azimuth around the module body
+ *   bodyRadius   module hull outer radius
+ *   opts.groundZ regolith height (default 0)
+ *   opts.clear   how far the door's collar or frame stands off the hull
+ */
+function accessSteps (angleRad, bodyRadius, opts) {
+  const groundZ = opts?.groundZ ?? 0
+  const sillZ   = groundZ + TUBE.SILL_Z
+  const x0      = bodyRadius + (opts?.clear ?? TUBE.COLLAR_LEN + 0.07 * M)
+  const LANDING = 1.00 * M
+  const RISE    = TUBE.SILL_Z / 5
+  const TREAD   = 0.28 * M
+  const WIDTH   = 2.00 * M
+
+  const parts = [cuboid({ size: [LANDING, WIDTH, 0.08 * M],
+                          center: [x0 + LANDING / 2, 0, sillZ - 0.04 * M] })]
+  for (const side of [-1, 1]) {
+    parts.push(cuboid({ size: [0.10 * M, 0.10 * M, TUBE.SILL_Z],
+                        center: [x0 + LANDING - 0.05 * M, side * (WIDTH / 2 - 0.05 * M), groundZ + TUBE.SILL_Z / 2] }))
+  }
+  for (let i = 1; i <= 4; i++) {
+    const height = TUBE.SILL_Z - i * RISE
+    parts.push(cuboid({ size: [TREAD, WIDTH, height],
+                        center: [x0 + LANDING + (i - 0.5) * TREAD, 0, groundZ + height / 2] }))
+  }
+  return parts.map(p => colorize(colorNameToRgb('lightslategray'), rotate([0, 0, angleRad], p)))
+}
+
+/** The hull with a sealed standard port at each of `opts.angles`, ready to spread. */
+function portedHull (hull, bodyRadius, opts) {
+  return applyFeatures(hull, [standardTubePorts(bodyRadius, opts)])
+}
+
+/** Steps up to each of those ports. */
+function portSteps (bodyRadius, opts) {
+  return (opts?.angles ?? [0, Math.PI]).flatMap(a => accessSteps(a, bodyRadius, opts))
 }
 
 // ---------------------------------------------------------------------------
@@ -526,6 +575,9 @@ module.exports = {
   mergeFeatures,
   startubePort,
   standardTubePorts,
+  accessSteps,
+  portedHull,
+  portSteps,
   utilityFloor,
   utilityFloorRect,
   FIGURE,

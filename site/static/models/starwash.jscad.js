@@ -27,7 +27,7 @@ const { hull }                         = jscad.hulls
 const { cylinder, cuboid, sphere }     = jscad.primitives
 const { translate, rotate, rotateZ }   = jscad.transforms
 const { colorize, colorNameToRgb }     = jscad.colors
-const { seatStarnose, humanFigure, crewDeck } = require('starlib')
+const { seatStarnose, humanFigure, crewDeck, portSteps, portedHull, TUBE } = require('starlib')
 
 const SCALE = 100
 
@@ -39,8 +39,6 @@ const ADAPTER_R_OUT  = BODY_RADIUS * 1.05
 const ADAPTER_R_IN   = BODY_RADIUS * 0.3
 const PORT_R         = 0.35 * SCALE
 const PORT_DEPTH     = 0.5  * SCALE
-const TUBE_PORT_R    = 0.8  * SCALE
-const TUBE_PORT_DEPTH= 0.4  * SCALE
 const WIN_R          = 0.28 * SCALE
 const WIN_DEPTH      = BODY_WALL + 0.01 * SCALE
 const PANEL_W        = 0.5  * SCALE
@@ -56,6 +54,8 @@ const NUM_STUBS      = 8
 // ---------------------------------------------------------------------------
 // Exterior
 // ---------------------------------------------------------------------------
+
+const PORT_ANGLES = [0, Math.PI]
 
 function habitatShell () {
   const outer = cylinder({ radius: BODY_RADIUS,            height: BODY_HEIGHT, segments: 32, center: [0, 0, BODY_HEIGHT / 2 + ADAPTER_H] })
@@ -100,21 +100,7 @@ function utilityPort (angleRad) {
   )
 }
 
-function utilityPorts () { return union(...[0, 1, 2, 3].map(i => utilityPort((i / 4) * Math.PI * 2))) }
-
-function tubePort (angleRad) {
-  const px = (BODY_RADIUS + TUBE_PORT_DEPTH / 2) * Math.cos(angleRad)
-  const py = (BODY_RADIUS + TUBE_PORT_DEPTH / 2) * Math.sin(angleRad)
-  return colorize(colorNameToRgb('darkgray'),
-    translate([px, py, 2.65 * SCALE], // Startube centreline (1.85+0.80 m above regolith)
-      rotate([0, Math.PI / 2, angleRad],
-        cylinder({ radius: TUBE_PORT_R, height: TUBE_PORT_DEPTH, segments: 16, center: [0, 0, 0] })
-      )
-    )
-  )
-}
-
-function tubePorts () { return union(tubePort(0), tubePort(Math.PI)) }
+function utilityPorts () { return union(...[0, 1, 2, 3].map(i => utilityPort(((i + 0.5) / 4) * Math.PI * 2))) }
 
 function solarPanels () {
   return union(...[-1, 1].map(sign =>
@@ -203,7 +189,7 @@ function dryer (cx, cy, zFloor) {
 }
 
 function laundryDeck () {
-  const zFloor = ADAPTER_H + 2.2 * SCALE
+  const zFloor = TUBE.SILL_Z
   const parts  = []
   // 6 washers: 2 rows × 3
   const wx = [-2.2, 0, 2.2]
@@ -346,13 +332,13 @@ function showerZone () {
 }
 
 function deckSlabs () {
-  return union(...[2.2, 7.3, 13.3].map(h => crewDeck(ADAPTER_H + h * SCALE)))
+  return union(...[0.75, 7.3, 13.3].map(h => crewDeck(ADAPTER_H + h * SCALE)))
 }
 
 function washInterior () {
   return union(deckSlabs(), laundryDeck(), evaDeconBay(), showerZone(),
-    humanFigure(-2.0 * SCALE, 0.3 * SCALE, ADAPTER_H + 2.2 * SCALE),
-    humanFigure(2.0 * SCALE, 1.0 * SCALE, ADAPTER_H + 2.2 * SCALE),
+    humanFigure(-2.0 * SCALE, 0.3 * SCALE, TUBE.SILL_Z),
+    humanFigure(2.0 * SCALE, 1.0 * SCALE, TUBE.SILL_Z),
   )
 }
 
@@ -367,7 +353,7 @@ function cutawayMask () {
 }
 
 function exteriorParts () {
-  return [habitatShell(), baseAdapter(), windows(), roofAccessories(), tubePorts()]
+  return [...portedHull(habitatShell(), BODY_RADIUS, { angles: PORT_ANGLES }), baseAdapter(), windows(), roofAccessories()]
 }
 
 // ---------------------------------------------------------------------------
@@ -410,7 +396,9 @@ function main (params) {
   const mode = params?.mode ?? 'exterior'
 
   if (mode === 'exterior') {
-    return [...exteriorParts(), roofCap(), roofCrownPlate(), attachmentStubs()]
+    return [
+      ...portSteps(BODY_RADIUS, { angles: PORT_ANGLES }),
+      ...exteriorParts(), roofCap(), roofCrownPlate(), attachmentStubs()]
   }
 
   if (mode === 'interior') {
@@ -427,7 +415,7 @@ function main (params) {
   if (mode === 'descent') {
     return seatStarnose([...exteriorParts(), roofCap()], ADAPTER_H + BODY_HEIGHT + ROOF_H, ROOF_H)
   }
-  return exteriorParts()
+  return [...exteriorParts(), ...portSteps(BODY_RADIUS, { angles: PORT_ANGLES })]
 }
 
 // ---------------------------------------------------------------------------
@@ -468,8 +456,8 @@ function washStairways () {
   const cx = 3.2 * SCALE
   const cy = -1.8 * SCALE
   return union(
-    ladderSection(ADAPTER_H,                ADAPTER_H + 2.2 * SCALE,  cx, cy),
-    ladderSection(ADAPTER_H + 2.2 * SCALE,  ADAPTER_H + 7.3 * SCALE,  cx, cy),
+    ladderSection(ADAPTER_H,                TUBE.SILL_Z,  cx, cy),
+    ladderSection(TUBE.SILL_Z,  ADAPTER_H + 7.3 * SCALE,  cx, cy),
     ladderSection(ADAPTER_H + 7.3 * SCALE,  ADAPTER_H + 13.3 * SCALE, cx, cy),
   )
 }

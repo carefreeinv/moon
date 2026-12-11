@@ -30,7 +30,7 @@ const { hull }                                   = jscad.hulls
 const { cylinder, cuboid, sphere }               = jscad.primitives
 const { translate, rotate } = jscad.transforms
 const { colorize, colorNameToRgb }               = jscad.colors
-const { seatStarnose, humanFigure, crewDeck } = require('starlib')
+const { seatStarnose, humanFigure, crewDeck, portSteps, portedHull, TUBE } = require('starlib')
 
 // ---------------------------------------------------------------------------
 // Scale
@@ -47,9 +47,6 @@ const BODY_WALL      = 0.15 * SCALE
 const ADAPTER_H      = 0.8  * SCALE
 const ADAPTER_R_OUT  = BODY_RADIUS * 1.05
 const ADAPTER_R_IN   = BODY_RADIUS * 0.3
-
-const TUBE_PORT_R    = 0.8  * SCALE
-const TUBE_PORT_DEPTH = 0.4 * SCALE
 
 const PORT_R         = 0.35 * SCALE
 const PORT_DEPTH     = 0.5  * SCALE
@@ -73,6 +70,8 @@ const NUM_STUBS      = 8
 
 const GROUND_R       = BODY_RADIUS * 2.0
 const GROUND_H       = 0.4  * SCALE
+
+const PORT_ANGLES = [0, Math.PI / 2, Math.PI, 3 * Math.PI / 2]
 
 // ---------------------------------------------------------------------------
 // Shared exterior geometry (shell, adapter, ports, panels, windows)
@@ -129,23 +128,7 @@ function utilityPort (angleRad) {
 }
 
 function utilityPorts () {
-  return union(...[0, 1, 2, 3].map(i => utilityPort((i / 4) * Math.PI * 2)))
-}
-
-function tubePort (angleRad) {
-  const px = (BODY_RADIUS + TUBE_PORT_DEPTH / 2) * Math.cos(angleRad)
-  const py = (BODY_RADIUS + TUBE_PORT_DEPTH / 2) * Math.sin(angleRad)
-  return colorize(colorNameToRgb('darkgray'),
-    translate([px, py, 2.65 * SCALE], // Startube centreline (1.85+0.80 m above regolith)
-      rotate([0, Math.PI / 2, angleRad],
-        cylinder({ radius: TUBE_PORT_R, height: TUBE_PORT_DEPTH, segments: 16, center: [0, 0, 0] })
-      )
-    )
-  )
-}
-
-function tubePorts () {
-  return union(tubePort(0), tubePort(Math.PI / 2), tubePort(Math.PI), tubePort(3 * Math.PI / 2))
+  return union(...[0, 1, 2, 3].map(i => utilityPort(((i + 0.5) / 4) * Math.PI * 2)))
 }
 
 function solarPanel (sign) {
@@ -256,7 +239,7 @@ function diningArea () {
 
 // Cold storage and pantry (lower deck, aft quarter)
 function coldStorageAndPantry () {
-  const zDeck = ADAPTER_H + 3.0 * SCALE
+  const zDeck = TUBE.SILL_Z
   const parts = []
   // Walk-in cold room — opaque insulated box  ~3 m × 2.5 m × 2.2 m
   const coldOuter = translate([-2.0*SCALE, -1.5*SCALE, zDeck + 1.1*SCALE],
@@ -289,15 +272,15 @@ function beverageBar () {
 
 function cafeInterior () {
   return union(
-    crewDeck(ADAPTER_H + 3.0 * SCALE),
+    crewDeck(TUBE.SILL_Z),
     crewDeck(ADAPTER_H + 8.0 * SCALE),
     crewDeck(ADAPTER_H + 13.0 * SCALE),
     galleyKitchen(),
     diningArea(),
     coldStorageAndPantry(),
     beverageBar(),
-    humanFigure(-2.5 * SCALE, 0.0 * SCALE, ADAPTER_H + 3.0 * SCALE),
-    humanFigure(1.5 * SCALE, 2.0 * SCALE, ADAPTER_H + 3.0 * SCALE),
+    humanFigure(-2.5 * SCALE, 0.0 * SCALE, TUBE.SILL_Z),
+    humanFigure(1.5 * SCALE, 2.0 * SCALE, TUBE.SILL_Z),
   )
 }
 
@@ -317,11 +300,10 @@ function cutawayMask () {
 
 function exteriorParts () {
   return [
-    habitatShell(),
+    ...portedHull(habitatShell(), BODY_RADIUS, { angles: PORT_ANGLES }),
     baseAdapter(),
     windows(),
     roofAccessories(),
-    tubePorts(),
   ]
 }
 
@@ -376,6 +358,7 @@ function main (params) {
 
   if (mode === 'exterior') {
     return [
+      ...portSteps(BODY_RADIUS, { angles: PORT_ANGLES }),
       ...exteriorParts(),
       roofCap(),
       roofCrownPlate(),
@@ -402,7 +385,7 @@ function main (params) {
     return seatStarnose([...exteriorParts(), roofCap()], ADAPTER_H + BODY_HEIGHT + ROOF_H, ROOF_H)
   }
 
-  return exteriorParts()
+  return [...exteriorParts(), ...portSteps(BODY_RADIUS, { angles: PORT_ANGLES })]
 }
 
 // ---------------------------------------------------------------------------
@@ -443,8 +426,8 @@ function cafeStairways () {
   const cx = 3.2 * SCALE
   const cy = -1.8 * SCALE
   return union(
-    ladderSection(ADAPTER_H,               ADAPTER_H + 3.0 * SCALE, cx, cy),
-    ladderSection(ADAPTER_H + 3.0 * SCALE, ADAPTER_H + 8.0 * SCALE, cx, cy),
+    ladderSection(ADAPTER_H,               TUBE.SILL_Z, cx, cy),
+    ladderSection(TUBE.SILL_Z, ADAPTER_H + 8.0 * SCALE, cx, cy),
     ladderSection(ADAPTER_H + 8.0 * SCALE, ADAPTER_H + 13.0 * SCALE, cx, cy),
   )
 }

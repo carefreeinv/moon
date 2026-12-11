@@ -13,17 +13,20 @@ const { union } = jscad.booleans
 const { cylinder, cuboid }                    = jscad.primitives
 const { translate, rotateZ }                  = jscad.transforms
 const { colorize, colorNameToRgb }            = jscad.colors
-const { seatStarnose } = require('starlib')
+const { seatStarnose, portedHull, portSteps } = require('starlib')
 
 const SCALE = 100
 const BODY_RADIUS = 4.5 * SCALE
 const BODY_HEIGHT = 18.0 * SCALE
 const POD_RADIUS  = 47 * SCALE   // pod centre to rotation axis (the 47 m in starspin.mdx)
 
+const GROUND_Z = -BODY_HEIGHT / 2 // the model is drawn about its own centre
+const PORTS = { angles: [Math.PI / 4], groundZ: GROUND_Z }
+
 function hub () {
-  return colorize(colorNameToRgb('silver'),
+  return union(...portedHull(colorize(colorNameToRgb('silver'),
     cylinder({ radius: BODY_RADIUS, height: BODY_HEIGHT, segments: 64 })
-  )
+  ), BODY_RADIUS, PORTS))
 }
 
 function arm () {
@@ -62,7 +65,7 @@ function main (params) {
   const h = hub()
 
   if (mode === 'landed') {
-    return h
+    return union(h, ...portSteps(BODY_RADIUS, PORTS))
   }
 
   if (mode === 'descent') {
@@ -70,7 +73,7 @@ function main (params) {
   }
 
   // deployed
-  return union(h, deployedArms())
+  return union(h, deployedArms(), ...portSteps(BODY_RADIUS, PORTS))
 }
 
 module.exports = { main }

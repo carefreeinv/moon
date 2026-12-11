@@ -24,7 +24,9 @@ const { union, subtract }                     = jscad.booleans
 const { cylinder, cuboid } = jscad.primitives
 const { translate, rotate } = jscad.transforms
 const { colorize, colorNameToRgb }            = jscad.colors
-const { seatStarnose } = require('starlib')
+const { seatStarnose, portedHull, portSteps } = require('starlib')
+
+const PORT_ANGLES = [Math.PI] // standard Startube ports
 
 // ---------------------------------------------------------------------------
 // Scale
@@ -46,8 +48,6 @@ const DRONE_HATCH_W = 0.8  * SCALE
 const DRONE_HATCH_H = 0.8  * SCALE
 
 // Startube port on −X face
-const TUBE_PORT_R = 0.8  * SCALE
-const TUBE_PORT_D = 0.4  * SCALE
 
 // Base adapter
 const ADAPTER_H     = 0.8  * SCALE
@@ -120,19 +120,6 @@ function droneHatch () {
   return colorize(colorNameToRgb('dimgray'),
     translate([BODY_R - DOOR_D / 2, 0, z + DRONE_HATCH_H / 2],
       cuboid({ size: [DOOR_D, DRONE_HATCH_W, DRONE_HATCH_H] })
-    )
-  )
-}
-
-/** Startube connection port on −X face */
-function startubePort () {
-  const px = -(BODY_R + TUBE_PORT_D / 2)
-  const z  = ADAPTER_H + BODY_H * 0.35
-  return colorize(colorNameToRgb('darkgray'),
-    translate([px, 0, z],
-      rotate([0, Math.PI / 2, 0],
-        cylinder({ radius: TUBE_PORT_R, height: TUBE_PORT_D, segments: 16, center: [0, 0, 0] })
-      )
     )
   )
 }
@@ -254,11 +241,10 @@ function droneRack () {
 function exteriorMode () {
   return union(
     baseAdapter(),
-    bodyShell(),
+    ...portedHull(bodyShell(), BODY_R, { angles: PORT_ANGLES }),
     vehicleAirlockDoor(),
     vehicleAirlockFrame(),
     droneHatch(),
-    startubePort(),
     roofCap()
   )
 }
@@ -266,11 +252,10 @@ function exteriorMode () {
 function interiorMode () {
   const full = union(
     baseAdapter(),
-    bodyShell(),
+    ...portedHull(bodyShell(), BODY_R, { angles: PORT_ANGLES }),
     vehicleAirlockDoor(),
     vehicleAirlockFrame(),
     droneHatch(),
-    startubePort(),
     roofCap(),
     crane(),
     vehiclePads(),
@@ -306,7 +291,7 @@ function getParameterDefinitions () {
 function main ({ mode = 'exterior' } = {}) {
   if (mode === 'interior') return interiorMode()
   if (mode === 'descent')  return descentMode()
-  return exteriorMode()
+  return [exteriorMode(), ...portSteps(BODY_R, { angles: PORT_ANGLES })]
 }
 
 module.exports = { main, getParameterDefinitions }

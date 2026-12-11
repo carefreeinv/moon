@@ -27,7 +27,7 @@ const { hull }                                = jscad.hulls
 const { cylinder, cuboid, sphere }            = jscad.primitives
 const { translate, rotate } = jscad.transforms
 const { colorize, colorNameToRgb }            = jscad.colors
-const { seatStarnose, humanFigure, crewDeck } = require('starlib')
+const { seatStarnose, humanFigure, crewDeck, portSteps, portedHull, TUBE } = require('starlib')
 
 // ---------------------------------------------------------------------------
 // Scale
@@ -45,8 +45,6 @@ const ADAPTER_R_OUT  = BODY_RADIUS * 1.05
 const ADAPTER_R_IN   = BODY_RADIUS * 0.3
 const PORT_R         = 0.35 * SCALE
 const PORT_DEPTH     = 0.5  * SCALE
-const TUBE_PORT_R    = 0.8  * SCALE
-const TUBE_PORT_DEPTH = 0.4 * SCALE
 const WIN_R          = 0.25 * SCALE
 const WIN_DEPTH      = BODY_WALL + 0.01 * SCALE
 const PANEL_W        = 0.5  * SCALE
@@ -58,6 +56,8 @@ const STUB_R         = 0.10 * SCALE
 const STUB_H         = 0.35 * SCALE
 const STUB_RING_R    = ROOF_FLAT_R * 0.72
 const NUM_STUBS      = 8
+
+const PORT_ANGLES = [0, Math.PI / 2, Math.PI, 3 * Math.PI / 2]
 
 // ---------------------------------------------------------------------------
 // Shared exterior geometry
@@ -114,23 +114,7 @@ function utilityPort (angleRad) {
 }
 
 function utilityPorts () {
-  return union(...[0, 1, 2, 3].map(i => utilityPort((i / 4) * Math.PI * 2)))
-}
-
-function tubePort (angleRad) {
-  const px = (BODY_RADIUS + TUBE_PORT_DEPTH / 2) * Math.cos(angleRad)
-  const py = (BODY_RADIUS + TUBE_PORT_DEPTH / 2) * Math.sin(angleRad)
-  return colorize(colorNameToRgb('darkgray'),
-    translate([px, py, 2.65 * SCALE], // Startube centreline (1.85+0.80 m above regolith)
-      rotate([0, Math.PI / 2, angleRad],
-        cylinder({ radius: TUBE_PORT_R, height: TUBE_PORT_DEPTH, segments: 16, center: [0, 0, 0] })
-      )
-    )
-  )
-}
-
-function tubePorts () {
-  return union(tubePort(0), tubePort(Math.PI / 2), tubePort(Math.PI), tubePort(3 * Math.PI / 2))
+  return union(...[0, 1, 2, 3].map(i => utilityPort(((i + 0.5) / 4) * Math.PI * 2)))
 }
 
 function solarPanel (sign) {
@@ -279,7 +263,7 @@ function ptArea () {
 
 function gymInterior () {
   return union(centrifugeTrack(), resistanceBay(), ptArea(),
-    crewDeck(ADAPTER_H + 8.5 * SCALE), crewDeck(ADAPTER_H + 13.5 * SCALE),
+    crewDeck(TUBE.SILL_Z), crewDeck(ADAPTER_H + 8.5 * SCALE), crewDeck(ADAPTER_H + 13.5 * SCALE),
     humanFigure(-3.0 * SCALE, 0.0 * SCALE, ADAPTER_H + 3.5 * SCALE),
     humanFigure(3.0 * SCALE, 0.0 * SCALE, ADAPTER_H + 3.5 * SCALE),
   )
@@ -296,7 +280,7 @@ function cutawayMask () {
 }
 
 function exteriorParts () {
-  return [habitatShell(), baseAdapter(), windows(), roofAccessories(), tubePorts()]
+  return [...portedHull(habitatShell(), BODY_RADIUS, { angles: PORT_ANGLES }), baseAdapter(), windows(), roofAccessories()]
 }
 
 // ---------------------------------------------------------------------------
@@ -344,7 +328,9 @@ function main (params) {
   const mode = params?.mode ?? 'exterior'
 
   if (mode === 'exterior') {
-    return [...exteriorParts(), roofCap(), roofCrownPlate(), attachmentStubs()]
+    return [
+      ...portSteps(BODY_RADIUS, { angles: PORT_ANGLES }),
+      ...exteriorParts(), roofCap(), roofCrownPlate(), attachmentStubs()]
   }
 
   if (mode === 'interior') {
@@ -361,7 +347,7 @@ function main (params) {
   if (mode === 'descent') {
     return seatStarnose([...exteriorParts(), roofCap()], ADAPTER_H + BODY_HEIGHT + ROOF_H, ROOF_H)
   }
-  return exteriorParts()
+  return [...exteriorParts(), ...portSteps(BODY_RADIUS, { angles: PORT_ANGLES })]
 }
 
 // ---------------------------------------------------------------------------

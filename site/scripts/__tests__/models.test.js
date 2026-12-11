@@ -315,3 +315,73 @@ describe('crew figures', () => {
     expect(faults).toEqual([]);
   }, 60000);
 });
+
+// Every pressurised module a person walks into has the standard Startube port on
+// the same face height, with nothing in front of it and a way up to it.
+const PORTED = {
+  starbano: [0, 180], starbay: [90, 180, 270], starcafe: [0, 90, 180, 270], starcare: [0, 180],
+  starcommons: [90, 270], stardata: [0, 180], stargarage: [180],
+  stargarden: [0, 90, 180, 270], stargov: [90, 270], starguard: [90, 270], stargym: [0, 90, 180, 270],
+  starhome: [0, 180], starhospital: [0, 90, 180, 270], starlab: [0, 180], starlox: [0, 180],
+  starmail: [90, 270], starmind: [0, 180], starmom: [0], starmorgue: [0],
+  staroffice: [0, 90, 180, 270], starox: [90, 270], starpotash: [90, 270], starspin: [45],
+  starstudio: [0, 180], startheater: [0, 60, 120, 180, 240, 300], startriage: [90, 270],
+  starwash: [0, 180], starwater: [90, 270], starworkshop: [0, 90, 180, 270],
+};
+// These are drawn about their own centre, so the regolith is below z = 0.
+const GROUND = { starcommons: -1100, starmind: -700, starspin: -900 };
+const MODULE_R = 450;
+
+describe('Startube ports', () => {
+  it('give a suited person 2.1 m of headroom', () => {
+    const { cut } = lib.startubePort(0, MODULE_R);
+    const [min, max] = jscad.measurements.measureBoundingBox(cut[0]);
+    expect([min[2], max[2]]).toEqual([155, 365]);
+    expect(max[1] - min[1]).toBeCloseTo(200, 0);
+  });
+
+  it.each(Object.entries(PORTED))('%s: standard doors, clear, with steps up to them', (name, angles) => {
+    const mod = loadModel(path.join(MODELS_DIR, `${name}.jscad.js`));
+    const solids = solidsOf(mod.main({}));
+    const ground = GROUND[name] ?? 0;
+    const faults = [];
+    for (const degrees of angles) {
+      const a = (degrees * Math.PI) / 180;
+      const solid = (out, side, up) => isSolid(solids, [
+        Math.cos(a) * out - Math.sin(a) * side,
+        Math.sin(a) * out + Math.cos(a) * side,
+        ground + up,
+      ]);
+      const fault = (text) => faults.push(`${degrees}°: ${text}`);
+      if (!solid(MODULE_R + 20, 0, 455)) fault('no collar');
+      if (!solid(MODULE_R + 25, 3, 262)) fault('no hatch door');
+      if (solid(MODULE_R - 7, 3, 262)) fault('hull is not open behind the door');
+      const blocked = [55, 80, 115].some((out) => [-85, -40, 3, 40, 85].some((side) =>
+        [170, 220, 280, 340, 360].some((up) => solid(MODULE_R + out, side, up))));
+      if (blocked) fault('something stands in front of the door');
+      if (!solid(MODULE_R + 92, 3, 151)) fault('no landing at the sill');
+      if (!solid(MODULE_R + 240, 3, 12)) fault('no steps down to the ground');
+    }
+    expect(faults, faults.join('; ')).toEqual([]);
+  }, 60000);
+});
+
+describe('entry deck', () => {
+  const walkIn = figureModels.filter((f) => PORTED[f.replace('.jscad.js', '')]);
+
+  it.each(walkIn)('%s: is level with the port sill, with the next deck clear of the door', (file) => {
+    const decks = new Set();
+    const recording = {
+      ...lib,
+      crewDeck: (z) => {
+        decks.add(z);
+        return lib.crewDeck(z);
+      },
+    };
+    loadModel(path.join(MODELS_DIR, file), recording).main({ mode: 'interior' });
+    // Stargarden has one crew deck; its next floor is a grow tier, not a deck.
+    const [entry, next = Infinity] = [...decks].sort((a, b) => a - b);
+    expect(entry).toBe(155);
+    expect(next - 22).toBeGreaterThanOrEqual(365);
+  });
+});

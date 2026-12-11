@@ -20,7 +20,9 @@ const { union, subtract }                     = jscad.booleans
 const { cylinder, cuboid } = jscad.primitives
 const { translate, rotate, rotateZ }          = jscad.transforms
 const { colorize, colorNameToRgb }            = jscad.colors
-const { seatStarnose } = require('starlib')
+const { seatStarnose, portedHull, portSteps } = require('starlib')
+
+const PORT_ANGLES = [0] // standard Startube ports
 
 const SCALE        = 100
 const BODY_RADIUS  = 4.5  * SCALE
@@ -31,8 +33,6 @@ const ROOF_H       = 1.6  * SCALE
 const ROOF_FLAT_R  = 1.2  * SCALE
 
 // Startube port — centreline 2.65 m above regolith (matches Starhospital)
-const TUBE_PORT_R  = 0.8  * SCALE
-const TUBE_PORT_Z  = 2.65 * SCALE
 
 // Radiators — refrigeration heat rejection
 const NUM_RADS     = 4
@@ -99,18 +99,6 @@ function memorialPanel () {
   return union(frame, plaque)
 }
 
-// ── Startube port — Starhospital connection ─────────────────────────────────
-function tubePort () {
-  const px = BODY_RADIUS + 0.2 * SCALE
-  return colorize(colorNameToRgb('darkgray'),
-    translate([px, 0, TUBE_PORT_Z],
-      rotate([0, Math.PI / 2, 0],
-        cylinder({ radius: TUBE_PORT_R, height: 0.4 * SCALE, segments: 16, center: [0, 0, 0] })
-      )
-    )
-  )
-}
-
 // ── Memorial alcove porthole — one quiet window ─────────────────────────────
 function alcovePorthole () {
   const z = ADAPTER_H + BODY_HEIGHT * 0.40
@@ -129,10 +117,9 @@ function main (params) {
 
   const parts = [
     baseAdapter(),
-    hullShell(),
+    ...portedHull(hullShell(), BODY_RADIUS, { angles: PORT_ANGLES }),
     radiatorFins(),
     memorialPanel(),
-    tubePort(),
     alcovePorthole(),
   ]
 
@@ -140,7 +127,7 @@ function main (params) {
     return seatStarnose([...parts, roofCap()], ADAPTER_H + BODY_HEIGHT + ROOF_H, ROOF_H - 0.4 * SCALE) // keeps the wide roof slab in the skirt
   }
 
-  return union(...parts, roofCap())
+  return union(...parts, roofCap(), ...portSteps(BODY_RADIUS, { angles: PORT_ANGLES }))
 }
 
 module.exports = { main }

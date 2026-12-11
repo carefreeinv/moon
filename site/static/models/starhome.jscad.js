@@ -25,7 +25,7 @@ const { hull }                           = jscad.hulls
 const { cylinder, cuboid, sphere } = jscad.primitives
 const { translate, rotate, rotateX } = jscad.transforms
 const { colorize, colorNameToRgb }            = jscad.colors
-const { seatStarnose } = require('starlib')
+const { seatStarnose, portSteps, portedHull } = require('starlib')
 
 // ---------------------------------------------------------------------------
 // Scale factor
@@ -61,8 +61,6 @@ const PORT_R           = 0.35 * SCALE
 const PORT_DEPTH       = 0.5  * SCALE
 
 // Startube tunnel ports — 2 ports at mid-body
-const TUBE_PORT_R      = 0.8  * SCALE
-const TUBE_PORT_DEPTH  = 0.4  * SCALE
 
 // Windows — 3 rows of 6 portholes
 const WIN_R            = 0.25 * SCALE
@@ -94,6 +92,8 @@ const GROUND_H         = 0.4  * SCALE
 // ---------------------------------------------------------------------------
 
 /** Outer pressurised shell (hollow cylinder) */
+const PORT_ANGLES = [0, Math.PI]
+
 function habitatShell () {
   const outer = cylinder({ radius: BODY_RADIUS, height: BODY_HEIGHT,
                             segments: 32, center: [0, 0, BODY_HEIGHT / 2 + ADAPTER_H] })
@@ -157,29 +157,9 @@ function utilityPort (angleRad) {
 function utilityPorts () {
   const parts = []
   for (let i = 0; i < 4; i++) {
-    parts.push(utilityPort((i / 4) * Math.PI * 2))
+    parts.push(utilityPort(((i + 0.5) / 4) * Math.PI * 2))
   }
   return union(...parts)
-}
-
-/** One Startube-compatible tunnel port at mid-body */
-function tubePort (angleRad) {
-  const px = (BODY_RADIUS + TUBE_PORT_DEPTH / 2) * Math.cos(angleRad)
-  const py = (BODY_RADIUS + TUBE_PORT_DEPTH / 2) * Math.sin(angleRad)
-  const pz = 2.65 * SCALE // Startube centreline (1.85+0.80 m above regolith)
-  return colorize(colorNameToRgb('darkgray'),
-    translate([px, py, pz],
-      rotate([0, Math.PI / 2, angleRad],
-        cylinder({ radius: TUBE_PORT_R, height: TUBE_PORT_DEPTH, segments: 16,
-                   center: [0, 0, 0] })
-      )
-    )
-  )
-}
-
-/** Two Startube ports at 180° from each other */
-function tubePorts () {
-  return union(tubePort(0), tubePort(Math.PI))
 }
 
 /** Solar panel (one side) */
@@ -298,11 +278,10 @@ function moonSurface () {
 /** Habitat body parts (shared by all modes) */
 function habitatParts () {
   return [
-    habitatShell(),
+    ...portedHull(habitatShell(), BODY_RADIUS, { angles: PORT_ANGLES }),
     baseAdapter(),
     windows(),
     roofAccessories(),
-    tubePorts(),
   ]
 }
 
@@ -364,6 +343,7 @@ function main (params) {
       roofCap(),
       roofCrownPlate(),
       attachmentStubs(),
+      ...portSteps(BODY_RADIUS, { angles: PORT_ANGLES }),
       ...(params?.noGround ? [] : [moonSurface()]),
     ]
   }
