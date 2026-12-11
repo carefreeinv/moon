@@ -28,6 +28,17 @@ describe('viewer manifest', () => {
     expect(() => buildPrompt('x'.repeat(PROMPT_LIMIT), 'a')).toThrow(/shorten imaginePrompt/);
   });
 
+  it('puts a scale figure on surface views only', () => {
+    const figure = (id) => entries.find((e) => e.id === id).figure;
+    expect(figure('starbay')).toEqual({ groundZ: null });
+    expect(figure('starpiles--anchored')).toEqual({ groundZ: 0 });
+    for (const id of ['starbay--interior', 'starbay--descent', 'starboost', 'pinwheel']) {
+      expect(figure(id), id).toBeNull();
+    }
+    const entry = entries.find((e) => e.id === 'starbay');
+    expect(snapshot(entry).equals(snapshot({ ...entry, figure: null }))).toBe(false);
+  });
+
   it('draws a reference PNG of a model', () => {
     const png = snapshot(entries.find((e) => e.id === 'starbay--interior'));
     expect(png.subarray(1, 4).toString()).toBe('PNG');

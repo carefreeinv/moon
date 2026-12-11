@@ -47,26 +47,47 @@ function loadModel(file) {
   return fakeModule.exports;
 }
 
-/** Triangles in the viewer's Y-up space, centred on the model. */
-function triangles(result) {
+/** Gap between the model's widest point and the scale figure. */
+const FIGURE_GAP = 100;
+
+/** A geometry's polygons as triangles in the viewer's Y-up space. */
+function toTriangles(result) {
   const out = [];
-  const lo = [Infinity, Infinity, Infinity];
-  const hi = [-Infinity, -Infinity, -Infinity];
   for (const geom of [result].flat(Infinity)) {
     if (!geom?.polygons) continue;
     for (const poly of jscad.geometries.geom3.toPolygons(geom)) {
       const v = poly.vertices.map(([x, y, z]) => [x, z, -y]);
-      for (const p of v) {
-        for (let k = 0; k < 3; k++) {
-          lo[k] = Math.min(lo[k], p[k]);
-          hi[k] = Math.max(hi[k], p[k]);
-        }
-      }
       const colour = poly.color ?? geom.color ?? DEFAULT_COLOUR;
       for (let i = 1; i < v.length - 1; i++) out.push({ v: [v[0], v[i], v[i + 1]], colour });
     }
   }
+  return out;
+}
+
+/**
+ * Triangles of the model, centred on it. A scale figure is added after the
+ * centre and size are measured, so it never moves the camera: the render has to
+ * line up with the model in the viewer.
+ */
+function triangles(result, figure, starlib) {
+  const out = toTriangles(result);
   if (!out.length) throw new Error('model produced no geometry');
+  const lo = [Infinity, Infinity, Infinity];
+  const hi = [-Infinity, -Infinity, -Infinity];
+  for (const { v } of out) {
+    for (const p of v) {
+      for (let k = 0; k < 3; k++) {
+        lo[k] = Math.min(lo[k], p[k]);
+        hi[k] = Math.max(hi[k], p[k]);
+      }
+    }
+  }
+  if (figure) {
+    // Viewer Y is the model's Z. Level with the model's centre, off to one side.
+    const ground = figure.groundZ ?? lo[1];
+    const y = -(lo[2] + hi[2]) / 2;
+    out.push(...toTriangles(starlib().humanFigure(hi[0] + FIGURE_GAP, y, ground, { suited: true })));
+  }
   const centre = [0, 1, 2].map((k) => (lo[k] + hi[k]) / 2);
   for (const t of out) t.v = t.v.map((p) => sub(p, centre));
   return { list: out, maxDim: Math.max(...[0, 1, 2].map((k) => hi[k] - lo[k])) };
@@ -129,11 +150,12 @@ function downsample(pixels, width, height) {
 }
 
 /**
- * @param {{modelFile: string, params: object, view: {pos: number[], tgt: number[]}}} entry
+ * @param {{modelFile: string, params: object, view: {pos: number[], tgt: number[]}, figure?: object}} entry
  * @returns {Buffer} PNG
  */
-function snapshot({ modelFile, params, view }) {
-  const { list, maxDim } = triangles(loadModel(modelFile).main({ ...params }));
+function snapshot({ modelFile, params, view, figure }) {
+  const { list, maxDim } = triangles(loadModel(modelFile).main({ ...params }), figure,
+    () => loadModel(path.join(path.dirname(modelFile), 'starlib.jscad.js')));
   const eye = view.pos.map((n) => n * maxDim);
   const forward = norm(sub(view.tgt.map((n) => n * maxDim), eye));
   const right = norm(cross(forward, [0, 1, 0]));

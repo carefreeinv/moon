@@ -15,7 +15,21 @@ const SITE_DIR = path.join(__dirname, '../..');
 const PROMPT_LIMIT = 490;
 const STYLE =
   'Photorealistic repaint of the reference image on the Moon. Keep its exact shape, ' +
-  'camera angle and framing; add no new structure. Subject: ';
+  'camera angle and framing; add no new structure. Any person shown is 2 m tall, to scale. Subject: ';
+
+// Modes shown standing on the Moon: their reference gets a suited figure for scale.
+const SURFACE_MODES = new Set([
+  'exterior', 'surface', 'standby', 'operating', 'anchored', 'deployed',
+  'landed', 'campus', 'active', 'moon', 'standard', 'stowed',
+]);
+// Parts of these are dug in or buried, so the surface is at z = 0, not at their lowest point.
+const DUG_IN = new Set(['stardig', 'starguard', 'starpiles', 'starscrew', 'starvault']);
+
+/** Where the scale figure goes, or null for a view with no ground to stand on. */
+function scaleFigure(id, page, params) {
+  if (!SURFACE_MODES.has(params.mode) || id === 'starpower--stowed') return null;
+  return { groundZ: DUG_IN.has(page) ? 0 : null };
+}
 
 /** Value of a literal expression node. Page source is parsed, never evaluated. */
 function literal(node) {
@@ -86,15 +100,17 @@ function loadViewerManifest(siteDir = SITE_DIR) {
       // nothing, so use the whole-model "Overview" camera when there is one.
       const views = getViewsForMode(mode);
       const view = views.find((v) => v.label === 'Overview') ?? views[0];
+      const figure = scaleFigure(id, page, params);
       entries.push({
         id,
+        figure,
         page,
         modelFile,
         params,
         view,
         prompt: buildPrompt(mode.imaginePrompt, id),
         // What the reference image depends on; a change re-renders.
-        source: JSON.stringify([modelText, params, view]),
+        source: JSON.stringify(figure ? [modelText, params, view, figure] : [modelText, params, view]),
       });
     });
   }

@@ -9,6 +9,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - 3D models: every module a person walks into now has the same Startube port at the same height: a 2.0 m × 2.1 m hatch (it was 1.8 m high) with its sill 1.55 m above the regolith, and a landing and steps up to it. Several ports were several metres up or only painted discs, and Starcommons, Starmind and Starspin had none. In the modules with an interior view, the lowest deck is now level with the sill.
 - 3D models: high doors can be reached. Starhopper's cargo hatch and Starevac's capsule hatch have a ladder and landing, Starbay's EVA hatch (now 2.1 m high, at the port sill) has steps, and Stargarage's vehicle door is down at the bay floor with a ramp.
 - 3D models: one crew figure, 1.8 m in shirtsleeves and 2.0 m suited, replaces 16 copies.
+- Render references of surface views now include a 2 m suited figure beside
+  the model, and every render prompt says people are 2 m tall, so images can
+  hold true scale. The images themselves have not been regenerated yet.
 
 ### Fixed
 - 3D interiors: crew figures stand on a deck instead of floating, sinking into it or passing through equipment, and the equipment rests on the same decks.
@@ -41,6 +44,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Each module's catalogue tile shows the same class as its page's **Class:** line, and each page's tags match the module list (Starbano is now also tagged ISRU; Starcannon is no longer tagged construction). Startower has a Class line.
 - Links to the Pinwheel LLO station go to the Pinwheel page.
 
+- In the Starboost-X seven-unit cluster, neighbouring units no longer pass
+  through each other: grid fins fold flat, spacing grows so docking rings only
+  touch, and the crew ports sit between the exoskeleton ribs.
 ### Added
 - Each 3D viewer shows its mode's Grok render over the model until you click, drag or scroll in it, or use its view, Edit or Pan controls. The mode arrows switch renders. Modes without a committed image look as before.
 - `/regenerate-images` and `npm --prefix site run regenerate-images -- --page=<slug,…|*>` remake the renders of chosen pages, or all of them; `--dry-run` lists them without calling the API.
