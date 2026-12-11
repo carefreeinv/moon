@@ -321,7 +321,7 @@ function starboostBody () {
   const R      = BASE_RING_RADIUS * 1.05
   const zCtr   = -(ADAPTER_HEIGHT + BODY_H / 2)
   return colorize(
-    colorNameToRgb('whitesmoke'),
+    [0.66, 0.68, 0.71, 1.0], // Starboost's bare stainless
     cylinder({ radius: R, height: BODY_H, segments: 32, center: [0, 0, zCtr] })
   )
 }

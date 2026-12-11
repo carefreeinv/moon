@@ -88,3 +88,13 @@ describe('model library', () => {
     });
   });
 });
+
+describe('starboost', () => {
+  const { main } = loadModel(path.join(MODELS_DIR, 'starboost.jscad.js'));
+
+  it('stands about 31 m, flat-topped, bells to rim', () => {
+    const [min, max] = jscad.measurements.measureAggregateBoundingBox(...main({ mode: 'solo' }));
+    expect(min[2]).toBeCloseTo(-250);
+    expect(max[2]).toBeCloseTo(2840);
+  });
+});

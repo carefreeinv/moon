@@ -3,12 +3,12 @@
  * OpenJSCAD V2 model, 1:10 scale (1 unit = 1 mm, model represents 1/10th of real size)
  *
  * Real-world dimensions (full scale):
- *   Body height:       ~50 m
+ *   Overall height:    ~31 m (engine exit to top rim); flat-topped body 28 m
  *   Body diameter:     ~9 m  (Starship-compatible)
- *   Nose dome radius:  ~4.5 m (hemisphere)
- *   Docking ring OD:   ~10.4 m (nose mate interface)
+ *   Top:               open interstage collar, 2 m deep (no nose, no heat shield)
+ *   Docking ring OD:   ~10.4 m (top mate interface)
  *   Engine count:      6 Raptor-class methalox bells
- *   Grid fins:         4, deployed at ~10% body height
+ *   Grid fins:         4, mounted high on the body, clear of the crew ports
  *   Exoskeleton ribs:  6 longitudinal ribs (Starboost-X variant)
  *   Hardpoint rings:   3 levels (Starboost-X), lateral docking interfaces
  *
@@ -19,7 +19,7 @@
 
 const jscad = require('@jscad/modeling')
 const { union, subtract }          = jscad.booleans
-const { cylinder, cuboid, sphere } = jscad.primitives
+const { cylinder, cuboid }         = jscad.primitives
 const { translate, rotate, rotateZ } = jscad.transforms
 const { colorize, colorNameToRgb }   = jscad.colors
 
@@ -32,8 +32,8 @@ const SCALE = 100  // 1:10 — 1 real metre = 100 model mm
 // Key dimensions (model mm at 1:10)
 // ---------------------------------------------------------------------------
 const BODY_RADIUS     =  4.5 * SCALE  //  450 mm  (4.5 m real)
-const BODY_HEIGHT     = 50.0 * SCALE  // 5000 mm  (50 m real)
-const DOME_RADIUS     =  4.5 * SCALE  //  450 mm  hemisphere at nose
+const BODY_HEIGHT     = 28.0 * SCALE  // 2800 mm  (28 m real)
+const COLLAR_DEPTH    =  2.0 * SCALE  //  200 mm  open interstage collar at the top
 
 const DOCK_R_OUT      =  5.2 * SCALE  //  520 mm  docking ring outer edge
 const DOCK_R_IN       =  4.3 * SCALE  //  430 mm  docking ring inner edge
@@ -49,6 +49,7 @@ const NUM_ENGINES     = 6
 
 const FIN_NUM         = 4
 const FIN_HEIGHT      =  5.5 * SCALE  //  550 mm
+const FIN_BOTTOM_Z    = 21.5 * SCALE  // above the top hardpoint ring, below the rim
 const FIN_CHORD       =  3.0 * SCALE  //  300 mm  chord (radial extent)
 const FIN_THICK       =  0.12 * SCALE //   12 mm  thickness
 
@@ -58,6 +59,7 @@ const EXO_PORT_H      =  0.5  * SCALE //   50 mm  hardpoint ring height
 const EXO_PORT_R_OUT  = BODY_RADIUS + EXO_RIB_R * 5   // just beyond ribs
 const EXO_PORT_R_IN   = BODY_RADIUS - EXO_RIB_R       // bites slightly into body
 const EXO_PORT_LEVELS = 3  // evenly spaced hardpoint rings
+const HULL_COLOUR     = [0.66, 0.68, 0.71, 1.0] // bare stainless
 const TUBE_PORT_R     =  0.8 * SCALE  //   80 mm  Startube-compatible port radius
 const TUBE_PORT_DEPTH =  0.4 * SCALE  //   40 mm
 
@@ -87,29 +89,16 @@ function tubePort (angleRad) {
 /** Two Startube ports — crew boarding access at opposite sides */
 function tubePorts () { return union(tubePort(0), tubePort(Math.PI)) }
 
-/** Main propellant tank body */
+/** Main propellant tank body, ending in an open collar with a flat bulkhead */
 function tankBody () {
-  return colorize(colorNameToRgb('whitesmoke'),
-    cylinder({ radius: BODY_RADIUS, height: BODY_HEIGHT, segments: 32,
-               center: [0, 0, BODY_HEIGHT / 2] })
-  )
+  const body = cylinder({ radius: BODY_RADIUS, height: BODY_HEIGHT, segments: 32,
+                          center: [0, 0, BODY_HEIGHT / 2] })
+  const collar = cylinder({ radius: DOCK_R_IN, height: COLLAR_DEPTH * 2, segments: 32,
+                            center: [0, 0, BODY_HEIGHT] })
+  return colorize(HULL_COLOUR, subtract(body, collar))
 }
 
-/**
- * Nose dome — upper hemisphere of a sphere whose equator sits at BODY_HEIGHT.
- * The bottom half is subtracted away so only the cap above the body is shown.
- */
-function noseDome () {
-  const dome = sphere({ radius: DOME_RADIUS, segments: 24,
-                        center: [0, 0, BODY_HEIGHT] })
-  // clip cylinder removes every voxel below the equatorial plane
-  const clip = cylinder({ radius: DOME_RADIUS + 1, height: DOME_RADIUS * 2 + 2,
-                           segments: 24,
-                           center: [0, 0, BODY_HEIGHT - (DOME_RADIUS + 1)] })
-  return colorize(colorNameToRgb('whitesmoke'), subtract(dome, clip))
-}
-
-/** Nose docking ring — the structural Stage 3 mate interface at the equator */
+/** Top docking ring — the structural Stage 3 mate interface on the rim */
 function dockingRing () {
   const outer = cylinder({ radius: DOCK_R_OUT, height: DOCK_HEIGHT, segments: 32,
                             center: [0, 0, BODY_HEIGHT] })
@@ -148,7 +137,7 @@ function engines () {
 /** One grid fin — simplified as a flat plate at BODY_RADIUS */
 function gridFin (angleRad) {
   const fin = colorize(colorNameToRgb('slategray'),
-    translate([BODY_RADIUS + FIN_CHORD / 2, 0, BODY_HEIGHT * 0.1 + FIN_HEIGHT / 2],
+    translate([BODY_RADIUS + FIN_CHORD / 2, 0, FIN_BOTTOM_Z + FIN_HEIGHT / 2],
       cuboid({ size: [FIN_CHORD, FIN_THICK, FIN_HEIGHT] })
     )
   )
@@ -209,7 +198,6 @@ function exoskeleton () {
 function starboostUnit (withExo) {
   const parts = [
     tankBody(),
-    noseDome(),
     dockingRing(),
     baseSkirt(),
     engines(),
