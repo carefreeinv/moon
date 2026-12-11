@@ -284,7 +284,7 @@ function interiorMode () {
 }
 
 function descentMode () {
-  return seatStarnose(exteriorMode(), ADAPTER_H + BODY_H + 0.8 * SCALE, 0.8 * SCALE)
+  return seatStarnose(exteriorMode(), ADAPTER_H + BODY_H + 0.8 * SCALE, 0.4 * SCALE) // keeps the grille ring in the skirt
 }
 
 // ---------------------------------------------------------------------------

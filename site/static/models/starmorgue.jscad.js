@@ -137,7 +137,7 @@ function main (params) {
   ]
 
   if (mode === 'descent') {
-    return seatStarnose([...parts, roofCap()], ADAPTER_H + BODY_HEIGHT + ROOF_H, ROOF_H)
+    return seatStarnose([...parts, roofCap()], ADAPTER_H + BODY_HEIGHT + ROOF_H, ROOF_H - 0.4 * SCALE) // keeps the wide roof slab in the skirt
   }
 
   return union(...parts, roofCap())

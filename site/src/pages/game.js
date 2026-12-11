@@ -570,9 +570,9 @@ function GameCanvas() {
       );
 
       // ── Starhome automated landing sequence ────────────────────────────────
-      // Two pre-baked binary STL files are loaded once in parallel with the
+      // Three pre-baked binary STL files (descent, landed habitat and the
+      // departing Starnose stage) are loaded once in parallel with the
       // character glTF — one fetch each, no runtime geometry compilation.
-      // The departing Starnose stage is a third STL from the same models.
       // One PointLight drives the engine glow; no particle system required.
       {
         const sh   = {};

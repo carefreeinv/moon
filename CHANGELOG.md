@@ -30,7 +30,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Switching the 3D viewer to Edit no longer squashes the camera to zero width.
 - The Stardata page's 3D model opens in its Interior view again; it showed an error because one interior part passed a colour the model's helper could not read.
 - The Starspin model places its sleeping pods 47 m from the rotation axis, as its page states (they were at 51.5 m).
-- Starnose dimensions are consistent between the model and its page: the landing legs span about 14 m tip to tip (7.0 m from the axis), and the outer diameter at the skirt is 9.3 m.
+- Starnose dimensions are consistent between the model and its page: the outer diameter at the skirt is 9.3 m.
 - The Startruck page no longer repeats itself: two older drafts appended below the page have been removed.
 - Each module's catalogue tile shows the same class as its page's **Class:** line, and each page's tags match the module list (Starbano is now also tagged ISRU; Starcannon is no longer tagged construction). Startower has a Class line.
 - Links to the Pinwheel LLO station go to the Pinwheel page.
