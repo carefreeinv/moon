@@ -28,7 +28,7 @@ describe('viewer manifest', () => {
     expect(() => buildPrompt('x'.repeat(PROMPT_LIMIT), 'a')).toThrow(/shorten imaginePrompt/);
   });
 
-  it('asks for no added people, and puts only surface views on the Moon', () => {
+  it('asks for no added people, and says in space for views set in orbit', () => {
     const prompt = (id) => entries.find((e) => e.id === id).prompt;
     for (const e of entries) expect(e.prompt, e.id).toContain('Add no people absent from the reference.');
     for (const id of ['starboost', 'starboost--hex7', 'starhome--station']) {

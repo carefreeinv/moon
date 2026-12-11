@@ -14,8 +14,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Starguard's ground is at its base; its steps and ports used to end 9 m above it.
 - Render prompts ask the image model to add no people, which it drew far too
   large, and views set in orbit are no longer described as on the Moon.
-- New renders for Starboost, Starhome, Starnose and Starspin, and for some views
-  of Starburrow, Starpower, Starox, Stargarden and Starhospital.
+- New renders for Starboost, Starnose and Starspin, and for some views of
+  Starhome, Starburrow, Starpower, Starox, Stargarden and Starhospital.
   23 committed renders that showed the old shapes are removed; a page without a
   render shows its 3D model.
 - Starbay's interior shows its parts in their own colours, with closed suit
