@@ -28,15 +28,14 @@ describe('viewer manifest', () => {
     expect(() => buildPrompt('x'.repeat(PROMPT_LIMIT), 'a')).toThrow(/shorten imaginePrompt/);
   });
 
-  it('puts a scale figure on surface views only', () => {
-    const figure = (id) => entries.find((e) => e.id === id).figure;
-    expect(figure('starbay')).toEqual({ groundZ: null });
-    expect(figure('starpiles--anchored')).toEqual({ groundZ: 0 });
-    for (const id of ['starbay--interior', 'starbay--descent', 'starboost', 'pinwheel', 'starvault']) {
-      expect(figure(id), id).toBeNull();
+  it('asks for no added people, and puts only surface views on the Moon', () => {
+    const prompt = (id) => entries.find((e) => e.id === id).prompt;
+    for (const e of entries) expect(e.prompt, e.id).toContain('Add no people absent from the reference.');
+    for (const id of ['starboost', 'starboost--hex7', 'starhome--station']) {
+      expect(prompt(id), id).toContain('reference image in space.');
     }
-    const entry = entries.find((e) => e.id === 'starbay');
-    expect(snapshot(entry).equals(snapshot({ ...entry, figure: null }))).toBe(false);
+    expect(prompt('starhome')).toContain('reference image on the Moon.');
+    expect(prompt('starnose--surface')).not.toMatch(/astronaut/i);
   });
 
   it('draws a reference PNG of a model', () => {

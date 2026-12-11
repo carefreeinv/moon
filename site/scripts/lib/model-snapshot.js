@@ -47,9 +47,6 @@ function loadModel(file) {
   return fakeModule.exports;
 }
 
-/** Gap between the model's widest point and the scale figure. */
-const FIGURE_GAP = 100;
-
 /** A geometry's polygons as triangles in the viewer's Y-up space. */
 function toTriangles(result) {
   const out = [];
@@ -64,12 +61,8 @@ function toTriangles(result) {
   return out;
 }
 
-/**
- * Triangles of the model, centred on it. A scale figure is added after the
- * centre and size are measured, so it never moves the camera: the render has to
- * line up with the model in the viewer.
- */
-function triangles(result, figure, starlib) {
+/** Triangles of the model, centred on it. */
+function triangles(result) {
   const out = toTriangles(result);
   if (!out.length) throw new Error('model produced no geometry');
   const lo = [Infinity, Infinity, Infinity];
@@ -81,12 +74,6 @@ function triangles(result, figure, starlib) {
         hi[k] = Math.max(hi[k], p[k]);
       }
     }
-  }
-  if (figure) {
-    // Viewer Y is the model's Z. Level with the model's centre, off to one side.
-    const ground = figure.groundZ ?? lo[1];
-    const y = -(lo[2] + hi[2]) / 2;
-    out.push(...toTriangles(starlib().humanFigure(hi[0] + FIGURE_GAP, y, ground, { suited: true })));
   }
   const centre = [0, 1, 2].map((k) => (lo[k] + hi[k]) / 2);
   for (const t of out) t.v = t.v.map((p) => sub(p, centre));
@@ -150,12 +137,11 @@ function downsample(pixels, width, height) {
 }
 
 /**
- * @param {{modelFile: string, params: object, view: {pos: number[], tgt: number[]}, figure?: object}} entry
+ * @param {{modelFile: string, params: object, view: {pos: number[], tgt: number[]}}} entry
  * @returns {Buffer} PNG
  */
-function snapshot({ modelFile, params, view, figure }) {
-  const { list, maxDim } = triangles(loadModel(modelFile).main({ ...params }), figure,
-    () => loadModel(path.join(path.dirname(modelFile), 'starlib.jscad.js')));
+function snapshot({ modelFile, params, view }) {
+  const { list, maxDim } = triangles(loadModel(modelFile).main({ ...params }));
   const eye = view.pos.map((n) => n * maxDim);
   const forward = norm(sub(view.tgt.map((n) => n * maxDim), eye));
   const right = norm(cross(forward, [0, 1, 0]));

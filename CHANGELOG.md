@@ -12,13 +12,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - 3D interiors: furniture and walls no longer stand in the port doorways of
   Stargarden, Startheater, Starlab, Staroffice and Starworkshop.
 - Starguard's ground is at its base; its steps and ports used to end 9 m above it.
-- Render references of surface views now include a 2 m suited figure beside
-  the model. Their prompts state that height, and all other prompts ask for no
-  extra people. Only Starbay's images have been remade.
-  The other 23 committed renders showed the old shapes and are removed, so
-  those pages show the 3D model until they are remade.
+- Render prompts ask the image model to add no people, which it drew far too
+  large, and views set in orbit are no longer described as on the Moon.
+- New renders for Starboost, Starhome, Starnose and Starspin, and for some views
+  of Starburrow, Starpower, Starox, Stargarden and Starhospital.
+  23 committed renders that showed the old shapes are removed; a page without a
+  render shows its 3D model.
 - Starbay's interior shows its parts in their own colours, with closed suit
-  lockers instead of open racks and the suited figure by the open face.
+  lockers instead of open racks.
 
 ### Fixed
 - 3D interiors: crew figures stand on a deck instead of floating, sinking into it or passing through equipment, and the equipment rests on the same decks.

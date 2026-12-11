@@ -13,33 +13,17 @@ const { getViewsForMode } = require('../../src/components/JscadViewer/cameraView
 const SITE_DIR = path.join(__dirname, '../..');
 
 const PROMPT_LIMIT = 490;
-const STYLE =
-  'Photorealistic repaint of the reference image on the Moon. Keep its exact shape, ' +
-  'camera angle and framing; add no new structure. ';
-// Naming a size where the reference shows nobody makes the image model add someone.
-const WITH_FIGURE = 'Any person shown is 2 m tall, to scale. ';
-const WITHOUT_FIGURE = 'Add no people absent from the reference. ';
-
-// Modes shown standing on the Moon: their reference gets a suited figure for scale.
-const SURFACE_MODES = new Set([
-  'exterior', 'surface', 'standby', 'operating', 'anchored', 'deployed',
-  'landed', 'campus', 'active', 'moon', 'standard', 'stowed',
-]);
-// Parts of these are dug in or buried, so the surface is at z = 0, not at their lowest point.
-const DUG_IN = new Set(['stardig', 'starpiles', 'starscrew', 'starvault']);
-
-// So wide or tall that a figure would be a few pixels: naming a person who can
-// hardly be seen invites the image model to add a large one.
-const TOO_LARGE = new Set([
-  'starcarousel', 'starcarousel--landed', 'starspin', 'startent--deployed',
-  'startower', 'startrack--deployed', 'starvault',
+// Views set away from the surface. Saying "on the Moon" for them lands them on it.
+const IN_SPACE = new Set([
+  'starboost', 'starboost--hex7', 'starhome--station', 'starmom--orbital',
+  'starschool', 'starschool--transit', 'pinwheel', 'pinwheel--catch',
 ]);
 
-/** Where the scale figure goes, or null for a view that gets none. */
-function scaleFigure(id, page, params) {
-  if (!SURFACE_MODES.has(params.mode) || id === 'starpower--stowed' || TOO_LARGE.has(id)) return null;
-  return { groundZ: DUG_IN.has(page) ? 0 : null };
-}
+// The image model draws added people far too large, so it is asked for none.
+const style = (id) =>
+  `Photorealistic repaint of the reference image ${IN_SPACE.has(id) ? 'in space' : 'on the Moon'}. ` +
+  'Keep its exact shape, camera angle and framing; add no new structure. ' +
+  'Add no people absent from the reference. ';
 
 /** Value of a literal expression node. Page source is parsed, never evaluated. */
 function literal(node) {
@@ -81,8 +65,8 @@ function docFiles(dir) {
   });
 }
 
-function buildPrompt(subject, id, figure) {
-  const prompt = `${STYLE}${figure ? WITH_FIGURE : WITHOUT_FIGURE}Subject: ${subject}`;
+function buildPrompt(subject, id) {
+  const prompt = `${style(id)}Subject: ${subject}`;
   if (prompt.length > PROMPT_LIMIT) {
     throw new Error(`${id}: prompt is ${prompt.length} characters; shorten imaginePrompt by ${prompt.length - PROMPT_LIMIT}`);
   }
@@ -110,17 +94,15 @@ function loadViewerManifest(siteDir = SITE_DIR) {
       // nothing, so use the whole-model "Overview" camera when there is one.
       const views = getViewsForMode(mode);
       const view = views.find((v) => v.label === 'Overview') ?? views[0];
-      const figure = scaleFigure(id, page, params);
       entries.push({
         id,
-        figure,
         page,
         modelFile,
         params,
         view,
-        prompt: buildPrompt(mode.imaginePrompt, id, figure),
+        prompt: buildPrompt(mode.imaginePrompt, id),
         // What the reference image depends on; a change re-renders.
-        source: JSON.stringify(figure ? [modelText, params, view, figure] : [modelText, params, view]),
+        source: JSON.stringify([modelText, params, view]),
       });
     });
   }
