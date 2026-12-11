@@ -6,15 +6,14 @@
  *   Body diameter:       ~9 m  (Starship-compatible)
  *   Body height:         ~16 m (dedicated airlock, shorter than habitat)
  *   Outer EVA hatch:      1.4 m wide × 2.1 m tall pressurised door (+X face)
- *   Habitat tunnel port:  2.8 m diameter Startube docking sleeve (−X face)
- *   Startube ports:       2 side ports (±Y) at Startube centreline height
+ *   Startube ports:       3 standard ports (90, 180 and 270 degrees)
  *   Solar panels:         Two small panels at upper body (~70% height)
  *   No portholes — utility/operations module; windows are a liability
  *
  * Interior zones (bottom → top):
  *   Outer airlock chamber (0.75–5 m):  Depressurisation/repressurisation space;
  *       HEPA pre-filter canisters, air-line quick-connects, venting manifold
- *   Suit-up bay (5–10 m):  Suit storage rail, 6 suit hangers + helmets,
+ *   Suit-up bay (5–10 m):  6 closed suit lockers,
  *       donning bench, glove/boot shelves, emergency O₂ panel
  *   Inner airlock (10–15 m): Decon spray nozzles, regolith boot-scraper mat,
  *       inner hatch to habitat tunnel

@@ -124,6 +124,19 @@ describe('starboost', () => {
     }
   }, 120000);
 
+  it('holds all four stowed fins on every unit', () => {
+    const parts = [main({ mode: 'hex7' })].flat(Infinity);
+    const unit = parts.slice(0, parts.length / 7);
+    const solids = unit.map((g) => g);
+    for (const degrees of [0, 90, 180, 270]) {
+      const a = (degrees * Math.PI) / 180;
+      // between the hull and the folded fin, half way up the fin
+      const probe = jscad.transforms.rotateZ(a, jscad.primitives.cuboid({ size: [4, 30, 600], center: [462, 0, 2425] }));
+      const held = solids.some((g) => jscad.measurements.measureVolume(jscad.booleans.intersect(g, probe)) > 1);
+      expect(held, `${degrees}°`).toBe(true);
+    }
+  });
+
   it.each([30, 210])('has nothing across the crew port at %i degrees', (degrees) => {
     // A probe the width of the port, from the hull to just past the port face.
     const probe = jscad.transforms.rotateZ((degrees * Math.PI) / 180, jscad.transforms.translate(
@@ -388,6 +401,38 @@ describe('Startube ports', () => {
       if (!solid(MODULE_R + 240, 3, 12)) fault('no steps down to the ground');
     }
     expect(faults, faults.join('; ')).toEqual([]);
+  }, 60000);
+});
+
+// The way in has to be walkable from inside too.
+describe('inside the ports', () => {
+  const withInterior = Object.keys(PORTED).filter((name) => loadModel(path.join(MODELS_DIR, `${name}.jscad.js`))
+    .getParameterDefinitions?.().find((d) => d.name === 'mode')?.values.includes('interior'));
+
+  it.each(withInterior)('%s: nothing stands in a doorway', (name) => {
+    const mod = loadModel(path.join(MODELS_DIR, `${name}.jscad.js`));
+    const parts = [mod.main({ mode: 'interior' })].flat(Infinity).filter((g) => g?.polygons);
+    const ground = GROUND[name] ?? 0;
+    // 35 to 90 cm in from the hull, across the hatch, from shin to head height
+    const doorway = jscad.primitives.cuboid({
+      size: [55, 170, 175], center: [MODULE_R - 62.5, 0, ground + 272.5],
+    });
+    const blocked = PORTED[name].filter((degrees) => {
+      const probe = jscad.transforms.rotateZ((degrees * Math.PI) / 180, doorway);
+      const inTheWay = parts.reduce((sum, g) => sum
+        + jscad.measurements.measureVolume(jscad.booleans.intersect(g, probe)), 0);
+      return inTheWay > 20000; // 20 litres
+    });
+    expect(blocked).toEqual([]);
+  }, 60000);
+});
+
+// A ground disc or leg well below the regolith leaves the steps hanging.
+describe('regolith', () => {
+  it.each(Object.keys(PORTED))('%s: nothing in the exterior view is far below the ground', (name) => {
+    const mod = loadModel(path.join(MODELS_DIR, `${name}.jscad.js`));
+    const lowest = Math.min(...solidsOf(mod.main({})).map(({ box }) => box[0][2]));
+    expect(lowest).toBeGreaterThanOrEqual((GROUND[name] ?? 0) - 50);
   }, 60000);
 });
 

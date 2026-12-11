@@ -26,11 +26,18 @@ const SURFACE_MODES = new Set([
   'landed', 'campus', 'active', 'moon', 'standard', 'stowed',
 ]);
 // Parts of these are dug in or buried, so the surface is at z = 0, not at their lowest point.
-const DUG_IN = new Set(['stardig', 'starguard', 'starpiles', 'starscrew', 'starvault']);
+const DUG_IN = new Set(['stardig', 'starpiles', 'starscrew', 'starvault']);
 
-/** Where the scale figure goes, or null for a view with no ground to stand on. */
+// So wide or tall that a figure would be a few pixels: naming a person who can
+// hardly be seen invites the image model to add a large one.
+const TOO_LARGE = new Set([
+  'starcarousel', 'starcarousel--landed', 'starspin', 'startent--deployed',
+  'startower', 'startrack--deployed', 'starvault',
+]);
+
+/** Where the scale figure goes, or null for a view that gets none. */
 function scaleFigure(id, page, params) {
-  if (!SURFACE_MODES.has(params.mode) || id === 'starpower--stowed') return null;
+  if (!SURFACE_MODES.has(params.mode) || id === 'starpower--stowed' || TOO_LARGE.has(id)) return null;
   return { groundZ: DUG_IN.has(page) ? 0 : null };
 }
 

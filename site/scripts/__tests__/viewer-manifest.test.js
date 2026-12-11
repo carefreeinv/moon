@@ -32,7 +32,7 @@ describe('viewer manifest', () => {
     const figure = (id) => entries.find((e) => e.id === id).figure;
     expect(figure('starbay')).toEqual({ groundZ: null });
     expect(figure('starpiles--anchored')).toEqual({ groundZ: 0 });
-    for (const id of ['starbay--interior', 'starbay--descent', 'starboost', 'pinwheel']) {
+    for (const id of ['starbay--interior', 'starbay--descent', 'starboost', 'pinwheel', 'starvault']) {
       expect(figure(id), id).toBeNull();
     }
     const entry = entries.find((e) => e.id === 'starbay');

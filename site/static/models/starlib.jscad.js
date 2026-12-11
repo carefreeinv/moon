@@ -360,8 +360,8 @@ function utilityFloorRect (zTop, sizeX, sizeY, cx, cy, opts) {
  * suit. `radius` is the widest the figure reaches from its centre line.
  */
 const FIGURE = {
-  shirtsleeve: { height: 1.80 * M, bodyR: 0.22 * M, headR: 0.18 * M, radius: 0.22 * M },
-  suited:      { height: 2.00 * M, bodyR: 0.30 * M, headR: 0.22 * M, radius: 0.40 * M },
+  shirtsleeve: { height: 1.80 * M, bodyR: 0.22 * M, headR: 0.18 * M },
+  suited:      { height: 2.00 * M, bodyR: 0.30 * M, headR: 0.22 * M },
 }
 
 /**

@@ -186,7 +186,8 @@ function moc () {
     // monitor
     parts.push(block(-2.8*SCALE, s * 1.2*SCALE, zFloor + 1.2*SCALE, 0.08*SCALE, 0.6*SCALE, 0.4*SCALE, 'midnightblue'))
   }
-  return union(...parts)
+  // turned from the -X wall to 225 degrees, between two doors
+  return rotate([0, 0, Math.PI / 4], union(...parts))
 }
 
 // Workroom — mid zone (~8–12 m)

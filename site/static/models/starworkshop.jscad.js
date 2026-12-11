@@ -202,9 +202,9 @@ function metalworkingZone () {
   parts.push(block(-3.5 * SCALE, -3.0 * SCALE, zFloor + 0.65 * SCALE, 0.8 * SCALE, 0.8 * SCALE, 0.15 * SCALE, 'dimgray'))
 
   // Belt grinder (compact box + rotating drum hint)
-  parts.push(block(0, -3.8 * SCALE, zFloor + 0.7 * SCALE, 0.8 * SCALE, 0.5 * SCALE, 1.2 * SCALE, 'darkslategray'))
+  parts.push(block(1.55 * SCALE, -3.4 * SCALE, zFloor + 0.7 * SCALE, 0.8 * SCALE, 0.5 * SCALE, 1.2 * SCALE, 'darkslategray'))
   parts.push(colorize(colorNameToRgb('sienna'),
-    translate([0, -3.75 * SCALE, zFloor + 1.9 * SCALE],
+    translate([1.55 * SCALE, -3.35 * SCALE, zFloor + 1.9 * SCALE],
       cylinder({ radius: 0.22 * SCALE, height: 0.6 * SCALE, segments: 12, center: [0, 0, 0] })
     )
   ))

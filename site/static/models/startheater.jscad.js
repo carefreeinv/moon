@@ -166,15 +166,15 @@ function block (x, y, z, sx, sy, sz, col) {
 function screenWall () {
   const zBase = TUBE.SILL_Z
   const parts = []
-  // Main screen panel — wide, tall, slightly inset from hull wall
-  parts.push(block(0, -4.0 * SCALE, zBase + 4.5 * SCALE, 7.5 * SCALE, 0.2 * SCALE, 8.0 * SCALE, 'royalblue'))
+  // Main screen panel — tall, standing clear of the doors on either side of it
+  parts.push(block(0, -2.9 * SCALE, zBase + 4.5 * SCALE, 4.0 * SCALE, 0.2 * SCALE, 8.0 * SCALE, 'royalblue'))
   // LED tile grid seams (decorative horizontal dividers)
   for (let row = 0; row < 6; row++) {
-    parts.push(block(0, -3.9 * SCALE, zBase + 0.7 * SCALE + row * 1.3 * SCALE,
-      7.5 * SCALE, 0.08 * SCALE, 0.06 * SCALE, 'midnightblue'))
+    parts.push(block(0, -2.8 * SCALE, zBase + 0.7 * SCALE + row * 1.3 * SCALE,
+      4.0 * SCALE, 0.08 * SCALE, 0.06 * SCALE, 'midnightblue'))
   }
   // Subtle ambient glow rim around screen (thin lighter border)
-  parts.push(block(0, -3.85 * SCALE, zBase + 4.5 * SCALE, 7.8 * SCALE, 0.1 * SCALE, 8.3 * SCALE, 'slateblue'))
+  parts.push(block(0, -2.75 * SCALE, zBase + 4.5 * SCALE, 4.2 * SCALE, 0.1 * SCALE, 8.3 * SCALE, 'slateblue'))
   return union(...parts)
 }
 
@@ -183,9 +183,9 @@ function audienceBenches () {
   const zBase = TUBE.SILL_Z
   const parts = []
   for (let row = 0; row < 4; row++) {
-    const ty = (-2.5 + row * 1.3) * SCALE    // rows from front (-Y) toward +Y
+    const ty = (-1.9 + row * 1.0) * SCALE    // rows from front (-Y) toward +Y
     const riseZ = row * 0.25 * SCALE           // raked floor: each row slightly higher
-    const benchW = (5.5 - row * 0.3) * SCALE   // benches taper toward back
+    const benchW = (4.4 - row * 0.3) * SCALE   // benches taper toward back
     parts.push(block(0, ty, zBase + 0.3 * SCALE + riseZ, benchW, 0.55 * SCALE, 0.3 * SCALE, 'saddlebrown'))
     // Seat backs (thin vertical slabs)
     parts.push(block(0, ty - 0.22 * SCALE, zBase + 0.6 * SCALE + riseZ, benchW, 0.06 * SCALE, 0.4 * SCALE, 'peru'))
@@ -198,7 +198,7 @@ function stage () {
   const zBase = TUBE.SILL_Z
   const parts = []
   // Stage platform
-  parts.push(block(0, 3.2 * SCALE, zBase + 0.5 * SCALE, 6.5 * SCALE, 2.2 * SCALE, 1.0 * SCALE, 'sienna'))
+  parts.push(block(0, 2.45 * SCALE, zBase + 0.5 * SCALE, 3.4 * SCALE, 1.3 * SCALE, 1.0 * SCALE, 'sienna'))
   // Stage lighting rig — two crossing rails + 6 PAR fixtures
   parts.push(block(0, 3.2 * SCALE, zBase + 8.0 * SCALE, 6.0 * SCALE, 0.12 * SCALE, 0.12 * SCALE, 'darkgray'))
   parts.push(block(0, 3.2 * SCALE, zBase + 8.0 * SCALE, 0.12 * SCALE, 2.0 * SCALE, 0.12 * SCALE, 'darkgray'))
@@ -211,7 +211,7 @@ function stage () {
     ))
   }
   // Acoustic baffle curtain (flat black panel)
-  parts.push(block(0, 4.2 * SCALE, zBase + 4.0 * SCALE, 7.0 * SCALE, 0.15 * SCALE, 5.0 * SCALE, 'black'))
+  parts.push(block(0, 3.15 * SCALE, zBase + 4.0 * SCALE, 3.0 * SCALE, 0.15 * SCALE, 5.0 * SCALE, 'black'))
   return union(...parts)
 }
 
@@ -249,21 +249,21 @@ function avTechRoom () {
   return union(...parts)
 }
 
-// Bar and social counter (+X side of audience floor)
+// Bar and social counter, between the doors at 0 and 300 degrees
 function barCounter () {
   const zFloor = TUBE.SILL_Z
   const parts  = []
-  parts.push(block(3.5 * SCALE, -1.0 * SCALE, zFloor + 0.9 * SCALE / 2, 1.6 * SCALE, 2.0 * SCALE, 0.9 * SCALE, 'chocolate'))
+  parts.push(block(3.5 * SCALE, 0, zFloor + 0.9 * SCALE / 2, 0.9 * SCALE, 1.4 * SCALE, 0.9 * SCALE, 'chocolate'))
   // Espresso machine on top
-  parts.push(block(3.5 * SCALE, -1.0 * SCALE, zFloor + 0.95 * SCALE, 0.4 * SCALE, 0.35 * SCALE, 0.35 * SCALE, 'silver'))
-  return union(...parts)
+  parts.push(block(3.5 * SCALE, 0, zFloor + 0.95 * SCALE, 0.4 * SCALE, 0.35 * SCALE, 0.35 * SCALE, 'silver'))
+  return rotate([0, 0, -Math.PI / 6], union(...parts))
 }
 
 function theaterInterior () {
   return union(screenWall(), audienceBenches(), stage(), mezzanine(), avTechRoom(), barCounter(),
     crewDeck(TUBE.SILL_Z), crewDeck(ADAPTER_H + 14.0 * SCALE),
     humanFigure(-3.0 * SCALE, 0.5 * SCALE, TUBE.SILL_Z),
-    humanFigure(0.0 * SCALE, 0.75 * SCALE, TUBE.SILL_Z),
+    humanFigure(0.0 * SCALE, -2.4 * SCALE, TUBE.SILL_Z),
   )
 }
 

@@ -147,11 +147,16 @@ function gridFin (angleRad) {
   return rotateZ(angleRad, fin)
 }
 
-/** A grid fin folded flat against the hull, outside the ribs */
+/** A grid fin folded flat outside the ribs, on two hinge arms from the hull */
 function stowedGridFin (angleRad) {
   const standoff = BODY_RADIUS + EXO_RIB_R * 2 + FIN_THICK / 2
-  return rotateZ(angleRad, translate([standoff, 0, FIN_BOTTOM_Z + FIN_HEIGHT / 2],
-    cuboid({ size: [FIN_THICK, FIN_CHORD, FIN_HEIGHT] })))
+  const plate = translate([standoff, 0, FIN_BOTTOM_Z + FIN_HEIGHT / 2],
+    cuboid({ size: [FIN_THICK, FIN_CHORD, FIN_HEIGHT] }))
+  const root = BODY_RADIUS - EXO_RIB_R // sunk into the hull wall
+  const arms = [0.2, 0.8].map((up) => translate(
+    [(root + standoff) / 2, 0, FIN_BOTTOM_Z + FIN_HEIGHT * up],
+    cuboid({ size: [standoff - root, 0.4 * SCALE, 0.25 * SCALE] })))
+  return rotateZ(angleRad, union(plate, ...arms))
 }
 
 /** Four grid fins equally spaced; `stowed` folds them for a cluster */

@@ -170,29 +170,29 @@ function labBenches () {
   // Row A: along -Y side, 3 benches
   const rowAY = -2.0 * SCALE
   for (let i = 0; i < 3; i++) {
-    const bx = (-2.8 + i * 2.8) * SCALE
+    const bx = (-2.3 + i * 2.3) * SCALE
     // Surface slab
-    parts.push(block(bx, rowAY, zFloor + 0.9 * SCALE, 2.2 * SCALE, 0.7 * SCALE, 0.09 * SCALE, 'lightgray'))
+    parts.push(block(bx, rowAY, zFloor + 0.9 * SCALE, 1.9 * SCALE, 0.7 * SCALE, 0.09 * SCALE, 'lightgray'))
     // Cabinet below
-    parts.push(block(bx, rowAY, zFloor + 0.43 * SCALE, 2.2 * SCALE, 0.7 * SCALE, 0.85 * SCALE, 'ivory'))
+    parts.push(block(bx, rowAY, zFloor + 0.43 * SCALE, 1.9 * SCALE, 0.7 * SCALE, 0.85 * SCALE, 'ivory'))
     // Equipment on bench
     const equip = i === 0 ? 'petrographic unit' : i === 1 ? 'mixer' : 'digital balance'
     parts.push(block(bx + 0.6 * SCALE, rowAY, zFloor + 0.99 * SCALE, 0.6 * SCALE, 0.5 * SCALE, 0.45 * SCALE, 'steelblue'))
   }
-  // Row B: along +X side, 3 benches (partially visible through cutaway at y≤0)
+  // Row B: along +Y side, 3 benches, clear of the doors at ±X
   for (let i = 0; i < 3; i++) {
-    const by = (-3.5 + i * 1.6) * SCALE
-    parts.push(block(-3.5 * SCALE, by, zFloor + 0.9 * SCALE, 0.7 * SCALE, 1.4 * SCALE, 0.09 * SCALE, 'lightgray'))
-    parts.push(block(-3.5 * SCALE, by, zFloor + 0.43 * SCALE, 0.7 * SCALE, 1.4 * SCALE, 0.85 * SCALE, 'ivory'))
+    const bx = (-1.6 + i * 1.6) * SCALE
+    parts.push(block(bx, 2.8 * SCALE, zFloor + 0.9 * SCALE, 1.4 * SCALE, 0.7 * SCALE, 0.09 * SCALE, 'lightgray'))
+    parts.push(block(bx, 2.8 * SCALE, zFloor + 0.43 * SCALE, 1.4 * SCALE, 0.7 * SCALE, 0.85 * SCALE, 'ivory'))
   }
   // Fume hood alcove (-Y end)
   parts.push(block(0, -3.9 * SCALE, zFloor + 1.2 * SCALE, 2.5 * SCALE, 0.3 * SCALE, 2.0 * SCALE, 'whitesmoke'))
   parts.push(block(0, -3.75 * SCALE, zFloor + 0.9 * SCALE, 2.4 * SCALE, 0.0 * SCALE, 0.09 * SCALE, 'lightgray'))
   // Gas manifold rack (wall-mounted)
-  parts.push(block(3.8 * SCALE, -1.5 * SCALE, zFloor + 1.5 * SCALE, 0.15 * SCALE, 2.5 * SCALE, 2.0 * SCALE, 'silver'))
+  parts.push(block(3.4 * SCALE, -1.9 * SCALE, zFloor + 1.5 * SCALE, 0.15 * SCALE, 1.4 * SCALE, 2.0 * SCALE, 'silver'))
   for (let v = 0; v < 5; v++) {
     parts.push(colorize(colorNameToRgb('tomato'),
-      translate([3.75 * SCALE, (-2.5 + v * 0.5) * SCALE, zFloor + 0.8 * SCALE],
+      translate([3.35 * SCALE, (-2.45 + v * 0.27) * SCALE, zFloor + 0.8 * SCALE],
         cylinder({ radius: 0.08 * SCALE, height: 0.5 * SCALE, segments: 6, center: [0, 0, 0] })
       )
     ))
@@ -283,7 +283,7 @@ function instrumentZone () {
 
 function labInterior () {
   return union(deckSlabs(), labBenches(), cleanRoom(), sampleArchive(), instrumentZone(),
-    humanFigure(-1.5 * SCALE, -2.0 * SCALE, TUBE.SILL_Z),
+    humanFigure(-1.5 * SCALE, -0.8 * SCALE, TUBE.SILL_Z),
     humanFigure(2.5 * SCALE, 0.5 * SCALE, TUBE.SILL_Z),
   )
 }

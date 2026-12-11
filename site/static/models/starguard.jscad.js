@@ -269,7 +269,7 @@ function interior() {
 // ---------------------------------------------------------------------------
 function groundDisc() {
   return c([0.14, 0.13, 0.12],
-    translate([0, 0, -BODY_H / 2 - ADAPTER_H - 0.02 * SCALE],
+    translate([0, 0, -0.02 * SCALE],
       cylinder({ radius: BODY_R * 3.2, height: 0.04 * SCALE, segments: 64 }),
     ),
   )
@@ -336,7 +336,7 @@ function main(params = {}) {
     if (mode === 'descent') {
       parts.splice(0, Infinity, ...seatStarnose(parts, Z_BASE + BODY_H / 2 + ROOF_H / 2))
     }
-    if (showGround) parts.push(groundDisc())
+    if (showGround && mode === 'exterior') parts.push(groundDisc())
   }
 
   if (mode === 'interior') {

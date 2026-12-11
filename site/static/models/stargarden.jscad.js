@@ -164,7 +164,15 @@ function waterJacketRing () {
   // Full annular jacket ring (outer=hull inner face, inner=grow zone outer face)
   const jacketOuter = cylinder({ radius: BODY_RADIUS - BODY_WALL,           height: BODY_HEIGHT, segments: 48, center: [0, 0, (zBot + zTop) / 2] })
   const jacketInner = cylinder({ radius: BODY_RADIUS - BODY_WALL - JACKET_WALL, height: BODY_HEIGHT + 1, segments: 48, center: [0, 0, (zBot + zTop) / 2] })
-  return colorize([0.2, 0.55, 0.9, 1.0], subtract(jacketOuter, jacketInner))
+  return colorize([0.2, 0.55, 0.9, 1.0], subtract(jacketOuter, jacketInner, ...doorways()))
+}
+
+// Passages from the ports through the water jacket and grow cylinder.
+function doorways () {
+  return PORT_ANGLES.map((angle) => rotate([0, 0, angle], translate(
+    [GROW_R, 0, TUBE.SILL_Z + TUBE.HATCH_H / 2],
+    cuboid({ size: [1.4 * SCALE, TUBE.HATCH_W, TUBE.HATCH_H] }),
+  )))
 }
 
 // Inner grow cylinder skin (thin shell)
@@ -175,7 +183,7 @@ function growCylinderShell () {
     cylinder({ radius: GROW_R, height: BODY_HEIGHT, segments: 48, center: [0, 0, (zBot + zTop) / 2] }),
     cylinder({ radius: GROW_R - BODY_WALL, height: BODY_HEIGHT + 1, segments: 48, center: [0, 0, (zBot + zTop) / 2] })
   )
-  return colorize(colorNameToRgb('lightgray'), sh)
+  return colorize(colorNameToRgb('lightgray'), subtract(sh, ...doorways()))
 }
 
 // One grow tier: annular floor disk + LED strips + 6 plant row channels
