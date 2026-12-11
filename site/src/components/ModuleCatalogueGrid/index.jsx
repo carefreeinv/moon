@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import manifest from '@site/data/modules';
@@ -14,6 +14,14 @@ function ModuleTile({ module }) {
   // 0 = try grok render, 1 = try svg thumbnail, 2 = show placeholder.
   // A missing file fails its request and moves to the next stage.
   const [imgStage, setImgStage] = useState(0);
+  const imgRef = useRef(null);
+
+  // The server-rendered <img> can fail before React attaches onError, so catch
+  // an already-failed render on mount.
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img?.complete && !img.naturalWidth) setImgStage(1);
+  }, []);
 
   const renderSrc = useBaseUrl(`/img/grok-renders/${module.id}.jpg`);
   const thumbSrc = useBaseUrl(`/img/thumbnails/${module.id}.svg`);
@@ -29,11 +37,12 @@ function ModuleTile({ module }) {
       <div className={styles.imageWrap}>
         {imgSrc ? (
           <img
+            ref={imgRef}
             src={imgSrc}
             alt={module.title}
             className={`${styles.tileImg}${imgStage === 0 ? ` ${styles.grokImg}` : ''}`}
             loading="lazy"
-            onError={() => setImgStage(s => s + 1)}
+            onError={() => setImgStage(imgStage + 1)}
           />
         ) : (
           <div className={styles.placeholder}>

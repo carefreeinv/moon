@@ -18,7 +18,7 @@ node_modules/
 !.aiderignore
 
 # The rendered JPEGs under site/static/img/grok-renders/ are committed on purpose
-# so Cloudflare Pages can build without an XAI_API_KEY. Regenerate them locally
+# so the site builds without an XAI_API_KEY. Regenerate them locally
 # with `npm --prefix site run renders` when a module's source art changes.
 #
 # Their .cache.json is committed WITH them: it records which thumbnail and prompt

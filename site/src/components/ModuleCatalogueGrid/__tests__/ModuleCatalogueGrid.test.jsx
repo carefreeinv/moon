@@ -1,5 +1,7 @@
-import { describe, it, expect } from 'vitest';
-import { render, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
+import { act, render, fireEvent } from '@testing-library/react';
+import { hydrateRoot } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
 import manifest from '../../../../data/modules';
 import ModuleCatalogueGrid from '../index';
 
@@ -27,5 +29,20 @@ describe('ModuleCatalogueGrid', () => {
     fireEvent.error(img);
     expect(tile.querySelector('img')).toBeNull();
     expect(tile.textContent).toContain('home');
+  });
+
+  it('moves past a render that failed before the page hydrated', async () => {
+    const container = document.createElement('div');
+    container.innerHTML = renderToString(<ModuleCatalogueGrid />);
+    document.body.appendChild(container);
+    // What a browser reports for an image whose request already failed.
+    const complete = vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(true);
+    let root;
+    await act(async () => { root = hydrateRoot(container, <ModuleCatalogueGrid />); });
+    const img = container.querySelector('a[href="/docs/modules/starhome"] img');
+    expect(img.getAttribute('src')).toBe('/moon/img/thumbnails/starhome.svg');
+    act(() => root.unmount());
+    container.remove();
+    complete.mockRestore();
   });
 });

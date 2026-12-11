@@ -40,7 +40,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Orbit diagrams (the OrbitalGraph component, e.g. on the Mission Plan page) now draw each ellipse with periapsis where the spacecraft passes it, draw transfer and approach arcs on the half the spacecraft actually flies, and point the spacecraft along its velocity. Before, ellipses were mirrored and the spacecraft pointed about 90° off its path.
 - The lunar orbit insertion burn is marked at the approach periapsis, where it joins low lunar orbit, instead of at apoapsis.
 - The Hohmann transfer animation continues around the arrival orbit from the arrival point instead of jumping to the far side.
-- The module catalogue shows all 57 modules (it was missing 12) and tries every module's render and thumbnail before falling back to a placeholder.
+- The module catalogue shows all 57 modules (it was missing 12) and tries every module's render and thumbnail before falling back to a placeholder, including images that fail while the page is still loading.
+- The module catalogue page no longer describes a ✨ render button that the site does not have.
+- Removed an unused Cloudflare Pages `_headers` file that described the site as private.
 - The nose descent planner includes lunar gravity between gates. Its default profile touches down at about 0.5 m/s (it was 50 m/s). It warns when a phase's delta-v overshoots or the touchdown is faster than 3 m/s, instead of silently clamping. Altitude labels show the value actually used, and the page reports touchdown speed and the minimum gravity loss.
 - The 3D model viewer (JscadViewer) releases its camera controls when it unmounts. Each module page visited no longer leaves a keyboard listener and the old viewer's camera and canvas behind.
 - Switching the 3D viewer to Edit no longer squashes the camera to zero width.

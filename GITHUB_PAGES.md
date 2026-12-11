@@ -79,4 +79,3 @@ Re-run all jobs**).
 `npm run build`), with `/_health` and `/_ready` probes. It has no login, so
 anyone who can reach the port can read the site. It is **not** part of the
 public deployment.
-`site/static/_headers` is a Cloudflare Pages file. GitHub Pages ignores it.
