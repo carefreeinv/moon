@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Fixed
+- MODULE_SYSTEM.md now gives the real steps for adding a 3D model (`site/static/models/`, the `MANIFEST` arrays in `generate-stl.js` and `generate-thumbnails.js`, `npm --prefix site run build-images`) and the real sidebar check (`node -c site/sidebars.js`), and no longer lists unbuilt manifest features.
+- CONTRIBUTING.md now says the build's `prebuild` creates any missing SVG thumbnail, and advises formatting only changed files, since `npm run format` would rewrite many unrelated files.
+- The module page template in MODULE_SYSTEM.md now includes front matter, the Class line and a working 3D viewer tag, so a copied page passes the manifest tests. Both contributing guides use a declared category in their tag example and give the same formatting advice.
+- Starvault no longer carries the undeclared `commercial` tag. `npm run test` now fails if any module tag is not a declared category.
 - 3D viewer name labels wrap the module's own hull. Before, they floated off it, read mirrored through the model, circled the removed half of cutaways, and appeared on rovers and towers with nothing to hold them. Starnose (stacked) no longer puts its name on the habitat below, nor Startower on the Starboost carrying it.
 - 3D viewer: each mode opens with its own camera view (it got the previous mode's, often inside a wall), and the model stays centred when it re-renders.
 - 3D viewer: the previous/next arrows no longer move as names change length; a cut-off name shows in full on hover.
@@ -42,6 +46,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Every page with a 3D viewer gives the same hint: drag pans, scroll zooms, right-drag orbits, and the Edit button edits the model live.
 - Renders are made for every viewer mode (148), from each mode's `imaginePrompt` and a snapshot of its model, in place of the 24 exterior prompts and thumbnail references. Existing images are kept until remade.
 - Every paid render run now asks before calling the API, including `build-images` and `renders`; without a terminal it needs `--yes`.
+- 32 process and sequence flows in the docs are Mermaid diagrams, in light and dark mode, instead of text drawn with box characters. Wide ones scroll sideways on small screens. Layout drawings and chemical equations stay as text.
 - The local Express server (`npm start`) no longer asks for a username and password, and `AUTH_USER` / `AUTH_PASS` are no longer used.
 - The home page has a short summary of the project, and its four cards sit in one row on wide screens (two or one on narrow ones).
 - The 3D viewer only loads model sources from site-relative `/models/*.jscad.js` paths. Any other `sourceUrl` is refused with a console warning, because the fetched source is run as code.

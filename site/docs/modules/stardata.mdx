@@ -61,30 +61,20 @@ Running all of this on laptops in a habitat is not a long-term operational postu
 
 ## Architecture
 
-```
-   ┌──────────────────────────────────────────────────────────┐
-   │  STARDATA MODULE                                         │
-   │                                                          │
-   │  ┌─────────────┐   ┌─────────────┐   ┌───────────────┐  │
-   │  │  Compute    │   │  Storage    │   │  Comms rack   │  │
-   │  │  cluster    │   │  array      │   │               │  │
-   │  │  (rad-hard  │   │  (tiered:   │   │  Earth uplink │  │
-   │  │   CPUs +    │   │  NVMe fast  │   │  inter-base   │  │
-   │  │   FPGAs)    │   │  + tape     │   │  laser/RF     │  │
-   │  │             │   │  archive)   │   │  relay mgmt   │  │
-   │  └──────┬──────┘   └──────┬──────┘   └──────┬────────┘  │
-   │         │                 │                 │           │
-   │         └─────────────────┴─────────────────┘           │
-   │                           │                             │
-   │                    [base LAN switch]                    │
-   │                           │                             │
-   └───────────────────────────┼─────────────────────────────┘
-                               │
-              ┌────────────────┼────────────────┐
-              │                │                │
-         [Starbay]        [Starhome]        [Starlox /
-          sensor           life              ISRU modules]
-          feeds            support
+```mermaid
+flowchart TD
+  subgraph SD["STARDATA MODULE"]
+    C["Compute cluster<br/>(rad-hard CPUs + FPGAs)"]
+    S["Storage array<br/>(tiered: NVMe fast + tape archive)"]
+    R["Comms rack<br/>Earth uplink<br/>inter-base laser/RF relay mgmt"]
+    L["base LAN switch"]
+    C --- L
+    S --- L
+    R --- L
+  end
+  L --- BAY["Starbay<br/>sensor feeds"]
+  L --- HOME["Starhome<br/>life support"]
+  L --- ISRU["Starlox / ISRU modules"]
 ```
 
 The base LAN uses a shielded fibre backbone run through pressurised tunnel conduit between modules. Wireless fallback (short-range UHF mesh) covers surface vehicles and EVA suit uplinks. Stardata's switching fabric presents a single logical network to all connected modules.

@@ -117,14 +117,14 @@ A crew member resting inside Starburrow receives substantially lower whole-body 
 
 Starburrow enables a **hub-and-spoke** base layout where Starburrow is the underground hub and surface modules are the spokes:
 
-```
-        [Starhome]   [Starlab]
-             \           /
-              \         /
-   [Stardata]──[STARBURROW]──[Starbano]
-              /         \
-             /           \
-        [Starbay]   [Stargarden]
+```mermaid
+flowchart LR
+  HOME["Starhome"] --- B["STARBURROW"]
+  DATA["Stardata"] --- B
+  BAY["Starbay"] --- B
+  B --- LAB["Starlab"]
+  B --- BANO["Starbano"]
+  B --- GARDEN["Stargarden"]
 ```
 
 Each spoke module sits on the surface directly adjacent to the Starburrow collar. Its lower end is coupled via tunnel to a dock port; its exposed upper body is then covered with regolith berm or enclosed under Startent. The underground hub is always connected; surface modules can be added incrementally as the base expands.

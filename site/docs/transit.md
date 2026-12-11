@@ -63,14 +63,12 @@ The Moon's rotational axis passes through Shackleton. Because the lunar orbit is
 
 ## System architecture
 
-```
-   [Terminal A] ─── gondola cable loop ─── [Station 1] ─┐
-        │                                                 │
-   funicular                                         funicular
-        │                                                 │
-  [Floor Lab A]                                    [Floor Lab 1]
-
-   ... stations at ~2–3 km intervals around 66 km rim ...
+```mermaid
+flowchart LR
+  A["Terminal A"] ---|gondola cable loop| S1["Station 1"]
+  A ---|funicular| FA["Floor Lab A"]
+  S1 ---|funicular| F1["Floor Lab 1"]
+  S1 -.- MORE["... stations at ~2–3 km intervals around 66 km rim ..."]
 ```
 
 The terminal station hosts the bull wheel drive machinery and the main power feed. Intermediate stations are passive sheave stations — the [Startower](./modules/startower) is the primary hardware for these sites.

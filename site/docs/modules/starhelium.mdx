@@ -48,40 +48,15 @@ The Moon is estimated to hold 1–5 million tonnes of ³He in its regolith — e
 
 The extraction process has four stages:
 
-```
-   ┌──────────────────────────────────────────────────────────────────┐
-   │  1. SCOOP & INGEST                                               │
-   │     Front bucket-wheel excavator scrapes top ~2–3 m of regolith │
-   │     (highest solar-wind implantation depth) into feed hopper     │
-   └────────────────────────┬─────────────────────────────────────────┘
-                            │
-                            ▼
-   ┌──────────────────────────────────────────────────────────────────┐
-   │  2. THERMAL VOLATILISATION                                       │
-   │     Regolith conveyed through sealed rotary kiln, heated to      │
-   │     ~700–800 °C; all implanted solar-wind volatiles driven off:  │
-   │     ³He, ⁴He, H₂, N₂, CO, CO₂, CH₄, noble gases               │
-   └────────────────────────┬─────────────────────────────────────────┘
-                            │  raw volatile gas stream
-                            ▼
-   ┌──────────────────────────────────────────────────────────────────┐
-   │  3. CRYOGENIC SEPARATION                                         │
-   │     Gas stream cooled through staged cryogenic traps:            │
-   │     CO₂ → 195 K trap → dry ice / sublimate                      │
-   │     CH₄/CO → 111 K trap → liquid fraction                       │
-   │     N₂    →  77 K trap → liquid nitrogen reservoir              │
-   │     H₂    →  20 K trap → liquid hydrogen reservoir              │
-   │     He-4/He-3 → 4 K    → liquid helium fraction                 │
-   │     He-3 separated from He-4 by mass-spectrometric selector      │
-   └────────────────────────┬─────────────────────────────────────────┘
-                            │
-                            ▼
-   ┌──────────────────────────────────────────────────────────────────┐
-   │  4. COMPRESSION & STORAGE                                        │
-   │     Purified ³He compressed into high-pressure cryogenic tanks  │
-   │     aboard vehicle. Tanks transferred to [Starfusion](./starfusion) │
-   │     fuel store or Starship export manifest at base dock          │
-   └──────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TD
+  S1["1. SCOOP #amp; INGEST<br/>Front bucket-wheel excavator scrapes top ~2–3 m of regolith<br/>(highest solar-wind implantation depth) into feed hopper"]
+  S2["2. THERMAL VOLATILISATION<br/>Regolith conveyed through sealed rotary kiln, heated to ~700–800 °C;<br/>all implanted solar-wind volatiles driven off:<br/>³He, ⁴He, H₂, N₂, CO, CO₂, CH₄, noble gases"]
+  S3["3. CRYOGENIC SEPARATION<br/>Gas stream cooled through staged cryogenic traps:<br/>CO₂ → 195 K trap → dry ice / sublimate<br/>CH₄/CO → 111 K trap → liquid fraction<br/>N₂ → 77 K trap → liquid nitrogen reservoir<br/>H₂ → 20 K trap → liquid hydrogen reservoir<br/>He-4/He-3 → 4 K → liquid helium fraction<br/>He-3 separated from He-4 by mass-spectrometric selector"]
+  S4["4. COMPRESSION #amp; STORAGE<br/>Purified ³He compressed into high-pressure cryogenic tanks aboard vehicle.<br/>Tanks transferred to <a href='./starfusion'>Starfusion</a> fuel store<br/>or Starship export manifest at base dock"]
+  S1 --> S2
+  S2 -->|raw volatile gas stream| S3
+  S3 --> S4
 ```
 
 After thermal processing, the spent regolith is ejected from the rear of the vehicle. Hot spent regolith is an opportunity: its residual heat is captured by a heat exchanger to pre-warm incoming cold regolith, reducing net energy cost.

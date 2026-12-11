@@ -50,44 +50,27 @@ Once Starforge is operational:
 
 ## Production process
 
-```
-  ┌────────────────────────────────────────────────────────┐
-  │  STARFORGE PROCESS FLOW                                │
-  │                                                        │
-  │  [Starlox ISRU byproduct]   [Starquiver scrap]        │
-  │     Al₂O₃ residue + Fe           structural scrap     │
-  │            │                          │               │
-  │            └──────────┬───────────────┘               │
-  │                       ▼                               │
-  │            ┌─────────────────────┐                    │
-  │            │  Induction furnace  │  ← solar-powered,  │
-  │            │  2,000 °C Al melt   │    vacuum prevents │
-  │            │  1,600 °C Fe melt   │    oxidation       │
-  │            └──────────┬──────────┘                    │
-  │                       ▼                               │
-  │            ┌─────────────────────┐                    │
-  │            │  Billet casting     │  ← mould into      │
-  │            │  (Al or Fe billets) │    standard 1 m    │
-  │            └──────────┬──────────┘    billets         │
-  │                       ▼                               │
-  │         ┌─────────────┴──────────────┐                │
-  │         ▼                            ▼                │
-  │  ┌─────────────┐           ┌──────────────────┐       │
-  │  │  Rolling    │           │  Extrusion press │       │
-  │  │  mill       │           │                  │       │
-  │  │  I-beam     │           │  Round tube      │       │
-  │  │  Flat plate │           │  Square HSS      │       │
-  │  │  Angle iron │           │  Wire rod        │       │
-  │  └──────┬──────┘           └────────┬─────────┘       │
-  │         └──────────────────────────-┘                  │
-  │                        ▼                              │
-  │          ┌───────────────────────────┐                │
-  │          │  Quality and dimensional  │                │
-  │          │  inspection station       │                │
-  │          └───────────────────────────┘                │
-  │                        ▼                              │
-  │            [Base stock] · [Pinwheel LLO] · [Mars]     │
-  └────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TD
+  subgraph FLOW["STARFORGE PROCESS FLOW"]
+    direction TB
+    A["Starlox ISRU byproduct<br/>Al₂O₃ residue + Fe"]
+    B["Starquiver scrap<br/>structural scrap"]
+    F["Induction furnace<br/>2,000 °C Al melt<br/>1,600 °C Fe melt<br/>solar-powered, vacuum prevents oxidation"]
+    C["Billet casting<br/>(Al or Fe billets)<br/>mould into standard 1 m billets"]
+    R["Rolling mill<br/>I-beam<br/>Flat plate<br/>Angle iron"]
+    X["Extrusion press<br/>Round tube<br/>Square HSS<br/>Wire rod"]
+    Q["Quality and dimensional inspection station"]
+    D["Base stock · Pinwheel LLO · Mars"]
+    A --> F
+    B --> F
+    F --> C
+    C --> R
+    C --> X
+    R --> Q
+    X --> Q
+    Q --> D
+  end
 ```
 
 ### Induction furnace

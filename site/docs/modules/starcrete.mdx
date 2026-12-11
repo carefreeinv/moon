@@ -41,23 +41,17 @@ The activator — potassium hydroxide (KOH) solution — is produced in-situ by 
 
 ## Process flow
 
-```
-Regolith (excavated by Stardozer)
-        │
-        ▼
-  Jaw crusher + ball mill  ──→  Particle size <75 µm (fine powder)
-        │
-        ▼
-  Mixing chamber  ◄──────────── KOH solution (from Starpotash)
-        │           ◄──────────── Water (from base supply)
-        ▼
-  Geopolymer slurry  (workable for ~45–90 min at lunar surface temperature)
-        │
-        ├──────► Brick press  ──────►  Pre-cast bricks (cure 6–24 h)
-        │
-        ├──────► Pump + hose  ──────►  Cast-in-place forms, tunnel liners
-        │
-        └──────► Spray nozzle  ─────►  Shotcrete application (berms, pad surfaces)
+```mermaid
+flowchart TD
+  R["Regolith (excavated by Stardozer)"] --> C["Jaw crusher + ball mill"]
+  C --> P["Particle size #lt;75 µm (fine powder)"]
+  P --> M["Mixing chamber"]
+  K["KOH solution (from Starpotash)"] --> M
+  W["Water (from base supply)"] --> M
+  M --> S["Geopolymer slurry<br/>(workable for ~45–90 min at lunar surface temperature)"]
+  S --> B["Brick press"] --> B2["Pre-cast bricks (cure 6–24 h)"]
+  S --> H["Pump + hose"] --> H2["Cast-in-place forms, tunnel liners"]
+  S --> N["Spray nozzle"] --> N2["Shotcrete application (berms, pad surfaces)"]
 ```
 
 Curing is accelerated by the vacuum environment — lower water vapour pressure promotes geopolymerisation at ambient temperature without special equipment. Finished material reaches 20–40 MPa compressive strength within 72 hours. With basalt fibre reinforcement (melt-spun on-site from basaltic regolith), tensile capacity increases significantly.

@@ -58,25 +58,17 @@ Transporting building materials from Earth is prohibitively expensive. Char prod
 
 Each toilet unit has **two separate waste collectors** — a urine collector at the front and a faecal collector at the rear — so the streams are never mixed at source. This eliminates the energy cost of downstream separation and keeps the pyrolysis feedstock dry and odour-contained. Solid waste is transferred from the faecal collector directly to the **sealed pyrolysis reactor**. Pyrolysis is thermochemical decomposition in the absence of oxygen:
 
-```
-   Input:  organic solid waste (feces, organic residue)
-           │
-           ▼
-   ┌───────────────────┐
-   │  Pyrolysis reactor│   ~400–700 °C
-   │  oxygen-free      │   sealed batch or continuous feed
-   └────────┬──────────┘
-            │
-     ┌──────┴───────┐
-     │              │
-     ▼              ▼
-   Char           Syngas / volatile fraction
-   (solid)        (H₂, CO, CH₄, tars)
-                       │
-                       ▼
-              Combusted to heat
-              the reactor (self-sustaining)
-              or fed to fuel cell
+```mermaid
+flowchart TD
+  IN["Input: organic solid waste (feces, organic residue)"]
+  R["Pyrolysis reactor, oxygen-free<br/>~400–700 °C<br/>sealed batch or continuous feed"]
+  C["Char (solid)"]
+  S["Syngas / volatile fraction<br/>(H₂, CO, CH₄, tars)"]
+  H["Combusted to heat the reactor (self-sustaining)<br/>or fed to fuel cell"]
+  IN --> R
+  R --> C
+  R --> S
+  S --> H
 ```
 
 The volatile fraction (syngas) is used to sustain reactor temperature — making the process largely self-heating once started. Excess syngas can be fed to an onboard fuel cell to generate electrical power.
@@ -87,19 +79,12 @@ The volatile fraction (syngas) is used to sustain reactor temperature — making
 
 Urine and process water are handled separately:
 
-```
-   Liquid waste
-       │
-       ▼
-   [Distillation / membrane filter]
-       │
-       ├──► Recovered water  →  [Stargarden](./stargarden) nutrient loop
-       │                         or general potable reserve
-       └──► Mineral concentrate (urea, salts)
-                │
-                ▼
-            Mixed with regolith as nitrogen-rich fertiliser
-            for [Stargarden](./stargarden) substrate
+```mermaid
+flowchart TD
+  L["Liquid waste"] --> D["Distillation / membrane filter"]
+  D --> W["Recovered water → <a href='./stargarden'>Stargarden</a> nutrient loop<br/>or general potable reserve"]
+  D --> M["Mineral concentrate (urea, salts)"]
+  M --> F["Mixed with regolith as nitrogen-rich fertiliser<br/>for <a href='./stargarden'>Stargarden</a> substrate"]
 ```
 
 Water recovery from urine targets >90% by mass — consistent with ISS USOS Water Recovery System performance.

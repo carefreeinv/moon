@@ -33,17 +33,13 @@ The result is a cluster of heavy-duty foundation pins installed in a single deli
 
 ## Concept
 
-```
-   Release at lunar approach
-           │
-           ▼   orient rods-down
-   [Starpiles]
-   ||||||||||||   ← rod tips pointing down
-           │
-           │   controlled descent velocity
-           ▼
-   ───────────────  surface
-   || || || || ||   rods driven deep into regolith
+```mermaid
+flowchart TD
+  A["Release at lunar approach"]
+  B["Starpiles<br/>rod tips pointing down"]
+  C["Surface: rods driven deep into regolith"]
+  A -->|orient rods-down| B
+  B -->|controlled descent velocity| C
 ```
 
 The energy that would normally be wasted in a crash landing becomes the installation energy for the foundation piles.

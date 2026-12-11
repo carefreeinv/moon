@@ -33,23 +33,15 @@ Stardozer is a Stage 3 designed for efficient lunar bulldozing. The vehicle is b
 
 ## Concept
 
-```
-   Starboost releases at lunar approach
-              │
-              ▼  descent on integrated rockets
-       ┌──────────────┐
-       │  shipping    │  ← Stage 2 adapter ring
-       │  ring        │
-       │━━━━━━━━━━━━━━│
-       │  STARDOZER   │  ← bulldozer chassis, blade stowed
-       │  [wheels]    │
-       └──────────────┘
-              │
-              ▼ touchdown
-       ──────────────────   surface
-              │  shipping ring detaches and falls
-              ▼
-       [STARDOZER on wheels, drives off]
+```mermaid
+flowchart TD
+  A["Starboost releases at lunar approach"]
+  B["Shipping ring (Stage 2 adapter ring)<br/>STARDOZER: bulldozer chassis, blade stowed, wheels"]
+  S["Surface: shipping ring detaches and falls"]
+  D["STARDOZER on wheels, drives off"]
+  A -->|descent on integrated rockets| B
+  B -->|touchdown| S
+  S --> D
 ```
 
 No unloading ramp, no crane, no crew required. The entire descent stage is the shipping packaging, and it is discarded the moment it is no longer needed.

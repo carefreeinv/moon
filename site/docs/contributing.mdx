@@ -43,13 +43,15 @@ git checkout -b feature/my-feature
 | Command | Purpose |
 |---------|---------|
 | `npm run lint` | ESLint |
-| `npm run format` | Prettier write |
-| `npm run format:check` | Prettier check |
+| `npm run format` | Prettier write on the whole repository (rewrites many unrelated files today; see below) |
+| `npm run format:check` | Prettier check (currently reports pre-existing issues) |
 | `npm run test` | Site Vitest suite |
 | `npm run build` | Generate STLs and build the Docusaurus site |
 | `npm --prefix site start` | Dev server at [http://localhost:3000/moon/](http://localhost:3000/moon/) |
 | `npm run serve` | Serve the static build locally |
 | `npm --prefix site run build-images` | Regenerate missing committed artwork |
+
+The repository is not yet Prettier-clean, so format only the files you changed, with `npx prettier --write <changed files>`.
 
 Before you open a PR, `npm run lint`, `npm run test`, and `npm run build` should pass.
 
@@ -61,9 +63,11 @@ Before you open a PR, `npm run lint`, `npm run test`, and `npm run build` should
    ---
    title: My New Module
    description: Brief description
-   tags: [category, use-case]
+   tags: [habitat]
    ---
    ```
+
+   Use tags from the `categories` list in the manifest, and give the page the same tags as its manifest entry.
 
 2. Add it to its category in [`site/sidebars.js`](https://github.com/carefreeinv/moon/blob/main/site/sidebars.js). The label and filter tags come from the manifest:
 
@@ -90,6 +94,10 @@ npm --prefix site run build-images -- --help
 - To remake chosen pages, run `/regenerate-images`, or `npm --prefix site run regenerate-images -- --page=starbay,starhome` (`--page='*'` for all; add `--dry-run` to list them without calling the API).
 - Commit new images **and** `site/static/img/grok-renders/.cache.json`.
 - STL files regenerate from source on every `npm run build`; they are not committed.
+
+## Diagrams
+
+Draw process and sequence flows as ```mermaid blocks (`flowchart TD` reads best on phones; break long labels with `<br/>`). Keep physical layouts, cross-sections and chemical equations as plain text blocks, because Mermaid places nodes itself. `npm run test` checks that every diagram parses, but look at it in the browser too.
 
 ## Pull requests
 

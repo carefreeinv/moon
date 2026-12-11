@@ -58,14 +58,11 @@ Starpotash draws on three potassium-bearing streams that the base already produc
 
 The pyrolysis reactor in [Starbano](./starbano) produces char from organic waste. Char retains the **inorganic mineral fraction** of the original organic material — including potassium salts (K₂CO₃, K₂SO₄, KCl). Char from biological waste typically contains 0.5–3% potassium by dry mass.
 
-```
-   Starbano char → water leach → filter (remove carbon fines)
-                                         │
-                                         ▼
-                              Potassium-rich leachate solution
-                                         │
-                                         ▼
-                              Evaporation → crude K₂CO₃ concentrate
+```mermaid
+flowchart TD
+  A["Starbano char"] --> B["water leach"] --> C["filter (remove carbon fines)"]
+  C --> D["Potassium-rich leachate solution"]
+  D --> E["Evaporation → crude K₂CO₃ concentrate"]
 ```
 
 ### 2. Crop ash from Stargarden
@@ -80,40 +77,21 @@ Lunar regolith contains ~0.1% K₂O by mass — low but non-zero. During [Starhe
 
 ## Processing stages
 
-```
-   Feedstock (char ash / crop ash)
-          │
-          ▼
-   ┌─────────────────────────────┐
-   │  1. WATER LEACH             │
-   │  Ash + water → dissolve     │
-   │  soluble K salts            │
-   │  insoluble carbon/silica    │
-   │  filtered off               │
-   └────────────┬────────────────┘
-                │  potassium leachate solution
-                ▼
-   ┌─────────────────────────────┐
-   │  2. PURIFICATION            │
-   │  Ion exchange or            │
-   │  precipitation to remove    │
-   │  Ca, Mg, Na impurities      │
-   └────────────┬────────────────┘
-                │
-                ▼
-   ┌─────────────────────────────┐
-   │  3a. EVAPORATION            │  → crystallised K₂CO₃  (potash)
-   │  Boil off water;            │
-   │  concentrate to solid       │
-   └─────────────────────────────┘
-                │
-                │  K₂CO₃ solution branch
-                ▼
-   ┌─────────────────────────────┐
-   │  3b. ELECTROLYSIS           │  → KOH solution (lye)
-   │  Electrolysis of K₂CO₃     │    + CO₂ (recycled to habitat)
-   │  solution → KOH + CO₂      │    + O₂ (habitat atmosphere)
-   └─────────────────────────────┘
+```mermaid
+flowchart TD
+  F["Feedstock (char ash / crop ash)"]
+  S1["1. WATER LEACH<br/>Ash + water → dissolve soluble K salts<br/>insoluble carbon/silica filtered off"]
+  S2["2. PURIFICATION<br/>Ion exchange or precipitation<br/>to remove Ca, Mg, Na impurities"]
+  S3A["3a. EVAPORATION<br/>Boil off water; concentrate to solid"]
+  K["crystallised K₂CO₃ (potash)"]
+  S3B["3b. ELECTROLYSIS<br/>Electrolysis of K₂CO₃ solution → KOH + CO₂"]
+  OUT["KOH solution (lye)<br/>+ CO₂ (recycled to habitat)<br/>+ O₂ (habitat atmosphere)"]
+  F --> S1
+  S1 -->|potassium leachate solution| S2
+  S2 --> S3A
+  S3A --> K
+  S3A -->|K₂CO₃ solution branch| S3B
+  S3B --> OUT
 ```
 
 KOH is the more reactive form — preferred for saponification (soap). K₂CO₃ is milder — preferred for fertiliser applications and glass flux.

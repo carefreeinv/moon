@@ -49,25 +49,16 @@ Drag to pan · scroll to zoom · right-drag to orbit. Click the Edit button to e
 
 ## Mission profile
 
-```
-1. LAUNCH         Rides as standard payload on a launch vehicle to LEO
-        │
-        ▼
-2. TRANSIT        Starboost mates at nose, performs TLI & cruise.
-                  GTS is inert — no Tower propellant consumed.
-        │  GTS released at lunar approach
-        │  Starboost begins free-return arc to LEO
-        ▼
-3. TERMINAL       GTS descent engines fire — precision touchdown.
-   DESCENT        Three methalox bells sized for terminal descent only.
-        │
-        ▼
-4. ANCHORING      Six drill legs pivot outward and downward, rotating
-                  into regolith 2–3 m. Tower base IS the lander base.
-        │
-        ▼
-5. OPERATIONAL    Solar panels deploy.
-                  Sheave at crown is pre-integrated — ready for cable.
+```mermaid
+flowchart TD
+  S1["1. LAUNCH<br/>Rides as standard payload on a launch vehicle to LEO"]
+  S2["2. TRANSIT<br/>Starboost mates at nose, performs TLI #amp; cruise.<br/>GTS is inert — no Tower propellant consumed."]
+  S3["3. TERMINAL DESCENT<br/>GTS descent engines fire — precision touchdown.<br/>Three methalox bells sized for terminal descent only."]
+  S4["4. ANCHORING<br/>Six drill legs pivot outward and downward, rotating into regolith 2–3 m.<br/>Tower base IS the lander base."]
+  S5["5. OPERATIONAL<br/>Solar panels deploy.<br/>Sheave at crown is pre-integrated — ready for cable."]
+  S1 --> S2
+  S2 -->|"GTS released at lunar approach<br/>Starboost begins free-return arc to LEO"| S3
+  S3 --> S4 --> S5
 ```
 
 ### Staging rationale

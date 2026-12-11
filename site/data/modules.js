@@ -8,7 +8,7 @@
  * Fields: id (page slug), title, class, purpose (one line, shown on the tile),
  * tags (sidebar filter values; see `categories`), description, and optional
  * docId when the page is not docs/modules/<id>.
- * src/components/__tests__/modules-manifest.test.js checks it against the docs.
+ * src/components/ModuleCatalogueGrid/__tests__/manifest.test.js checks it against the docs.
  */
 
 module.exports = {
@@ -275,7 +275,7 @@ module.exports = {
       title: 'Starvault',
       class: 'Commercial Infrastructure',
       purpose: 'Commercial lunar data center campus at permanently illuminated polar ridge',
-      tags: ['work', 'commercial'],
+      tags: ['work'],
       description: 'Off-planet colocation, deep archive, and disaster recovery',
     },
 

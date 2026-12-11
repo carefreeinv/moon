@@ -36,6 +36,14 @@ describe('data/modules.js', () => {
     expect(pages.filter((p) => !ids.has(p))).toEqual([]);
   });
 
+  it('every tag is a declared category', () => {
+    const declared = new Set(manifest.categories.map((c) => c.id));
+    const undeclared = modules.flatMap((m) =>
+      m.tags.filter((t) => !declared.has(t)).map((t) => `${m.id}:${t}`)
+    );
+    expect(undeclared).toEqual([]);
+  });
+
   it('every module has the fields the tile and sidebar show', () => {
     for (const m of modules) {
       expect(m.title, m.id).toBeTruthy();

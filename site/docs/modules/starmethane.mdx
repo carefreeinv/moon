@@ -65,29 +65,20 @@ CO₂ + 4H₂  →  CH₄ + 2H₂O   (300–400 °C, Ni/Al₂O₃ catalyst, ~5 b
 
 The water produced is electrolysed, and the recovered hydrogen is recycled back into the reactor; the oxygen joins the [Starlox](./starlox) liquefaction stream.
 
-```
-   CO₂ (from volatilisation or cold trap)
-        │
-        ▼
-   ┌────────────────────────────────┐
-   │  Sabatier Reactor              │
-   │  CO₂ + 4H₂ → CH₄ + 2H₂O      │
-   │  Ni/Al₂O₃ catalyst            │
-   │  ~350 °C, ~5 bar              │
-   └─────────┬──────────┬──────────┘
-             │          │
-           CH₄        H₂O
-             │          │
-             ▼          ▼
-   ┌──────────────┐  ┌───────────────────┐
-   │  Methane     │  │  Electrolyser     │
-   │  Liquefier   │  │  H₂O → H₂ + ½O₂  │
-   │  (~112 K)    │  └──────┬───────┬────┘
-   └──────┬───────┘         │       │
-          │                 │       │
-          ▼                H₂    O₂ → Starlox
-   [LCH₄ storage]          │
-                       (recycled to Sabatier)
+```mermaid
+flowchart TD
+  C["CO₂ (from volatilisation or cold trap)"]
+  S["Sabatier Reactor<br/>CO₂ + 4H₂ → CH₄ + 2H₂O<br/>Ni/Al₂O₃ catalyst<br/>~350 °C, ~5 bar"]
+  L["Methane Liquefier<br/>(~112 K)"]
+  E["Electrolyser<br/>H₂O → H₂ + ½O₂"]
+  T["LCH₄ storage"]
+  O["Starlox"]
+  C --> S
+  S -->|CH₄| L
+  S -->|H₂O| E
+  L --> T
+  E -->|"H₂ (recycled to Sabatier)"| S
+  E -->|O₂| O
 ```
 
 ---

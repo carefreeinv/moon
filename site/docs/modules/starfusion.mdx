@@ -52,27 +52,18 @@ The ~5% neutron output (from the D–D side reaction) necessitates modest shield
 
 Starfusion uses a **compact magnetic confinement** approach — a field-reversed configuration (FRC) or compact tokamak variant chosen for its cylindrical geometry, which suits a Starship-diameter module well. The exact confinement architecture is treated as a variable parameter pending technology selection at deployment time.
 
-```
-   ┌──────────────────────────────────────────────────────────┐
-   │  Fuel store (cryogenic ³He + D tanks)                   │
-   │  ┌─────────────────────────────────────────────────┐    │
-   │  │  Plasma chamber (vacuum vessel)                 │    │
-   │  │                                                 │    │
-   │  │   ³He + D ──► [plasma at 10⁸ – 10⁹ K] ──► p + ⁴He │    │
-   │  │                     │                           │    │
-   │  │                Magnetic coils                   │    │
-   │  └────────────────┬────────────────────────────────┘    │
-   │                   │  energy output                      │
-   │         ┌─────────┴──────────┐                         │
-   │         │                    │                         │
-   │    Direct conversion    Thermal recovery               │
-   │    (proton kinetics)    (for ⁴He + neutron fraction)  │
-   │         │                    │                         │
-   │         └─────────┬──────────┘                         │
-   │                   ▼                                     │
-   │            Power conditioning                           │
-   │            → base DC bus                                │
-   └──────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TD
+  subgraph FUEL["Fuel store (cryogenic ³He + D tanks)"]
+    subgraph CHAMBER["Plasma chamber (vacuum vessel)"]
+      IN["³He + D"] --> P["plasma at 10⁸ – 10⁹ K"] --> OUT["p + ⁴He"]
+      COILS["Magnetic coils"] --- P
+    end
+  end
+  CHAMBER -->|energy output| DC["Direct conversion<br/>(proton kinetics)"]
+  CHAMBER -->|energy output| TR["Thermal recovery<br/>(for ⁴He + neutron fraction)"]
+  DC --> PC["Power conditioning<br/>→ base DC bus"]
+  TR --> PC
 ```
 
 ### Direct energy conversion

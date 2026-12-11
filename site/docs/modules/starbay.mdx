@@ -43,23 +43,12 @@ This placement is deliberate. Regolith contamination, pressure cycling, and oper
 
 [Stargarage](./stargarage) is the recommended module on the outward side of Starbay — a pressurised vehicle and equipment maintenance bay that connects via Startube to Starbay's outer-facing tunnel port. This places the full ingress chain in sequence: habitat network → Starwash → Starbay → Stargarage → lunar surface. Vehicles enter through Stargarage's own large vehicle airlock and never need to pass through Starbay's personnel airlock.
 
-```
-  Lunar surface
-       │
-  ┌────▼──────────────────────────────────────────┐
-  │  STARGARAGE  (vehicle airlock, workshop bays)  │
-  └────────────────────────────────┬──────────────┘
-                                   │ pressurised tunnel
-                             ┌─────▼──────┐
-                             │  STARBAY   │
-                             │  Outer airlock → Suit-up bay → Inner airlock  │
-                             └────────────────────────────────┬──────────────┘
-                                   │ pressurised tunnel
-                             ┌─────▼──────┐
-                             │  STARWASH  │
-                             └─────┬──────┘
-                                   │
-                             habitat network
+```mermaid
+flowchart TD
+  S["Lunar surface"] --> G["STARGARAGE<br/>(vehicle airlock, workshop bays)"]
+  G -->|pressurised tunnel| B["STARBAY<br/>Outer airlock → Suit-up bay → Inner airlock"]
+  B -->|pressurised tunnel| W["STARWASH"]
+  W --> H["habitat network"]
 ```
 
 ---

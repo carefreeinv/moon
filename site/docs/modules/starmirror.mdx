@@ -91,26 +91,12 @@ The mirror is set to a wide-focus diffuse reflection angle. Sunlight is spread o
 
 The mirror is steered to a **point focus** on the crater floor. The concentrated sunlight heats the ice-bearing regolith to sublimation temperature. Water vapour (steam) is released and rises naturally through **insulated vertical pipes** pre-positioned by surface rover or earlier delivery. At the rim, the steam condenses in **water collectors** cooled to ambient shadowed-face temperature.
 
-```
-   ☀ ──► [mirror] ──► (converging beam)
-                            │
-                            ▼
-                         [hot spot]
-                        regolith ice
-                            │
-                            │  steam rises
-                            ▼
-              ┌─────────────────────────┐
-              │   insulated riser pipe  │
-              │   (vertical, sealed)    │
-              └─────────────┬───────────┘
-                            │ steam
-                            ▼ (at rim level)
-              ┌─────────────────────────┐
-              │  condenser / collector  │
-              │  (cooler surface face)  │
-              │  → liquid water output  │
-              └─────────────────────────┘
+```mermaid
+flowchart TD
+  SUN["☀"] --> M["mirror"]
+  M -->|converging beam| H["hot spot<br/>regolith ice"]
+  H -->|steam rises| R["insulated riser pipe<br/>(vertical, sealed)"]
+  R -->|"steam (at rim level)"| C["condenser / collector<br/>(cooler surface face)<br/>→ liquid water output"]
 ```
 
 The pipe system does not require pumping — sublimated water vapour pressure drives flow upward toward the lower-pressure condenser at the rim. On the Moon (no atmosphere), this is effectively a vacuum distillation process.
@@ -133,14 +119,22 @@ The pipe system does not require pumping — sublimated water vapour pressure dr
 
 A ring of Starmirror units around the rim provides overlapping coverage:
 
-```
-  Starmirror A ──► focus zone A ──┐
-  Starmirror B ──► focus zone B ──┤ → combined heating / larger extraction area
-  Starmirror C ──► focus zone C ──┘
-
-  or
-
-  All units ──► single point ──► maximum temperature / faster extraction rate
+```mermaid
+flowchart TB
+  subgraph SPREAD["Separate focus zones"]
+    direction TB
+    A["Starmirror A"] --> ZA["focus zone A"]
+    B["Starmirror B"] --> ZB["focus zone B"]
+    C["Starmirror C"] --> ZC["focus zone C"]
+    ZA --> H["combined heating /<br/>larger extraction area"]
+    ZB --> H
+    ZC --> H
+  end
+  subgraph ONE["or"]
+    direction TB
+    U["All units"] --> P["single point"] --> X["maximum temperature /<br/>faster extraction rate"]
+  end
+  SPREAD ~~~ ONE
 ```
 
 Different units can illuminate different extraction sites simultaneously, or all be directed to a single zone for maximum temperature when processing hard-frozen, high-depth deposits.

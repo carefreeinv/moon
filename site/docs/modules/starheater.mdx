@@ -31,13 +31,13 @@ Starheater is a Stage 3 containing a small nuclear reactor whose primary output 
 
 ## Concept
 
-```
-   Starheater (nuclear core)
-          │
-          ├── pipe ──► [Starhome A]  heating + hot water
-          ├── pipe ──► [Starhome B]
-          ├── pipe ──► [greenhouse / ISRU]  process heat
-          └── pipe ──► [Startent water fill]  anti-rad shielding supply
+```mermaid
+flowchart LR
+  H["Starheater (nuclear core)"]
+  H -->|pipe| A["Starhome A<br/>heating + hot water"]
+  H -->|pipe| B["Starhome B"]
+  H -->|pipe| G["greenhouse / ISRU<br/>process heat"]
+  H -->|pipe| T["Startent water fill<br/>anti-rad shielding supply"]
 ```
 
 Hot water circulates in a closed primary loop from the reactor. Secondary loops branch to each connected module. Where modules require electricity rather than direct heat, a thermoelectric or Stirling converter can be integrated into the distribution manifold.

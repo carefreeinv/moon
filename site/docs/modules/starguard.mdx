@@ -88,19 +88,11 @@ Module zones can be locked individually by Starguard operators during emergencie
 
 Every EVA crew member carries an active transponder. Starguard tracks all active EVA personnel continuously on the surface map maintained by Stardata. If a transponder goes silent or a crew member deviates from their filed EVA route without acknowledgment:
 
-```
-  Transponder loss / route deviation
-            │
-            ▼
-  [Starguard alert: EVA anomaly]
-            │
-      ┌─────┴──────┐
-      │            │
-   < 2 min      ≥ 2 min
-   ▼                ▼
-  Auto-ping      Wake crew on-call +
-  retry           sound alarm in Starbay;
-                  initiate search protocol
+```mermaid
+flowchart TD
+  A["Transponder loss / route deviation"] --> B["Starguard alert: EVA anomaly"]
+  B -->|"#lt; 2 min"| C["Auto-ping retry"]
+  B -->|"≥ 2 min"| D["Wake crew on-call + sound alarm in Starbay;<br/>initiate search protocol"]
 ```
 
 A dedicated rescue tether storage at [Starbay](./starbay) holds equipment for the lost-crew response. Starguard's surface map provides the last-known position and projected walk distance for search radius estimation.
