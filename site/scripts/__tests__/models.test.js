@@ -15,13 +15,14 @@ const DOCS_DIR = path.join(SITE, 'docs');
 
 // Same sandbox as scripts/generate-stl.js and the in-browser viewer.
 let starlib = null;
-function loadModel(file) {
+function loadModel(file, lib) {
   const fakeModule = { exports: {} };
   // eslint-disable-next-line no-new-func
   new Function('require', 'module', 'exports', fs.readFileSync(file, 'utf8'))(
     (name) => {
       if (name === '@jscad/modeling') return jscad;
       if (name === 'starlib' || name === './starlib.jscad.js') {
+        if (lib) return lib;
         starlib ??= loadModel(path.join(MODELS_DIR, 'starlib.jscad.js'));
         return starlib;
       }
@@ -197,4 +198,120 @@ describe('Starcommons Descent', () => {
     const volume = parts.reduce((sum, g) => sum + jscad.measurements.measureVolume(jscad.booleans.intersect(g, beside)), 0);
     expect(volume).toBeCloseTo(0);
   });
+});
+
+// Crew figures have to be somewhere a person could be: on a floor, inside the
+// hull, clear of equipment, with room for their own height.
+const lib = loadModel(path.join(MODELS_DIR, 'starlib.jscad.js'));
+const HULL_INNER_R = 435;
+
+function trianglesOf(geom) {
+  return jscad.geometries.geom3.toPolygons(geom).flatMap(({ vertices }) =>
+    vertices.slice(2).map((v, i) => [vertices[0], vertices[i + 1], v]));
+}
+
+function solidsOf(out) {
+  return [out].flat(Infinity)
+    .filter((g) => g.polygons && jscad.geometries.geom3.toPolygons(g).length)
+    .map((g) => ({ box: jscad.measurements.measureBoundingBox(g), triangles: trianglesOf(g) }));
+}
+
+// Ray parity; the direction is skewed so that it misses edges and vertices.
+const RAY = [0.5773, 0.5801, 0.5747];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+
+function rayHits(p, [a, b, c]) {
+  const e1 = sub(b, a);
+  const e2 = sub(c, a);
+  const h = cross(RAY, e2);
+  const det = dot(e1, h);
+  if (Math.abs(det) < 1e-9) return false;
+  const s = sub(p, a);
+  const u = dot(s, h) / det;
+  if (u < 0 || u > 1) return false;
+  const q = cross(s, e1);
+  const v = dot(RAY, q) / det;
+  return v >= 0 && u + v <= 1 && dot(e2, q) / det > 1e-6;
+}
+
+function isSolid(solids, p) {
+  return solids.some(({ box: [min, max], triangles }) =>
+    p.every((v, i) => v >= min[i] && v <= max[i]) &&
+    triangles.filter((t) => rayHits(p, t)).length % 2 === 1);
+}
+
+function disc(cx, cy, radius) {
+  const points = [[cx, cy]];
+  for (const [ring, count] of [[0.35, 6], [0.65, 10], [0.92, 14]]) {
+    for (let i = 0; i < count; i++) {
+      const a = ((i + 0.5) / count) * Math.PI * 2;
+      points.push([cx + radius * ring * Math.cos(a), cy + radius * ring * Math.sin(a)]);
+    }
+  }
+  return points;
+}
+
+function figureFaults(solids, { cx, cy, z, suited }) {
+  const { height, bodyR } = lib.FIGURE[suited ? 'suited' : 'shirtsleeve'];
+  const footprint = disc(cx, cy, bodyR);
+  const supported = footprint.filter(([x, y]) =>
+    [0.7, 2.3, 4.7].some((d) => isSolid(solids, [x, y, z - d]))).length / footprint.length;
+  let clashing = 0;
+  let samples = 0;
+  for (let dz = 3.3; dz <= height + 5; dz += 8) {
+    for (const [x, y] of footprint) {
+      samples++;
+      if (isSolid(solids, [x, y, z + dz])) clashing++;
+    }
+  }
+  const faults = [];
+  const at = `figure at ${(cx / 100).toFixed(1)}, ${(cy / 100).toFixed(1)}, ${(z / 100).toFixed(2)} m`;
+  if (Math.hypot(cx, cy) + bodyR > HULL_INNER_R) faults.push(`${at}: outside the hull`);
+  if (supported < 0.8) faults.push(`${at}: no floor under ${Math.round((1 - supported) * 100)}% of it`);
+  if (clashing / samples >= 0.02) faults.push(`${at}: ${Math.round((clashing / samples) * 100)}% inside other parts`);
+  return faults;
+}
+
+const figureModels = modelFiles.filter((f) =>
+  /\bhumanFigure\b/.test(fs.readFileSync(path.join(MODELS_DIR, f), 'utf8')));
+
+describe('crew figures', () => {
+  it('are drawn from one shared definition', () => {
+    const own = modelFiles.filter((f) =>
+      /function humanFigure/.test(fs.readFileSync(path.join(MODELS_DIR, f), 'utf8')));
+    expect(own).toEqual([]);
+    expect(figureModels.length).toBeGreaterThan(10);
+  });
+
+  it.each([['shirtsleeve', false, 180], ['suited', true, 200]])('the %s figure is the right height', (_, suited, height) => {
+    const [min, max] = jscad.measurements.measureBoundingBox(lib.humanFigure(0, 0, 0, { suited }));
+    expect(min[2]).toBeCloseTo(0, 0);
+    expect(max[2]).toBeCloseTo(height, 0);
+  });
+
+  it.each(figureModels)('%s: everyone stands on a floor, clear of equipment', (file) => {
+    const placed = [];
+    const recording = {
+      ...lib,
+      // Leave the figure out of the model, so what is left is what it stands in.
+      humanFigure: (cx, cy, z, opts) => {
+        placed.push({ cx, cy, z, suited: Boolean(opts?.suited) });
+        return jscad.geometries.geom3.create();
+      },
+    };
+    const mod = loadModel(path.join(MODELS_DIR, file), recording);
+    const modes = mod.getParameterDefinitions?.().find((d) => d.name === 'mode')?.values ?? [undefined];
+    const faults = [];
+    let seen = 0;
+    for (const mode of modes) {
+      placed.length = 0;
+      const solids = solidsOf(mod.main({ mode }));
+      seen += placed.length;
+      faults.push(...placed.flatMap((figure) => figureFaults(solids, figure)));
+    }
+    expect(seen).toBeGreaterThan(0);
+    expect(faults).toEqual([]);
+  }, 60000);
 });

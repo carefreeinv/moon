@@ -27,7 +27,7 @@ const { hull }                                = jscad.hulls
 const { cylinder, cuboid, sphere }            = jscad.primitives
 const { translate, rotate } = jscad.transforms
 const { colorize, colorNameToRgb }            = jscad.colors
-const { seatStarnose } = require('starlib')
+const { seatStarnose, humanFigure, crewDeck } = require('starlib')
 
 const SCALE = 100
 
@@ -236,7 +236,8 @@ function stage () {
 
 // Mezzanine walkway — annular ring at ~9 m height
 function mezzanine () {
-  const zMez = ADAPTER_H + 9.0 * SCALE
+  const zTop = ADAPTER_H + 9.0 * SCALE
+  const zMez = zTop - 0.1 * SCALE
   const ring = subtract(
     cylinder({ radius: 4.3 * SCALE, height: 0.2 * SCALE, segments: 48, center: [0, 0, zMez] }),
     cylinder({ radius: 2.5 * SCALE, height: 0.22 * SCALE, segments: 48, center: [0, 0, zMez] })
@@ -277,24 +278,11 @@ function barCounter () {
   return union(...parts)
 }
 
-// ---------------------------------------------------------------------------
-// Human-scale figure (~1.8 m tall: torso/legs cylinder + head sphere)
-// Placed at first-floor positions to provide visual scale reference.
-// ---------------------------------------------------------------------------
-function humanFigure (cx, cy, zFloor) {
-  const body = colorize([0.80, 0.65, 0.55, 1.0],
-    cylinder({ radius: 0.22 * SCALE, height: 1.45 * SCALE, segments: 8,
-               center: [cx, cy, zFloor + 0.725 * SCALE] }))
-  const head = colorize([0.80, 0.65, 0.55, 1.0],
-    sphere({ radius: 0.18 * SCALE, segments: 8,
-             center: [cx, cy, zFloor + 1.63 * SCALE] }))
-  return union(body, head)
-}
-
 function theaterInterior () {
   return union(screenWall(), audienceBenches(), stage(), mezzanine(), avTechRoom(), barCounter(),
+    crewDeck(ADAPTER_H + 2.0 * SCALE), crewDeck(ADAPTER_H + 14.0 * SCALE),
     humanFigure(-3.0 * SCALE, 0.5 * SCALE, ADAPTER_H + 2.0 * SCALE),
-    humanFigure(0.0 * SCALE, 0.5 * SCALE, ADAPTER_H + 2.0 * SCALE),
+    humanFigure(0.0 * SCALE, 0.75 * SCALE, ADAPTER_H + 2.0 * SCALE),
   )
 }
 

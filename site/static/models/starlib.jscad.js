@@ -288,15 +288,48 @@ function utilityFloorRect (zTop, sizeX, sizeY, cx, cy, opts) {
 // Shared interior helpers
 // ---------------------------------------------------------------------------
 
-/** Human-scale figure (~1.8 m) standing on a floor — visual scale reference. */
-function humanFigure (cx, cy, zFloor) {
-  const body = colorize([0.80, 0.65, 0.55, 1.0],
-    cylinder({ radius: 0.22 * M, height: 1.45 * M, segments: 8,
-               center: [cx, cy, zFloor + 0.725 * M] }))
-  const head = colorize([0.80, 0.65, 0.55, 1.0],
-    sphere({ radius: 0.18 * M, segments: 8,
-             center: [cx, cy, zFloor + 1.63 * M] }))
-  return union(body, head)
+/**
+ * Crew figure sizes: `shirtsleeve` indoors, `suited` for anyone in a pressure
+ * suit. `radius` is the widest the figure reaches from its centre line.
+ */
+const FIGURE = {
+  shirtsleeve: { height: 1.80 * M, bodyR: 0.22 * M, headR: 0.18 * M, radius: 0.22 * M },
+  suited:      { height: 2.00 * M, bodyR: 0.30 * M, headR: 0.22 * M, radius: 0.40 * M },
+}
+
+/**
+ * The one human-scale figure, standing on a floor at (cx, cy, zFloor).
+ *   opts.suited  true → 2.0 m pressure-suited figure with a backpack
+ */
+function humanFigure (cx, cy, zFloor, opts) {
+  const suited = Boolean(opts?.suited)
+  const f = suited ? FIGURE.suited : FIGURE.shirtsleeve
+  const colour = suited ? [0.94, 0.94, 0.92, 1.0] : [0.80, 0.65, 0.55, 1.0]
+  const bodyH = f.height - 2 * f.headR
+  const parts = [
+    cylinder({ radius: f.bodyR, height: bodyH, segments: 8,
+               center: [cx, cy, zFloor + bodyH / 2] }),
+    sphere({ radius: f.headR, segments: 8,
+             center: [cx, cy, zFloor + f.height - f.headR] }),
+  ]
+  if (suited) {
+    parts.push(cuboid({ size: [0.40 * M, 0.18 * M, 0.60 * M],
+                        center: [cx, cy - f.bodyR - 0.06 * M, zFloor + 1.20 * M] }))
+  }
+  return colorize(colour, union(...parts))
+}
+
+/**
+ * A walking deck of a 9 m habitat, with its walking surface exactly at zTop,
+ * so that whatever is placed at zTop stands on it. The centre is open.
+ */
+function crewDeck (zTop) {
+  const t = 0.22 * M
+  const center = [0, 0, zTop - t / 2]
+  return colorize(colorNameToRgb('lightslategray'), subtract(
+    cylinder({ radius: 4.35 * M, height: t, segments: 32, center }),
+    cylinder({ radius: 0.50 * M, height: t + 2, segments: 16, center }),
+  ))
 }
 
 /** Inter-deck ladder between two floor heights at plan position (cx, cy). */
@@ -495,7 +528,9 @@ module.exports = {
   standardTubePorts,
   utilityFloor,
   utilityFloorRect,
+  FIGURE,
   humanFigure,
+  crewDeck,
   ladder,
   cutawayMask,
   groundDisc,

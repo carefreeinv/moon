@@ -30,7 +30,7 @@ const { hull }                                = jscad.hulls
 const { cylinder, cuboid, sphere }            = jscad.primitives
 const { translate, rotate } = jscad.transforms
 const { colorize, colorNameToRgb }            = jscad.colors
-const { seatStarnose } = require('starlib')
+const { seatStarnose, humanFigure, crewDeck } = require('starlib')
 
 const SCALE = 100
 
@@ -237,9 +237,11 @@ function growTiers () {
   return union(...parts)
 }
 
+const UTILITY_DECK_Z = ADAPTER_H + 0.4 * SCALE
+
 // Base utility deck — pump manifolds, nutrient mixing tanks
 function utilityDeck () {
-  const zFloor = ADAPTER_H + 1.5 * SCALE
+  const zFloor = UTILITY_DECK_Z
   const parts  = []
   // Two large nutrient mixing tanks (cylindrical)
   for (const sign of [-1, 1]) {
@@ -256,24 +258,10 @@ function utilityDeck () {
   return union(...parts)
 }
 
-// ---------------------------------------------------------------------------
-// Human-scale figure (~1.8 m tall: torso/legs cylinder + head sphere)
-// Placed at first-floor positions to provide visual scale reference.
-// ---------------------------------------------------------------------------
-function humanFigure (cx, cy, zFloor) {
-  const body = colorize([0.80, 0.65, 0.55, 1.0],
-    cylinder({ radius: 0.22 * SCALE, height: 1.45 * SCALE, segments: 8,
-               center: [cx, cy, zFloor + 0.725 * SCALE] }))
-  const head = colorize([0.80, 0.65, 0.55, 1.0],
-    sphere({ radius: 0.18 * SCALE, segments: 8,
-             center: [cx, cy, zFloor + 1.63 * SCALE] }))
-  return union(body, head)
-}
-
 function gardenInterior () {
-  return union(waterJacketRing(), growCylinderShell(), growTiers(), utilityDeck(),
-    humanFigure(-2.5 * SCALE, 0.0 * SCALE, ADAPTER_H + 1.5 * SCALE),
-    humanFigure(2.5 * SCALE, 0.0 * SCALE, ADAPTER_H + 1.5 * SCALE),
+  return union(waterJacketRing(), growCylinderShell(), growTiers(), crewDeck(UTILITY_DECK_Z), utilityDeck(),
+    humanFigure(-2.5 * SCALE, 0.0 * SCALE, UTILITY_DECK_Z),
+    humanFigure(2.5 * SCALE, 0.0 * SCALE, UTILITY_DECK_Z),
   )
 }
 

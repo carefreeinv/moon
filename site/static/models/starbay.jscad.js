@@ -31,7 +31,7 @@ const { hull }                                = jscad.hulls
 const { cylinder, cuboid, sphere }            = jscad.primitives
 const { translate, rotate } = jscad.transforms
 const { colorize, colorNameToRgb }            = jscad.colors
-const { seatStarnose } = require('starlib')
+const { seatStarnose, humanFigure, crewDeck } = require('starlib')
 
 // ---------------------------------------------------------------------------
 // Scale
@@ -228,10 +228,10 @@ function block (x, y, z, sx, sy, sz, col) {
 
 /** Outer airlock chamber (0–5 m): depressurise / repressurise space */
 function outerAirlockChamber () {
-  const zFloor = ADAPTER_H
+  const zFloor = ADAPTER_H + 0.1 * SCALE // clear of the base adapter's top face
   const parts  = []
   // Floor slab
-  parts.push(block(0, 0, zFloor + 0.05 * SCALE, 7.0 * SCALE, 7.0 * SCALE, 0.1 * SCALE, 'lightgray'))
+  parts.push(crewDeck(zFloor))
   // HEPA pre-filter canisters (×2, floor level)
   for (const sx of [-1.5 * SCALE, 1.5 * SCALE]) {
     parts.push(colorize(colorNameToRgb('darkgray'),
@@ -257,6 +257,7 @@ function outerAirlockChamber () {
 function suitUpBay () {
   const zFloor = ADAPTER_H + 5.0 * SCALE
   const parts  = []
+  parts.push(crewDeck(zFloor))
   // Horizontal suit rail
   parts.push(block(0, 0, zFloor + 2.2 * SCALE, 6.0 * SCALE, 0.08 * SCALE, 0.08 * SCALE, 'silver'))
   // 6 hanging suits (body + helmet)
@@ -285,7 +286,7 @@ function suitUpBay () {
 function innerAirlockChamber () {
   const zFloor = ADAPTER_H + 10.0 * SCALE
   const parts  = []
-  parts.push(block(0, 0, zFloor + 0.05 * SCALE, 7.0 * SCALE, 7.0 * SCALE, 0.1 * SCALE, 'lightgray'))
+  parts.push(crewDeck(zFloor))
   // Decon spray nozzles in ceiling (2 × 2 grid)
   for (let i = 0; i < 2; i++) {
     for (let j = 0; j < 2; j++) {
@@ -304,22 +305,12 @@ function innerAirlockChamber () {
   return union(...parts)
 }
 
-function humanFigure (cx, cy, zFloor) {
-  const body = colorize([0.80, 0.65, 0.55, 1.0],
-    cylinder({ radius: 0.22 * SCALE, height: 1.45 * SCALE, segments: 8,
-               center: [cx, cy, zFloor + 0.725 * SCALE] }))
-  const head = colorize([0.80, 0.65, 0.55, 1.0],
-    sphere({ radius: 0.18 * SCALE, segments: 8,
-             center: [cx, cy, zFloor + 1.63 * SCALE] }))
-  return union(body, head)
-}
-
 function airlockInterior () {
   return union(
     outerAirlockChamber(),
     suitUpBay(),
     innerAirlockChamber(),
-    humanFigure(0, 0, ADAPTER_H + 5.5 * SCALE),
+    humanFigure(3.2 * SCALE, 1.0 * SCALE, ADAPTER_H + 5.0 * SCALE, { suited: true }),
   )
 }
 

@@ -21,7 +21,7 @@ const { hull }                                = jscad.hulls
 const { cylinder, cuboid, sphere }            = jscad.primitives
 const { translate, rotate } = jscad.transforms
 const { colorize, colorNameToRgb }            = jscad.colors
-const { seatStarnose } = require('starlib')
+const { seatStarnose, humanFigure, crewDeck } = require('starlib')
 
 // ---------------------------------------------------------------------------
 // Scale
@@ -174,13 +174,6 @@ function attachmentStubs () {
 // Interior — Starstudio floor plan
 // ---------------------------------------------------------------------------
 
-function deckSlab (zHeight) {
-  return colorize(colorNameToRgb('lightslategray'),
-    cylinder({ radius: BODY_RADIUS - BODY_WALL - 0.02 * SCALE,
-               height: 0.2 * SCALE, segments: 32, center: [0, 0, zHeight] })
-  )
-}
-
 function block (x, y, z, sx, sy, sz, col) {
   return colorize(colorNameToRgb(col),
     translate([x, y, z], cuboid({ size: [sx, sy, sz] }))
@@ -294,25 +287,11 @@ function recordingSuites () {
   return union(...parts)
 }
 
-// ---------------------------------------------------------------------------
-// Human-scale figure (~1.8 m tall: torso/legs cylinder + head sphere)
-// Placed at first-floor positions to provide visual scale reference.
-// ---------------------------------------------------------------------------
-function humanFigure (cx, cy, zFloor) {
-  const body = colorize([0.80, 0.65, 0.55, 1.0],
-    cylinder({ radius: 0.22 * SCALE, height: 1.45 * SCALE, segments: 8,
-               center: [cx, cy, zFloor + 0.725 * SCALE] }))
-  const head = colorize([0.80, 0.65, 0.55, 1.0],
-    sphere({ radius: 0.18 * SCALE, segments: 8,
-             center: [cx, cy, zFloor + 1.63 * SCALE] }))
-  return union(body, head)
-}
-
 function studioInterior () {
   return union(
-    deckSlab(ADAPTER_H + 3.0 * SCALE),
-    deckSlab(ADAPTER_H + 8.0 * SCALE),
-    deckSlab(ADAPTER_H + 13.0 * SCALE),
+    crewDeck(ADAPTER_H + 3.0 * SCALE),
+    crewDeck(ADAPTER_H + 8.0 * SCALE),
+    crewDeck(ADAPTER_H + 13.0 * SCALE),
     broadcastStudio(),
     controlRoom(),
     recordingSuites(),

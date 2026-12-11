@@ -29,7 +29,7 @@ const { hull }                                = jscad.hulls
 const { cylinder, cuboid, sphere }            = jscad.primitives
 const { translate, rotate } = jscad.transforms
 const { colorize, colorNameToRgb }            = jscad.colors
-const { seatStarnose } = require('starlib')
+const { seatStarnose, humanFigure, crewDeck } = require('starlib')
 
 const SCALE = 100
 
@@ -334,34 +334,12 @@ function productStore () {
 
 // Deck slabs separating the three zones
 function deckSlabs () {
-  return union(...[7.0, 13.0].map(h => {
-    const z = ADAPTER_H + h * SCALE
-    return colorize(colorNameToRgb('lightgray'),
-      subtract(
-        cylinder({ radius: BODY_RADIUS - BODY_WALL, height: 0.22 * SCALE, segments: 32, center: [0, 0, z] }),
-        cylinder({ radius: 0.5 * SCALE, height: 0.23 * SCALE, segments: 16, center: [0, 0, z] })
-      )
-    )
-  }))
-}
-
-// ---------------------------------------------------------------------------
-// Human-scale figure (~1.8 m tall: torso/legs cylinder + head sphere)
-// Placed at first-floor positions to provide visual scale reference.
-// ---------------------------------------------------------------------------
-function humanFigure (cx, cy, zFloor) {
-  const body = colorize([0.80, 0.65, 0.55, 1.0],
-    cylinder({ radius: 0.22 * SCALE, height: 1.45 * SCALE, segments: 8,
-               center: [cx, cy, zFloor + 0.725 * SCALE] }))
-  const head = colorize([0.80, 0.65, 0.55, 1.0],
-    sphere({ radius: 0.18 * SCALE, segments: 8,
-             center: [cx, cy, zFloor + 1.63 * SCALE] }))
-  return union(body, head)
+  return union(...[2.0, 7.5, 13.3].map(h => crewDeck(ADAPTER_H + h * SCALE)))
 }
 
 function banoInterior () {
   return union(deckSlabs(), toiletCubicles(), showerEnclosures(), pyrolysisReactor(), processingSuite(), productStore(),
-    humanFigure(-1.5 * SCALE, -2.0 * SCALE, ADAPTER_H + 2.0 * SCALE),
+    humanFigure(-1.5 * SCALE, 0.0 * SCALE, ADAPTER_H + 2.0 * SCALE),
     humanFigure(2.0 * SCALE, 1.0 * SCALE, ADAPTER_H + 2.0 * SCALE),
   )
 }

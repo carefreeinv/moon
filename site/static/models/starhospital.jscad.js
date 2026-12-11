@@ -25,7 +25,7 @@ const { hull }                                = jscad.hulls
 const { cylinder, cuboid, sphere }            = jscad.primitives
 const { translate, rotate } = jscad.transforms
 const { colorize, colorNameToRgb }            = jscad.colors
-const { seatStarnose } = require('starlib')
+const { seatStarnose, humanFigure, crewDeck } = require('starlib')
 
 const SCALE = 100
 
@@ -175,15 +175,7 @@ function block (x, y, z, sx, sy, sz, col) {
 
 // Deck slabs — 4 levels
 function deckSlabs () {
-  const heights = [4.8, 9.0, 12.5, 16.0]
-  return union(...heights.map(h => {
-    const z = ADAPTER_H + h * SCALE
-    const slab = subtract(
-      cylinder({ radius: BODY_RADIUS - BODY_WALL, height: 0.25 * SCALE, segments: 32, center: [0, 0, z] }),
-      cylinder({ radius: 0.5 * SCALE, height: 0.26 * SCALE, segments: 16, center: [0, 0, z] })
-    )
-    return colorize(colorNameToRgb('lightgray'), slab)
-  }))
+  return union(...[2.0, 5.1, 9.3, 12.8, 15.8].map(h => crewDeck(ADAPTER_H + h * SCALE)))
 }
 
 // Trauma bay — bottom zone (~2–5 m)
@@ -301,7 +293,7 @@ function recoveryWard () {
 
 // Pharmacy bay — 16–18 m
 function pharmacyBay () {
-  const zFloor = ADAPTER_H + 16.2 * SCALE
+  const zFloor = ADAPTER_H + 15.8 * SCALE
   const parts  = []
   // Long shelving wall (-Y side)
   for (let shelf = 0; shelf < 4; shelf++) {
@@ -319,23 +311,9 @@ function pharmacyBay () {
   return union(...parts)
 }
 
-// ---------------------------------------------------------------------------
-// Human-scale figure (~1.8 m tall: torso/legs cylinder + head sphere)
-// Placed at first-floor positions to provide visual scale reference.
-// ---------------------------------------------------------------------------
-function humanFigure (cx, cy, zFloor) {
-  const body = colorize([0.80, 0.65, 0.55, 1.0],
-    cylinder({ radius: 0.22 * SCALE, height: 1.45 * SCALE, segments: 8,
-               center: [cx, cy, zFloor + 0.725 * SCALE] }))
-  const head = colorize([0.80, 0.65, 0.55, 1.0],
-    sphere({ radius: 0.18 * SCALE, segments: 8,
-             center: [cx, cy, zFloor + 1.63 * SCALE] }))
-  return union(body, head)
-}
-
 function hospitalInterior () {
   return union(deckSlabs(), traumaBay(), surgicalSuite(), diagnosticSuite(), recoveryWard(), pharmacyBay(),
-    humanFigure(-2.0 * SCALE, -1.5 * SCALE, ADAPTER_H + 2.0 * SCALE),
+    humanFigure(-2.0 * SCALE, 0.3 * SCALE, ADAPTER_H + 2.0 * SCALE),
     humanFigure(2.0 * SCALE, 1.0 * SCALE, ADAPTER_H + 2.0 * SCALE),
   )
 }
@@ -455,7 +433,7 @@ function hospitalStairways () {
     ladderSection(ADAPTER_H,                ADAPTER_H + 2.0 * SCALE,  cx, cy),
     ladderSection(ADAPTER_H + 2.0 * SCALE,  ADAPTER_H + 5.1 * SCALE,  cx, cy),
     ladderSection(ADAPTER_H + 5.1 * SCALE,  ADAPTER_H + 12.8 * SCALE, cx, cy),
-    ladderSection(ADAPTER_H + 12.8 * SCALE, ADAPTER_H + 16.2 * SCALE, cx, cy),
+    ladderSection(ADAPTER_H + 12.8 * SCALE, ADAPTER_H + 15.8 * SCALE, cx, cy),
   )
 }
 

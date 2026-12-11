@@ -26,7 +26,7 @@ const { hull }                                = jscad.hulls
 const { cylinder, cuboid, sphere }            = jscad.primitives
 const { translate, rotate } = jscad.transforms
 const { colorize, colorNameToRgb }            = jscad.colors
-const { seatStarnose } = require('starlib')
+const { seatStarnose, humanFigure, crewDeck } = require('starlib')
 
 const SCALE = 100
 
@@ -174,15 +174,7 @@ function block (x, y, z, sx, sy, sz, col) {
 
 // Deck slabs — 3 levels
 function deckSlabs () {
-  const heights = [7.0, 10.0, 13.0]
-  return union(...heights.map(h => {
-    const z = ADAPTER_H + h * SCALE
-    const slab = subtract(
-      cylinder({ radius: BODY_RADIUS - BODY_WALL, height: 0.2 * SCALE, segments: 32, center: [0, 0, z] }),
-      cylinder({ radius: 0.5 * SCALE,             height: 0.22 * SCALE, segments: 16, center: [0, 0, z] })
-    )
-    return colorize(colorNameToRgb('lightgray'), slab)
-  }))
+  return union(...[2.0, 7.3, 10.3, 13.3].map(h => crewDeck(ADAPTER_H + h * SCALE)))
 }
 
 // Main lab benches — 6 units in two rows of 3
@@ -301,20 +293,6 @@ function instrumentZone () {
   // Detector arm (angled cuboid approximation)
   parts.push(block(-0.5 * SCALE, -3.5 * SCALE, zFloor + 2.1 * SCALE, 1.0 * SCALE, 0.1 * SCALE, 0.1 * SCALE, 'tomato'))
   return union(...parts)
-}
-
-// ---------------------------------------------------------------------------
-// Human-scale figure (~1.8 m tall: torso/legs cylinder + head sphere)
-// Placed at first-floor positions to provide visual scale reference.
-// ---------------------------------------------------------------------------
-function humanFigure (cx, cy, zFloor) {
-  const body = colorize([0.80, 0.65, 0.55, 1.0],
-    cylinder({ radius: 0.22 * SCALE, height: 1.45 * SCALE, segments: 8,
-               center: [cx, cy, zFloor + 0.725 * SCALE] }))
-  const head = colorize([0.80, 0.65, 0.55, 1.0],
-    sphere({ radius: 0.18 * SCALE, segments: 8,
-             center: [cx, cy, zFloor + 1.63 * SCALE] }))
-  return union(body, head)
 }
 
 function labInterior () {
