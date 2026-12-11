@@ -21,7 +21,7 @@ const SCALE    = 100
 // Ring geometry
 const N_UNITS  = 12
 const UNIT_R   = 4.5 * SCALE   // 4.5 m radius  (9 m diameter Starboost-X)
-const UNIT_H   = 50.0 * SCALE  // 50 m long unit
+const UNIT_H   = 28.0 * SCALE  // 28 m body, as starboost.jscad.js
 const RING_R   = 17.2 * SCALE  // ring radius — 12 units at 9 m diameter spacing
 
 // Radial booms + habitats

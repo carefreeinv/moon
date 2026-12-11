@@ -43,6 +43,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 - Starnose is redrawn as an Apollo-style escape tower: a low cap, an open lattice tower and eight canted thrusters near the tip, with no landing legs. Every module's Descent view shows the same stage, seated on its roof with the rooftop equipment stowed.
+- Starboost is now a short, flat-topped flying interstage: about 31 m tall in bare stainless steel, with no nose or heat shield and its grid fins mounted high. Its page describes aerobraking home and gives shorter stack lengths, and the Pinwheel ring is built from the same shorter bodies.
 - The 3D viewer's Edit button now keeps the model on screen and opens its source in a floating panel over the right side (the bottom on narrow screens), with Run and close buttons and Esc to close. Recompiling or closing keeps your camera angle and zoom, and the mode, view, Pan and help controls stay available while editing.
 - Every page with a 3D viewer gives the same hint: drag pans, scroll zooms, right-drag orbits, and the Edit button edits the model live.
 - Renders are made for every viewer mode (148), from each mode's `imaginePrompt` and a snapshot of its model, in place of the 24 exterior prompts and thumbnail references. Existing images are kept until remade.

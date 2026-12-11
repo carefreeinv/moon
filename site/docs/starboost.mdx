@@ -17,15 +17,16 @@ Starboost is a reusable interplanetary transfer vehicle designed to operate the 
 
 ## Concept
 
-Starboost enters a **free-return Earth–Moon orbit** with a Stage 3 payload attached to its nose. On approach to the Moon, the payload is released for its own terminal descent, and Starboost uses the free-return trajectory to loop back to Low Earth Orbit without expending propellant on a deceleration burn.
+Starboost enters a **free-return Earth–Moon orbit** with a Stage 3 payload mated to its top ring. On approach to the Moon, the payload is released for its own terminal descent, and Starboost uses the free-return trajectory to loop back to Earth without a deceleration burn at the Moon.
 
-Back in LEO, it rendezvouses with a tanker, refuels, and is ready for the next mission.
+Starboost carries **no heat shield**, so it cannot shed that speed in a single atmospheric pass. The design intent is to lower the orbit with many shallow aerobraking passes, each gentle enough for bare stainless steel, then rendezvous with a tanker in Low Earth Orbit, refuel and fly again. How many passes that takes, and whether the bare hull stays within limits, has not been analysed.
 
 ```mermaid
 flowchart TD
   A["LEO (fuelled)"] --> B["TLI burn"] --> C["cruise"] --> D["release payload at lunar approach"]
-  D --> E["free-return to LEO"]
-  E --> F["rendezvous with tanker<br/>refuel<br/>next mission"]
+  D --> E["free-return to Earth"]
+  E --> G["shallow aerobraking passes down to LEO"]
+  G --> F["rendezvous with tanker<br/>refuel<br/>next mission"]
 ```
 
 ---
@@ -39,9 +40,9 @@ Drag to pan · scroll to zoom · right-drag to orbit. Click the Edit button to e
   height={520}
   modes={[
     { label: '🚀 Solo', params: { mode: 'solo' },
-      imaginePrompt: 'reusable rocket booster standing upright on the moon surface, ready for launch, dramatic side lighting, photorealistic' },
+      imaginePrompt: 'short flat-topped bare stainless steel rocket stage, an interstage with engines, 9 m wide and 31 m tall, open collar and docking ring on top, no nose cone, no heat shield tiles, four grid fins near the top, in space above the moon, hard sunlight, photorealistic' },
     { label: '⬡ Hex-7', params: { mode: 'hex7' },
-      imaginePrompt: 'seven rocket boosters in hexagonal cluster on the lunar surface, dust on regolith, photorealistic, wide angle' },
+      imaginePrompt: 'seven short flat-topped bare stainless steel rocket stages joined side by side in a hexagonal cluster, open collars on top, no nose cones, in orbit above the moon, photorealistic, wide angle' },
   ]}
 />
 
@@ -52,12 +53,15 @@ Drag to pan · scroll to zoom · right-drag to orbit. Click the Edit button to e
 | Property | Value |
 |----------|-------|
 | Role | Reusable Earth–Moon transfer bus (Stage 2) |
-| Payload interface | Top docking ring (Stage 3 payload attaches at nose) |
+| Payload interface | Top docking ring (Stage 3 payload attaches on top) |
 | Body diameter | Same as Starship (Starship-compatible supply chain) |
+| Height | ~31 m, engine exit to top rim: about half the Starship V4 upper stage (projected ~61 m, booster excluded) |
+| Top | Flat: an open 2 m collar carrying the docking ring |
+| Heat shield | None; bare stainless steel |
 | Propellant | Methalox (same as Starship) |
 | Stage 3 compatibility | Any Starship-diameter [Starboost Module](./modules/): anchor tower, habitat, cargo container, mass driver track, and more |
 
-Starboost is effectively a Starship upper stage with a top **docking ring** in place of a conventional cargo hold. The payload is external — mated to the nose — which keeps the vehicle simple and maximises propellant volume.
+Starboost is in effect a **flying interstage**: tanks, engines and a top **docking ring**, with no nose, cargo hold or heat shield. The payload is external, mated on top, which keeps the vehicle short and simple.
 
 ---
 
@@ -66,11 +70,11 @@ Starboost is effectively a Starship upper stage with a top **docking ring** in p
 Starboost is payload-agnostic. Any [Starboost Module](./modules/) — an anchor tower, a habitat shell, a mass driver track section, a nuclear heater, a bulldozer — rides the same delivery profile:
 
 1. **Launch** — The module rides as a standard Starship-diameter payload on a launch vehicle to LEO.
-2. **Rendezvous** — Starboost in LEO mates nose-first with the module's standard payload adapter.
+2. **Rendezvous** — Starboost in LEO mates its top ring with the module's standard payload adapter.
 3. **TLI** — Starboost performs the trans-lunar injection burn. The module is inert — no module propellant consumed in transit.
-4. **Lunar approach** — Module is released. Starboost begins the free-return arc back to LEO.
+4. **Lunar approach** — Module is released. Starboost carries on along the free-return arc back to Earth.
 5. **Module terminal phase** — Each module type handles its own terminal phase independently (for example, Starnose heavy-payload profile: nose-first retro burn, flip to base-first, then lateral-assisted precision braking).
-6. **Starboost return** — Arrives back in LEO ~6 days later, refuels, ready for the next mission.
+6. **Starboost return** — Swings back past Earth about 6 days later, lowers its orbit with aerobraking passes (which take considerably longer than the trip), then refuels.
 
 This staging rationale right-sizes each vehicle: Starboost is optimised for the bulk ΔV of the Earth–Moon transfer; each module is optimised only for its specific terminal phase and surface mission.
 
@@ -80,7 +84,7 @@ See [Starboost Modules](./modules/) for the full catalogue of Stage 3 payloads.
 
 ## Starboost-X — lateral-cluster variant
 
-The **Starboost-X** ("exo") variant adds a rigid structural exoskeleton around the propellant barrel. The exoskeleton exposes **six or eight evenly-spaced lateral docking hardpoints** (hex or octo geometry), allowing multiple Starboost-X units to be coupled side-by-side in a radial cluster — nose rings aligned, engines pointing the same direction.
+The **Starboost-X** ("exo") variant adds a rigid structural exoskeleton around the propellant barrel. The exoskeleton exposes **six or eight evenly-spaced lateral docking hardpoints** (hex or octo geometry), allowing multiple Starboost-X units to be coupled side-by-side in a radial cluster — top rings aligned, engines pointing the same direction.
 
 ```
           ┌───┐
@@ -106,7 +110,7 @@ The **Starboost-X** ("exo") variant adds a rigid structural exoskeleton around t
 | Hex-7 | 7 (1 core + 6) | Maximum propellant cluster; deep-space sprint or heavy LLO ops |
 | Octo-9 | 9 (1 core + 8) | Maximum lateral count; structural ring doubles as truss anchor |
 
-The exoskeleton is mass-penalised relative to the standard Starboost but the penalty is partially offset by the elimination of the nose docking ring (clusters primarily carry propellant, not a Stage 3 payload at the tip of each unit).
+The exoskeleton is mass-penalised relative to the standard Starboost but the penalty is partially offset by the elimination of the top docking ring (clusters primarily carry propellant, not a Stage 3 payload on top of each unit).
 
 ### Mission profiles enabled
 
@@ -115,7 +119,7 @@ A cluster of Starboost-X units docks below a crewed or cargo Starship in LEO. Th
 
 ```
 Starship (payload / crew)
-     │  nose docking ring
+     │  top docking ring
   ┌──┴──┐
   │ X X │  ← Starboost-X cluster (fires together as booster stage)
   │X   X│
@@ -144,23 +148,23 @@ The hex variant (Starboost-**H**) favours dense packing; six neighbours share ma
 
 The octo variant (Starboost-**O**) adds two more neighbours, produces a squarer cross-section, and allows the structural ring to carry attached truss segments or radiator panels — better suited to the LLO crane role where the cluster is a semi-permanent orbital platform.
 
-Both variants retain the standard nose docking ring so a single Starboost-X can still perform a solo Stage 2 mission indistinguishably from a baseline Starboost.
+Both variants retain the standard top docking ring so a single Starboost-X can still perform a solo Stage 2 mission indistinguishably from a baseline Starboost.
 
 ### Vertical stacking vs lateral clustering
 
-For a pure sequential-staging Mars sprint, lateral docking is not strictly necessary. Standard nose-to-tail vertical stacking with hot-staging (the next unit ignites as the previous separates) achieves the same ΔV sequence with no exoskeleton hardware at all — and with a lighter dry mass per unit. This is simply a tall multi-stage rocket assembled in LEO.
+For a pure sequential-staging Mars sprint, lateral docking is not strictly necessary. Standard end-to-end vertical stacking with hot-staging (the next unit ignites as the previous separates) achieves the same ΔV sequence with no exoskeleton hardware at all — and with a lighter dry mass per unit. This is simply a tall multi-stage rocket assembled in LEO.
 
 The exoskeleton earns its mass penalty only when at least one of the following applies:
 
 | Condition | Vertical stack | Lateral cluster |
 |-----------|---------------|-----------------|
-| N = 2–3 units | Fine — stack ~150–200 m | Unnecessary complexity |
-| N = 7 units | Stack ~400 m — severe structural dynamics, attitude control, tidal stress in LEO | Stack stays ~100 m regardless of N |
+| N = 2–3 units | Fine — stack ~60–95 m | Unnecessary complexity |
+| N = 7 units | Stack ~220 m — severe structural dynamics, attitude control, tidal stress in LEO | Stays ~31 m (~90 m with a Starship on top) regardless of N |
 | Moon Crane role | Impossible — no structural ring | Native: ring is the crane truss |
 | In-orbit reconfiguration (add/swap units without full disassembly) | Requires docking to one end of the stack | Any free hardpoint, any time |
 | Units assembled from a single launch vehicle | Requires serial end-to-end alignment | Radial attach, compact pre-deployment fairing |
 
-The critical constraint for large N is **stack length vs structural dynamics**. A seven-unit vertical stack is roughly 400 m nose-to-tail. In LEO that structure is subject to gravity-gradient torques, thermal cycling loads, and resonant flex modes during any propulsive manoeuvre or attitude adjustment. Each of these is manageable in isolation but together they demand a thick structural backbone that adds mass approaching the exoskeleton penalty anyway — without the lateral docking benefit.
+The critical constraint for large N is **stack length vs structural dynamics**. A seven-unit vertical stack is roughly 220 m end to end. In LEO that structure is subject to gravity-gradient torques, thermal cycling loads, and resonant flex modes during any propulsive manoeuvre or attitude adjustment. Each of these is manageable in isolation but together they demand a thick structural backbone that adds mass approaching the exoskeleton penalty anyway — without the lateral docking benefit.
 
 The practical rule: use vertical stacking for N ≤ 3. Use the lateral cluster for N ≥ 4, or whenever the Moon Crane configuration is the mission.
 
@@ -224,7 +228,7 @@ For intermediate gravity without a very large ring, a deployable radial boom ext
 
 The Pinwheel is documented above as a Mars transit configuration. Its most immediate application is lunar orbit, where it can be operational years before any Mars mission requires it.
 
-A Starboost-X cluster assigned to lunar orbit insertion — expending its propellant reserve to park in LLO rather than free-return to LEO — arrives as a structural ring already in place. Subsequent flights deliver radial boom sections and additional [Starhome](./modules/starhome) habitat modules. The result is a permanently staffed rotating station in low lunar orbit, producing continuous spin gravity for its residents, accessible from the surface via [Starhopper](./modules/starhopper) in a single short hop.
+A Starboost-X cluster assigned to lunar orbit insertion — expending its propellant reserve to park in LLO rather than free-return to Earth — arrives as a structural ring already in place. Subsequent flights deliver radial boom sections and additional [Starhome](./modules/starhome) habitat modules. The result is a permanently staffed rotating station in low lunar orbit, producing continuous spin gravity for its residents, accessible from the surface via [Starhopper](./modules/starhopper) in a single short hop.
 
 **Why the Pinwheel in LLO matters more than the surface centrifuges:** [Starspin](./modules/starspin) and [Starcarousel](./modules/starcarousel) on the surface provide scheduled 1G windows. The Pinwheel provides spin gravity continuously, for every hour of every day, to everyone aboard. There is no schedule, no adaptation window, no rotation between 1G and 0.165g. For crew who need continuous gravity for medical reasons, the Pinwheel is the only adequate environment in the lunar system. See [Pinwheel](./pinwheel) for the station itself.
 
@@ -360,9 +364,9 @@ Nine minutes of low-throttle Raptor tangential firing brings the station to rest
 
 The de-spin itself can double as a physiological event: after months of centripetal gravity, a brief period of freefall before the retro-burn provides a natural transition before the station transitions to Mars orbital operations.
 
-### Terminal landers: Starships docked at the nose face
+### Terminal landers: Starships docked at the top face
 
-The ring has no heat shield and no landing capability of its own. For crew to reach the Martian surface — or to return to Earth — compact Starships are docked **nose-first to the +Z face of the ring**, one per Starboost unit nose ring, or at a central hub adapter. In this configuration each Starship's body extends along +Z away from the ring, with its heat shield at the base (−Z end) facing the direction of travel during any retro-burn or atmospheric entry.
+The ring has no heat shield and no landing capability of its own. For crew to reach the Martian surface — or to return to Earth — compact Starships are docked **nose-first to the +Z face of the ring**, one per Starboost unit top ring, or at a central hub adapter. In this configuration each Starship's body extends along +Z away from the ring, with its heat shield at the base (−Z end) facing the direction of travel during any retro-burn or atmospheric entry.
 
 ```
     Side view during transit / retro-burn:
@@ -373,7 +377,7 @@ The ring has no heat shield and no landing capability of its own. For crew to re
     ┌───────────────────┐
     │  Starboost ring   │  ← ring in XY plane
     └───┬───┬───┬───────┘
-        │   │   │         nose docking rings (+Z face)
+        │   │   │         top docking rings (+Z face)
        [SS][SS][SS]        Starships, nose attached, body pointing +Z
         ▓   ▓   ▓         heat shields at Starship base, facing −Z (into travel)
 ```
@@ -382,4 +386,4 @@ Before Mars orbit insertion the station de-spins, flips 180°, and performs the 
 
 At Earth return, the same procedure applies in reverse: Starships undock from the ring in low Earth orbit and perform their own reentry, while the ring is either station-kept in LEO for the next outbound crew or de-orbited.
 
-The minimum complement is **one Starship per crew group**, but the ring's N nose docking ports (one per Starboost unit) allow a fully loaded ring to deliver a large crew contingent or mixed cargo-and-crew manifest in a single transit, with each Starship sized and loaded independently for its specific surface mission.
+The minimum complement is **one Starship per crew group**, but the ring's N top docking ports (one per Starboost unit) allow a fully loaded ring to deliver a large crew contingent or mixed cargo-and-crew manifest in a single transit, with each Starship sized and loaded independently for its specific surface mission.

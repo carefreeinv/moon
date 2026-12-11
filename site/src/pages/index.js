@@ -8,7 +8,7 @@ const CARDS = [
   {
     icon: '🚀',
     title: 'Starboost',
-    desc: 'Reusable Earth–Moon transfer bus. Delivers any Starboost Module to lunar approach and free-returns to LEO.',
+    desc: 'Reusable Earth–Moon transfer bus. Delivers any Starboost Module to lunar approach and free-returns to Earth, then aerobrakes to LEO.',
     to: '/docs/starboost',
   },
   {

@@ -89,6 +89,45 @@ describe('model library', () => {
   });
 });
 
+describe('starboost', () => {
+  const { main } = loadModel(path.join(MODELS_DIR, 'starboost.jscad.js'));
+
+  it('stands about 31 m, flat-topped, bells to rim', () => {
+    const [min, max] = jscad.measurements.measureAggregateBoundingBox(...main({ mode: 'solo' }));
+    expect(min[2]).toBeCloseTo(-250);
+    expect(max[2]).toBeCloseTo(2840);
+  });
+
+  // Volume of the model inside a 1 m radius probe on the axis, z0..z1 metres.
+  const axisVolume = (mode, z0, z1) => {
+    const probe = jscad.primitives.cylinder({ radius: 100, height: (z1 - z0) * 100, center: [0, 0, (z0 + z1) * 50] });
+    return [main({ mode })]
+      .flat(Infinity)
+      .reduce((sum, g) => sum + jscad.measurements.measureVolume(jscad.booleans.intersect(g, probe)), 0);
+  };
+
+  it.each(['solo', 'hex7'])('has an open collar closed by a bulkhead (%s)', (mode) => {
+    expect(axisVolume(mode, 26.1, 27.9)).toBeCloseTo(0);
+    expect(axisVolume(mode, 25, 25.9)).toBeGreaterThan(0);
+  });
+
+  it('is the same height in the hex7 cluster', () => {
+    const [min, max] = jscad.measurements.measureAggregateBoundingBox(...main({ mode: 'hex7' }));
+    expect(min[2]).toBeCloseTo(-250);
+    expect(max[2]).toBeCloseTo(2840);
+  });
+});
+
+describe('pinwheel', () => {
+  const { main } = loadModel(path.join(MODELS_DIR, 'pinwheel.jscad.js'));
+
+  it('builds its ring from 28 m Starboost-X bodies', () => {
+    const [unit] = [main({})].flat(Infinity);
+    const [min, max] = jscad.measurements.measureBoundingBox(unit);
+    expect(max[2] - min[2]).toBeCloseTo(2800);
+  });
+});
+
 describe('starlib seatStarnose', () => {
   const lib = loadModel(path.join(MODELS_DIR, 'starlib.jscad.js'));
   const { cuboid } = jscad.primitives;
