@@ -24,9 +24,10 @@
 
 const jscad = require('@jscad/modeling')
 const { union, subtract }                     = jscad.booleans
-const { cylinder, cuboid, sphere }            = jscad.primitives
+const { cylinder, cuboid } = jscad.primitives
 const { translate, rotate, rotateZ }          = jscad.transforms
 const { colorize, colorNameToRgb }            = jscad.colors
+const { seatStarnose } = require('starlib')
 
 const SCALE = 100
 
@@ -185,45 +186,7 @@ function descentStack () {
     )
   )
 
-  const domeTop = z0 + FAIRING_H
-  const dome = colorize(colorNameToRgb('gainsboro'),
-    subtract(
-      sphere({ radius: BASE_RING_RADIUS, segments: 24, center: [0, 0, domeTop] }),
-      cylinder({ radius: BASE_RING_RADIUS + 1, height: BASE_RING_RADIUS * 2 + 2, segments: 24,
-                 center: [0, 0, domeTop - (BASE_RING_RADIUS + 1)] })
-    )
-  )
-
-  const collar = colorize(colorNameToRgb('orange'),
-    subtract(
-      cylinder({ radius: BASE_RING_RADIUS + 0.3 * SCALE, height: 0.6 * SCALE, segments: 32,
-                 center: [0, 0, domeTop + 0.3 * SCALE] }),
-      cylinder({ radius: BASE_RING_RADIUS - 0.1 * SCALE, height: 0.7 * SCALE, segments: 32,
-                 center: [0, 0, domeTop + 0.3 * SCALE] })
-    )
-  )
-
-  const engines = colorize(colorNameToRgb('steelblue'),
-    union(...[0, 1, 2].map(i =>
-      rotateZ((i / 3) * Math.PI * 2,
-        translate([BASE_RING_RADIUS * 0.55, 0, -0.45 * SCALE],
-          cylinder({ radius: 0.38 * SCALE, height: 0.9 * SCALE, segments: 12, center: [0, 0, 0] })
-        )
-      )
-    ))
-  )
-
-  const fins = colorize(colorNameToRgb('slategray'),
-    union(...[0, 1, 2, 3].map(i =>
-      rotateZ((i / 4) * Math.PI * 2,
-        translate([BASE_RING_RADIUS + 0.9 * SCALE, 0, z0 + FAIRING_H * 0.75],
-          cuboid({ size: [1.8 * SCALE, 0.1 * SCALE, 3.5 * SCALE] })
-        )
-      )
-    ))
-  )
-
-  return union(baseRing(), fairing, dome, collar, engines, fins)
+  return seatStarnose(union(baseRing(), fairing), z0 + FAIRING_H)
 }
 
 function main (params) {

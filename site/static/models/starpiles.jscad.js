@@ -15,9 +15,10 @@
 'use strict'
 const jscad = require('@jscad/modeling')
 const { subtract }              = jscad.booleans
-const { cylinder, cuboid }     = jscad.primitives
-const { translate, rotate }    = jscad.transforms
+const { cylinder } = jscad.primitives
+const { translate } = jscad.transforms
 const { colorize }             = jscad.colors
+const { seatStarnose } = require('starlib')
 
 const SCALE  = 100
 const BODY_R = 4.5  * SCALE
@@ -25,9 +26,6 @@ const BODY_H = 16.0 * SCALE
 const BODY_W = 0.15 * SCALE
 const ADPT_H = 0.8  * SCALE
 const ROOF_H = 1.5  * SCALE
-const NOSE_H = 12.0 * SCALE
-const ENG_R  = 0.38 * SCALE
-const ENG_H  = 0.9  * SCALE
 
 // Foundation rods (12 ×)
 const ROD_N  = 12
@@ -64,21 +62,6 @@ function adapter() {
     cylinder({ radius: BODY_R * 0.3, height: ADPT_H + 0.01 * SCALE, segments: 64 }),
   )
 }
-function noseLander(Z_BASE) {
-  const cone = c(C_BODY,
-    translate([0, 0, Z_BASE + BODY_H / 2 + ROOF_H + NOSE_H / 2],
-      cylinder({ radiusBottom: BODY_R, radiusTop: 0.2 * SCALE, height: NOSE_H, segments: 64 }),
-    ),
-  )
-  const engs = [0,1,2,3].map(i => {
-    const a = (i/4)*Math.PI*2 + Math.PI/4
-    return c(C_DARK,
-      translate([ENG_R*5*Math.cos(a), ENG_R*5*Math.sin(a), Z_BASE + BODY_H / 2 + ROOF_H + ENG_H / 2],
-        cylinder({ radius: ENG_R, height: ENG_H, segments: 20 }),
-      ))
-  })
-  return [cone, ...engs]
-}
 function rods(zCenter, rodLen) {
   return Array.from({ length: ROD_N }, (_, i) => {
     const a = (i / ROD_N) * Math.PI * 2
@@ -113,7 +96,7 @@ function main(params = {}) {
     parts.push(c(C_BODY, translate([0, 0, Z_BASE + BODY_H / 2],
       cylinder({ radius: BODY_R, height: ROOF_H, segments: 64 }),
     )))
-    noseLander(Z_BASE).forEach(g => parts.push(g))
+    parts.splice(0, Infinity, ...seatStarnose(parts, Z_BASE + BODY_H / 2 + ROOF_H / 2))
     // Rods pointing downward from base (below adapter)
     rods(-ROD_L / 2, ROD_L).forEach(g => parts.push(g))
     parts.push(groundDisc())

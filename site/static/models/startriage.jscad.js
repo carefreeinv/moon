@@ -18,8 +18,9 @@
 const jscad = require('@jscad/modeling')
 const { union, subtract }                     = jscad.booleans
 const { cylinder, cuboid, sphere }            = jscad.primitives
-const { translate, rotate, rotateZ }          = jscad.transforms
+const { translate, rotate } = jscad.transforms
 const { colorize, colorNameToRgb }            = jscad.colors
+const { seatStarnose } = require('starlib')
 
 const SCALE        = 100
 const BODY_RADIUS  = 4.5  * SCALE
@@ -28,11 +29,6 @@ const BODY_WALL    = 0.15 * SCALE
 const ADAPTER_H    = 0.8  * SCALE
 const ROOF_H       = 2.0  * SCALE
 const ROOF_FLAT_R  = 1.2  * SCALE
-
-// Nose lander (descent mode)
-const NOSE_HEIGHT  = 9.0  * SCALE
-const NOSE_WALL    = 0.12 * SCALE
-const COLLAR_H     = 0.6  * SCALE
 
 // Startube ports — centreline 2.65 m above regolith (matches Starhospital)
 const TUBE_PORT_R  = 0.8  * SCALE
@@ -155,58 +151,6 @@ function portholes () {
   return colorize([0.5, 0.75, 1.0, 1.0], union(...parts))
 }
 
-// ── Nose lander — descent stage ─────────────────────────────────────────────
-function noseLanderBody (zBase) {
-  const shell = subtract(
-    cylinder({ radius: BODY_RADIUS, height: NOSE_HEIGHT, segments: 32,
-               center: [0, 0, zBase + NOSE_HEIGHT / 2] }),
-    cylinder({ radius: BODY_RADIUS - NOSE_WALL, height: NOSE_HEIGHT + 1, segments: 32,
-               center: [0, 0, zBase + NOSE_HEIGHT / 2] })
-  )
-  const domeTop = zBase + NOSE_HEIGHT
-  const dome = subtract(
-    sphere({ radius: BODY_RADIUS, segments: 24, center: [0, 0, domeTop] }),
-    cylinder({ radius: BODY_RADIUS + 1, height: BODY_RADIUS * 2 + 2, segments: 24,
-               center: [0, 0, domeTop - (BODY_RADIUS + 1)] })
-  )
-  return colorize(colorNameToRgb('gainsboro'), union(shell, dome))
-}
-
-function separationCollar (z) {
-  return colorize(colorNameToRgb('orange'),
-    subtract(
-      cylinder({ radius: BODY_RADIUS + 0.3 * SCALE, height: COLLAR_H, segments: 32,
-                 center: [0, 0, z + COLLAR_H / 2] }),
-      cylinder({ radius: BODY_RADIUS - 0.1 * SCALE, height: COLLAR_H + 1, segments: 32,
-                 center: [0, 0, z + COLLAR_H / 2] })
-    )
-  )
-}
-
-function noseEngines (zBase) {
-  return colorize(colorNameToRgb('steelblue'),
-    union(...[0, 1, 2].map(i =>
-      rotateZ((i / 3) * Math.PI * 2,
-        translate([BODY_RADIUS * 0.55, 0, zBase - 0.45 * SCALE],
-          cylinder({ radius: 0.38 * SCALE, height: 0.9 * SCALE, segments: 12, center: [0, 0, 0] })
-        )
-      )
-    ))
-  )
-}
-
-function noseGridFins (zBase) {
-  return colorize(colorNameToRgb('slategray'),
-    union(...[0, 1, 2, 3].map(i =>
-      rotateZ((i / 4) * Math.PI * 2,
-        translate([BODY_RADIUS + 0.9 * SCALE, 0, zBase + 1.75 * SCALE],
-          cuboid({ size: [1.8 * SCALE, 0.1 * SCALE, 3.5 * SCALE] })
-        )
-      )
-    ))
-  )
-}
-
 function main (params) {
   const mode = (params && params.mode) || 'active'
 
@@ -223,13 +167,7 @@ function main (params) {
 
   if (mode === 'descent') {
     const noseBase = ADAPTER_H + BODY_HEIGHT
-    return union(
-      ...parts,
-      noseLanderBody(noseBase),
-      separationCollar(noseBase),
-      noseEngines(noseBase),
-      noseGridFins(noseBase)
-    )
+    return seatStarnose(parts, noseBase)
   }
 
   return union(...parts, roofCap(), roofEquipment())

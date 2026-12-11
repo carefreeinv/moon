@@ -35,9 +35,10 @@
 
 const jscad = require('@jscad/modeling')
 const { union, subtract }          = jscad.booleans
-const { cylinder, cuboid, sphere } = jscad.primitives
-const { translate, rotate }        = jscad.transforms
+const { cylinder, cylinderElliptic, cuboid, sphere } = jscad.primitives
+const { translate, rotate, rotateZ } = jscad.transforms
 const { colorize, colorNameToRgb } = jscad.colors
+const { measureBoundingBox }       = jscad.measurements
 
 // ---------------------------------------------------------------------------
 // Scale and interface constants
@@ -338,6 +339,147 @@ function groundDisc (radius, opts) {
     cylinder({ radius, height: h, segments: 36, center: [0, 0, -h / 2] }))
 }
 
+// ---------------------------------------------------------------------------
+// Starnose descent stage (Apollo-style escape tower) — see starnose.jscad.js
+// Built around z = 0 as the interface plane: the skirt reaches below it to wrap
+// the module's crown; the cap and everything else sit above.
+// ---------------------------------------------------------------------------
+
+const NOSE_BODY_R     = 4.50 * M   // matches habitat diameter
+const NOSE_BODY_WALL  = 0.10 * M
+const NOSE_SKIRT_H    = 0.80 * M
+const NOSE_SKIRT_R    = NOSE_BODY_R + 0.15 * M
+
+const NOSE_CAP_H      = 1.60 * M   // low conical cap
+const NOSE_CAP_TOP_R  = 1.60 * M
+
+const NOSE_TRUSS_TOP_Z = 4.60 * M
+const NOSE_TRUSS_TOP_R = 0.55 * M
+const NOSE_STRUT_R     = 0.09 * M
+
+const NOSE_POLE_R      = 0.55 * M  // motor casing
+const NOSE_POLE_TOP_Z  = 9.00 * M
+const NOSE_TIP_H       = 1.20 * M
+const NOSE_PROBE_H     = 0.90 * M
+
+const NOSE_NUM_THRUSTERS = 8
+const NOSE_THRUSTER_Z    = 7.60 * M
+const NOSE_THRUSTER_OFF  = 0.80 * M  // throat distance from the axis
+const NOSE_THRUSTER_CANT = Math.PI / 6   // outward from straight down
+const NOSE_NOZZLE_L      = 1.10 * M
+const NOSE_NOZZLE_R      = 0.36 * M
+const NOSE_THROAT_R      = 0.16 * M
+
+const NOSE_HULL_COLOUR  = [0.82, 0.86, 0.90, 1.0]
+const NOSE_FRAME_COLOUR = [0.50, 0.55, 0.60, 1.0]
+const NOSE_DARK_COLOUR  = [0.30, 0.33, 0.38, 1.0]
+
+/** Round tube between two points. */
+function strut (a, b, radius) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2]
+  const length = Math.sqrt(dx * dx + dy * dy + dz * dz)
+  return translate(
+    [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2],
+    rotate([0, Math.atan2(Math.sqrt(dx * dx + dy * dy), dz), Math.atan2(dy, dx)],
+      cylinder({ radius, height: length, segments: 8 })),
+  )
+}
+
+/** Point at radius r, azimuth angle, height z. */
+const polar = (r, angle, z) => [r * Math.cos(angle), r * Math.sin(angle), z]
+
+function noseSkirt () {
+  const outer = cylinder({ radius: NOSE_SKIRT_R, height: NOSE_SKIRT_H, segments: 48, center: [0, 0, -NOSE_SKIRT_H / 2] })
+  const inner = cylinder({ radius: NOSE_BODY_R - NOSE_BODY_WALL * 2, height: NOSE_SKIRT_H + 1, segments: 48, center: [0, 0, -NOSE_SKIRT_H / 2] })
+  return colorize([0.76, 0.80, 0.85, 1.0], subtract(outer, inner))
+}
+
+function noseCap () {
+  return colorize(NOSE_HULL_COLOUR, cylinderElliptic({
+    height: NOSE_CAP_H, startRadius: [NOSE_BODY_R, NOSE_BODY_R], endRadius: [NOSE_CAP_TOP_R, NOSE_CAP_TOP_R],
+    segments: 48, center: [0, 0, NOSE_CAP_H / 2],
+  }))
+}
+
+/** Four-legged lattice from the cap up to the motor, cross-braced. */
+function noseTower () {
+  const corners = [0, 1, 2, 3].map(i => Math.PI / 4 + i * Math.PI / 2)
+  const baseR = NOSE_CAP_TOP_R - NOSE_STRUT_R * 2
+  const midZ = (NOSE_CAP_H + NOSE_TRUSS_TOP_Z) / 2
+  const midR = (baseR + NOSE_TRUSS_TOP_R) / 2
+  const parts = []
+  corners.forEach((a, i) => {
+    const b = corners[(i + 1) % 4]
+    parts.push(
+      strut(polar(baseR, a, NOSE_CAP_H), polar(NOSE_TRUSS_TOP_R, a, NOSE_TRUSS_TOP_Z), NOSE_STRUT_R),
+      strut(polar(baseR, a, NOSE_CAP_H), polar(midR, b, midZ), NOSE_STRUT_R * 0.6),
+      strut(polar(midR, a, midZ), polar(NOSE_TRUSS_TOP_R, b, NOSE_TRUSS_TOP_Z), NOSE_STRUT_R * 0.6),
+      strut(polar(midR, a, midZ), polar(midR, b, midZ), NOSE_STRUT_R * 0.6),
+    )
+  })
+  return parts.map(p => colorize(NOSE_FRAME_COLOUR, p))
+}
+
+/** Motor casing, pointed tip and probe. */
+function nosePole () {
+  const casing = cylinder({ radius: NOSE_POLE_R, height: NOSE_POLE_TOP_Z - NOSE_TRUSS_TOP_Z, segments: 24,
+                            center: [0, 0, (NOSE_TRUSS_TOP_Z + NOSE_POLE_TOP_Z) / 2] })
+  const tip = cylinderElliptic({ height: NOSE_TIP_H, startRadius: [NOSE_POLE_R, NOSE_POLE_R], endRadius: [NOSE_STRUT_R, NOSE_STRUT_R],
+                                 segments: 24, center: [0, 0, NOSE_POLE_TOP_Z + NOSE_TIP_H / 2] })
+  const probe = cylinder({ radius: NOSE_STRUT_R * 0.7, height: NOSE_PROBE_H, segments: 8,
+                           center: [0, 0, NOSE_POLE_TOP_Z + NOSE_TIP_H + NOSE_PROBE_H / 2] })
+  const collar = cylinder({ radius: NOSE_THRUSTER_OFF, height: 0.5 * M, segments: 24,
+                            center: [0, 0, NOSE_THRUSTER_Z + 0.2 * M] })
+  return [
+    colorize(NOSE_HULL_COLOUR, casing), colorize(NOSE_HULL_COLOUR, tip),
+    colorize(NOSE_DARK_COLOUR, collar), colorize(NOSE_DARK_COLOUR, probe),
+  ]
+}
+
+/** One nozzle, canted so it fires down and away from the axis. */
+function noseThruster (angle) {
+  const bell = cylinderElliptic({
+    height: NOSE_NOZZLE_L, startRadius: [NOSE_NOZZLE_R, NOSE_NOZZLE_R], endRadius: [NOSE_THROAT_R, NOSE_THROAT_R],
+    segments: 16, center: [0, 0, -NOSE_NOZZLE_L / 2],
+  })
+  return rotateZ(angle, translate([NOSE_THRUSTER_OFF, 0, NOSE_THRUSTER_Z], rotate([0, -NOSE_THRUSTER_CANT, 0], bell)))
+}
+
+function noseThrusters () {
+  const parts = []
+  for (let i = 0; i < NOSE_NUM_THRUSTERS; i++) parts.push(noseThruster((i / NOSE_NUM_THRUSTERS) * Math.PI * 2))
+  return parts.map(p => colorize(NOSE_DARK_COLOUR, p))
+}
+
+/**
+ * The whole stage, seated on a 9 m module whose top is at zTop.
+ * Returns an array of coloured parts.
+ */
+function starnoseStage (zTop = 0) {
+  return [noseSkirt(), noseCap(), noseTower(), nosePole(), noseThrusters()]
+    .flat()
+    .map(g => translate([0, 0, zTop], g))
+}
+
+/**
+ * A module in flight under its Starnose: roof equipment is stowed in the skirt
+ * void (anything above zTop goes), and the stage is seated on the roof line.
+ * moduleParts may be one geometry or any nesting of arrays.
+ */
+function seatStarnose (moduleParts, zTop) {
+  const reach = 60 * M
+  const footprint = cylinder({ radius: NOSE_SKIRT_R + 1, height: reach, segments: 48,
+                               center: [0, 0, zTop + reach / 2] })
+  const stowed = [moduleParts].flat(Infinity).flatMap((geom) => {
+    const [[,, zMin], [,, zMax]] = measureBoundingBox(geom)
+    if (zMax <= zTop + 1) return [geom]
+    if (zMin >= zTop - 1) return []
+    const cut = subtract(geom, footprint)
+    return [geom.color ? colorize(geom.color, cut) : cut]
+  })
+  return [...stowed, ...starnoseStage(zTop)]
+}
+
 module.exports = {
   M,
   TUBE,
@@ -353,4 +495,6 @@ module.exports = {
   ladder,
   cutawayMask,
   groundDisc,
+  starnoseStage,
+  seatStarnose,
 }

@@ -15,10 +15,11 @@
  */
 'use strict'
 const jscad = require('@jscad/modeling')
-const { subtract, union }           = jscad.booleans
+const { subtract } = jscad.booleans
 const { cylinder, cuboid }          = jscad.primitives
 const { translate, rotate }         = jscad.transforms
 const { colorize }                  = jscad.colors
+const { seatStarnose } = require('starlib')
 
 const SCALE  = 100
 const BODY_R = 4.5  * SCALE
@@ -26,16 +27,12 @@ const BODY_H = 18.0 * SCALE
 const BODY_W = 0.15 * SCALE
 const ADPT_H = 0.8  * SCALE
 const ROOF_H = 1.5  * SCALE
-const NOSE_H = 12.0 * SCALE
-const ENG_R  = 0.38 * SCALE
-const ENG_H  = 0.9  * SCALE
 const RING_H = 4.5  * SCALE   // shipping ring
 const RING_T = 0.20 * SCALE
 
 // Collar ring at surface grade (top of buried cylinder)
 const COLLAR_H   = 1.5  * SCALE
 const COLLAR_R   = BODY_R * 1.08
-const COLLAR_T   = 0.25 * SCALE
 
 // Dock tunnel port stubs (6 × around collar ring at 60° spacing)
 const DOCK_R     = 1.2  * SCALE
@@ -145,21 +142,6 @@ function shippingRing(Z) {
     c([1.0, 0.42, 0.02], translate([0, 0, Z + RING_H], cylinder({ radius: BODY_R * 1.05, height: 0.4 * SCALE, segments: 64 }))),
   ]
 }
-function noseLander(Z_TOP) {
-  const cone = c(C_BODY,
-    translate([0, 0, Z_TOP + NOSE_H / 2],
-      cylinder({ radiusBottom: BODY_R, radiusTop: 0.2 * SCALE, height: NOSE_H, segments: 64 }),
-    ),
-  )
-  const engs = [0,1,2,3].map(i => {
-    const a = (i/4)*Math.PI*2 + Math.PI/4
-    return c(C_DARK,
-      translate([ENG_R*5*Math.cos(a), ENG_R*5*Math.sin(a), Z_TOP + ENG_H / 2],
-        cylinder({ radius: ENG_R, height: ENG_H, segments: 20 }),
-      ))
-  })
-  return [cone, ...engs]
-}
 function adapter() {
   return subtract(
     cylinder({ radius: BODY_R * 1.05, height: ADPT_H, segments: 64 }),
@@ -220,7 +202,7 @@ function main(params = {}) {
     parts.push(c(C_DARK, adapter()))
     parts.push(c(C_BODY, translate([0, 0, Z_BASE + BODY_H / 2], cylinder({ radius: BODY_R, height: ROOF_H, segments: 64 }))))
     shippingRing(Z_BASE - 2.0 * SCALE).forEach(g => parts.push(g))
-    noseLander(Z_BASE + BODY_H / 2 + ROOF_H).forEach(g => parts.push(g))
+    parts.splice(0, Infinity, ...seatStarnose(parts, Z_BASE + BODY_H / 2 + ROOF_H / 2))
     parts.push(groundDisc())
   }
 

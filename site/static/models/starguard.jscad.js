@@ -22,10 +22,11 @@
 'use strict'
 
 const jscad = require('@jscad/modeling')
-const { union, subtract }                         = jscad.booleans
+const { subtract } = jscad.booleans
 const { cylinder, cuboid, sphere, torus }         = jscad.primitives
-const { translate, rotate, rotateX, rotateZ }     = jscad.transforms
+const { translate, rotate } = jscad.transforms
 const { colorize }                                = jscad.colors
+const { seatStarnose } = require('starlib')
 
 // ---------------------------------------------------------------------------
 // Scale — 1:10. 1 unit = 1 mm representing 1 cm of real world.
@@ -86,12 +87,6 @@ const CONS_H  = 1.0  * SCALE
 const RACK_W  = 4.0  * SCALE
 const RACK_D  = 0.5  * SCALE
 const RACK_H  = 5.0  * SCALE
-
-// Nose lander
-const NOSE_R  = 4.5  * SCALE
-const NOSE_H  = 12.0 * SCALE
-const ENG_R   = 0.38 * SCALE
-const ENG_H   = 0.9  * SCALE
 
 // Colours
 const C_BODY    = [0.76, 0.78, 0.80]   // brushed steel
@@ -279,29 +274,6 @@ function interior() {
 }
 
 // ---------------------------------------------------------------------------
-// Nose lander (descent mode)
-// ---------------------------------------------------------------------------
-function noseLander() {
-  const noseCone = translate(
-    [0, 0, BODY_H / 2 + ROOF_H + NOSE_H / 2],
-    cylinder({ radiusBottom: NOSE_R, radiusTop: 0.2 * SCALE, height: NOSE_H, segments: 64 }),
-  )
-  const engPositions = [
-    [ENG_R * 6, 0], [-ENG_R * 6, 0], [0, ENG_R * 6], [0, -ENG_R * 6],
-  ]
-  const engines = engPositions.map(([ex, ey]) =>
-    translate(
-      [ex, ey, BODY_H / 2 + ROOF_H + ENG_H / 2],
-      cylinder({ radius: ENG_R, height: ENG_H, segments: 20 }),
-    ),
-  )
-  return [
-    c(C_BODY, noseCone),
-    ...engines.map(e => c(C_DARK, e)),
-  ]
-}
-
-// ---------------------------------------------------------------------------
 // Ground disc
 // ---------------------------------------------------------------------------
 function groundDisc() {
@@ -379,9 +351,7 @@ function main(params = {}) {
     parts.push(translate([0, 0, Z_BASE], emergencyBeacon()))
 
     if (mode === 'descent') {
-      noseLander().forEach(g => parts.push(
-        translate([0, 0, Z_BASE], g),
-      ))
+      parts.splice(0, Infinity, ...seatStarnose(parts, Z_BASE + BODY_H / 2 + ROOF_H / 2))
     }
     if (showGround) parts.push(groundDisc())
   }

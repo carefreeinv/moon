@@ -9,10 +9,11 @@
  */
 
 const jscad = require('@jscad/modeling')
-const { union, subtract }                     = jscad.booleans
+const { union } = jscad.booleans
 const { cylinder, cuboid }                    = jscad.primitives
 const { translate, rotateZ }                  = jscad.transforms
 const { colorize, colorNameToRgb }            = jscad.colors
+const { seatStarnose } = require('starlib')
 
 const SCALE = 100
 const BODY_RADIUS = 4.5 * SCALE
@@ -65,12 +66,7 @@ function main (params) {
   }
 
   if (mode === 'descent') {
-    const nose = colorize(colorNameToRgb('gainsboro'),
-      translate([0, 0, BODY_HEIGHT * 0.5 + SCALE * 4],
-        cylinder({ radius: BODY_RADIUS, height: SCALE * 8, segments: 64 })
-      )
-    )
-    return union(h, nose)
+    return seatStarnose(h, BODY_HEIGHT / 2)
   }
 
   // deployed

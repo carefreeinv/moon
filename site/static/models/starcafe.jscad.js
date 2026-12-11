@@ -28,8 +28,9 @@ const LIB = require('starlib')
 const { union, subtract }                        = jscad.booleans
 const { hull }                                   = jscad.hulls
 const { cylinder, cuboid, sphere }               = jscad.primitives
-const { translate, rotate, rotateX, rotateZ }    = jscad.transforms
+const { translate, rotate } = jscad.transforms
 const { colorize, colorNameToRgb }               = jscad.colors
+const { seatStarnose } = require('starlib')
 
 // ---------------------------------------------------------------------------
 // Scale
@@ -43,18 +44,9 @@ const BODY_RADIUS    = 4.5  * SCALE
 const BODY_HEIGHT    = 18.0 * SCALE
 const BODY_WALL      = 0.15 * SCALE
 
-const NOSE_RADIUS    = 4.5  * SCALE
-const NOSE_HEIGHT    = 12.0 * SCALE
-const NOSE_WALL      = 0.12 * SCALE
-const DOME_RADIUS    = 4.5  * SCALE
-
 const ADAPTER_H      = 0.8  * SCALE
 const ADAPTER_R_OUT  = BODY_RADIUS * 1.05
 const ADAPTER_R_IN   = BODY_RADIUS * 0.3
-
-const COLLAR_H       = 0.6  * SCALE
-const COLLAR_R_OUT   = BODY_RADIUS + 0.3 * SCALE
-const COLLAR_R_IN    = BODY_RADIUS - 0.1 * SCALE
 
 const TUBE_PORT_R    = 0.8  * SCALE
 const TUBE_PORT_DEPTH = 0.4 * SCALE
@@ -72,21 +64,12 @@ const PANEL_W        = 0.5  * SCALE
 const PANEL_L        = 4.5  * SCALE
 const PANEL_H        = 3.0  * SCALE
 
-const ENG_R          = 0.38 * SCALE
-const ENG_H          = 0.9  * SCALE
-const ENG_RING_R     = NOSE_RADIUS * 0.55
-
 const ROOF_H         = 2.5  * SCALE
 const ROOF_FLAT_R    = 1.2  * SCALE
 const STUB_R         = 0.10 * SCALE
 const STUB_H         = 0.35 * SCALE
 const STUB_RING_R    = ROOF_FLAT_R * 0.72
 const NUM_STUBS      = 8
-
-const NFIN_CHORD     = 1.8  * SCALE
-const NFIN_H         = 3.5  * SCALE
-const NFIN_T         = 0.1  * SCALE
-const NUM_NOSE_ENG   = 3
 
 const GROUND_R       = BODY_RADIUS * 2.0
 const GROUND_H       = 0.4  * SCALE
@@ -207,60 +190,6 @@ function attachmentStubs () {
     )
   }
   return colorize(colorNameToRgb('orange'), union(...parts))
-}
-
-// ---------------------------------------------------------------------------
-// Nose lander (descent mode)
-// ---------------------------------------------------------------------------
-
-function noseLanderBody (zBase) {
-  const bodyOuter = cylinder({ radius: NOSE_RADIUS, height: NOSE_HEIGHT,
-                                segments: 32, center: [0, 0, zBase + NOSE_HEIGHT / 2] })
-  const bodyInner = cylinder({ radius: NOSE_RADIUS - NOSE_WALL, height: NOSE_HEIGHT + 1,
-                                segments: 32, center: [0, 0, zBase + NOSE_HEIGHT / 2] })
-  const domeTop = zBase + NOSE_HEIGHT
-  const domeFull = sphere({ radius: DOME_RADIUS, segments: 24, center: [0, 0, domeTop] })
-  const domeClip = cylinder({ radius: DOME_RADIUS + 1, height: DOME_RADIUS * 2 + 2,
-                               segments: 24, center: [0, 0, domeTop - (DOME_RADIUS + 1)] })
-  return colorize(colorNameToRgb('whitesmoke'),
-    union(subtract(bodyOuter, bodyInner), subtract(domeFull, domeClip))
-  )
-}
-
-function separationCollar (z) {
-  const outer = cylinder({ radius: COLLAR_R_OUT, height: COLLAR_H, segments: 32,
-                            center: [0, 0, z + COLLAR_H / 2] })
-  const inner = cylinder({ radius: COLLAR_R_IN,  height: COLLAR_H + 1, segments: 32,
-                            center: [0, 0, z + COLLAR_H / 2] })
-  return colorize(colorNameToRgb('orange'), subtract(outer, inner))
-}
-
-function noseEngine (offsetX, angleRad, zBase) {
-  return colorize(colorNameToRgb('steelblue'),
-    rotateZ(angleRad,
-      translate([offsetX, 0, zBase - ENG_H / 2],
-        cylinder({ radius: ENG_R, height: ENG_H, segments: 12, center: [0, 0, 0] })
-      )
-    )
-  )
-}
-
-function noseEngines (zBase) {
-  return union(...[0, 1, 2].map(i => noseEngine(ENG_RING_R, (i / NUM_NOSE_ENG) * Math.PI * 2, zBase)))
-}
-
-function noseGridFin (angleRad, zBase) {
-  return colorize(colorNameToRgb('slategray'),
-    rotateZ(angleRad,
-      translate([NOSE_RADIUS + NFIN_CHORD / 2, 0, zBase + NFIN_H / 2],
-        cuboid({ size: [NFIN_CHORD, NFIN_T, NFIN_H] })
-      )
-    )
-  )
-}
-
-function noseGridFins (zBase) {
-  return union(...[0, 1, 2, 3].map(i => noseGridFin((i / 4) * Math.PI * 2, zBase)))
 }
 
 // ---------------------------------------------------------------------------
@@ -493,13 +422,7 @@ function main (params) {
 
   if (mode === 'descent') {
     const noseBase = ADAPTER_H + BODY_HEIGHT
-    return [
-      ...exteriorParts(),
-      noseLanderBody(noseBase),
-      separationCollar(noseBase),
-      noseEngines(noseBase),
-      noseGridFins(noseBase),
-    ]
+    return seatStarnose(exteriorParts(), noseBase)
   }
 
   return exteriorParts()

@@ -22,17 +22,17 @@ Drag to pan · scroll to zoom · right-drag to orbit. Click the Edit button to e
     {
       label: '🔗 Stacked on module',
       params: { mode: 'stacked' },
-      imaginePrompt: 'photorealistic stainless steel reusable lander nose module stacked on top of a cylindrical lunar habitat module on the moon, 9 m diameter, compact descent stage with four landing legs folded, four engine nozzles visible below skirt, Earthrise, cinematic sunlight',
+      imaginePrompt: 'photorealistic Apollo-style launch escape tower descent stage seated on top of a cylindrical lunar habitat module on the moon, 9 m diameter: low conical cap, open lattice tower, slim motor casing with a ring of eight outward-angled nozzles near its pointed tip, no landing legs, Earthrise, cinematic sunlight',
     },
     {
       label: '🌕 Landed (standalone)',
       params: { mode: 'surface' },
-      imaginePrompt: 'photorealistic stainless steel reusable lander nose module standing alone on the lunar surface, four legs deployed in X configuration, four vacuum engine bells visible, stainless steel hull, tiny EVA-suited astronaut standing beside it for scale, Earthrise, hard directional sunlight, regolith dust',
+      imaginePrompt: 'photorealistic Apollo-style escape tower descent stage alone on a lunar pad, resting on its skirt rim, no landing legs: low conical cap, open lattice tower, eight angled nozzles near the pointed tip, one EVA astronaut beside it, whole figure, boots on the ground, a sixth of its 12 m height, hard sunlight',
     },
     {
       label: '🚀 In descent',
       params: { mode: 'descent' },
-      imaginePrompt: 'photorealistic stainless steel reusable lander nose module in powered descent above the moon, four engine plumes firing, legs folded, lunar surface below, dramatic angle from below, cinematic lighting',
+      imaginePrompt: 'photorealistic Apollo-style launch escape tower descent stage in powered descent above the moon, eight engine plumes angled outward and down from nozzles near its pointed tip, low conical cap, open lattice tower, no landing legs, dramatic angle from below, cinematic lighting',
     },
   ]}
 />
@@ -41,7 +41,7 @@ Drag to pan · scroll to zoom · right-drag to orbit. Click the Edit button to e
 
 ## What it is
 
-Starnose is a self-contained terminal-descent lander that sits on top of every [Stage 3 habitat module](./index.mdx) during the final leg of the lunar delivery sequence.  It contains its own propellant, four vacuum-optimised methalox engines, and four deployable landing legs.  When the habitat is set down and confirmed stable, Starnose fires its engines, separates from the crown plate, and hops to a designated staging area — leaving the module behind.
+Starnose is a self-contained terminal-descent stage that sits on top of every [Stage 3 habitat module](./index.mdx) during the final leg of the lunar delivery sequence.  It is shaped like an Apollo launch escape tower: a low conical cap on the module's crown, an open lattice tower, and a slim motor casing carrying eight methalox thrusters near its tip.  The thrusters sit well above the module and are canted 30° outward, so their plumes pass outside it.  When the habitat is set down and confirmed stable, Starnose fires, separates from the crown plate, and hops to a designated staging area, leaving the module behind.
 
 It is then refuelled in-situ from [Starlox](./starlox) and [Starmethane](./starmethane) production, and is ready for the next incoming Starship before it arrives.
 
@@ -49,7 +49,7 @@ It is then refuelled in-situ from [Starlox](./starlox) and [Starmethane](./starm
 
 ## The protected void
 
-Starnose's lower skirt wraps around the habitat crown plate during transit, creating roughly **0.8 m of protected void** between the engine bell exits and the habitat roof.  Every module uses this void to carry its rooftop equipment in stowed configuration during flight — dishes, mast segments, radiator panels, vent stacks, and instrument arms are all tucked in here.  Once Starnose departs, the equipment unfolds automatically under control of the module's management system.
+Starnose's skirt wraps around the habitat crown plate during transit, creating roughly **0.8 m of protected void** between the cap and the habitat roof.  Every module uses this void to carry its rooftop equipment in stowed configuration during flight: dishes, mast segments, radiator panels, vent stacks, and instrument arms are all tucked in here.  Once Starnose departs, the equipment unfolds automatically under control of the module's management system.
 
 ---
 
@@ -59,17 +59,17 @@ Starnose's lower skirt wraps around the habitat crown plate during transit, crea
 |---|---|
 | Interface diameter | 9.0 m (matches all Stage 3 modules) |
 | Outer diameter | 9.3 m (skirt slightly wider for clearance) |
-| Total height | ~8.5 m (nose tip to engine bell exits) |
-| Propellant section | 3.5 m, four 1.0 m-radius tanks around central spine |
-| Nose cone | 2.0 m conical fairing with sensor dome |
+| Total height | ~12 m (skirt rim to probe tip) |
+| Cap | 1.6 m low cone, houses the propellant tanks |
+| Tower | open four-leg lattice, 3 m |
+| Motor casing | 1.1 m diameter, pointed tip and probe |
 | Skirt depth | 0.8 m (creates the protected void) |
-| Engine type | 4 × vacuum methalox, gimballed |
-| Engine offset | 2.2 m from axis (matches tank cluster) |
+| Engine type | 8 × vacuum methalox, canted 30° outward |
+| Thruster ring | ~7.6 m above the module crown |
 | Heavy-payload option | High-thrust retro package + lateral braking thrusters |
-| Landing legs | 4 × deployable, ~14 m tip-to-tip extended (7.0 m from axis) |
-| Leg deployment | Passive spring-deploy, hydraulic lock |
+| Landing gear | none: it rests on its skirt rim on a prepared pad |
 
-The propellant is stored in four cylindrical tanks arranged symmetrically around a central structural spine.  The spine carries the compressive loads during landing and provides a hard point for the separation ring pyrotechnics.
+The thrusters pull the module down from above, so the tower carries the stack in tension and the cap spreads that load into the crown plate, which also holds the separation ring pyrotechnics.
 
 ---
 
@@ -80,7 +80,7 @@ The propellant is stored in four cylindrical tanks arranged symmetrically around
 3. **Lunar approach & retro burn** — At module release, Starnose executes the first braking event for high-mass payloads.  The stack remains nose-first for the initial retro burn while Starboost departs on its free-return trajectory.
 4. **Attitude transition** — Before final approach, Starnose rotates the stack from nose-first to base-first, then transitions to the landing profile.
 5. **Terminal braking & touchdown** — Main descent engines handle vertical deceleration while lateral control engines trim horizontal velocity and cross-range drift for precision touchdown.
-6. **Separation** — Habitat landing legs lock; Starnose separation ring fires; four engines ignite at minimum throttle.  Starnose rises to ~50 m, translates laterally, then accelerates toward its staging area.
+6. **Separation** — Habitat landing legs lock; Starnose separation ring fires; the thrusters ignite at minimum throttle.  Starnose rises to ~50 m, translates laterally, then accelerates toward its staging area, where it sets down on its skirt rim.
 7. **Hop to staging** — A short ballistic hop (typically 3–15 km) brings Starnose to the refuelling pad adjacent to [Starlox](./starlox) and [Starmethane](./starmethane).
 8. **Refuel & standby** — Starnose is fully autonomous after separation.  Refuelling takes 4–8 hours.  It is ready for the next mission before the next Starship departs Earth.
 
@@ -145,12 +145,12 @@ Provide precision propulsive terminal descent for every Stage 3 module, then rec
 
 ### Rationale
 
-[Starboost](../starboost) provides bulk delta-v from LEO to lunar approach but is not precision-descent capable. Starnose handles the final kilometres: terrain-relative optical navigation, 4 × gimballed methalox engines, precision IMU, and deployable landing legs that lock before touchdown. After each landing it fires again — a short ballistic hop 3–15 km to the refuelling pad — then autonomous refuelling from base propellant supply. This reuse cycle is what makes a high-flight-rate base economically viable.
+[Starboost](../starboost) provides bulk delta-v from LEO to lunar approach but is not precision-descent capable. Starnose handles the final kilometres: terrain-relative optical navigation, 8 canted methalox thrusters and a precision IMU; the module touches down on its own base, with Starnose still seated on its crown. After each landing it fires again — a short ballistic hop 3–15 km to the refuelling pad — then autonomous refuelling from base propellant supply. This reuse cycle is what makes a high-flight-rate base economically viable.
 
 ### Reuse cycle milestones (per flight)
 
 1. Separation from Starboost at lunar approach; engines light; terrain navigation active
-2. Touchdown on graded pad; landing legs locked; pyrotechnic separation from module fires
+2. Touchdown on graded pad; module settled and confirmed stable; pyrotechnic separation from module fires
 3. Recovery hop to refuelling pad; touchdown confirmed
 4. Autonomous propellant reload (Starlox LOX + Starmethane LCH₄)
 5. Pre-flight systems check complete

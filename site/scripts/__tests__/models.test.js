@@ -88,3 +88,17 @@ describe('model library', () => {
     });
   });
 });
+
+describe('starlib seatStarnose', () => {
+  const lib = loadModel(path.join(MODELS_DIR, 'starlib.jscad.js'));
+  const { cuboid } = jscad.primitives;
+  const box = (zMin, zMax) => cuboid({ size: [100, 100, zMax - zMin], center: [0, 0, (zMin + zMax) / 2] });
+
+  it('stows what stands above the roof line and seats the stage on it', () => {
+    const stage = lib.starnoseStage(1000);
+    const seated = lib.seatStarnose([box(0, 900), box(950, 1400), box(1100, 1300)], 1000);
+    expect(seated).toHaveLength(2 + stage.length);
+    // the straddling box is cut off at the roof line
+    expect(jscad.measurements.measureBoundingBox(seated[1])[1][2]).toBeCloseTo(1000);
+  });
+});

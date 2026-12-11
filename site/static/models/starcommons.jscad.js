@@ -15,6 +15,7 @@ const { union }                               = jscad.booleans
 const { cylinder, cuboid }                    = jscad.primitives
 const { translate, rotateZ }                  = jscad.transforms
 const { colorize, colorNameToRgb }            = jscad.colors
+const { seatStarnose } = require('starlib')
 
 const SCALE       = 100
 const BODY_RADIUS = 4.5 * SCALE
@@ -67,18 +68,10 @@ function solarPanels () {
   )
 }
 
-function noseCone () {
-  return colorize(colorNameToRgb('lightgrey'),
-    translate([0, 0, BODY_HEIGHT / 2 + SCALE * 3.5],
-      cylinder({ radius: BODY_RADIUS, height: SCALE * 7, segments: 64 })
-    )
-  )
-}
-
 function main (params) {
   const mode = (params && params.mode) || 'exterior'
   const parts = [hull(), entrance(), windowStrip(), solarPanels()]
-  if (mode === 'descent') parts.push(noseCone())
+  if (mode === 'descent') return seatStarnose(union(...parts), BODY_HEIGHT / 2)
   return union(...parts)
 }
 

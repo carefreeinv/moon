@@ -411,7 +411,7 @@ module.exports = {
       id: 'starnose',
       title: 'Starnose',
       class: 'Reusable Lander',
-      purpose: 'Autonomous powered descent system for module landing',
+      purpose: 'Reusable escape-tower-style descent stage that lands each module, then hops away',
       tags: ['deployment'],
       description: 'Powered descent and landing guidance',
     },

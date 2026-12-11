@@ -35,24 +35,18 @@ const jscad = require('@jscad/modeling')
 const { union, subtract }              = jscad.booleans
 const { hull }                         = jscad.hulls
 const { cylinder, cuboid, sphere }     = jscad.primitives
-const { translate, rotate, rotateZ }   = jscad.transforms
+const { translate, rotate } = jscad.transforms
 const { colorize, colorNameToRgb }     = jscad.colors
+const { seatStarnose } = require('starlib')
 
 const SCALE = 100
 
 const BODY_RADIUS    = 4.5  * SCALE
 const BODY_HEIGHT    = 18.0 * SCALE
 const BODY_WALL      = 0.20 * SCALE   // thicker wall — insulation cladding
-const NOSE_RADIUS    = 4.5  * SCALE
-const NOSE_HEIGHT    = 12.0 * SCALE
-const NOSE_WALL      = 0.12 * SCALE
-const DOME_RADIUS    = 4.5  * SCALE
 const ADAPTER_H      = 0.8  * SCALE
 const ADAPTER_R_OUT  = BODY_RADIUS * 1.05
 const ADAPTER_R_IN   = BODY_RADIUS * 0.3
-const COLLAR_H       = 0.6  * SCALE
-const COLLAR_R_OUT   = BODY_RADIUS + 0.3 * SCALE
-const COLLAR_R_IN    = BODY_RADIUS - 0.1 * SCALE
 const PORT_R         = 0.35 * SCALE
 const PORT_DEPTH     = 0.5  * SCALE
 const TUBE_PORT_R    = 0.8  * SCALE  // Startube-compatible port radius
@@ -62,18 +56,12 @@ const LOX_PORT_D     = 0.5  * SCALE
 const PANEL_W        = 0.6  * SCALE
 const PANEL_L        = 6.0  * SCALE  // big panels — 500 kWe hunger
 const PANEL_H_SOL    = 8.0  * SCALE
-const ENG_R          = 0.38 * SCALE
-const ENG_H          = 0.9  * SCALE
-const ENG_RING_R     = NOSE_RADIUS * 0.55
 const ROOF_H         = 2.5  * SCALE
 const ROOF_FLAT_R    = 1.2  * SCALE
 const STUB_R         = 0.10 * SCALE
 const STUB_H         = 0.35 * SCALE
 const STUB_RING_R    = ROOF_FLAT_R * 0.72
 const NUM_STUBS      = 8
-const NFIN_CHORD     = 1.8  * SCALE
-const NFIN_H         = 3.5  * SCALE
-const NFIN_T         = 0.1  * SCALE
 
 // ---------------------------------------------------------------------------
 // Exterior
@@ -215,55 +203,6 @@ function attachmentStubs () {
         cylinder({ radius: STUB_R, height: STUB_H, segments: 8, center: [0, 0, 0] })
       )
     }))
-  )
-}
-
-// ---------------------------------------------------------------------------
-// Nose lander
-// ---------------------------------------------------------------------------
-function noseLanderBody (zBase) {
-  const shell = subtract(
-    cylinder({ radius: NOSE_RADIUS, height: NOSE_HEIGHT, segments: 32, center: [0, 0, zBase + NOSE_HEIGHT / 2] }),
-    cylinder({ radius: NOSE_RADIUS - NOSE_WALL, height: NOSE_HEIGHT + 1, segments: 32, center: [0, 0, zBase + NOSE_HEIGHT / 2] })
-  )
-  const domeTop = zBase + NOSE_HEIGHT
-  const dome = subtract(
-    sphere({ radius: DOME_RADIUS, segments: 24, center: [0, 0, domeTop] }),
-    cylinder({ radius: DOME_RADIUS + 1, height: DOME_RADIUS * 2 + 2, segments: 24, center: [0, 0, domeTop - (DOME_RADIUS + 1)] })
-  )
-  return colorize(colorNameToRgb('lightsteelblue'), union(shell, dome))
-}
-
-function separationCollar (z) {
-  return colorize(colorNameToRgb('orange'),
-    subtract(
-      cylinder({ radius: COLLAR_R_OUT, height: COLLAR_H, segments: 32, center: [0, 0, z + COLLAR_H / 2] }),
-      cylinder({ radius: COLLAR_R_IN,  height: COLLAR_H + 1, segments: 32, center: [0, 0, z + COLLAR_H / 2] })
-    )
-  )
-}
-
-function noseEngines (zBase) {
-  return colorize(colorNameToRgb('steelblue'),
-    union(...[0, 1, 2].map(i =>
-      rotateZ((i / 3) * Math.PI * 2,
-        translate([ENG_RING_R, 0, zBase - ENG_H / 2],
-          cylinder({ radius: ENG_R, height: ENG_H, segments: 12, center: [0, 0, 0] })
-        )
-      )
-    ))
-  )
-}
-
-function noseGridFins (zBase) {
-  return colorize(colorNameToRgb('slategray'),
-    union(...[0, 1, 2, 3].map(i =>
-      rotateZ((i / 4) * Math.PI * 2,
-        translate([NOSE_RADIUS + NFIN_CHORD / 2, 0, zBase + NFIN_H / 2],
-          cuboid({ size: [NFIN_CHORD, NFIN_T, NFIN_H] })
-        )
-      )
-    ))
   )
 }
 
@@ -523,13 +462,7 @@ function main (params) {
 
   if (mode === 'descent') {
     const noseBase = ADAPTER_H + BODY_HEIGHT
-    return [
-      ...exteriorParts(),
-      noseLanderBody(noseBase),
-      separationCollar(noseBase),
-      noseEngines(noseBase),
-      noseGridFins(noseBase),
-    ]
+    return seatStarnose(exteriorParts(), noseBase)
   }
   return exteriorParts()
 }

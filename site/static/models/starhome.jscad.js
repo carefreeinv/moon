@@ -21,9 +21,10 @@
 const jscad = require('@jscad/modeling')
 const { union, subtract }                = jscad.booleans
 const { hull }                           = jscad.hulls
-const { cylinder, cuboid, sphere, torus } = jscad.primitives
-const { translate, rotate, rotateX, rotateZ } = jscad.transforms
+const { cylinder, cuboid, sphere } = jscad.primitives
+const { translate, rotate, rotateX } = jscad.transforms
 const { colorize, colorNameToRgb }            = jscad.colors
+const { seatStarnose } = require('starlib')
 
 // ---------------------------------------------------------------------------
 // Scale factor
@@ -72,15 +73,8 @@ const PANEL_L          = 4.5  * SCALE   // span along Y
 const PANEL_H          = 3.0  * SCALE   // height (Z)
 
 // Nose engine bells (3 at base of nose)
-const ENG_R            = 0.38 * SCALE
-const ENG_H            = 0.9  * SCALE
-const ENG_RING_R       = NOSE_RADIUS * 0.55
-const NUM_NOSE_ENG     = 3
 
 // Nose grid fins (4)
-const NFIN_CHORD       = 1.8  * SCALE
-const NFIN_H           = 3.5  * SCALE
-const NFIN_T           = 0.1  * SCALE
 
 // Sloped roof cap (surface mode — replaces the departed nose)
 const ROOF_H           = 2.5  * SCALE   // height of sloped section (2.5 m real)
@@ -93,7 +87,6 @@ const NUM_STUBS        = 8              // nose had 8 attachment bolts
 // Lunar surface disk
 const GROUND_R         = BODY_RADIUS * 2.0
 const GROUND_H         = 0.4  * SCALE
-
 
 // ---------------------------------------------------------------------------
 // Habitat body
@@ -238,40 +231,6 @@ function separationCollar (z) {
   return colorize(colorNameToRgb('orange'), subtract(outer, inner))
 }
 
-/** One nose engine bell */
-function noseEngine (offsetX, angleRad, zBase) {
-  const bell = translate([offsetX, 0, zBase - ENG_H / 2],
-    cylinder({ radius: ENG_R, height: ENG_H, segments: 12, center: [0, 0, 0] })
-  )
-  return colorize(colorNameToRgb('steelblue'), rotateZ(angleRad, bell))
-}
-
-/** Three nose descent engines */
-function noseEngines (zBase) {
-  const parts = []
-  for (let i = 0; i < NUM_NOSE_ENG; i++) {
-    parts.push(noseEngine(ENG_RING_R, (i / NUM_NOSE_ENG) * Math.PI * 2, zBase))
-  }
-  return colorize(colorNameToRgb('steelblue'), union(...parts))
-}
-
-/** One nose grid fin */
-function noseGridFin (angleRad, zBase) {
-  const fin = translate([NOSE_RADIUS + NFIN_CHORD / 2, 0, zBase + NFIN_H / 2],
-    cuboid({ size: [NFIN_CHORD, NFIN_T, NFIN_H] })
-  )
-  return colorize(colorNameToRgb('slategray'), rotateZ(angleRad, fin))
-}
-
-/** Four nose grid fins */
-function noseGridFins (zBase) {
-  const parts = []
-  for (let i = 0; i < 4; i++) {
-    parts.push(noseGridFin((i / 4) * Math.PI * 2, zBase))
-  }
-  return union(...parts)
-}
-
 // ---------------------------------------------------------------------------
 // Surface-mode roof (shown only when nose is absent)
 // ---------------------------------------------------------------------------
@@ -410,13 +369,7 @@ function main (params) {
 
   if (mode === 'descent') {
     const noseBase = ADAPTER_H + BODY_HEIGHT
-    return [
-      ...habitatParts(),
-      noseLanderBody(noseBase),
-      separationCollar(noseBase),
-      noseEngines(noseBase),
-      noseGridFins(noseBase * 0.05 + noseBase),
-    ]
+    return seatStarnose(habitatParts(), noseBase)
   }
 
   // station — rotate 90° so the nose (now a spoke interface) points sideways

@@ -19,6 +19,7 @@ const { union }                               = jscad.booleans
 const { cylinder, cuboid }                    = jscad.primitives
 const { translate, rotateX }                  = jscad.transforms
 const { colorize, colorNameToRgb }            = jscad.colors
+const { seatStarnose } = require('starlib')
 
 const SCALE        = 100
 const VAULT_R      = 4.5 * SCALE   // 9 m diameter vault
@@ -83,12 +84,7 @@ function main (params) {
   // ── descent: single vault on nose-cone ────────────────────────────────────
   if (mode === 'descent') {
     const body = vault('slategrey')
-    const nose = colorize(colorNameToRgb('lightgrey'),
-      translate([0, 0, (VAULT_H + SCALE * 7) / 2],
-        cylinder({ radius: VAULT_R, height: SCALE * 7, segments: 48 })
-      )
-    )
-    return union(body, nose, berm())
+    return seatStarnose(body, VAULT_H / 2)   // the ground berm is not flown
   }
 
   // ── campus: three vaults + radiators + solar + dish ───────────────────────

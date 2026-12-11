@@ -20,9 +20,10 @@
 
 const jscad = require('@jscad/modeling')
 const { union, subtract }                     = jscad.booleans
-const { cylinder, cuboid, sphere }            = jscad.primitives
+const { cylinder, cuboid } = jscad.primitives
 const { translate, rotate }                   = jscad.transforms
 const { colorize, colorNameToRgb }            = jscad.colors
+const { seatStarnose } = require('starlib')
 
 // ---------------------------------------------------------------------------
 // Scale
@@ -63,14 +64,6 @@ const STACK_H     = 6.0  * SCALE
 // Dryer units (interior)
 const DRYER_R     = 0.35 * SCALE
 const DRYER_H     = 2.5  * SCALE
-
-// Nose lander
-const NOSE_R      = 4.5  * SCALE
-const NOSE_H      = 12.0 * SCALE
-const ENG_R       = 0.38 * SCALE
-const ENG_H       = 0.9  * SCALE
-const ENG_RING_R  = NOSE_R * 0.55
-const NUM_ENG     = 3
 
 // ---------------------------------------------------------------------------
 // Exterior helpers
@@ -180,37 +173,6 @@ function dryerUnit (xOff) {
 function dryerUnits () { return union(dryerUnit(-1.8 * SCALE), dryerUnit(1.8 * SCALE)) }
 
 // ---------------------------------------------------------------------------
-// Nose lander (shared)
-// ---------------------------------------------------------------------------
-
-function noseCone () {
-  const s    = sphere({ radius: NOSE_R, segments: 32, center: [0, 0, 0] })
-  const crop = cuboid({ size: [NOSE_R * 3, NOSE_R * 3, NOSE_R * 2], center: [0, 0, -NOSE_R] })
-  const tip  = colorize(colorNameToRgb('lightgray'), subtract(s, crop))
-  const body = colorize(colorNameToRgb('silver'),
-    cylinder({ radius: NOSE_R, height: NOSE_H, segments: 32, center: [0, 0, -NOSE_H / 2] })
-  )
-  return union(body, tip)
-}
-
-function noseEngine (i) {
-  const ang = (i / NUM_ENG) * Math.PI * 2
-  const px  = ENG_RING_R * Math.cos(ang)
-  const py  = ENG_RING_R * Math.sin(ang)
-  return colorize(colorNameToRgb('dimgray'),
-    translate([px, py, -(NOSE_H + ENG_H / 2)],
-      cylinder({ radius: ENG_R, height: ENG_H, segments: 12, center: [0, 0, 0] })
-    )
-  )
-}
-
-function noseLander () {
-  return translate([0, 0, ADAPTER_H - NOSE_H],
-    union(noseCone(), ...Array.from({ length: NUM_ENG }, (_, i) => noseEngine(i)))
-  )
-}
-
-// ---------------------------------------------------------------------------
 // Mode assembly
 // ---------------------------------------------------------------------------
 
@@ -242,7 +204,7 @@ function interiorMode () {
 }
 
 function descentMode () {
-  return union(exteriorMode(), noseLander())
+  return seatStarnose(exteriorMode(), ADAPTER_H + BODY_H)
 }
 
 // ---------------------------------------------------------------------------

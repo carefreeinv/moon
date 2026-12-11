@@ -17,6 +17,7 @@ const { subtract }                  = jscad.booleans
 const { cylinder, cuboid }          = jscad.primitives
 const { translate, rotate }         = jscad.transforms
 const { colorize }                  = jscad.colors
+const { seatStarnose } = require('starlib')
 
 const SCALE = 100
 const BODY_R = 4.5  * SCALE
@@ -26,9 +27,6 @@ const ADPT_H = 0.8  * SCALE
 const ROOF_H = 1.5  * SCALE
 const TUBE_R = 0.8  * SCALE
 const TUBE_D = 0.4  * SCALE
-const NOSE_H = 12.0 * SCALE
-const ENG_R  = 0.38 * SCALE
-const ENG_H  = 0.9  * SCALE
 
 // Cargo bay door on +X face (lower half)
 const DOOR_W = 3.5  * SCALE
@@ -134,21 +132,6 @@ function interior(Z_BASE) {
   ))
   return parts
 }
-function noseLander(Z_BASE) {
-  const cone = c(C_BODY,
-    translate([0, 0, Z_BASE + BODY_H / 2 + ROOF_H + NOSE_H / 2],
-      cylinder({ radiusBottom: BODY_R, radiusTop: 0.2 * SCALE, height: NOSE_H, segments: 64 }),
-    ),
-  )
-  const engs = [0,1,2,3].map(i => {
-    const a = (i/4)*Math.PI*2 + Math.PI/4
-    return c(C_DARK,
-      translate([ENG_R*5*Math.cos(a), ENG_R*5*Math.sin(a), Z_BASE + BODY_H / 2 + ROOF_H + ENG_H / 2],
-        cylinder({ radius: ENG_R, height: ENG_H, segments: 20 }),
-      ))
-  })
-  return [cone, ...engs]
-}
 function groundDisc() {
   return c([0.14, 0.13, 0.12],
     translate([0, 0, -0.02 * SCALE],
@@ -176,7 +159,7 @@ function main(params = {}) {
     parts.push(cargoBayDoor(Z_BASE))
     telescopingArm(Z_BASE).forEach(g => parts.push(g))
     parts.push(groundDisc())
-    if (mode === 'descent') noseLander(Z_BASE).forEach(g => parts.push(g))
+    if (mode === 'descent') parts.splice(0, Infinity, ...seatStarnose(parts, Z_BASE + BODY_H / 2 + ROOF_H / 2))
   }
   if (mode === 'interior') {
     const cut = cuboid({ size: [BODY_R * 2.2, BODY_R * 1.1, BODY_H + ROOF_H + 1.0 * SCALE] })

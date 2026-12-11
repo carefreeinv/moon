@@ -15,9 +15,10 @@
 'use strict'
 const jscad = require('@jscad/modeling')
 const { subtract }             = jscad.booleans
-const { cylinder, cuboid }     = jscad.primitives
+const { cylinder } = jscad.primitives
 const { translate, rotate }    = jscad.transforms
 const { colorize }             = jscad.colors
+const { seatStarnose } = require('starlib')
 
 const SCALE   = 100
 const BODY_R  = 4.5  * SCALE
@@ -25,9 +26,6 @@ const BODY_H  = 12.0 * SCALE
 const BODY_W  = 0.15 * SCALE
 const ADPT_H  = 0.8  * SCALE
 const ROOF_H  = 1.2  * SCALE
-const NOSE_H  = 12.0 * SCALE
-const ENG_R   = 0.38 * SCALE
-const ENG_H   = 0.9  * SCALE
 
 // Warning stripe bands on hull (alternating sections)
 const N_STRIPES  = 6
@@ -125,22 +123,6 @@ function groundDisc() {
     ),
   )
 }
-function noseLander(Z_BASE) {
-  const cone = c(C_BODY,
-    translate([0, 0, Z_BASE + BODY_H / 2 + ROOF_H + NOSE_H / 2],
-      cylinder({ radiusBottom: BODY_R, radiusTop: 0.2 * SCALE, height: NOSE_H, segments: 64 }),
-    ),
-  )
-  const engs = [0,1,2,3].map(i => {
-    const a = (i/4)*Math.PI*2 + Math.PI/4
-    return c(C_DARK,
-      translate([ENG_R*5*Math.cos(a), ENG_R*5*Math.sin(a), Z_BASE + BODY_H / 2 + ROOF_H + ENG_H / 2],
-        cylinder({ radius: ENG_R, height: ENG_H, segments: 20 }),
-      ))
-  })
-  return [cone, ...engs]
-}
-
 function getParameterDefinitions() {
   return [{ name: 'mode', type: 'choice', initial: 'exterior',
     values: ['exterior','descent'], captions: ['Exterior','Descent'] }]
@@ -160,7 +142,7 @@ function main(params = {}) {
   parts.push(reactorIndicator(Z_BASE))
   parts.push(groundDisc())
 
-  if (mode === 'descent') noseLander(Z_BASE).forEach(g => parts.push(g))
+  if (mode === 'descent') parts.splice(0, Infinity, ...seatStarnose(parts, Z_BASE + BODY_H / 2 + ROOF_H / 2))
 
   return parts
 }
