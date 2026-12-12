@@ -12,6 +12,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Camera views are measured from the craft itself, not from large ground plates around it, so views no longer land off the craft in models with a regolith or ground disc (Starburrow, Starmail, Starfusion, Starpotash and others); the render reference images use the same framing.
 - Saved camera views for 20 cutaway interiors were in the wrong coordinates; they now look at the right deck, including the craft that are cut on the other side.
 
+### Added
+- Yellow **Beta** badge in the navbar; its dropdown notes that the site is in early beta.
+
 ## [0.1.0] — 2026-12-11
 
 First release, for publication at **https://carefreeinv.com/moon/**.

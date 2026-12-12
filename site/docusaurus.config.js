@@ -82,6 +82,19 @@ const config = {
             position: 'left',
           },
           {
+            type: 'dropdown',
+            label: 'Beta',
+            position: 'right',
+            className: 'navbar-beta',
+            items: [
+              {
+                type: 'html',
+                className: 'navbar-beta__note',
+                value: 'This site is in <strong>early beta</strong>. Models, views and renders are still being checked, and some will be wrong or change.',
+              },
+            ],
+          },
+          {
             href: 'https://github.com/carefreeinv/moon',
             label: 'GitHub',
             position: 'right',
