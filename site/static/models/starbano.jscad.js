@@ -29,7 +29,7 @@ const { hull }                                = jscad.hulls
 const { cylinder, cuboid, sphere }            = jscad.primitives
 const { translate, rotate } = jscad.transforms
 const { colorize, colorNameToRgb }            = jscad.colors
-const { seatStarnose, humanFigure, crewDeck, portSteps, portedHull, TUBE } = require('starlib')
+const { seatStarnose, humanFigure, crewDeck, portSteps, portedHull, TUBE, trimToHull } = require('starlib')
 
 const SCALE = 100
 
@@ -391,7 +391,7 @@ function main (params) {
       colorize(colorNameToRgb('gainsboro'), subtract(habitatShell(), mask)),
       colorize(colorNameToRgb('dimgray'),   subtract(baseAdapter(), mask)),
       windows(), roofCap(),
-      banoInterior(),
+      ...trimToHull(BODY_RADIUS - BODY_WALL, banoInterior()),
       banoStairways(),
     ]
   }

@@ -484,3 +484,37 @@ describe('access to other doors', () => {
     expect(solid(448, 3, 85)).toBe(true); // the door itself starts at the floor
   });
 });
+
+describe('interior contents stay inside the hull', () => {
+  const trimmed = (file) => {
+    const parts = [loadModel(path.join(MODELS_DIR, file)).main({ mode: 'interior' })].flat(Infinity);
+    return parts.filter((p) => p?.insideRadius);
+  };
+  const radialReach = (geom) => {
+    let reach = 0;
+    for (const poly of jscad.geometries.geom3.toPolygons(geom)) {
+      for (const [x, y] of poly.vertices) reach = Math.max(reach, Math.hypot(x, y));
+    }
+    return reach;
+  };
+  const withTrim = modelFiles.filter((f) => trimmed(f).length);
+
+  it('covers every cutaway module built from a hull', () => {
+    expect(withTrim).toHaveLength(22);
+  });
+
+  it.each(withTrim)('%s: nothing inside stands out through the wall', (file) => {
+    for (const geom of trimmed(file)) expect(radialReach(geom)).toBeLessThanOrEqual(geom.insideRadius + 0.5);
+  });
+
+  it('cuts equipment off at the wall', () => {
+    const { trimToHull, M } = loadModel(path.join(MODELS_DIR, 'starlib.jscad.js'));
+    const slab = jscad.primitives.cuboid({ size: [20 * M, 1 * M, 1 * M], center: [0, 0, 0] });
+    const [cut] = trimToHull(4 * M, slab);
+    expect(radialReach(slab)).toBeGreaterThan(9 * M);
+    expect(radialReach(cut)).toBeLessThanOrEqual(4 * M + 0.5);
+    const small = jscad.primitives.cuboid({ size: [M, M, M], center: [0, 0, 0] });
+    expect(trimToHull(4 * M, small)[0]).toBe(small);
+  });
+});
+

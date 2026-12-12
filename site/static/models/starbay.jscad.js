@@ -30,7 +30,7 @@ const { hull }                                = jscad.hulls
 const { cylinder, cuboid, sphere }            = jscad.primitives
 const { translate, rotate } = jscad.transforms
 const { colorize, colorNameToRgb }            = jscad.colors
-const { seatStarnose, humanFigure, crewDeck, portSteps, portedHull, accessSteps, TUBE } = require('starlib')
+const { seatStarnose, humanFigure, crewDeck, portSteps, portedHull, accessSteps, TUBE, trimToHull } = require('starlib')
 
 // ---------------------------------------------------------------------------
 // Scale
@@ -326,7 +326,7 @@ function main (params) {
       colorize(colorNameToRgb('silver'), subtract(airlockShell(), mask)),
       colorize(colorNameToRgb('dimgray'), subtract(baseAdapter(), mask)),
       evaHatch(), evaHatchFrame(), roofCap(),
-      airlockInterior(),
+      ...trimToHull(BODY_RADIUS - BODY_WALL, airlockInterior()),
     ]
   }
 

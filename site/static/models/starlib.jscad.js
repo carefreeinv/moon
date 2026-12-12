@@ -34,7 +34,7 @@
  */
 
 const jscad = require('@jscad/modeling')
-const { union, subtract }          = jscad.booleans
+const { union, subtract, intersect } = jscad.booleans
 const { cylinder, cylinderElliptic, cuboid, sphere } = jscad.primitives
 const { translate, rotate, rotateZ } = jscad.transforms
 const { colorize, colorNameToRgb } = jscad.colors
@@ -432,6 +432,29 @@ function cutawayMask (radius, zTop) {
   })
 }
 
+/**
+ * Keep only the part of each solid that is inside a cylinder about the vertical
+ * axis, so equipment built inside a hull cannot stand out through its wall. Pass
+ * the inside radius of the wall. Solids already inside are returned as they are.
+ *
+ * @returns {Array} the trimmed solids, in order
+ */
+function trimToHull (radius, ...solids) {
+  let bound = null
+  return solids.flat(Infinity).filter(Boolean).map(solid => {
+    const [lo, hi] = measureBoundingBox(solid)
+    const reach = Math.hypot(Math.max(Math.abs(lo[0]), Math.abs(hi[0])), Math.max(Math.abs(lo[1]), Math.abs(hi[1])))
+    let kept = solid
+    if (reach > radius) {
+      bound = bound ?? cylinder({ radius, height: 1000 * M, segments: 96, center: [0, 0, 0] })
+      kept = intersect(solid, bound)
+      if (solid.color) kept.color = solid.color
+    }
+    kept.insideRadius = radius // lets a test check what was trimmed
+    return kept
+  })
+}
+
 /** Flat regolith ground disc under a module. */
 function groundDisc (radius, opts) {
   const h = (opts?.height ?? 0.4) * M
@@ -597,6 +620,7 @@ module.exports = {
   accessLadder,
   portedHull,
   portSteps,
+  trimToHull,
   utilityFloor,
   utilityFloorRect,
   FIGURE,

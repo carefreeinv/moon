@@ -21,7 +21,14 @@ Drag to pan · scroll to zoom · right-drag to orbit. Click the Edit button to e
     { label: '⚛️ Exterior', params: { mode: 'exterior' },
       imaginePrompt: 'helium-3 fusion reactor module on the moon surface, Starship-derived silver cylinder with torus coil rings around the equator, glowing plasma chamber indicator, regolith berm ring for radiation shielding, photorealistic cinematic lighting' },
     { label: '🔬 Interior', params: { mode: 'interior' },
-      imaginePrompt: 'cross-section of a lunar fusion reactor module showing glowing cyan plasma vessel, superconducting coil rings, power converter equipment, cryogenic fuel spheres, photorealistic technical lighting' },
+      imaginePrompt: 'cross-section of a lunar fusion reactor module showing glowing cyan plasma vessel, superconducting coil rings, power converter equipment, cryogenic fuel spheres, photorealistic technical lighting',
+      views: [
+        { label: 'Overview', pos: [-0.3,0.4,-1], tgt: [0,-0.07,0.04] },
+        { label: 'Ground floor', pos: [-0.25,-0.22,-0.6], tgt: [0,-0.28,0.04] },
+        { label: 'Lower level', pos: [-0.25,-0.09,-0.6], tgt: [0,-0.15,0.04] },
+        { label: 'Mid level', pos: [-0.25,0.05,-0.6], tgt: [0,-0.01,0.04] },
+        { label: 'Upper level', pos: [-0.25,0.19,-0.6], tgt: [0,0.13,0.04] },
+      ] },
     { label: '🚀 Descent', params: { mode: 'descent' },
       imaginePrompt: 'cylindrical lunar fusion reactor module under an Apollo-style escape tower in powered descent above the moon surface, engine plumes from the tower, photorealistic' },
   ]}

@@ -19,7 +19,7 @@ const { subtract } = jscad.booleans
 const { cylinder, cuboid, sphere, torus } = jscad.primitives
 const { translate, rotate }             = jscad.transforms
 const { colorize }                      = jscad.colors
-const { seatStarnose } = require('starlib')
+const { seatStarnose, trimToHull } = require('starlib')
 
 const SCALE = 100
 const BODY_R = 4.5  * SCALE
@@ -189,7 +189,7 @@ function main(params = {}) {
     parts.push(c(C_DARK, adapter()))
     parts.push(c(C_BODY, translate([0, 0, Z_BASE], roofCap())))
     coilRings(Z_BASE).forEach(g => parts.push(g))
-    interior(Z_BASE).forEach(g => parts.push(g))
+    trimToHull(BODY_R - BODY_W, interior(Z_BASE)).forEach(g => parts.push(g))
     parts.push(groundDisc())
   }
 

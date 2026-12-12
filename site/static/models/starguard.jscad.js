@@ -26,7 +26,7 @@ const { subtract } = jscad.booleans
 const { cylinder, cuboid, sphere, torus }         = jscad.primitives
 const { translate, rotate } = jscad.transforms
 const { colorize }                                = jscad.colors
-const { seatStarnose, portedHull, portSteps } = require('starlib')
+const { seatStarnose, portedHull, portSteps, trimToHull } = require('starlib')
 
 const PORT_ANGLES = [Math.PI / 2, 3 * Math.PI / 2] // standard Startube ports
 
@@ -359,7 +359,7 @@ function main(params = {}) {
       ),
     ))
     // Interior contents
-    interior().forEach(g => parts.push(
+    trimToHull(BODY_R - BODY_W, interior()).forEach(g => parts.push(
       translate([0, 0, Z_BASE], g),
     ))
     // Roof cap

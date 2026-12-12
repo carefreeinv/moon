@@ -325,37 +325,6 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
             three.labelSprite = decal; // reuse existing cleanup path
           }
         }
-
-        // ── Interior clipping planes ──────────────────────────────────────────
-        // For interior (cutaway) modes: clip all geometry meshes to the body
-        // cylinder so interior elements cannot bleed through the hull.
-        // JSCAD Y-axis maps to Three.js -Z (group.rotation.x = -PI/2).
-        // Standard cutaway removes the JSCAD +Y half (Three.js Z < 0).
-        // Plane convention: THREE clips where normal·point + constant < 0.
-        const isInterior = (params?.mode ?? '') === 'interior';
-        if (isInterior) {
-          // Y-plane: discard Three.js Z < 0 (= JSCAD Y > 0, the removed half)
-          const yPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
-          // Radial planes: 8-sided polygon approximating cylinder of radius bodyR
-          const bodyRad = Math.min(Math.min(size.x, size.z) / 2, size.y / 4.5);
-          const radialPlanes = Array.from({ length: 8 }, (_, i) => {
-            const angle = (i / 8) * Math.PI * 2;
-            return new THREE.Plane(
-              new THREE.Vector3(-Math.cos(angle), 0, -Math.sin(angle)),
-              bodyRad,
-            );
-          });
-          const clipPlanes = [yPlane, ...radialPlanes];
-          for (const child of group.children) {
-            if (child.material && child !== floorDiscRef.current) {
-              child.material.clippingPlanes = clipPlanes;
-            }
-          }
-        } else {
-          for (const child of group.children) {
-            if (child.material) child.material.clippingPlanes = [];
-          }
-        }
       }
 
       needsRenderRef.current = true;

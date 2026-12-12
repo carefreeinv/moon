@@ -19,7 +19,7 @@ const { subtract } = jscad.booleans
 const { cylinder, cuboid }          = jscad.primitives
 const { translate, rotate }         = jscad.transforms
 const { colorize }                  = jscad.colors
-const { seatStarnose } = require('starlib')
+const { seatStarnose, trimToHull } = require('starlib')
 
 const SCALE  = 100
 const BODY_R = 4.5  * SCALE
@@ -182,7 +182,7 @@ function main(params = {}) {
     parts.push(collar(Z_COLLAR))
     dockPorts(Z_COLLAR).forEach(g => parts.push(g))
     // Interior hub features
-    interior(Z_BODY_CTR).forEach(g => parts.push(g))
+    trimToHull(BODY_R - BODY_W, interior(Z_BODY_CTR)).forEach(g => parts.push(g))
     // Partial regolith (cut away on −Y side)
     parts.push(c(C_REGOLITH,
       translate([BODY_R, 0, -REG_H / 2],

@@ -21,7 +21,14 @@ Drag to pan · scroll to zoom · right-drag to orbit. Click the Edit button to e
     { label: '🌕 Exterior', params: { mode: 'exterior' },
       imaginePrompt: 'lunar water treatment module on the moon surface, light steel blue cylinder exterior with large bore pipe connections at base, sensor mast and vent stacks on roof, photorealistic, cinematic lighting' },
     { label: '💧 Interior', params: { mode: 'interior' },
-      imaginePrompt: 'cross-section of a lunar water filtration module showing ceramic filter column, carbon filter, reverse osmosis unit, UV lamp bank, buffer tanks, and water quality monitoring lab, technical lighting, photorealistic' },
+      imaginePrompt: 'cross-section of a lunar water filtration module showing ceramic filter column, carbon filter, reverse osmosis unit, UV lamp bank, buffer tanks, and water quality monitoring lab, technical lighting, photorealistic',
+      views: [
+        { label: 'Overview', pos: [-0.31,0.34,-1], tgt: [-0.01,-0.14,0.05] },
+        { label: 'Ground floor', pos: [-0.26,-0.34,-0.6], tgt: [-0.01,-0.4,0.05] },
+        { label: 'Lower level', pos: [-0.26,-0.18,-0.6], tgt: [-0.01,-0.24,0.05] },
+        { label: 'Mid level', pos: [-0.26,0,-0.6], tgt: [-0.01,-0.06,0.05] },
+        { label: 'Upper level', pos: [-0.26,0.18,-0.6], tgt: [-0.01,0.12,0.05] },
+      ] },
     { label: '🚀 Descent', params: { mode: 'descent' },
       imaginePrompt: 'cylindrical water treatment module under an Apollo-style escape tower in final powered descent above moon surface, engine plumes from the tower, photorealistic' },
   ]}
