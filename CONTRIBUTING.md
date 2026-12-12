@@ -101,7 +101,7 @@ every build, and they are not committed.
 
 ### Diagrams
 
-Draw process and sequence flows as ```mermaid blocks (`flowchart TD` reads best on phones; break long labels with `<br/>`). Keep physical layouts, cross-sections and chemical equations as plain text blocks, because Mermaid places nodes itself. `npm run test` checks that every diagram parses, but look at it in the browser too.
+Draw every diagram as a ```mermaid block, including physical layouts and cross-sections (nest `subgraph`s for containment), never as ASCII art. `flowchart TB` reads best on phones; break long labels with `<br/>`. Chemical equations and numbered procedures stay as plain text. `npm run test` checks that every diagram parses, but look at it in the browser too.
 
 ### Sidebar Configuration
 

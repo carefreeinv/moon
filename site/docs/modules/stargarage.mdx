@@ -63,38 +63,27 @@ At the internal corridor entrance from Starbay, a suit rack holds six hermetic c
 
 ## Interior layout
 
-```
-  Lunar surface
-       │
-  ┌────▼────────────────────────────────────────────────────┐
-  │  VEHICLE AIRLOCK  (5.5 m wide × 4 m tall, 3 m deep)    │
-  └────────────────────────┬────────────────────────────────┘
-                           │ (inner vehicle door)
-  ┌────────────────────────────────────────────────────────────┐
-  │  VEHICLE BAY            │           DRONE BAY             │
-  │  ┌────────────────┐     │     ┌────────────────────────┐  │
-  │  │ Rover/vehicle  │     │     │ Drone racks (12+)      │  │
-  │  │ parking        │     │     │ Charging stations      │  │
-  │  │ 3 × tie-down   │     │     │ Inspection bench       │  │
-  │  │ pads           │     │     │ Small drone hatch      │  │
-  │  └───────┬────────┘     │     └────────────────────────┘  │
-  │  Overhead crane rail ───┘                                 │
-  ├───────────────────────────────────────────────────────────┤
-  │  INNER END                                                │
-  │  ┌─────────────────────────────┐  ┌─────────────────────┐ │
-  │  │ EVA suit workshop           │  │ Field-repair shelf  │ │
-  │  │ (seals, visor, glove rebuilds│  │ (vice + basic tools │ │
-  │  │  pressure test rig)         │  │  for vehicle fixes  │ │
-  │  └─────────────────────────────┘  │  in situ; precision │ │
-  │                                   │  work → Starworkshop│ │
-  │                                   └─────────────────────┘ │
-  └────────────────────────────────┬──────────────────────────┘
-                                   │ Startube
-                             ┌─────▼──────┐
-                             │  STARBAY   │
-                             └─────┬──────┘
-                                   │ Startube
-                             habitat network
+```mermaid
+flowchart TB
+  surface["Lunar surface"] --> lock["VEHICLE AIRLOCK<br/>(5.5 m wide × 4 m tall, 3 m deep)"]
+  lock -->|inner vehicle door| garage
+  subgraph garage["Garage"]
+    direction TB
+    subgraph vbay["VEHICLE BAY"]
+      rover["Rover/vehicle parking<br/>3 × tie-down pads<br/>Overhead crane rail"]
+    end
+    subgraph dbay["DRONE BAY"]
+      drone["Drone racks (12+)<br/>Charging stations<br/>Inspection bench<br/>Small drone hatch"]
+    end
+    subgraph inner["INNER END"]
+      eva["EVA suit workshop<br/>(seals, visor, glove rebuilds,<br/>pressure test rig)"]
+      shelf["Field-repair shelf<br/>(vice + basic tools for vehicle fixes in situ;<br/>precision work → Starworkshop)"]
+    end
+    vbay ~~~ inner
+    dbay ~~~ inner
+  end
+  garage -->|Startube| bay["STARBAY"]
+  bay -->|Startube| net["habitat network"]
 ```
 
 **Vehicle airlock**

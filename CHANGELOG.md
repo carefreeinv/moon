@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+- The remaining 34 ASCII drawings in the docs (physical layouts and cross-sections) are now Mermaid diagrams. Chemical equations and numbered procedures stay as text.
+
 ### Fixed
 - Cutaway views no longer clip the hull at the wrong place, so the name label stays on the wall that is left instead of floating beside the missing half, and interiors are visible.
 - Interior contents are trimmed to the hull (an invisible cylinder is subtracted from every interior shape), so nothing pokes through the outer wall.

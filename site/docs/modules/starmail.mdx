@@ -102,20 +102,15 @@ The early-base method for inbound cargo — moving items EVA-style across the su
 
 Once mated, crew walk directly from Starmail into the Starship cargo hold in shirtsleeves. Cargo moves on a tracked internal conveyor running the length of the arm. No EVA, no suit, no regolith contamination on cargo, no exposure of sensitive items to vacuum or thermal cycling on the surface.
 
-```
-                        ┌──────────────┐
-                        │   STARSHIP   │
-                        │  cargo hold  │
-                        │              │
-                        │  hatch ──────┼──┐
-                        └──────────────┘  │
-                                          │  arm mates to
-   ┌────────────────────────────┐         │  Starship hatch
-   │  STARMAIL                  │         │
-   │                            ◄─────────┘
-   │  [receiving bay]  ◄══════════ pressurised arm (telescoping)
-   │                            │  cargo conveyor inside
-   └────────────────────────────┘
+```mermaid
+flowchart LR
+  subgraph ship["STARSHIP cargo hold"]
+    hatch["hatch"]
+  end
+  subgraph mail["STARMAIL"]
+    bay["receiving bay"]
+  end
+  hatch ===|"pressurised arm (telescoping) mates to Starship hatch,<br/>cargo conveyor inside"| bay
 ```
 
 The arm is designed to accommodate the dimensional and positional variability of a landed Starship:
@@ -134,16 +129,17 @@ The arm is an **eventual upgrade** — it requires a Starmail unit already on th
 
 Starmail is a pressurised module connected to the tunnel network, sized to accommodate two to four crew working simultaneously. Key zones:
 
-```
-   ┌──────────────────────────────────────────────────────────┐
-   │  STARMAIL                                                │
-   │                                                          │
-   │  [Receiving bay]  [Inventory racks]  [Outbound staging]  │
-   │                                                          │
-   │  [Packaging station]  [Secure store]  [Ops terminal]     │
-   │                                                          │
-   │  ← tunnel to base →  ← cargo airlock →  [arm root port]→ │
-   └──────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+  subgraph mail["STARMAIL"]
+    direction TB
+    bay["Receiving bay"] ~~~ pack["Packaging station"]
+    racks["Inventory racks"] ~~~ secure["Secure store"]
+    stage["Outbound staging"] ~~~ ops["Ops terminal"]
+  end
+  mail --- tunnel["tunnel to base"]
+  mail --- lock["cargo airlock"]
+  mail --- port["arm root port"]
 ```
 
 The **cargo airlock port** is a large-diameter low-pressure pass-through — not a crew airlock — allowing bulky items to be moved between the pressurised interior and the surface without fully depressurising the module. Items pass through on a tracked sled. The **arm root port** on the opposite face is the structural and pressure bulkhead interface for the Starship direct-connect arm when installed.

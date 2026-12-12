@@ -24,7 +24,16 @@ const diagrams = docFiles(DOCS).flatMap((file) =>
 
 describe('mermaid diagrams', () => {
   it('finds the diagrams', () => {
-    expect(diagrams.length).toBeGreaterThanOrEqual(28);
+    expect(diagrams.length).toBeGreaterThanOrEqual(66);
+  });
+
+  it('leaves no box drawings in text blocks', () => {
+    const drawings = docFiles(DOCS).flatMap((file) =>
+      [...fs.readFileSync(file, 'utf8').matchAll(/^[ \t]*```(\S*)\n([\s\S]*?)^[ \t]*```/gm)]
+        .filter(([, lang, body]) => lang !== 'mermaid' && /[─│┌┐└┘├┤╔║╚╱╲]/.test(body))
+        .map(() => path.relative(DOCS, file)),
+    );
+    expect(drawings).toEqual([]);
   });
 
   it.each(diagrams)('$name parses', async ({ source }) => {

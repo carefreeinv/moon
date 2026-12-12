@@ -43,8 +43,8 @@ const config = {
     ],
   ],
 
-  // ```mermaid fences render as diagrams (flows and sequences; layout drawings
-  // stay as text). site/scripts/__tests__/mermaid.test.js checks they parse.
+  // ```mermaid fences render as diagrams (all docs diagrams use them).
+  // site/scripts/__tests__/mermaid.test.js checks they parse.
   markdown: { mermaid: true },
   themes: ['@docusaurus/theme-mermaid'],
   themeConfig:

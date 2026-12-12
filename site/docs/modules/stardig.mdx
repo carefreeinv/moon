@@ -47,17 +47,13 @@ Stardig excavates this pit before Starburrow arrives on-site. The excavated spoi
 
 Lunar regolith varies from loose fine-grained top layer (0–2 m) to cohesive compacted regolith and possible fractured basalt at depth. Stardig uses a **rotary drum cutter** primary head — a horizontal-axis drum with carbide picks operating at the base of the shaft — combined with a **vertical auger spoil lifter** to bring cuttings to the surface.
 
-```
-         surface
-   ══════╪════════  regolith
-         │  ↑ auger lifts spoil to surface
-         │
-         │  ← spoil lifter / auger column (telescoping)
-         │
-   ┌─────▼──────┐
-   │ rotary drum │  ← carbide picks; cuts cylindrical face
-   │   cutter   │     at the base of the shaft
-   └────────────┘
+```mermaid
+flowchart TB
+  surface["surface (regolith)"]
+  auger["spoil lifter / auger column (telescoping)"]
+  drum["rotary drum cutter<br/>carbide picks; cuts cylindrical face<br/>at the base of the shaft"]
+  surface --- auger --> drum
+  drum -->|auger lifts spoil to surface| surface
 ```
 
 For hard basalt or impact melt rock at depth, a **percussive assist mode** can be engaged — the drum head operates with superimposed axial hammering to fragment the hardened face before rotation carries material away.

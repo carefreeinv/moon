@@ -33,14 +33,12 @@ The tent fabric can be **double-walled and filled with water**, providing substa
 
 ## Concept
 
-```
-  Tower       Tower       Tower
-    │     ╱‾‾‾‾‾‾╲      │
-    │   ╱  tent    ╲    │
-    │ ╱  (water-    ╲  │
-    │╱   filled wall) ╲│
-    ────────────────────
-    [ protected area below ]
+```mermaid
+flowchart TB
+  t1["Tower"] --- tent["tent (water-filled wall)"]
+  t2["Tower"] --- tent
+  t3["Tower"] --- tent
+  tent --- area["protected area below"]
 ```
 
 The tent material itself is the Stage 3 payload — packaged in a compact folded form for transit, deploying after landing to its full span via internal gas pressure, rigid ribs, or cable tensioning.

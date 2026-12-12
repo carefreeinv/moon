@@ -46,20 +46,12 @@ Blocks arrive at **20–60 m/s relative velocity** depending on trajectory geome
 
 ### Catch apparatus
 
-```
-  ┌─────────────────────────────────────┐
-  │      CONE NET (polyethylene)        │
-  │   10 m × 10 m aperture             │
-  │                                     │
-  │    ╲                           ╱    │  ← block enters here
-  │      ╲─────────────────────╱        │
-  │              │ neck │               │
-  │         ┌────┴──────┴────┐         │
-  │         │  WATER CUSHION │         │
-  │         │     TANK       │         │
-  │         │  (pressurised) │         │
-  │         └────────────────┘         │
-  └─────────────────────────────────────┘
+```mermaid
+flowchart TB
+  block["block"] -->|enters here| net
+  subgraph cone["CONE NET (polyethylene), 10 m × 10 m aperture"]
+    net["net funnel"] --> neck["neck"] --> tank["WATER CUSHION TANK<br/>(pressurised)"]
+  end
 ```
 
 The cone net is fabricated from high-tenacity polyethylene fibre, 10 m diameter at the aperture tapering to a 2 m throat. The ice block hits the net face at 20–60 m/s, distributes its momentum across the net, and the combination decelerates it into the water-filled cushion tank at the cone's apex. The block is travelling at only a few m/s by the time it contacts the tank wall; it enters the water and melts within minutes.

@@ -86,20 +86,17 @@ See [Starboost Modules](./modules/) for the full catalogue of Stage 3 payloads.
 
 The **Starboost-X** ("exo") variant adds a rigid structural exoskeleton around the propellant barrel. The exoskeleton exposes **six or eight evenly-spaced lateral docking hardpoints** (hex or octo geometry), allowing multiple Starboost-X units to be coupled side-by-side in a radial cluster — top rings aligned, engines pointing the same direction.
 
-```
-          ┌───┐
-       ┌──┤ X ├──┐
-       │  └───┘  │
-    ┌──┤         ├──┐
-    │ X│  ████   │X │    ← cluster of 7 (hex core + 6 lateral)
-    └──┤  ████   ├──┘
-       │  ████   │
-    ┌──┤  ████   ├──┐
-    │ X│         │X │
-    └──┤         ├──┘
-       └──┬───┬──┘
-          │ X │
-          └───┘
+```mermaid
+flowchart TB
+  subgraph cluster["Cluster of 7 (hex core + 6 lateral)"]
+    core(("core"))
+    x1(("X")) --- core
+    x2(("X")) --- core
+    x3(("X")) --- core
+    core --- x4(("X"))
+    core --- x5(("X"))
+    core --- x6(("X"))
+  end
 ```
 
 ### Cluster configurations
@@ -117,29 +114,22 @@ The exoskeleton is mass-penalised relative to the standard Starboost but the pen
 **High-ΔV sprint beneath Starship**
 A cluster of Starboost-X units docks below a crewed or cargo Starship in LEO. The cluster fires in concert, supplying ΔV that Starship's own tanks cannot — enabling rapid transits to high-lunar orbit, Earth–Mars transfer windows, or Earth–L2 without expending Starship propellant. Starship jettisons the spent cluster before its own deceleration burn.
 
-```
-Starship (payload / crew)
-     │  top docking ring
-  ┌──┴──┐
-  │ X X │  ← Starboost-X cluster (fires together as booster stage)
-  │X   X│
-  │ X X │
-  └──┬──┘
-     engines
+```mermaid
+flowchart TB
+  ship["Starship (payload / crew)"]
+  cluster["Starboost-X cluster: X X / X X / X X<br/>(fires together as booster stage)"]
+  engines["engines"]
+  ship ---|top docking ring| cluster --- engines
 ```
 
 **Low Lunar Orbit crane ("Moon Crane")**
 Rather than a free-return trajectory, a Starboost-X cluster loiters in a stable Low Lunar Orbit. The structural ring of an octo cluster acts as a rigid truss from which one or more cabled descent lines can lower large payloads toward the surface slowly and precisely — far beyond what a propulsive lander can manage in terms of mass or dimensional control. The cluster's combined propellant budget sustains station-keeping and multiple crane cycles before the cluster itself is deorbited or transferred to a parking orbit for refuelling.
 
-```
-LLO station-keeping
-        │
-   [Octo cluster]
-        │ ← descent cable
-        │
-   [Payload descending]
-        │
-   ~lunar surface~
+```mermaid
+flowchart TB
+  llo["LLO station-keeping"] --- octo["Octo cluster"]
+  octo ---|descent cable| payload["Payload descending"]
+  payload -.- surface["~lunar surface~"]
 ```
 
 ### Exoskeleton geometry
@@ -172,18 +162,17 @@ The practical rule: use vertical stacking for N ≤ 3. Use the lateral cluster f
 
 A ring of Starboost-X units, their propellant exhausted, is a rigid structural torus floating in space. Each unit's long axis and engine axis remain **aligned with Z** — the spin axis — exactly as they were during propulsion. The ring is spun up about that same Z axis using tangential thruster impulses at the hardpoints, and [Starhome](./modules/starhome) habitat modules are docked **perpendicular to the outer face** of the ring units, pointing radially outward. When the ring rotates, centripetal acceleration pushes occupants toward the Starhome's outer wall — their "floor."
 
-```
-    Top view (looking down Z / engine axis):
-
-             [SH]
-              |
-        ●─●─●─●─●─●
-       ●             ●
-  [SH]─●    ring     ●─[SH]     ● = Starboost unit (long axis = Z, into page)
-       ●   of N SBs  ●         [SH] = Starhome, docked radially outward
-        ●─●─●─●─●─●
-              |
-             [SH]
+```mermaid
+flowchart TB
+  subgraph ring["Top view (looking down Z / engine axis): ring of N Starboost units (long axis = Z, into page)"]
+    direction LR
+    a(("SB")) --- b(("SB")) --- c(("SB")) --- d(("SB")) --- e(("SB")) --- f(("SB")) --- a
+  end
+  ring --- h1["Starhome"]
+  ring --- h2["Starhome"]
+  ring --- h3["Starhome"]
+  ring --- h4["Starhome"]
+  h2 ~~~ note["Starhomes are docked radially outward"]
 ```
 
 In this orientation every engine nozzle points in the same direction (−Z). The station can fire all units along a single common thrust axis without any rotation of individual units — propulsion mode and habitat mode share the same Z axis.
@@ -315,21 +304,24 @@ The hub-and-spoke station described above is not just a habitat. With all tanks 
 
 All Starboost-X units in the ring share a single Z axis — their long axis and engine axis. The ring spins in the XY plane around that same Z axis. Thrust and rotation are therefore **orthogonal**: engines fire along Z, the ring spins in XY.
 
-```
-    Side view (looking radially inward at one arc of the ring):
-
-    ← [SH] [SH] [SH] →   Starhomes on outer face, "floor" = away from Z axis
-       |    |    |
-    ┌──┴────┴────┴──┐
-    │  ●    ●    ●  │  ← outer ring of Starboost units (long axis = Z = into page)
-    │               │      engines all pointing same direction (−Z)
-    └───────────────┘
-         ↓ ↓ ↓
-      engines (−Z thrust)
-
-    Top view (looking down Z):
-    Ring rotates in this plane → centripetal force = "gravity" for Starhomes
-    Engines fire perpendicular to this plane → no gyroscopic conflict
+```mermaid
+flowchart TB
+  subgraph side["Side view (looking radially inward at one arc of the ring)"]
+    direction TB
+    subgraph homes["Starhomes on outer face, floor = away from Z axis"]
+      direction LR
+      h1["Starhome"] ~~~ h2["Starhome"] ~~~ h3["Starhome"]
+    end
+    ring["outer ring of Starboost units (long axis = Z = into page)<br/>engines all pointing same direction (−Z)"]
+    homes --- ring
+    ring --> thrust["engines (−Z thrust)"]
+  end
+  subgraph top["Top view (looking down Z)"]
+    spin["Ring rotates in this plane → centripetal force = gravity for Starhomes"]
+    fire["Engines fire perpendicular to this plane → no gyroscopic conflict"]
+    spin ~~~ fire
+  end
+  side ~~~ top
 ```
 
 This means that **prograde burns require no de-spin at all.** The station fires one unit at a time sequentially along Z. The crew in the Starhomes continue experiencing centripetal gravity throughout. Rotation and thrust are on orthogonal axes and do not interfere.
@@ -368,18 +360,21 @@ The de-spin itself can double as a physiological event: after months of centripe
 
 The ring has no heat shield and no landing capability of its own. For crew to reach the Martian surface — or to return to Earth — compact Starships are docked **nose-first to the +Z face of the ring**, one per Starboost unit top ring, or at a central hub adapter. In this configuration each Starship's body extends along +Z away from the ring, with its heat shield at the base (−Z end) facing the direction of travel during any retro-burn or atmospheric entry.
 
-```
-    Side view during transit / retro-burn:
-
-    direction of travel / engines ──►  (−Z)
-
-        ↓↓↓ engines (−Z)
-    ┌───────────────────┐
-    │  Starboost ring   │  ← ring in XY plane
-    └───┬───┬───┬───────┘
-        │   │   │         top docking rings (+Z face)
-       [SS][SS][SS]        Starships, nose attached, body pointing +Z
-        ▓   ▓   ▓         heat shields at Starship base, facing −Z (into travel)
+```mermaid
+flowchart TB
+  travel["Side view during transit / retro-burn<br/>direction of travel / engines: −Z"]
+  engines["engines (−Z)"]
+  ring["Starboost ring (in XY plane)"]
+  travel ~~~ engines
+  engines --- ring
+  ring ---|"top docking rings (+Z face)"| s1["SS"]
+  ring --- s2["SS"]
+  ring --- s3["SS"]
+  s1 --- h1["heat shield"]
+  s2 --- h2["heat shield"]
+  s3 --- h3["heat shield"]
+  note["Starships: nose attached, body pointing +Z.<br/>Heat shields at Starship base, facing −Z (into travel)."]
+  h2 ~~~ note
 ```
 
 Before Mars orbit insertion the station de-spins, flips 180°, and performs the capture burn. The docked Starships remain attached throughout. After capture and orbit circularisation, individual Starships undock, reorient for atmospheric entry independently, and descend to the surface. The ring itself stays in Mars orbit as a depot and will be refuelled for the return leg or future missions.

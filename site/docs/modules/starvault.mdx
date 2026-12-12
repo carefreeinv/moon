@@ -77,26 +77,20 @@ Phase 2 expansion campus once Malapert Alpha is revenue-positive. Its 0.8 km² f
 
 A Starvault campus is three to six Starboost-delivered cylinders, **unpressurised**, connected by sealed conduit for power and data. The crew access model is robotic-primary, crewed-monthly:
 
-```
-   ┌────────────────────────────────────────────────────────┐
-   │  STARVAULT — Malapert Alpha (Phase 1, 3-unit campus)   │
-   │                                                        │
-   │   ████████     ████████     ████████                   │
-   │   █ VAULT █     █ VAULT █     █ VAULT █  ← 2–3 m       │
-   │   █  A    █     █  B    █     █  C    █    regolith    │
-   │   █compute█     █storage█     █ comms █    shielding   │
-   │   █████████     █████████     █████████                │
-   │       │               │              │                 │
-   │  ═════╪═══════════════╪══════════════╪══  [power bus]  │
-   │                                                        │
-   │  ──────────────────────────────────────   [radiator    │
-   │  ──────────────────────────────────────    array,      │
-   │  ──────────────────────────────────────    facing sky] │
-   │                                                        │
-   │  ▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲   [solar array] │
-   │                                                        │
-   │  ◯  comms dish — fixed, aimed S horizon (Earth dir.)   │
-   └────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+  subgraph campus["STARVAULT — Malapert Alpha (Phase 1, 3-unit campus)"]
+    direction TB
+    subgraph vaults["2–3 m regolith shielding"]
+      direction LR
+      a["VAULT A<br/>compute"] ~~~ b["VAULT B<br/>storage"] ~~~ c["VAULT C<br/>comms"]
+    end
+    bus["power bus"]
+    vaults --- bus
+    bus ~~~ rad["radiator array, facing sky"]
+    rad ~~~ solar["solar array"]
+    solar ~~~ dish["comms dish — fixed, aimed S horizon (Earth dir.)"]
+  end
 ```
 
 **Vault A — Compute**: Radiation-tolerant server blades. Workloads: AI inference, scientific simulation, distributed batch compute for Earth clients. FPGA blades for reconfigurable acceleration.

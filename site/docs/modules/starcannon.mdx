@@ -51,36 +51,19 @@ The only scenario requiring canisters is if the payload is already-certified pot
 
 ## System layout
 
-```
-  ┌─────────────────────────────────────────────────────────────────┐
-  │  STARCANNON — South polar installation                          │
-  │                                                                 │
-  │  [Solar array farm]                                             │
-  │  ████████████████████████████████████████████████              │
-  │                       │ power                                   │
-  │                       ▼                                        │
-  │  ┌──────────────────────────────────┐                          │
-  │  │  Capacitor bank (2×)             │  ← charges over ~50 min  │
-  │  │  discharge in &lt;0.1 s per shot    │    between shots         │
-  │  └──────────────────┬───────────────┘                          │
-  │                     │                                          │
-  │  ══╦══╦══╦══╦══╦══╦═╩═╦══╦══╦══╦══╦══╦══╦══╦══╦══╦══╦══╦══╗  │
-  │    ║  ║  ║  ║  ║  ║   ║  ║  ║  ║  ║  ║  ║  ║  ║  ║  ║  ║  ║  │
-  │    ║  coil stations (×200 over 2 km track)                  ║  │
-  │    ║  ║  ║  ║  ║  ║   ║  ║  ║  ║  ║  ║  ║  ║  ║  ║  ║  ║  ║  │
-  │  ══╩══╩══╩══╩══╩══╩═══╩══╩══╩══╩══╩══╩══╩══╩══╩══╩══╩══╩══╝  │
-  │  ← LOADING END                                  LAUNCH END →   │
-  │                                                                 │
-  │  [Ice block loader] ←─ ice from Starlox PSR extraction         │
-  │  [Stardozer positions block on sled; sled returns after shot]   │
-  └─────────────────────────────────────────────────────────────────┘
-                              ↑
-                         fire trajectory
-                              ↑
-                       ┌──────────┐
-                       │ PINWHEEL │  ← catch net + water tank
-                       │  LLO     │
-                       └──────────┘
+```mermaid
+flowchart TB
+  subgraph site["STARCANNON — South polar installation"]
+    solar["Solar array farm"] -->|power| cap["Capacitor bank (2×)<br/>discharge in #lt;0.1 s per shot<br/>charges over ~50 min between shots"]
+    cap --> track
+    subgraph track["Track: coil stations (×200 over 2 km)"]
+      direction LR
+      load["LOADING END"] --> launch["LAUNCH END"]
+    end
+    ice["Ice block loader<br/>(ice from Starlox PSR extraction)"] --> load
+    dozer["Stardozer positions block on sled;<br/>sled returns after shot"] -.- load
+  end
+  launch -->|fire trajectory| pin["PINWHEEL (LLO)<br/>catch net + water tank"]
 ```
 
 ---

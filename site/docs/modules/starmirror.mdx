@@ -33,16 +33,11 @@ Starmirror is a Stage 3 that lands on the rim of a polar crater and deploys a la
 
 Polar crater floors are among the coldest, darkest places in the inner solar system. They are also the most valuable: trapped water ice and other volatiles accumulate there over billions of years. The challenge is reaching and processing that ice without the benefit of sunlight.
 
-```
-        ☀ Sunlight
-           │
-           ▼
-   ══════════════════  ←  crater rim (in sunlight)
-   ╲                ╱
-    ╲              ╱
-     ╲      ?     ╱   ←  crater interior (permanently shadowed)
-      ╲__________╱
-       Ice / volatiles
+```mermaid
+flowchart TB
+  sun["☀ Sunlight"] --> rim["crater rim (in sunlight)"]
+  rim -.-> floor["? crater interior (permanently shadowed)"]
+  floor --- ice["Ice / volatiles"]
 ```
 
 Starmirror bridges this gap by bending the available sunlight around the rim.
@@ -53,16 +48,14 @@ Starmirror bridges this gap by bending the available sunlight around the rim.
 
 The mirror is a large lightweight deployable reflector — analogous to a solar sail but rigidly framed and fixed to a ground mount on the crater rim. It is steered by a two-axis gimbal mounted on the Starboost body, which remains on the surface as the permanent base station.
 
-```
-   Starmirror (rim)
-
-        ┌──────────┐   ← deployable mirror panel
-        │  ╲    ╱  │     (aluminised film on CFRP frame)
-        │   ╲  ╱   │
-        │    ╲╱    │
-        └──────────┘
-              │  two-axis gimbal
-        ──────▼──────  ← base station (Starboost body)
+```mermaid
+flowchart TB
+  subgraph rim["Starmirror (rim)"]
+    direction TB
+    panel["deployable mirror panel<br/>(aluminised film on CFRP frame)"]
+    base["base station (Starboost body)"]
+    panel ---|two-axis gimbal| base
+  end
 ```
 
 Deployed mirror size is limited by the Starship payload fairing (up to ~8 m diameter for circular, or rectangular panels up to ~8 × 4 m if flat-packed). Multiple panels can be linked laterally to form larger arrays.
@@ -79,12 +72,9 @@ The mirror is set to a wide-focus diffuse reflection angle. Sunlight is spread o
 - Passive warming of surface regolith (minimal — crater floors are large and the mirror contribution is fractional)
 - Visual navigation reference for surface vehicles
 
-```
-   ☀ ──► [mirror] ──► (diffuse fan)
-                            │
-                            ▼
-             ╲   illuminated zone   ╱
-              ╲___________________╱
+```mermaid
+flowchart LR
+  sun["☀"] --> mirror["mirror"] --> fan["diffuse fan"] --> zone["illuminated zone"]
 ```
 
 ### Mode 2 — Focused ice extraction (solar sublimation)

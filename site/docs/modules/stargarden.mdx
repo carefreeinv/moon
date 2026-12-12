@@ -44,21 +44,13 @@ Stargarden is a Stage 3 pressurised greenhouse module designed for long-duration
 
 The Moon has no magnetic field and no atmosphere. The surface is continuously exposed to solar energetic particles (SEPs) and galactic cosmic rays (GCRs) — both of which are harmful to plant chromosomes and would require unacceptably thick solid shielding if handled with regolith or aluminium alone. Water is a high-hydrogen-density material that is exceptionally effective at slowing protons and fragmenting heavy ion primaries.
 
-```
-   Cross-section (horizontal slice)
-
-   ┌─────────────────────────────┐
-   │  outer hull (structural)    │
-   │  ┌───────────────────────┐  │
-   │  │  water jacket (~30 cm)│  │
-   │  │  ┌─────────────────┐  │  │
-   │  │  │                 │  │  │
-   │  │  │   grow volume   │  │  │
-   │  │  │  (pressurised)  │  │  │
-   │  │  │                 │  │  │
-   │  │  └─────────────────┘  │  │
-   │  └───────────────────────┘  │
-   └─────────────────────────────┘
+```mermaid
+flowchart TB
+  subgraph hull["Cross-section (horizontal slice): outer hull (structural)"]
+    subgraph jacket["water jacket (~30 cm)"]
+      grow["grow volume (pressurised)"]
+    end
+  end
 ```
 
 A 30 cm water jacket reduces SEP dose inside the grow volume to levels comparable to Earth surface background. The water is sourced from [Starmirror](./starmirror) ice extraction or delivered directly as a liquid payload; it is continuously cycled into the hydroponic nutrient system, so the shield doubles as the primary water reservoir — no separate storage tank required.
@@ -69,18 +61,16 @@ A 30 cm water jacket reduces SEP dose inside the grow volume to levels comparabl
 
 Stargarden lands upright in its launch configuration, which is a compact cylinder matching the Starship payload diameter. After landing the habitat shell unfolds outward:
 
-```
-   Launch (stowed)                Post-deployment (side view)
-
-   ┌──────────────┐               ┌──────────────────────────┐
-   │ grow sections│               │  upper grow tier (unlit) │
-   │ [folded]     │      ──►      │  ──────────────────────  │
-   │ water jacket │               │  mid grow tier (lit)     │
-   │ [in hull]    │               │  ──────────────────────  │
-   └──────────────┘               │  water jacket walls      │
-                                  │  ──────────────────────  │
-                                  │  lower utility deck      │
-                                  └──────────────────────────┘
+```mermaid
+flowchart LR
+  subgraph stowed["Launch (stowed)"]
+    folded["grow sections folded<br/>water jacket in hull"]
+  end
+  subgraph deployed["Post-deployment (side view), water jacket walls"]
+    direction TB
+    up["upper grow tier (unlit)"] ~~~ mid["mid grow tier (lit)"] ~~~ low["lower utility deck"]
+  end
+  stowed --> deployed
 ```
 
 Growing tiers are stacked vertically to maximise floor area per landed footprint. Each tier has its own LED grow-light array and independent environmental control zone.

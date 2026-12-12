@@ -33,18 +33,22 @@ Starpower is a Stage 3 that deploys a large **hub-and-spokes solar array** from 
 
 ## Deployment concept
 
-```
-   Launch (compressed)          Post-deployment (top view)
-   ┌──────────────┐
-   │  laser mast  │                      ╱│╲
-   │  [folded]    │                    ╱  │  ╲
-   │  solar spokes│             ──────╱   │   ╲──────
-   │  [stowed]    │              spoke  [hub]  spoke
-   └──────────────┘             ──────╲   │   ╱──────
-                                        ╲  │  ╱
-                                          ╲│╱
-   Spokes extend radially from the central hub mast on deployment.
-   Each spoke carries photovoltaic panels along its full length.
+```mermaid
+flowchart LR
+  subgraph stowed["Launch (compressed)"]
+    mast["laser mast folded<br/>solar spokes stowed"]
+  end
+  subgraph deployed["Post-deployment (top view)"]
+    hub(("hub"))
+    hub --- s1["spoke"]
+    hub --- s2["spoke"]
+    hub --- s3["spoke"]
+    hub --- s4["spoke"]
+    hub --- s5["spoke"]
+    hub --- s6["spoke"]
+  end
+  stowed --> deployed
+  deployed -.- note["Spokes extend radially from the central hub mast on deployment.<br/>Each spoke carries photovoltaic panels along its full length."]
 ```
 
 The folded spoke arms are stowed inside the Starship-diameter body for transit. After touchdown the arms hinge outward — driven by stored spring energy or electric actuators — and lock into their radial positions. The laser mast extends from the centre hub vertically.
@@ -68,13 +72,10 @@ The rim's near-continuous solar illumination means Starpower operates at near-10
 
 The centre-mast laser beams power to **photovoltaic receiver targets** co-located with surface consumers (habitats, drilling rigs, ISRU plants, transit system drive stations). This eliminates the need for physical power cabling across the crater rim's rough terrain.
 
-```
-  Starpower (rim)
-       │
-       │  laser beam (directed)
-       ▼
-  [PV receiver]  →  local load
-  on any surface asset within line of sight
+```mermaid
+flowchart TB
+  rim["Starpower (rim)"] -->|"laser beam (directed)"| pv["PV receiver<br/>on any surface asset within line of sight"]
+  pv --> load["local load"]
 ```
 
 Wavelength is chosen to match the peak response of the receiver PV cells and to minimise atmospheric scattering (not relevant on the moon — the vacuum environment makes laser power beaming highly efficient with near-zero path loss).

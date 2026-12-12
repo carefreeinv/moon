@@ -31,13 +31,9 @@ Startruck is not a Stage 3 and carries no descent stage. Multiple units and flat
 
 ## Concept
 
-```
-  STARTRUCK (self-driving)    CART 1            CART 2
-  ┌────────────────┐     ┌────────────┐     ┌────────────┐
-  │ bench (2 crew) │─────│  flatbed   │─────│  flatbed   │ ···
-  │   drive unit   │     │  500 kg    │     │  500 kg    │
-  └──┬──────────┬──┘     └──┬──────┬─┘     └──┬──────┬──┘
-    ═╧═        ═╧═         ═╧═   ═╧═          ═╧═   ═╧═
+```mermaid
+flowchart LR
+  truck["STARTRUCK (self-driving)<br/>bench (2 crew)<br/>drive unit"] --- c1["CART 1<br/>flatbed<br/>500 kg"] --- c2["CART 2<br/>flatbed<br/>500 kg"] --- more["..."]
 ```
 
 The drive unit and every cart are open-sided — no pressure shells. The train operates entirely within the already-pressurised corridor network. Carts are sized to fit through every Startube hatch; a loaded cart unhitches and stays at its destination while the Startruck pulls the remaining train onward.

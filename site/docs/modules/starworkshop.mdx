@@ -53,32 +53,19 @@ Starworkshop also serves crew beyond the strict maintenance function. Custom too
 
 ## Interior layout
 
-```
-  ┌────────────────────────────────────────────────────────────┐
-  │  METALWORKING ZONE         │  ADDITIVE MANUFACTURING ZONE  │
-  │  ┌──────────────────────┐  │  ┌────────────────────────┐   │
-  │  │ Lathe                │  │  │ FDM printers (×3)      │   │
-  │  │ Vertical mill        │  │  │ Resin (MSLA) printer   │   │
-  │  │ Bench drill press    │  │  │ Metal SLM printer      │   │
-  │  │ Belt grinder         │  │  │ Filament/resin stores  │   │
-  │  └──────────────────────┘  │  │ Post-process bench     │   │
-  │                            │  └────────────────────────┘   │
-  ├────────────────────────────┼───────────────────────────────┤
-  │  WELDING & FORMING ZONE    │  ELECTRONICS ZONE             │
-  │  ┌──────────────────────┐  │  ┌────────────────────────┐   │
-  │  │ MIG/TIG welder       │  │  │ ESD benches ×2         │   │
-  │  │ Extraction booth     │  │  │ Oscilloscope, analyser │   │
-  │  │ Angle grinder        │  │  │ Soldering + reflow     │   │
-  │  │ Sheet-metal folder   │  │  │ PCB mill / exposure    │   │
-  │  │ Hydraulic press      │  │  │ Component storage      │   │
-  │  └──────────────────────┘  │  └────────────────────────┘   │
-  ├────────────────────────────┴───────────────────────────────┤
-  │  MATERIALS STORE + TOOL CRIB                               │
-  │  Metal stock (bar, sheet, tube); polymer rod/sheet;        │
-  │  fastener cabinets; calibrated tool sets                   │
-  └────────────────────────────────┬───────────────────────────┘
-                                   │ Startube
-                             habitat network
+```mermaid
+flowchart TB
+  subgraph shop["Workshop"]
+    direction TB
+    metal["METALWORKING ZONE<br/>Lathe<br/>Vertical mill<br/>Bench drill press<br/>Belt grinder"]
+    add["ADDITIVE MANUFACTURING ZONE<br/>FDM printers (×3)<br/>Resin (MSLA) printer<br/>Metal SLM printer<br/>Filament/resin stores<br/>Post-process bench"]
+    weld["WELDING & FORMING ZONE<br/>MIG/TIG welder<br/>Extraction booth<br/>Angle grinder<br/>Sheet-metal folder<br/>Hydraulic press"]
+    elec["ELECTRONICS ZONE<br/>ESD benches ×2<br/>Oscilloscope, analyser<br/>Soldering + reflow<br/>PCB mill / exposure<br/>Component storage"]
+    store["MATERIALS STORE + TOOL CRIB<br/>Metal stock (bar, sheet, tube); polymer rod/sheet;<br/>fastener cabinets; calibrated tool sets"]
+    metal ~~~ weld ~~~ store
+    add ~~~ elec ~~~ store
+  end
+  shop -->|Startube| net["habitat network"]
 ```
 
 **Metalworking zone**

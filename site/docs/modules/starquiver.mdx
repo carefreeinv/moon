@@ -61,30 +61,19 @@ Two **upper lateral outrigger legs** are mounted near the top frame ring. In ver
 
 ## Configuration
 
-```
-        ╔══════╗
-        ║      ║  ← open top (no dome)
-        ║ ┌─┬─┐ ║
-        ║ │ │ │ ║  quiver tubes (shown in cross-section)
-        ║ │ │ │ ║
-        ║ │ │ │ ║  ← individual sealed tube, one cargo item inside
-        ║ └─┴─┘ ║
-        ║  │   ║
-        ╠══╪═══╣
-        ║  │   ║  ← descent ring / base plate
-        ╚══╩═══╝
-
-        Vertical stow (ascent)
-
-   ─────────────────────────────────
-
-   ╔═══════════════════════════════╗
-   ║ ← ← ← ← ← ← ← ← ← ← ← ← ← ║  ← cargo lengths; extract from open ends
-   ║ ──────────────────────────── ║
-   ║ ──────────────────────────── ║
-   ╚═══════════════════════════════╝
-
-        Horizontal (post-landing tip)
+```mermaid
+flowchart LR
+  subgraph v["Vertical stow (ascent)"]
+    direction TB
+    top["open top (no dome)"]
+    tubes["quiver tubes (shown in cross-section)<br/>individual sealed tube, one cargo item inside"]
+    ring["descent ring / base plate"]
+    top --- tubes --- ring
+  end
+  subgraph h["Horizontal (post-landing tip)"]
+    lengths["cargo lengths"] -->|extract from open ends| ends["open ends"]
+  end
+  v --> h
 ```
 
 The module launches and transits vertically like any other Starboost payload. Shortly before landing, it executes a **tip manoeuvre** — orientating to horizontal using attitude thrusters and then performing a low-velocity touchdown on a designated side. Skid rails on the module's long face absorb the landing loads. The upper lateral legs deploy against the ground, preventing rolling and holding the open tube ends clear. Cargo can then be extracted directly at ground level without cranes or vertical handling gear.

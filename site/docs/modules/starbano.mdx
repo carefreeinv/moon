@@ -93,21 +93,13 @@ Water recovery from urine targets >90% by mass — consistent with ISS USOS Wate
 
 ## Module layout
 
-```
-   ┌──────────────────────────────┐
-   │  Toilet compartments (×2–4) │  ← pressurised, private
-   │  dual collectors per unit:   │
-   │    front → urine collector   │  ← routes to urine processing
-   │    rear  → faecal collector  │  ← routes to pyrolysis reactor
-   ├──────────────────────────────┤
-   │  Urine processing unit       │
-   ├──────────────────────────────┤
-   │  Pyrolysis reactor           │  ← main processing core
-   │  (sealed, insulated)         │
-   ├──────────────────────────────┤
-   │  Char storage bins           │  ← outputs staged for collection
-   │  Syngas / fuel cell bay      │
-   └──────────────────────────────┘
+```mermaid
+flowchart TB
+  t["Toilet compartments (×2–4)<br/>pressurised, private<br/>dual collectors per unit:<br/>front → urine collector (routes to urine processing)<br/>rear → faecal collector (routes to pyrolysis reactor)"]
+  u["Urine processing unit"]
+  p["Pyrolysis reactor<br/>(sealed, insulated)<br/>main processing core"]
+  s["Char storage bins<br/>Syngas / fuel cell bay<br/>outputs staged for collection"]
+  t ~~~ u ~~~ p ~~~ s
 ```
 
 The toilet compartments occupy the upper pressurised section. Each unit's dual collectors route streams independently: urine drains forward to the processing unit on the same deck; the sealed faecal canister drops through a transfer lock into the processing deck below once full. Crew never interact directly with the processing equipment during normal operation.

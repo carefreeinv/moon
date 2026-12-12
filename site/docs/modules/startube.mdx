@@ -51,19 +51,14 @@ Purpose-built Startube units use the same outer diameter and interface geometry 
 
 ## Cross-section
 
-```
-         ┌─────────────────────────┐
-        ╱   F9 cylinder (3.7 m OD)  ╲
-       │  ┌───────────────────────┐  │
-       │  │  2.4 m × 2.2 m        │  │
-       │  │  rectangular liner    │  │  ← walk-upright corridor
-       │  │                       │  │
-       │  └───────────────────────┘  │
-        ╲   ▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲   ╱
-         └──────────────────────────┘
-              four curved triangular
-              service pockets (corner gaps
-              between rectangle and cylinder)
+```mermaid
+flowchart TB
+  subgraph tube["F9 cylinder (3.7 m OD), cross-section"]
+    direction TB
+    liner["2.4 m × 2.2 m rectangular liner<br/>walk-upright corridor"]
+    pockets["four curved triangular service pockets<br/>(corner gaps between rectangle and cylinder)"]
+    liner ~~~ pockets
+  end
 ```
 
 The rectangular inner liner — floor, two walls, ceiling — creates a 2.4 m wide × 2.2 m clear corridor. The four curved triangular voids between the liner corners and the cylindrical hull are the service runs. Every utility — power (HV and LV), data, water supply (A+B), grey water return (A+B), urine (A+B), macerated waste (A+B), air recirculation duct, thermal fluid — is routed in these pockets, never crossing the walkable floor or ceiling.

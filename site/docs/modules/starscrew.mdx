@@ -33,15 +33,12 @@ The result is a deeply-embedded, rotationally-locked anchor pile that resists bo
 
 ## Concept
 
-```
-      [head — rockets fire tangentially]
-       ██████████
-      ╱          ╲   ← helical thread
-     ╱  rotating   ╲
-    ╱    downward    ╲
-   ▼                  ▼
-─────────────────────────   surface
-  (screw buried in regolith)
+```mermaid
+flowchart TB
+  head["head: rockets fire tangentially"]
+  thread["helical thread<br/>rotating downward"]
+  surface["surface (screw buried in regolith)"]
+  head --- thread --> surface
 ```
 
 Because the thread is already formed on the vehicle before launch — no drilling, no cutting — installation is purely a matter of applying torque and axial force simultaneously.

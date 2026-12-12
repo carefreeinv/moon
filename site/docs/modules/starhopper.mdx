@@ -33,15 +33,9 @@ A single Starhopper hop can cover hundreds of kilometres in minutes. The vehicle
 
 ## Concept
 
-```
-   Base A                              Base B
-     │                                   │
-     │  sub-orbital arc                  │
-     │  ╭─────────────────────────╮      │
-     │ ╱                           ╲     │
-     │╱     Starhopper in flight    ╲    │
-     ▼                               ▼   │
-   liftoff                         touchdown
+```mermaid
+flowchart LR
+  a["Base A<br/>liftoff"] -->|sub-orbital arc: Starhopper in flight| b["Base B<br/>touchdown"]
 ```
 
 No orbital mechanics, no orbit insertion — just a Keplerian arc from one surface point to another. In the Moon's low gravity (1.62 m/s²) this is highly propellant-efficient for distances up to a few thousand kilometres.

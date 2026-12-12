@@ -100,30 +100,18 @@ Dragon provides:
 
 The SPM is a purpose-built stage sitting below the Dragon that carries everything Dragon cannot: the main propulsion for lunar ascent and trans-Earth injection, additional propellant, power generation for the standby period, and communications hardware for the multi-day coast.
 
-```
-   ┌─────────────────┐
-   │  DRAGON         │  ← 4-person capsule; boarding hatch faces base tunnel
-   │  CAPSULE        │
-   │                 │
-   │  [heat shield]  │  ← base of capsule
-   └────────┬────────┘
-            │  mating ring
-   ┌────────▼────────────────────────────────┐
-   │  SERVICE & PROPULSION MODULE (SPM)      │
-   │                                         │
-   │  ┌───────────────┐  ┌────────────────┐  │
-   │  │ Methalox main │  │ Solar panels   │  │
-   │  │ engine        │  │ + batteries    │  │
-   │  │ (ascent +TEI) │  │ (standby power)│  │
-   │  └───────────────┘  └────────────────┘  │
-   │  ┌─────────────────────────────────────┐ │
-   │  │ Propellant tanks (methalox)         │ │
-   │  │ LOX + LCH4 from base ISRU supply    │ │
-   │  └─────────────────────────────────────┘ │
-   └─────────────────────────────────────────┘
-            │
-       launch mount
-   ══════════════════  lunar surface
+```mermaid
+flowchart TB
+  dragon["DRAGON CAPSULE<br/>4-person capsule; boarding hatch faces base tunnel<br/>heat shield at base of capsule"]
+  subgraph spm["SERVICE & PROPULSION MODULE (SPM)"]
+    direction TB
+    engine["Methalox main engine<br/>(ascent + TEI)"] ~~~ tanks["Propellant tanks (methalox)<br/>LOX + LCH4 from base ISRU supply"]
+    power["Solar panels + batteries<br/>(standby power)"] ~~~ tanks
+  end
+  mount["launch mount"]
+  ground["lunar surface"]
+  dragon -->|mating ring| spm
+  spm --- mount --- ground
 ```
 
 ### Delta-v budget
@@ -138,17 +126,14 @@ Propellant mass for the full Scenario D mission: approximately 14,000–16,000 k
 
 The Starevac module is the pressurised enclosure that houses, maintains, and provides rapid access to the capsule. The capsule sits vertically on its launch mount within the module body, surrounded by its maintenance envelope.
 
-```
-        ┌──────────┐  ← capsule nose (top of module)
-        │  CAPSULE │
-        │          │  ← 4 crew seats; boarding hatch faces tunnel connection
-        │  heat    │
-        │  shield  │
-        ├──────────┤  ← TEI propulsion module
-        │  TEI     │
-        │  stage   │
-        ├──────────┤  ← launch mount / base plate
-   ═════╪══════════╪═  lunar surface
+```mermaid
+flowchart TB
+  nose["capsule nose (top of module)"]
+  cap["CAPSULE<br/>4 crew seats; boarding hatch faces tunnel connection<br/>heat shield"]
+  tei["TEI stage<br/>(TEI propulsion module)"]
+  base["launch mount / base plate"]
+  ground["lunar surface"]
+  nose --- cap --- tei --- base --- ground
 ```
 
 The **boarding hatch** faces a pressurised tunnel connection to the base network. In an evacuation, crew walk through the tunnel and board without suiting up. The hatch and all boarding systems are designed for rapid ingress: a fully suited or unsuited crew member can board and strap in within 2 minutes.

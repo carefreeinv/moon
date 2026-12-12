@@ -83,20 +83,12 @@ The high-energy proton beam from ³He+D fusion is directed into an **electrostat
 
 The residual neutron flux from the D–D side reaction requires a shielding layer around the plasma vessel. On the Moon, a **regolith-packed bermed enclosure** is the most practical approach:
 
-```
-   Surface plan view
-
-   ┌──────────────────────────────────────────┐
-   │  Regolith berm (1–2 m thick)             │
-   │  ┌──────────────────────────────────┐    │
-   │  │                                  │    │
-   │  │   Starfusion reactor vessel      │    │
-   │  │                                  │    │
-   │  └──────────────────────────────────┘    │
-   │                                          │
-   │  Power and coolant tunnels exit          │
-   │  horizontally through berm              │
-   └──────────────────────────────────────────┘
+```mermaid
+flowchart TB
+  subgraph berm["Surface plan view: regolith berm (1–2 m thick)"]
+    vessel["Starfusion reactor vessel"]
+  end
+  vessel -->|power and coolant tunnels exit horizontally through berm| out["outside the berm"]
 ```
 
 The berm is constructed by [Stardozer](./stardozer) before Starfusion is brought online. Regolith is an effective neutron moderator at the flux levels expected from this scale of reactor.

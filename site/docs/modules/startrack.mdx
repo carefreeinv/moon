@@ -33,21 +33,14 @@ The expansion mechanism relies on a rigid centre pole (or poles) and strut cable
 
 ## Concept
 
-```
-   Starboost transit
-   ┌───────────────────────┐
-   │ [Startrack — folded]  │  ← compact launch config
-   └───────────────────────┘
-              │
-              │ deploy in transit (zero-g)
-              ▼
-   [===========[]=========]   ← rigid section under cable tension
-              │
-              │ Starboost releases at lunar approach
-              │
-              ▼ graceful terminal descent, oriented correctly
-   ────────────────────────────  surface
-   [== section lands in place ==]  → weld to adjacent section
+```mermaid
+flowchart TB
+  a["Starboost transit<br/>Startrack — folded (compact launch config)"]
+  b["rigid section under cable tension"]
+  c["section lands in place"]
+  a -->|"deploy in transit (zero-g)"| b
+  b -->|"Starboost releases at lunar approach:<br/>graceful terminal descent, oriented correctly"| c
+  c -->|weld| d["adjacent section"]
 ```
 
 ---
