@@ -150,3 +150,9 @@
   line-height: 1.4;
   list-style: none;
 }
+
+/* Line figures are black on white; invert them in dark mode. 0.89 rather than 1
+   keeps the paper close to the page background instead of pure black. */
+[data-theme='dark'] .theme-doc-markdown img[src*='svg'] {
+  filter: invert(0.89);
+}
