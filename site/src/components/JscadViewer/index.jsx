@@ -7,6 +7,7 @@ import cameraViews from './cameraViews';
 import RenderOverlay, { renderPath } from './RenderOverlay';
 import { findHull } from './findHull';
 import { polygonsBox, frameBox } from './frameBox';
+import { idlePlan, ORBIT_TURN_S, FADE_MS } from './idle';
 
 // ---------------------------------------------------------------------------
 // Predefined camera views — pos/tgt arrays are multiplied by maxDim at runtime
@@ -39,8 +40,9 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
   });                                                          // current gallery index
   const [viewIdx,       setViewIdx]       = useState(0);       // current camera view index
   const [uiMode,        setUiMode]        = useState('view');  // 'view' | 'edit'
-  // The render covers the model until the reader first touches the viewer.
-  const [renderDismissed, setRenderDismissed] = useState(false);
+  // The render covers the model until the reader first touches the viewer, and
+  // fades back over it after a long quiet spell.
+  const [renderPhase, setRenderPhase] = useState('opaque');  // 'opaque' | 'fading' | 'hidden'
   const [compileError,  setCompileError]  = useState(null);
   const [compileStatus, setCompileStatus] = useState('idle');  // 'idle'|'compiling'|'ok'|'error'
   const [panMode,      setPanMode]        = useState(true);    // true = left-drag pans (default); false = orbits
@@ -60,9 +62,25 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
   const camAnimRef      = useRef(null);
   const modesRef        = useRef(modes);
   const needsRenderRef  = useRef(true);   // demand rendering — only draw when scene changed
+  const lastActiveRef   = useRef(performance.now());  // last pointer, key or wheel event on the viewer
+  const orbitRef        = useRef(false);  // the camera is orbiting by itself
+  const phaseRef        = useRef('opaque');
+  const idleInputRef    = useRef({ hasRender: false, canOrbit: false });
 
   // Keep sourceRef in sync with edits
   useEffect(() => { sourceRef.current = source; }, [source]);
+
+  // Any input on the viewer stops the orbit and restarts the quiet timer.
+  const markActive = useCallback(() => {
+    lastActiveRef.current = performance.now();
+    orbitRef.current = false;
+  }, []);
+  // Input that also uncovers the model.
+  const dismissRender = useCallback(() => {
+    markActive();
+    phaseRef.current = 'hidden';
+    setRenderPhase('hidden');
+  }, [markActive]);
 
   // ── Compile & render ─────────────────────────────────────────────────────
   // keepCamera holds the reader's angle and zoom, for recompiles of edited source.
@@ -515,6 +533,7 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
       cleanupRo = () => ro.disconnect();
 
       // Render loop — demand rendering: only draw when needsRenderRef is true
+      let lastFrame = performance.now();
       const animate = () => {
         if (disposed) return;
         animId = requestAnimationFrame(animate);
@@ -530,6 +549,16 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
           needsRenderRef.current = true;
         }
         const needsRender = needsRenderRef.current;
+        // Orbit from wherever the camera is, but not while a view change is moving it.
+        // Turned by elapsed time, so it stops at once and runs at the same speed on any screen.
+        const now = performance.now();
+        if (orbitRef.current && !camAnimRef.current) {
+          const angle = (2 * Math.PI * Math.min(now - lastFrame, 100)) / (ORBIT_TURN_S * 1000);
+          camera.position.sub(controls.target).applyAxisAngle(camera.up, angle).add(controls.target);
+          camera.lookAt(controls.target);
+          needsRenderRef.current = true;
+        }
+        lastFrame = now;
         // OrbitControls.update() returns true when it moved the camera (damping still settling)
         const controlsActive = controls.update();
         if (controlsActive) needsRenderRef.current = true;
@@ -613,13 +642,44 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
   useEffect(() => {
     const el = mountRef.current;
     if (!el) return undefined;
-    const dismiss = () => setRenderDismissed(true);
+    const dismiss = dismissRender;
     const options = { capture: true, passive: true };
     el.addEventListener('pointerdown', dismiss, options);
     el.addEventListener('wheel', dismiss, options);
     return () => {
       el.removeEventListener('pointerdown', dismiss, options);
       el.removeEventListener('wheel', dismiss, options);
+    };
+  }, []);
+
+  // ── Idle: orbit by itself, and bring the render back after a long quiet spell
+  useEffect(() => { phaseRef.current = renderPhase; }, [renderPhase]);
+  useEffect(() => {
+    const el = mountRef.current;
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    let inView = true;
+    const observer = typeof IntersectionObserver === 'undefined' || !el ? null
+      : new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; });
+    observer?.observe(el);
+    let fadeTimer;
+    const tick = setInterval(() => {
+      const { hasRender, canOrbit } = idleInputRef.current;
+      const plan = idlePlan({
+        idleMs: performance.now() - lastActiveRef.current,
+        phase: phaseRef.current,
+        hasRender,
+        canOrbit: canOrbit && inView && !document.hidden && !reduceMotion?.matches,
+      });
+      orbitRef.current = plan.orbit;
+      if (!plan.fade) return;
+      phaseRef.current = 'fading';
+      setRenderPhase('fading');
+      fadeTimer = setTimeout(() => setRenderPhase((p) => (p === 'fading' ? 'opaque' : p)), FADE_MS);
+    }, 250);
+    return () => {
+      clearInterval(tick);
+      clearTimeout(fadeTimer);
+      observer?.disconnect();
     };
   }, []);
 
@@ -644,13 +704,13 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
   const currentViews   = getViewsForMode(modes[modeIdx]);
   const viewTotal      = currentViews.length;
   const renderFile     = renderPath(sourceUrl, modes[modeIdx], modeIdx);
-  const prevView       = () => { setRenderDismissed(true); setViewIdx(i => (i - 1 + viewTotal) % viewTotal); };
-  const nextView       = () => { setRenderDismissed(true); setViewIdx(i => (i + 1) % viewTotal); };
+  const prevView       = () => { dismissRender(); setViewIdx(i => (i - 1 + viewTotal) % viewTotal); };
+  const nextView       = () => { dismissRender(); setViewIdx(i => (i + 1) % viewTotal); };
   const currentViewLabel = currentViews[viewIdx]?.label ?? '';
 
   // ── Edit mode handlers ────────────────────────────────────────────────────
   const runSource = () => compileAndRender(modes[modeIdx]?.params ?? {}, { keepCamera: true });
-  const openEditor = () => { setRenderDismissed(true); setUiMode('edit'); };
+  const openEditor = () => { dismissRender(); setUiMode('edit'); };
   const closeEditor = () => {
     setUiMode('view');
     editBtnRef.current?.focus({ preventScroll: true });
@@ -677,10 +737,17 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
 
   // ── Derived display values ────────────────────────────────────────────────
   const currentLabel = modes[modeIdx]?.label ?? '';
+  idleInputRef.current = { hasRender: Boolean(renderFile) && !glError, canOrbit: uiMode === 'view' && !glError };
 
   // ── Render ───────────────────────────────────────────────────────────────
   return (
-    <div className={styles.wrap}>
+    <div
+      className={styles.wrap}
+      onPointerDownCapture={markActive}
+      onPointerMoveCapture={markActive}
+      onWheelCapture={markActive}
+      onKeyDownCapture={markActive}
+    >
 
       {/* ── Toolbar ──────────────────────────────────────────────────────── */}
       <div className={styles.toolbar}>
@@ -717,7 +784,7 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
           )}
           <button
             className={`${styles.panBtn} ${panMode ? styles.panBtnActive : ''}`}
-            onClick={() => { setRenderDismissed(true); setPanMode(m => !m); }}
+            onClick={() => { dismissRender(); setPanMode(m => !m); }}
             title={panMode ? 'Pan mode active — click for orbit' : 'Orbit mode — click to enable pan'}
           >{panMode ? 'Pan' : 'Orbit'}</button>
           <button
@@ -764,8 +831,8 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
       <div className={styles.canvasWrap}>
         <div ref={mountRef} className={styles.canvas} style={{ height }} />
 
-        {renderFile && !renderDismissed && !glError && (
-          <RenderOverlay src={withBaseUrl(renderFile)} alt={`AI render: ${currentLabel}`} height={height} />
+        {renderFile && !glError && (
+          <RenderOverlay src={withBaseUrl(renderFile)} alt={`AI render: ${currentLabel}`} height={height} phase={renderPhase} />
         )}
 
         {/* WebGL context failure — soft fallback with retry */}
