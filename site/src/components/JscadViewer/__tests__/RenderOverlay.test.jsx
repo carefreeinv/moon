@@ -28,4 +28,18 @@ describe('RenderOverlay', () => {
     rerender(<RenderOverlay src="/b.jpg" alt="b" height={500} />);
     expect(container.firstChild.style.visibility).toBe('hidden');
   });
+
+  it('is opaque, uncovers at once, and fades back in', () => {
+    const { container, rerender } = render(<RenderOverlay src="/a.jpg" alt="a" height={500} />);
+    const el = container.firstChild;
+    expect(el.style.opacity).toBe('1');
+    rerender(<RenderOverlay src="/a.jpg" alt="a" height={500} phase="hidden" />);
+    expect(el.style.opacity).toBe('0');
+    expect(el.style.transition).toBe('none');
+    expect(el.getAttribute('aria-hidden')).toBe('true');
+    rerender(<RenderOverlay src="/a.jpg" alt="a" height={500} phase="fading" />);
+    expect(el.style.opacity).toBe('1');
+    expect(el.style.transition).toMatch(/opacity 3000ms/);
+    expect(el.hasAttribute('aria-hidden')).toBe(false);
+  });
 });
