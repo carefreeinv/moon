@@ -100,19 +100,7 @@ Dragon provides:
 
 The SPM is a purpose-built stage sitting below the Dragon that carries everything Dragon cannot: the main propulsion for lunar ascent and trans-Earth injection, additional propellant, power generation for the standby period, and communications hardware for the multi-day coast.
 
-```mermaid
-flowchart TB
-  dragon["DRAGON CAPSULE<br/>4-person capsule; boarding hatch faces base tunnel<br/>heat shield at base of capsule"]
-  subgraph spm["SERVICE & PROPULSION MODULE (SPM)"]
-    direction TB
-    engine["Methalox main engine<br/>(ascent + TEI)"] ~~~ tanks["Propellant tanks (methalox)<br/>LOX + LCH4 from base ISRU supply"]
-    power["Solar panels + batteries<br/>(standby power)"] ~~~ tanks
-  end
-  mount["launch mount"]
-  ground["lunar surface"]
-  dragon -->|mating ring| spm
-  spm --- mount --- ground
-```
+![Starevac escape vehicle stack on its launch mount](/img/figures/starevac-stack.svg)
 
 ### Delta-v budget
 

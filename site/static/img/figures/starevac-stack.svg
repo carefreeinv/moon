@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 760" width="720" height="760" role="img" aria-label="FIG. 1 — Starevac escape vehicle on its launch mount, elevation" font-family="Helvetica, Arial, sans-serif" font-size="15">
+<defs>
+<pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#000" stroke-width="1"/></pattern>
+<pattern id="cross" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V8M0 0H8" stroke="#000" stroke-width="0.8" fill="none"/></pattern>
+<pattern id="stipple" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r="1" fill="#000"/><circle cx="8" cy="8" r="0.8" fill="#000"/></pattern>
+<pattern id="water" width="16" height="8" patternUnits="userSpaceOnUse"><path d="M0 4q4-3 8 0t8 0" stroke="#000" stroke-width="0.8" fill="none"/></pattern>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#000"/></marker>
+</defs>
+<rect width="720" height="760" fill="#fff"/>
+<g stroke="#000" stroke-width="1.6" stroke-linejoin="round" fill="none">
+<rect x="225" y="446" width="270" height="24" fill="url(#hatch)"/>
+<line x1="300" y1="326" x2="252" y2="446" stroke-width="5"/>
+<line x1="420" y1="326" x2="468" y2="446" stroke-width="5"/>
+<path d="M322.8 326L331.2 326L337.5 353L316.5 353Z" fill="none"/>
+<path d="M388.8 326L397.2 326L403.5 353L382.5 353Z" fill="none"/>
+<rect x="300" y="221" width="120" height="105" fill="none"/>
+<rect x="288" y="251" width="12" height="45" fill="url(#cross)"/>
+<rect x="420" y="251" width="12" height="45" fill="url(#cross)"/>
+<rect x="300" y="206" width="120" height="15" fill="url(#hatch)"/>
+<path d="M301.5 206L418.5 206L418.5 198.5L301.5 198.5Z" fill="url(#cross)"/>
+<path d="M304.5 198.5L415.5 198.5L388.5 110L331.5 110Z" fill="none"/>
+<path d="M331.5 110L388.5 110L366 65L354 65Z" fill="none"/>
+<line x1="40" y1="470" x2="680" y2="470" stroke-width="3"/>
+<line x1="192" y1="470" x2="192" y2="65" marker-start="url(#arrow)" marker-end="url(#arrow)" stroke-width="1"/><text x="184" y="267.5" text-anchor="middle" stroke="none" fill="#000" transform="rotate(-90 184 267.5)">13.5 m</text>
+<line x1="304.5" y1="170" x2="415.5" y2="170" marker-start="url(#arrow)" marker-end="url(#arrow)" stroke-width="1"/><text x="360" y="162" text-anchor="middle" stroke="none" fill="#000">3.7 m</text>
+<line x1="560" y1="495" x2="620" y2="495" stroke-width="4"/><line x1="560" y1="488" x2="560" y2="502"/><line x1="620" y1="488" x2="620" y2="502"/><text x="590" y="517" text-anchor="middle" stroke="none" fill="#000">2 m</text>
+<path d="M546.7770448461138 94.59928874917782 Q476.1737286724696 129.7446123416505 399 146" fill="none" stroke-width="1"/><text x="560" y="95" text-anchor="middle" stroke="none" fill="#000">150</text>
+<path d="M547.18823309923 145.6443448583812 Q486.12579144845876 183.47343450116918 417 203" fill="none" stroke-width="1"/><text x="560" y="145" text-anchor="middle" stroke="none" fill="#000">152</text>
+<path d="M546.270027225449 187.7363931753476 Q483.5895801665442 210.42531999806735 417 213.5" fill="none" stroke-width="1"/><text x="560" y="190" text-anchor="middle" stroke="none" fill="#000">154</text>
+<path d="M546.1726884322811 242.19213476073594 Q472.65215475952334 263.9727185001672 396 266" fill="none" stroke-width="1"/><text x="560" y="245" text-anchor="middle" stroke="none" fill="#000">158</text>
+<path d="M546.0098950625404 349.4737264600329 Q472.8790378598651 356.7297953282018 400.5 344" fill="none" stroke-width="1"/><text x="560" y="355" text-anchor="middle" stroke="none" fill="#000">160</text>
+<path d="M213.80149637697778 252.34919087267707 Q255.5787416689725 249.31638373849728 294 266" fill="none" stroke-width="1"/><text x="200" y="255" text-anchor="middle" stroke="none" fill="#000">162</text>
+<path d="M213.97273609876044 419.12670399382745 Q238.36258518782842 407.58282621208485 264 416" fill="none" stroke-width="1"/><text x="200" y="425" text-anchor="middle" stroke="none" fill="#000">164</text>
+</g>
+<text x="360" y="546" text-anchor="middle" stroke="none" fill="#000" font-weight="bold" font-size="17">FIG. 1 — Starevac escape vehicle on its launch mount, elevation</text>
+<text x="60" y="582" text-anchor="start" stroke="none" fill="#000">150 — Dragon capsule, 4 crew</text>
+<text x="60" y="604" text-anchor="start" stroke="none" fill="#000">152 — Heat shield</text>
+<text x="60" y="626" text-anchor="start" stroke="none" fill="#000">154 — Mating ring</text>
+<text x="60" y="648" text-anchor="start" stroke="none" fill="#000">158 — Service and propulsion module (methalox tanks inside)</text>
+<text x="60" y="670" text-anchor="start" stroke="none" fill="#000">160 — Main engines (ascent + TEI)</text>
+<text x="60" y="692" text-anchor="start" stroke="none" fill="#000">162 — Solar panels</text>
+<text x="60" y="714" text-anchor="start" stroke="none" fill="#000">164 — Launch mount</text>
+<text x="360" y="744" text-anchor="middle" stroke="none" fill="#000" font-style="italic" font-size="13">Drawn to scale</text>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 552" width="720" height="552" role="img" aria-label="FIG. 2 — Starfusion siting, surface plan view" font-family="Helvetica, Arial, sans-serif" font-size="15">
+<defs>
+<pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#000" stroke-width="1"/></pattern>
+<pattern id="cross" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V8M0 0H8" stroke="#000" stroke-width="0.8" fill="none"/></pattern>
+<pattern id="stipple" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r="1" fill="#000"/><circle cx="8" cy="8" r="0.8" fill="#000"/></pattern>
+<pattern id="water" width="16" height="8" patternUnits="userSpaceOnUse"><path d="M0 4q4-3 8 0t8 0" stroke="#000" stroke-width="0.8" fill="none"/></pattern>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#000"/></marker>
+</defs>
+<rect width="720" height="552" fill="#fff"/>
+<g stroke="#000" stroke-width="1.6" stroke-linejoin="round" fill="none">
+<circle cx="330" cy="190" r="86.35" fill="url(#stipple)"/>
+<circle cx="330" cy="190" r="64.35" fill="#fff"/>
+<circle cx="330" cy="190" r="49.5" fill="url(#hatch)"/><circle cx="330" cy="190" r="47.85" fill="#fff"/>
+<rect x="379.5" y="179" width="47.85" height="22" fill="#fff" stroke-dasharray="7 5" stroke-width="1"/>
+<line x1="427.35" y1="190" x2="515.35" y2="190" marker-end="url(#arrow)"/>
+<line x1="280.5" y1="190" x2="379.5" y2="190" marker-start="url(#arrow)" marker-end="url(#arrow)" stroke-width="1"/><text x="330" y="182" text-anchor="middle" stroke="none" fill="#000">9 m</text>
+<line x1="40" y1="370" x2="95" y2="370" stroke-width="4"/><line x1="40" y1="363" x2="40" y2="377"/><line x1="95" y1="363" x2="95" y2="377"/><text x="67.5" y="392" text-anchor="middle" stroke="none" fill="#000">5 m</text>
+<path d="M93.043181726994 65.08678783090168 Q188.51501074271252 91.58683553902654 276.72 136.72" fill="none" stroke-width="1"/><text x="80" y="65" text-anchor="middle" stroke="none" fill="#000">80</text>
+<path d="M93.9991163568647 219.84270655778803 Q198.13720571970953 208.67198445256207 302.5 217.5" fill="none" stroke-width="1"/><text x="80" y="225" text-anchor="middle" stroke="none" fill="#000">82</text>
+<path d="M606.9031376841604 104.94693819245197 Q512.410096122403 151.32837075039714 410.85 179" fill="none" stroke-width="1"/><text x="620" y="105" text-anchor="middle" stroke="none" fill="#000">84</text>
+</g>
+<text x="360" y="426" text-anchor="middle" stroke="none" fill="#000" font-weight="bold" font-size="17">FIG. 2 — Starfusion siting, surface plan view</text>
+<text x="60" y="462" text-anchor="start" stroke="none" fill="#000">80 — Regolith berm, 2 m thick</text>
+<text x="60" y="484" text-anchor="start" stroke="none" fill="#000">82 — Reactor module</text>
+<text x="60" y="506" text-anchor="start" stroke="none" fill="#000">84 — Power and coolant tunnel, horizontal through berm</text>
+<text x="360" y="536" text-anchor="middle" stroke="none" fill="#000" font-style="italic" font-size="13">Module and berm to scale; berm stand-off and tunnel width schematic</text>
+</svg>

@@ -63,28 +63,7 @@ At the internal corridor entrance from Starbay, a suit rack holds six hermetic c
 
 ## Interior layout
 
-```mermaid
-flowchart TB
-  surface["Lunar surface"] --> lock["VEHICLE AIRLOCK<br/>(5.5 m wide × 4 m tall, 3 m deep)"]
-  lock -->|inner vehicle door| garage
-  subgraph garage["Garage"]
-    direction TB
-    subgraph vbay["VEHICLE BAY"]
-      rover["Rover/vehicle parking<br/>3 × tie-down pads<br/>Overhead crane rail"]
-    end
-    subgraph dbay["DRONE BAY"]
-      drone["Drone racks (12+)<br/>Charging stations<br/>Inspection bench<br/>Small drone hatch"]
-    end
-    subgraph inner["INNER END"]
-      eva["EVA suit workshop<br/>(seals, visor, glove rebuilds,<br/>pressure test rig)"]
-      shelf["Field-repair shelf<br/>(vice + basic tools for vehicle fixes in situ;<br/>precision work → Starworkshop)"]
-    end
-    vbay ~~~ inner
-    dbay ~~~ inner
-  end
-  garage -->|Startube| bay["STARBAY"]
-  bay -->|Startube| net["habitat network"]
-```
+![Stargarage floor plan](/img/figures/stargarage-plan.svg)
 
 **Vehicle airlock**
 The outer face of Stargarage is a full-width vehicle airlock — 5.5 m interior width and approximately 4 m clear height — large enough to admit a pressurised rover, unpressurised utility cart, or a Stardozer implement attachment. The airlock floor is smooth-polished regolith-hardened concrete (from Starcrete) to allow wheeled vehicles to roll through cleanly. Cycle time at this scale is approximately 4 minutes, limited by the volume of the lock chamber. The outer doors are motorised and operable manually from either side.

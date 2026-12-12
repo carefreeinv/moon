@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 552" width="720" height="552" role="img" aria-label="FIG. 1 — Stargarden shielding, horizontal section" font-family="Helvetica, Arial, sans-serif" font-size="15">
+<defs>
+<pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#000" stroke-width="1"/></pattern>
+<pattern id="cross" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V8M0 0H8" stroke="#000" stroke-width="0.8" fill="none"/></pattern>
+<pattern id="stipple" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r="1" fill="#000"/><circle cx="8" cy="8" r="0.8" fill="#000"/></pattern>
+<pattern id="water" width="16" height="8" patternUnits="userSpaceOnUse"><path d="M0 4q4-3 8 0t8 0" stroke="#000" stroke-width="0.8" fill="none"/></pattern>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#000"/></marker>
+</defs>
+<rect width="720" height="552" fill="#fff"/>
+<g stroke="#000" stroke-width="1.6" stroke-linejoin="round" fill="none">
+<circle cx="360" cy="190" r="153" fill="url(#hatch)"/><circle cx="360" cy="190" r="147.9" fill="#fff"/>
+<circle cx="360" cy="190" r="147.9" fill="url(#water)"/>
+<circle cx="360" cy="190" r="137.7" fill="#fff"/>
+<line x1="207" y1="190" x2="513" y2="190" marker-start="url(#arrow)" marker-end="url(#arrow)" stroke-width="1"/><text x="360" y="182" text-anchor="middle" stroke="none" fill="#000">9 m OD</text>
+<line x1="40" y1="372" x2="108" y2="372" stroke-width="4"/><line x1="40" y1="365" x2="40" y2="379"/><line x1="108" y1="365" x2="108" y2="379"/><text x="74" y="394" text-anchor="middle" stroke="none" fill="#000">2 m</text>
+<path d="M626.2759901400436 62.76614413287177 Q552.8038123077874 87.775936252119 475.38 93.18" fill="none" stroke-width="1"/><text x="640" y="65" text-anchor="middle" stroke="none" fill="#000">90</text>
+<path d="M626.0048169333193 200.36722054693914 Q564.6647088573304 211.98016960681292 502.8 203.6" fill="none" stroke-width="1"/><text x="640" y="205" text-anchor="middle" stroke="none" fill="#000">92</text>
+<path d="M103.52112109556708 73.6303284037413 Q208.8536522647416 91.5572205621799 309 128.8" fill="none" stroke-width="1"/><text x="90" y="75" text-anchor="middle" stroke="none" fill="#000">94</text>
+</g>
+<text x="360" y="426" text-anchor="middle" stroke="none" fill="#000" font-weight="bold" font-size="17">FIG. 1 — Stargarden shielding, horizontal section</text>
+<text x="60" y="462" text-anchor="start" stroke="none" fill="#000">90 — Outer hull (structural), 15 cm</text>
+<text x="60" y="484" text-anchor="start" stroke="none" fill="#000">92 — Water jacket, 30 cm</text>
+<text x="60" y="506" text-anchor="start" stroke="none" fill="#000">94 — Grow volume (pressurised)</text>
+<text x="360" y="536" text-anchor="middle" stroke="none" fill="#000" font-style="italic" font-size="13">Drawn to scale</text>
+</svg>

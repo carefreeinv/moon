@@ -80,17 +80,19 @@ Stardig arrives as a compact folded unit within its Starboost descent stage. Aft
 
 ## Operational sequence for a Starburrow pit
 
-```
-  1. Stardig lands and self-deploys outriggers over target site
-  2. Survey pass: downward LIDAR maps surface grade; Stardata sets cut depth
-  3. Loose top layer (0–2 m): rapid auger removal
-  4. Compacted mid-layer (2–10 m): rotary drum at reduced rate; spoil lifted continuously
-  5. Rock layer (if present, >10 m): percussive assist engaged
-  6. Target depth reached: base is levelled by horizontal drum sweep passes
-  7. Spoil ring verified by Stardata survey; Stardig holds position as standby crane assist
-  8. Stardozer lowers Starburrow into pit using cable drum
-  9. Backfill: Stardozer pushes spoil ring back into the annular gap around Starburrow hull
- 10. Stardig boom retracts; machine repositions (crawls on outriggers) to next task site
+```mermaid
+flowchart TB
+  s0["1 · Stardig lands and self-deploys outriggers<br/>over target site"]
+  s1["2 · Survey pass: downward LIDAR maps surface<br/>grade; Stardata sets cut depth"]
+  s2["3 · Loose top layer (0–2 m): rapid auger<br/>removal"]
+  s3["4 · Compacted mid-layer (2–10 m): rotary drum<br/>at reduced rate; spoil lifted continuously"]
+  s4["5 · Rock layer (if present, >10 m): percussive<br/>assist engaged"]
+  s5["6 · Target depth reached: base is levelled by<br/>horizontal drum sweep passes"]
+  s6["7 · Spoil ring verified by Stardata survey;<br/>Stardig holds position as standby crane<br/>assist"]
+  s7["8 · Stardozer lowers Starburrow into pit using<br/>cable drum"]
+  s8["9 · Backfill: Stardozer pushes spoil ring back<br/>into the annular gap around Starburrow hull"]
+  s9["10 · Stardig boom retracts; machine<br/>repositions (crawls on outriggers) to next<br/>task site"]
+  s0 --> s1 --> s2 --> s3 --> s4 --> s5 --> s6 --> s7 --> s8 --> s9
 ```
 
 ---

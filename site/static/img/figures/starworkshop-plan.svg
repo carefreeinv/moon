@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 656" width="720" height="656" role="img" aria-label="FIG. 1 — Starworkshop zone plan" font-family="Helvetica, Arial, sans-serif" font-size="15">
+<defs>
+<pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#000" stroke-width="1"/></pattern>
+<pattern id="cross" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V8M0 0H8" stroke="#000" stroke-width="0.8" fill="none"/></pattern>
+<pattern id="stipple" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r="1" fill="#000"/><circle cx="8" cy="8" r="0.8" fill="#000"/></pattern>
+<pattern id="water" width="16" height="8" patternUnits="userSpaceOnUse"><path d="M0 4q4-3 8 0t8 0" stroke="#000" stroke-width="0.8" fill="none"/></pattern>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#000"/></marker>
+</defs>
+<rect width="720" height="656" fill="#fff"/>
+<g stroke="#000" stroke-width="1.6" stroke-linejoin="round" fill="none">
+<circle cx="360" cy="242" r="189" fill="url(#hatch)"/><circle cx="360" cy="242" r="182.7" fill="#fff"/>
+<line x1="177.3" y1="242" x2="542.7" y2="242" stroke-width="1"/>
+<line x1="360" y1="59.3" x2="360" y2="334.4" stroke-width="1"/>
+<line x1="202.5" y1="334.4" x2="517.5" y2="334.4" stroke-width="1"/>
+<circle cx="276" cy="162.2" r="23.1" fill="none" stroke-dasharray="7 5" stroke-width="1"/><text x="276" y="167.2" text-anchor="middle" stroke="none" fill="#000">120</text>
+<circle cx="444" cy="162.2" r="23.1" fill="none" stroke-dasharray="7 5" stroke-width="1"/><text x="444" y="167.2" text-anchor="middle" stroke="none" fill="#000">122</text>
+<circle cx="276" cy="288.2" r="23.1" fill="none" stroke-dasharray="7 5" stroke-width="1"/><text x="276" y="293.2" text-anchor="middle" stroke="none" fill="#000">124</text>
+<circle cx="444" cy="288.2" r="23.1" fill="none" stroke-dasharray="7 5" stroke-width="1"/><text x="444" y="293.2" text-anchor="middle" stroke="none" fill="#000">126</text>
+<circle cx="360" cy="376.4" r="23.1" fill="none" stroke-dasharray="7 5" stroke-width="1"/><text x="360" y="381.4" text-anchor="middle" stroke="none" fill="#000">128</text>
+<line x1="171" y1="32" x2="549" y2="32" marker-start="url(#arrow)" marker-end="url(#arrow)" stroke-width="1"/><text x="360" y="24" text-anchor="middle" stroke="none" fill="#000">9 m OD</text>
+<line x1="40" y1="435" x2="124" y2="435" stroke-width="4"/><line x1="40" y1="428" x2="40" y2="442"/><line x1="124" y1="428" x2="124" y2="442"/><text x="82" y="457" text-anchor="middle" stroke="none" fill="#000">2 m</text>
+</g>
+<text x="360" y="486" text-anchor="middle" stroke="none" fill="#000" font-weight="bold" font-size="17">FIG. 1 — Starworkshop zone plan</text>
+<text x="60" y="522" text-anchor="start" stroke="none" fill="#000">120 — Metalworking: lathe, mill, drill press, grinder</text>
+<text x="60" y="544" text-anchor="start" stroke="none" fill="#000">122 — Additive: FDM ×3, resin, metal SLM printers</text>
+<text x="60" y="566" text-anchor="start" stroke="none" fill="#000">124 — Welding and forming: welder, folder, press</text>
+<text x="60" y="588" text-anchor="start" stroke="none" fill="#000">126 — Electronics: ESD benches, test, PCB</text>
+<text x="60" y="610" text-anchor="start" stroke="none" fill="#000">128 — Materials store and tool crib</text>
+<text x="360" y="640" text-anchor="middle" stroke="none" fill="#000" font-style="italic" font-size="13">Hull to scale; zone boundaries are schematic</text>
+</svg>

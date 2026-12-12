@@ -4,6 +4,7 @@
   "private": true,
   "license": "Apache-2.0",
   "scripts": {
+    "figures": "node scripts/build-figures.js",
     "prebuild": "node scripts/generate-stl.js && node scripts/generate-thumbnails.js",
     "start": "docusaurus start",
     "build": "docusaurus build",

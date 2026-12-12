@@ -53,20 +53,7 @@ Starworkshop also serves crew beyond the strict maintenance function. Custom too
 
 ## Interior layout
 
-```mermaid
-flowchart TB
-  subgraph shop["Workshop"]
-    direction TB
-    metal["METALWORKING ZONE<br/>Lathe<br/>Vertical mill<br/>Bench drill press<br/>Belt grinder"]
-    add["ADDITIVE MANUFACTURING ZONE<br/>FDM printers (×3)<br/>Resin (MSLA) printer<br/>Metal SLM printer<br/>Filament/resin stores<br/>Post-process bench"]
-    weld["WELDING & FORMING ZONE<br/>MIG/TIG welder<br/>Extraction booth<br/>Angle grinder<br/>Sheet-metal folder<br/>Hydraulic press"]
-    elec["ELECTRONICS ZONE<br/>ESD benches ×2<br/>Oscilloscope, analyser<br/>Soldering + reflow<br/>PCB mill / exposure<br/>Component storage"]
-    store["MATERIALS STORE + TOOL CRIB<br/>Metal stock (bar, sheet, tube); polymer rod/sheet;<br/>fastener cabinets; calibrated tool sets"]
-    metal ~~~ weld ~~~ store
-    add ~~~ elec ~~~ store
-  end
-  shop -->|Startube| net["habitat network"]
-```
+![Starworkshop zone plan](/img/figures/starworkshop-plan.svg)
 
 **Metalworking zone**
 A manual engine lathe (300 mm swing, 600 mm between centres) and a vertical knee mill cover the majority of turned and milled parts a base is likely to need: shafts, bushings, flanges, brackets, custom fasteners, and seal seats. A bench drill press handles hole work below the mill's practical range. A belt grinder with interchangeable platens handles deburring, edge prep, and finishing. All machines are on vibration-isolating mounts — 1/6g does not eliminate vibration modes, it changes them.

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 692" width="720" height="692" role="img" aria-label="FIG. 2 — Twelve-unit habitat ring, view along the engine (Z) axis" font-family="Helvetica, Arial, sans-serif" font-size="15">
+<defs>
+<pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#000" stroke-width="1"/></pattern>
+<pattern id="cross" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V8M0 0H8" stroke="#000" stroke-width="0.8" fill="none"/></pattern>
+<pattern id="stipple" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r="1" fill="#000"/><circle cx="8" cy="8" r="0.8" fill="#000"/></pattern>
+<pattern id="water" width="16" height="8" patternUnits="userSpaceOnUse"><path d="M0 4q4-3 8 0t8 0" stroke="#000" stroke-width="0.8" fill="none"/></pattern>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#000"/></marker>
+</defs>
+<rect width="720" height="692" fill="#fff"/>
+<g stroke="#000" stroke-width="1.6" stroke-linejoin="round" fill="none">
+<circle cx="360" cy="280" r="127.28" fill="none" stroke-dasharray="7 5" stroke-width="1"/>
+<circle cx="487.28" cy="280" r="33.3" fill="none"/>
+<circle cx="470.23" cy="216.36" r="33.3" fill="none"/>
+<circle cx="423.64" cy="169.77" r="33.3" fill="none"/>
+<circle cx="360" cy="152.72" r="33.3" fill="none"/>
+<circle cx="296.36" cy="169.77" r="33.3" fill="none"/>
+<circle cx="249.77" cy="216.36" r="33.3" fill="none"/>
+<circle cx="232.72" cy="280" r="33.3" fill="none"/>
+<circle cx="249.77" cy="343.64" r="33.3" fill="none"/>
+<circle cx="296.36" cy="390.23" r="33.3" fill="none"/>
+<circle cx="360" cy="407.28" r="33.3" fill="none"/>
+<circle cx="423.64" cy="390.23" r="33.3" fill="none"/>
+<circle cx="470.23" cy="343.64" r="33.3" fill="none"/>
+<rect x="520.58" y="246.7" width="66.6" height="66.6" fill="url(#hatch)"/>
+<rect x="326.7" y="52.82" width="66.6" height="66.6" fill="url(#hatch)"/>
+<rect x="132.82" y="246.7" width="66.6" height="66.6" fill="url(#hatch)"/>
+<rect x="326.7" y="440.58" width="66.6" height="66.6" fill="url(#hatch)"/>
+<circle cx="360" cy="280" r="4.44" fill="none"/>
+<path d="M315.6 235.6A62.9 62.9 0 0 1 404.4 235.6" fill="none" marker-end="url(#arrow)"/>
+<line x1="360" y1="280" x2="470.23" y2="343.64" marker-start="url(#arrow)" marker-end="url(#arrow)" stroke-width="1"/><text x="415.115" y="303.82" text-anchor="middle" stroke="none" fill="#000"></text>
+<text x="404.4" y="294.8" text-anchor="middle" stroke="none" fill="#000">17.2 m</text>
+<line x1="40" y1="500" x2="114" y2="500" stroke-width="4"/><line x1="40" y1="493" x2="40" y2="507"/><line x1="114" y1="493" x2="114" y2="507"/><text x="77" y="522" text-anchor="middle" stroke="none" fill="#000">10 m</text>
+<path d="M121.65331975212956 97.75887483818543 Q191.25371333191154 132.08563759614302 249.77 183.06" fill="none" stroke-width="1"/><text x="110" y="95" text-anchor="middle" stroke="none" fill="#000">40</text>
+<path d="M606.0007011252827 69.85988927114455 Q494.0002714706017 78.73944383179888 382.2 67.62" fill="none" stroke-width="1"/><text x="620" y="75" text-anchor="middle" stroke="none" fill="#000">42</text>
+<path d="M608.4917091255162 452.0275950210572 Q480.7712795777989 375.714005278017 364.44 282.96" fill="none" stroke-width="1"/><text x="620" y="465" text-anchor="middle" stroke="none" fill="#000">44</text>
+</g>
+<text x="360" y="566" text-anchor="middle" stroke="none" fill="#000" font-weight="bold" font-size="17">FIG. 2 — Twelve-unit habitat ring, view along the engine (Z) axis</text>
+<text x="60" y="602" text-anchor="start" stroke="none" fill="#000">40 — Starboost unit, 9 m (long axis = Z, into page)</text>
+<text x="60" y="624" text-anchor="start" stroke="none" fill="#000">42 — Starhome, docked radially outward</text>
+<text x="60" y="646" text-anchor="start" stroke="none" fill="#000">44 — Spin axis</text>
+<text x="360" y="676" text-anchor="middle" stroke="none" fill="#000" font-style="italic" font-size="13">Ring and unit diameters to scale; Starhome outline schematic</text>
+</svg>

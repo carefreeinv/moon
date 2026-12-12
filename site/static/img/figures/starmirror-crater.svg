@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 526" width="720" height="526" role="img" aria-label="FIG. 1 — Rim mirror and permanently shadowed crater, section" font-family="Helvetica, Arial, sans-serif" font-size="15">
+<defs>
+<pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#000" stroke-width="1"/></pattern>
+<pattern id="cross" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V8M0 0H8" stroke="#000" stroke-width="0.8" fill="none"/></pattern>
+<pattern id="stipple" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r="1" fill="#000"/><circle cx="8" cy="8" r="0.8" fill="#000"/></pattern>
+<pattern id="water" width="16" height="8" patternUnits="userSpaceOnUse"><path d="M0 4q4-3 8 0t8 0" stroke="#000" stroke-width="0.8" fill="none"/></pattern>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#000"/></marker>
+</defs>
+<rect width="720" height="526" fill="#fff"/>
+<g stroke="#000" stroke-width="1.6" stroke-linejoin="round" fill="none">
+<path d="M40 120 H200 Q360 340 520 120 H680 V310 H40 Z" fill="url(#stipple)"/>
+<path d="M300 224 Q360 252 420 224 Z" fill="url(#cross)"/>
+<circle cx="90" cy="40" r="18" fill="none"/>
+<line x1="112" y1="48" x2="176" y2="74" marker-end="url(#arrow)"/>
+<path d="M180 60 L204 104" fill="none" stroke-width="6"/>
+<line x1="192" y1="82" x2="184" y2="120"/>
+<line x1="198" y1="92" x2="340" y2="224" marker-end="url(#arrow)"/>
+<path d="M128.71532992150154 169.0435852415409 Q151.53165441899426 124.29655696255506 190 92" fill="none" stroke-width="1"/><text x="120" y="185" text-anchor="middle" stroke="none" fill="#000">50</text>
+<path d="M626.8913915140333 94.91572818223749 Q596.9569301729006 116.82115586680919 560 120" fill="none" stroke-width="1"/><text x="640" y="95" text-anchor="middle" stroke="none" fill="#000">52</text>
+<path d="M490.1005050633883 89.89949493661166 Q447.1213203435596 147.0208152801713 390 190" fill="none" stroke-width="1"/><text x="500" y="85" text-anchor="middle" stroke="none" fill="#000">54</text>
+<path d="M439.5540217820305 280.6789732824272 Q405.6191346641775 263.800899654049 385 232" fill="none" stroke-width="1"/><text x="450" y="295" text-anchor="middle" stroke="none" fill="#000">56</text>
+<path d="M59.26270291921585 79.5022700248887 Q62.132972905957004 61.13491864157589 80 56" fill="none" stroke-width="1"/><text x="50" y="95" text-anchor="middle" stroke="none" fill="#000">58</text>
+</g>
+<text x="360" y="356" text-anchor="middle" stroke="none" fill="#000" font-weight="bold" font-size="17">FIG. 1 — Rim mirror and permanently shadowed crater, section</text>
+<text x="60" y="392" text-anchor="start" stroke="none" fill="#000">50 — Mirror on two-axis gimbal</text>
+<text x="60" y="414" text-anchor="start" stroke="none" fill="#000">52 — Crater rim (in sunlight)</text>
+<text x="60" y="436" text-anchor="start" stroke="none" fill="#000">54 — Crater interior (permanently shadowed)</text>
+<text x="60" y="458" text-anchor="start" stroke="none" fill="#000">56 — Ice / volatiles</text>
+<text x="60" y="480" text-anchor="start" stroke="none" fill="#000">58 — Sun</text>
+<text x="360" y="510" text-anchor="middle" stroke="none" fill="#000" font-style="italic" font-size="13">Schematic — not to scale (the crater is kilometres across)</text>
+</svg>

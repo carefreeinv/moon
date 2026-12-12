@@ -47,20 +47,7 @@ The result is a base architecture where the primary connective hub is undergroun
 
 ## Concept
 
-```mermaid
-flowchart TB
-  subgraph surf["Lunar surface"]
-    direction LR
-    a["mod A"] ~~~ b["mod B"] ~~~ c["mod C"]
-  end
-  cover["Surface modules are covered by regolith or Startent"]
-  dock["DOCK COLLAR (top)<br/>at surface level"]
-  body["STARBURROW (pressurised), below surface<br/>central hub volume + airlocks<br/>+ service connections<br/>regolith walls on all sides"]
-  floor["buried base / floor"]
-  surf --- dock
-  surf -.- cover
-  dock --- body --- floor
-```
+![Starburrow buried below a surface dock collar](/img/figures/starburrow-section.svg)
 
 ---
 

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 745" width="720" height="745" role="img" aria-label="FIG. 1 — Starburrow buried hub, vertical section" font-family="Helvetica, Arial, sans-serif" font-size="15">
+<defs>
+<pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#000" stroke-width="1"/></pattern>
+<pattern id="cross" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V8M0 0H8" stroke="#000" stroke-width="0.8" fill="none"/></pattern>
+<pattern id="stipple" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r="1" fill="#000"/><circle cx="8" cy="8" r="0.8" fill="#000"/></pattern>
+<pattern id="water" width="16" height="8" patternUnits="userSpaceOnUse"><path d="M0 4q4-3 8 0t8 0" stroke="#000" stroke-width="0.8" fill="none"/></pattern>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#000"/></marker>
+</defs>
+<rect width="720" height="745" fill="#fff"/>
+<g stroke="#000" stroke-width="1.6" stroke-linejoin="round" fill="none">
+<rect x="60" y="110" width="600" height="351" fill="url(#stipple)"/>
+<rect x="279" y="110" width="162" height="324" fill="url(#hatch)"/>
+<rect x="281.7" y="112.7" width="156.6" height="318.6" fill="#fff"/>
+<rect x="324" y="110" width="72" height="318.6" fill="none"/>
+<rect x="281.7" y="354.44" width="42.3" height="2.16" fill="url(#hatch)"/>
+<rect x="396" y="354.44" width="42.3" height="2.16" fill="url(#hatch)"/>
+<rect x="281.7" y="282.44" width="42.3" height="2.16" fill="url(#hatch)"/>
+<rect x="396" y="282.44" width="42.3" height="2.16" fill="url(#hatch)"/>
+<rect x="281.7" y="210.44" width="42.3" height="2.16" fill="url(#hatch)"/>
+<rect x="396" y="210.44" width="42.3" height="2.16" fill="url(#hatch)"/>
+<rect x="272.52" y="96.5" width="9.18" height="27" fill="url(#cross)"/>
+<rect x="258.12" y="74.9" width="14.4" height="43.2" fill="#fff"/>
+<rect x="438.3" y="96.5" width="9.18" height="27" fill="url(#cross)"/>
+<rect x="447.48" y="74.9" width="14.4" height="43.2" fill="#fff"/>
+<line x1="60" y1="110" x2="258.12" y2="110" stroke-width="3"/>
+<line x1="461.88" y1="110" x2="660" y2="110" stroke-width="3"/>
+<line x1="279" y1="459.2" x2="441" y2="459.2" marker-start="url(#arrow)" marker-end="url(#arrow)" stroke-width="1"/><text x="360" y="451.2" text-anchor="middle" stroke="none" fill="#000">9 m</text>
+<line x1="243" y1="434" x2="243" y2="110" marker-start="url(#arrow)" marker-end="url(#arrow)" stroke-width="1"/><text x="235" y="272" text-anchor="middle" stroke="none" fill="#000" transform="rotate(-90 235 272)">18 m</text>
+<line x1="560" y1="455" x2="632" y2="455" stroke-width="4"/><line x1="560" y1="448" x2="560" y2="462"/><line x1="632" y1="448" x2="632" y2="462"/><text x="596" y="477" text-anchor="middle" stroke="none" fill="#000">4 m</text>
+<path d="M586.6473631803427 54.20797932056841 Q518.2693811048631 86.24158738861087 443.88 99.2" fill="none" stroke-width="1"/><text x="600" y="55" text-anchor="middle" stroke="none" fill="#000">62</text>
+<path d="M133.59609702889188 53.338584367805794 Q200.04275163430725 59.35779430612297 261.72 84.8" fill="none" stroke-width="1"/><text x="120" y="55" text-anchor="middle" stroke="none" fill="#000">63</text>
+<path d="M586.0222901682579 190.7897011204374 Q505.0752173130128 205.37892901146304 423 200" fill="none" stroke-width="1"/><text x="600" y="195" text-anchor="middle" stroke="none" fill="#000">64</text>
+<path d="M586.0022000748161 250.2481879419359 Q480.3783771387908 262.1225224889564 374.4 254" fill="none" stroke-width="1"/><text x="600" y="255" text-anchor="middle" stroke="none" fill="#000">65</text>
+<path d="M133.08282828900556 254.98393458628783 Q182.60136742042263 263.14708994385427 225 290" fill="none" stroke-width="1"/><text x="120" y="255" text-anchor="middle" stroke="none" fill="#000">66</text>
+<path d="M586.6391620705804 335.8181332130517 Q501.8325333303271 319.75252227039704 423 284.6" fill="none" stroke-width="1"/><text x="600" y="345" text-anchor="middle" stroke="none" fill="#000">68</text>
+<path d="M124.42718872423573 126.71843382729281 Q117.72676138161273 115.19693925347802 130 110" fill="none" stroke-width="1"/><text x="120" y="145" text-anchor="middle" stroke="none" fill="#000">70</text>
+</g>
+<text x="360" y="531" text-anchor="middle" stroke="none" fill="#000" font-weight="bold" font-size="17">FIG. 1 — Starburrow buried hub, vertical section</text>
+<text x="60" y="567" text-anchor="start" stroke="none" fill="#000">62 — Dock collar, at surface level</text>
+<text x="60" y="589" text-anchor="start" stroke="none" fill="#000">63 — Dock port (six around the collar)</text>
+<text x="60" y="611" text-anchor="start" stroke="none" fill="#000">64 — Pressurised hub</text>
+<text x="60" y="633" text-anchor="start" stroke="none" fill="#000">65 — Central column, 4 m diameter</text>
+<text x="60" y="655" text-anchor="start" stroke="none" fill="#000">66 — Regolith on all sides</text>
+<text x="60" y="677" text-anchor="start" stroke="none" fill="#000">68 — Gallery floor, 4 m storeys</text>
+<text x="60" y="699" text-anchor="start" stroke="none" fill="#000">70 — Lunar surface</text>
+<text x="360" y="729" text-anchor="middle" stroke="none" fill="#000" font-style="italic" font-size="13">Drawn to scale</text>
+</svg>

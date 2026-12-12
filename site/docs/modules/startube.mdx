@@ -51,15 +51,7 @@ Purpose-built Startube units use the same outer diameter and interface geometry 
 
 ## Cross-section
 
-```mermaid
-flowchart TB
-  subgraph tube["F9 cylinder (3.7 m OD), cross-section"]
-    direction TB
-    liner["2.4 m × 2.2 m rectangular liner<br/>walk-upright corridor"]
-    pockets["four curved triangular service pockets<br/>(corner gaps between rectangle and cylinder)"]
-    liner ~~~ pockets
-  end
-```
+![Startube cross-section: F9 hull, rectangular liner and four service pockets](/img/figures/startube-section.svg)
 
 The rectangular inner liner — floor, two walls, ceiling — creates a 2.4 m wide × 2.2 m clear corridor. The four curved triangular voids between the liner corners and the cylindrical hull are the service runs. Every utility — power (HV and LV), data, water supply (A+B), grey water return (A+B), urine (A+B), macerated waste (A+B), air recirculation duct, thermal fluid — is routed in these pockets, never crossing the walkable floor or ceiling.
 
@@ -123,35 +115,17 @@ All three interface groups are mounted on a **±75 mm floating plate** backed by
 When the collar is retracted and no port is mated, the fluid coupling group on the collar face is protected by a **motorised dust cover** that closes automatically and a **trace heater** that keeps coupling bodies above 0 °C. The cover opens automatically as the collar begins to extend toward a target port.
 
 **Auto-mate sequence (fully automated, no EVA required):**
-```
-  1. Startube lands on deployable legs; Stardozer (robotic)
-     nudges it to within collar reach of the target module port
-     (~3 m); Staroffice coordinates positioning via
-     Stardozer's nav system
-
-  2. Staroffice detects module beacon; commands collar
-     extension toward the module port face (~50 mm/s)
-
-  3. Alignment pins seat in module blind-holes; floating
-     plate self-registers; motorised ring clamp engages —
-     mechanical bond and pressure seal complete
-
-  4. Automated pressure-decay test on annular seal (~90 s);
-     pass/fail reported to Staroffice
-
-  5. Power, fluid, and network connectors live
-     (mated with the collar face in step 3)
-
-  6. Staroffice commands pneumatic pressure cap retraction
-     on the tube end
-
-  7. Staroffice verifies atmospheric equalisation across
-     the hatch pressure-equalisation valve, then commands
-     motorised hatch open — tube joins the pressurised
-     network with no crew action
-
-  8. Far-end module or next Startube segment follows
-     the same sequence
+```mermaid
+flowchart TB
+  s0["1 · Startube lands on deployable legs;<br/>Stardozer (robotic) nudges it to within<br/>collar reach of the target module port (~3<br/>m); Staroffice coordinates positioning via<br/>Stardozer's nav system"]
+  s1["2 · Staroffice detects module beacon; commands<br/>collar extension toward the module port face<br/>(~50 mm/s)"]
+  s2["3 · Alignment pins seat in module blind-holes;<br/>floating plate self-registers; motorised ring<br/>clamp engages — mechanical bond and pressure<br/>seal complete"]
+  s3["4 · Automated pressure-decay test on annular<br/>seal (~90 s); pass/fail reported to<br/>Staroffice"]
+  s4["5 · Power, fluid, and network connectors live<br/>(mated with the collar face in step 3)"]
+  s5["6 · Staroffice commands pneumatic pressure cap<br/>retraction on the tube end"]
+  s6["7 · Staroffice verifies atmospheric<br/>equalisation across the hatch<br/>pressure-equalisation valve, then commands<br/>motorised hatch open — tube joins the<br/>pressurised network with no crew action"]
+  s7["8 · Far-end module or next Startube segment<br/>follows the same sequence"]
+  s0 --> s1 --> s2 --> s3 --> s4 --> s5 --> s6 --> s7
 ```
 
 If a module lands outside collar reach (> 3 m), a short Startube segment is deployed conventionally to bridge the gap before auto-mate completes the last connection.

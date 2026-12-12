@@ -24,7 +24,7 @@ const diagrams = docFiles(DOCS).flatMap((file) =>
 
 describe('mermaid diagrams', () => {
   it('finds the diagrams', () => {
-    expect(diagrams.length).toBeGreaterThanOrEqual(66);
+    expect(diagrams.length).toBeGreaterThanOrEqual(50);
   });
 
   it('leaves no box drawings in text blocks', () => {
@@ -38,5 +38,27 @@ describe('mermaid diagrams', () => {
 
   it.each(diagrams)('$name parses', async ({ source }) => {
     await expect(mermaid.parse(source)).resolves.toBeTruthy();
+  });
+});
+
+describe('patent-style figures', () => {
+  const { build, OUT } = require('../build-figures');
+  const svgs = Object.entries(build());
+
+  it.each(svgs)('%s is committed, up to date and used by a page', (name, svg) => {
+    expect(fs.readFileSync(path.join(OUT, `${name}.svg`), 'utf8')).toBe(svg);
+    const used = docFiles(DOCS).some((f) => fs.readFileSync(f, 'utf8').includes(`/img/figures/${name}.svg`));
+    expect(used).toBe(true);
+  });
+});
+
+describe('figure dimensions', () => {
+  const dims = require('../figure-dims');
+  const modelled = Object.entries(dims).filter(([, d]) => d.model);
+
+  it.each(modelled)('%s matches its 3D model', (_, { value, model: [file, constant] }) => {
+    const src = fs.readFileSync(path.resolve(__dirname, `../../static/models/${file}.jscad.js`), 'utf8');
+    const match = src.match(new RegExp(`^const ${constant}\\s*=\\s*([0-9.]+)\\s*\\*\\s*(?:S|SCALE)\\b`, 'm'));
+    expect(Number(match?.[1])).toBe(value);
   });
 });

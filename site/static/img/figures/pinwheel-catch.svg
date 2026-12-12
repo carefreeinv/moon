@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 614" width="720" height="614" role="img" aria-label="FIG. 1 — Pinwheel catch net and water cushion" font-family="Helvetica, Arial, sans-serif" font-size="15">
+<defs>
+<pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#000" stroke-width="1"/></pattern>
+<pattern id="cross" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V8M0 0H8" stroke="#000" stroke-width="0.8" fill="none"/></pattern>
+<pattern id="stipple" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r="1" fill="#000"/><circle cx="8" cy="8" r="0.8" fill="#000"/></pattern>
+<pattern id="water" width="16" height="8" patternUnits="userSpaceOnUse"><path d="M0 4q4-3 8 0t8 0" stroke="#000" stroke-width="0.8" fill="none"/></pattern>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#000"/></marker>
+</defs>
+<rect width="720" height="614" fill="#fff"/>
+<g stroke="#000" stroke-width="1.6" stroke-linejoin="round" fill="none">
+<path d="M135 60L315 262.5H405L585 60" fill="none" stroke-width="3"/>
+<line x1="171" y1="100.5" x2="549" y2="100.5" stroke-dasharray="7 5" stroke-width="1"/>
+<line x1="207" y1="141" x2="513" y2="141" stroke-dasharray="7 5" stroke-width="1"/>
+<line x1="243" y1="181.5" x2="477" y2="181.5" stroke-dasharray="7 5" stroke-width="1"/>
+<line x1="279" y1="222" x2="441" y2="222" stroke-dasharray="7 5" stroke-width="1"/>
+<line x1="180" y1="60" x2="324" y2="262.5" stroke-dasharray="7 5" stroke-width="1"/>
+<line x1="225" y1="60" x2="333" y2="262.5" stroke-dasharray="7 5" stroke-width="1"/>
+<line x1="270" y1="60" x2="342" y2="262.5" stroke-dasharray="7 5" stroke-width="1"/>
+<line x1="315" y1="60" x2="351" y2="262.5" stroke-dasharray="7 5" stroke-width="1"/>
+<line x1="360" y1="60" x2="360" y2="262.5" stroke-dasharray="7 5" stroke-width="1"/>
+<line x1="405" y1="60" x2="369" y2="262.5" stroke-dasharray="7 5" stroke-width="1"/>
+<line x1="450" y1="60" x2="378" y2="262.5" stroke-dasharray="7 5" stroke-width="1"/>
+<line x1="495" y1="60" x2="387" y2="262.5" stroke-dasharray="7 5" stroke-width="1"/>
+<line x1="540" y1="60" x2="396" y2="262.5" stroke-dasharray="7 5" stroke-width="1"/>
+<rect x="270" y="262.5" width="180" height="112.5" fill="url(#water)"/>
+<rect x="337.5" y="15" width="45" height="36" fill="url(#cross)"/>
+<line x1="360" y1="51" x2="360" y2="132" marker-end="url(#arrow)"/>
+<line x1="135" y1="35.25" x2="324" y2="35.25" marker-start="url(#arrow)" marker-end="url(#arrow)" stroke-width="1"/><text x="229.5" y="27.25" text-anchor="middle" stroke="none" fill="#000">10 m aperture</text>
+<line x1="315" y1="246.75" x2="405" y2="246.75" marker-start="url(#arrow)" marker-end="url(#arrow)" stroke-width="1"/><text x="360" y="238.75" text-anchor="middle" stroke="none" fill="#000">2 m throat</text>
+<line x1="40" y1="410" x2="130" y2="410" stroke-width="4"/><line x1="40" y1="403" x2="40" y2="417"/><line x1="130" y1="403" x2="130" y2="417"/><text x="85" y="432" text-anchor="middle" stroke="none" fill="#000">2 m</text>
+<path d="M646.0436663799151 101.10487641159006 Q593.8110306268076 115.2712479344271 540 109.5" fill="none" stroke-width="1"/><text x="660" y="105" text-anchor="middle" stroke="none" fill="#000">20</text>
+<path d="M646.0006727696489 260.1372483061799 Q525.5983708892387 271.3181436033408 405 262.5" fill="none" stroke-width="1"/><text x="660" y="265" text-anchor="middle" stroke="none" fill="#000">22</text>
+<path d="M646.0158460718578 339.33408790818373 Q547.5322715417744 344.65572533133627 450 330" fill="none" stroke-width="1"/><text x="660" y="345" text-anchor="middle" stroke="none" fill="#000">24</text>
+<path d="M506.0298940605786 24.91440693421667 Q444.9180948404441 38.93585056669503 382.5 33" fill="none" stroke-width="1"/><text x="520" y="29" text-anchor="middle" stroke="none" fill="#000">26</text>
+</g>
+<text x="360" y="466" text-anchor="middle" stroke="none" fill="#000" font-weight="bold" font-size="17">FIG. 1 — Pinwheel catch net and water cushion</text>
+<text x="60" y="502" text-anchor="start" stroke="none" fill="#000">20 — Cone net (polyethylene)</text>
+<text x="60" y="524" text-anchor="start" stroke="none" fill="#000">22 — Throat</text>
+<text x="60" y="546" text-anchor="start" stroke="none" fill="#000">24 — Water cushion tank (pressurised)</text>
+<text x="60" y="568" text-anchor="start" stroke="none" fill="#000">26 — Incoming block</text>
+<text x="360" y="598" text-anchor="middle" stroke="none" fill="#000" font-style="italic" font-size="13">Aperture and throat to scale; cone depth, tank and block are schematic</text>
+</svg>

@@ -86,18 +86,7 @@ See [Starboost Modules](./modules/) for the full catalogue of Stage 3 payloads.
 
 The **Starboost-X** ("exo") variant adds a rigid structural exoskeleton around the propellant barrel. The exoskeleton exposes **six or eight evenly-spaced lateral docking hardpoints** (hex or octo geometry), allowing multiple Starboost-X units to be coupled side-by-side in a radial cluster — top rings aligned, engines pointing the same direction.
 
-```mermaid
-flowchart TB
-  subgraph cluster["Cluster of 7 (hex core + 6 lateral)"]
-    core(("core"))
-    x1(("X")) --- core
-    x2(("X")) --- core
-    x3(("X")) --- core
-    core --- x4(("X"))
-    core --- x5(("X"))
-    core --- x6(("X"))
-  end
-```
+![Cluster of seven Starboost units around a hex core](/img/figures/starboost-cluster.svg)
 
 ### Cluster configurations
 
@@ -162,18 +151,7 @@ The practical rule: use vertical stacking for N ≤ 3. Use the lateral cluster f
 
 A ring of Starboost-X units, their propellant exhausted, is a rigid structural torus floating in space. Each unit's long axis and engine axis remain **aligned with Z** — the spin axis — exactly as they were during propulsion. The ring is spun up about that same Z axis using tangential thruster impulses at the hardpoints, and [Starhome](./modules/starhome) habitat modules are docked **perpendicular to the outer face** of the ring units, pointing radially outward. When the ring rotates, centripetal acceleration pushes occupants toward the Starhome's outer wall — their "floor."
 
-```mermaid
-flowchart TB
-  subgraph ring["Top view (looking down Z / engine axis): ring of N Starboost units (long axis = Z, into page)"]
-    direction LR
-    a(("SB")) --- b(("SB")) --- c(("SB")) --- d(("SB")) --- e(("SB")) --- f(("SB")) --- a
-  end
-  ring --- h1["Starhome"]
-  ring --- h2["Starhome"]
-  ring --- h3["Starhome"]
-  ring --- h4["Starhome"]
-  h2 ~~~ note["Starhomes are docked radially outward"]
-```
+![Habitat ring of Starboost units with Starhomes docked radially outward](/img/figures/starboost-ring.svg)
 
 In this orientation every engine nozzle points in the same direction (−Z). The station can fire all units along a single common thrust axis without any rotation of individual units — propulsion mode and habitat mode share the same Z axis.
 
