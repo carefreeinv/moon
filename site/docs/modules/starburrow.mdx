@@ -19,15 +19,20 @@ Drag to pan · scroll to zoom · right-drag to orbit. Click the Edit button to e
   height={500}
   modes={[
     { label: '🌑 Surface', params: { mode: 'surface' },
-      imaginePrompt: 'subterranean lunar base hub viewed from above, only the collar ring and six tunnel dock ports visible above the regolith surface, dusty grey lunar landscape, photorealistic cinematic lighting' },
+      imaginePrompt: 'subterranean lunar base hub viewed from above, only the collar ring and six tunnel dock ports visible above the regolith surface, dusty grey lunar landscape, photorealistic cinematic lighting',
+      views: [
+        { label: 'Overview', pos: [0.1, 0.08, 0.22], tgt: [0, -0.01, 0] },
+        { label: 'Top', pos: [0.01, 0.3, 0.02], tgt: [0, 0, 0] },
+        { label: 'Dock ports', pos: [0.2, 0.02, 0.05], tgt: [0, 0, 0] },
+      ] },
     { label: '🏗️ Interior', params: { mode: 'interior' },
       imaginePrompt: 'cross-section of a buried lunar underground hub module showing three gallery floors inside a pressurised cylinder sunk into regolith, central structural column, ladder-access levels, photorealistic',
       views: [
-        { label: 'Overview', pos: [0.16,0.26,0.64], tgt: [-0.03,-0.04,-0.03] },
-        { label: 'Ground floor', pos: [0.13,-0.16,0.38], tgt: [-0.03,-0.2,-0.03] },
-        { label: 'Lower level', pos: [0.13,-0.06,0.38], tgt: [-0.03,-0.1,-0.03] },
-        { label: 'Mid level', pos: [0.13,0.05,0.38], tgt: [-0.03,0.01,-0.03] },
-        { label: 'Upper level', pos: [0.13,0.15,0.38], tgt: [-0.03,0.11,-0.03] },
+        { label: 'Overview', pos: [0.1,0.31,0.75], tgt: [-0.13,-0.05,-0.04] },
+        { label: 'Ground floor', pos: [0.06,-0.19,0.45], tgt: [-0.13,-0.23,-0.04] },
+        { label: 'Lower level', pos: [0.06,-0.07,0.45], tgt: [-0.13,-0.12,-0.04] },
+        { label: 'Mid level', pos: [0.06,0.05,0.45], tgt: [-0.13,0.01,-0.04] },
+        { label: 'Upper level', pos: [0.06,0.18,0.45], tgt: [-0.13,0.13,-0.04] },
       ] },
     { label: '🚀 Transit', params: { mode: 'transit' },
       imaginePrompt: 'Starship-derived cylinder with shipping ring descending toward the moon surface for burial, an Apollo-style escape tower on top, photorealistic' },

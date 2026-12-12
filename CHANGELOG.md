@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 - Cutaway views no longer clip the hull at the wrong place, so the name label stays on the wall that is left instead of floating beside the missing half, and interiors are visible.
 - Interior contents are trimmed to the hull (an invisible cylinder is subtracted from every interior shape), so nothing pokes through the outer wall.
+- Starburrow opens on a view of the whole buried module (its interior no longer has the ground disc in the way, and the surface mode has its own views); its transit render was removed.
 - Saved camera views for 20 cutaway interiors were in the wrong coordinates; they now look at the right deck, including the craft that are cut on the other side.
 
 ## [0.1.0] — 2026-12-11

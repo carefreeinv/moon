@@ -53,12 +53,6 @@
     "promptHash": "43e4e957df632c6e4b47a59c167452659244b70ef6245a32defe5aaf16be3302",
     "timestamp": "2026-12-11T08:42:43.442Z"
   },
-  "starburrow--transit:e9d1370aa8e2a8d67c7bde29340fabce120450e527252afe4c6edeed03d9ad7a": {
-    "v": 2,
-    "sourceHash": "55bfd5033e13de694b13dc0d881c610944fb232002a7c5786386830d1d822eee",
-    "promptHash": "e9d1370aa8e2a8d67c7bde29340fabce120450e527252afe4c6edeed03d9ad7a",
-    "timestamp": "2026-12-11T08:42:43.868Z"
-  },
   "stargarden--interior:49b9fb1834bef505dcc4b133a496f8752bd22cf98e665590cd4d95755e1ef403": {
     "v": 2,
     "sourceHash": "af5db20af288faacc312ec635f6743976dd236f0c2ba0921b4c9eab2527e6780",

@@ -192,7 +192,6 @@ function main(params = {}) {
         ),
       ),
     ))
-    parts.push(groundDisc())
   }
 
   if (mode === 'transit') {
