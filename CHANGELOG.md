@@ -6,7 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
-- The SVG figures are inverted in dark mode.
+- The SVG figures are black ink on a transparent background; dark mode inverts them to white ink.
 - Twelve technical drawings (cross-sections, plans, stacks) are patent-style SVG figures with numbered callouts, drawn to scale where the module pages and 3D models give sizes (a test keeps them in step); the Startube auto-mate and Stardig procedures are flowcharts.
 - The remaining 34 ASCII drawings in the docs (physical layouts and cross-sections) are now Mermaid diagrams. Chemical equations and numbered procedures stay as text.
 

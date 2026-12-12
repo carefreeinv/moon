@@ -6,7 +6,7 @@
 <pattern id="water" width="16" height="8" patternUnits="userSpaceOnUse"><path d="M0 4q4-3 8 0t8 0" stroke="#000" stroke-width="0.8" fill="none"/></pattern>
 <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#000"/></marker>
 </defs>
-<rect width="720" height="614" fill="#fff"/>
+<defs></defs>
 <g stroke="#000" stroke-width="1.6" stroke-linejoin="round" fill="none">
 <path d="M135 60L315 262.5H405L585 60" fill="none" stroke-width="3"/>
 <line x1="171" y1="100.5" x2="549" y2="100.5" stroke-dasharray="7 5" stroke-width="1"/>

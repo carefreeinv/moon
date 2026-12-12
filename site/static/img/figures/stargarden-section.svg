@@ -6,11 +6,12 @@
 <pattern id="water" width="16" height="8" patternUnits="userSpaceOnUse"><path d="M0 4q4-3 8 0t8 0" stroke="#000" stroke-width="0.8" fill="none"/></pattern>
 <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#000"/></marker>
 </defs>
-<rect width="720" height="552" fill="#fff"/>
+<defs><mask id="cut0" maskUnits="userSpaceOnUse" x="0" y="0" width="720" height="552"><rect width="720" height="552" fill="#fff"/><circle cx="360" cy="190" r="147.9" fill="#000" stroke="none"/></mask>
+<mask id="cut1" maskUnits="userSpaceOnUse" x="0" y="0" width="720" height="552"><rect width="720" height="552" fill="#fff"/><circle cx="360" cy="190" r="137.7" fill="#000" stroke="none"/></mask></defs>
 <g stroke="#000" stroke-width="1.6" stroke-linejoin="round" fill="none">
-<circle cx="360" cy="190" r="153" fill="url(#hatch)"/><circle cx="360" cy="190" r="147.9" fill="#fff"/>
+<g mask="url(#cut1)"><g mask="url(#cut0)"><circle cx="360" cy="190" r="153" fill="url(#hatch)"/></g><circle cx="360" cy="190" r="147.9" fill="none"/>
 <circle cx="360" cy="190" r="147.9" fill="url(#water)"/>
-<circle cx="360" cy="190" r="137.7" fill="#fff"/>
+</g><circle cx="360" cy="190" r="137.7" fill="none"/>
 <line x1="207" y1="190" x2="513" y2="190" marker-start="url(#arrow)" marker-end="url(#arrow)" stroke-width="1"/><text x="360" y="182" text-anchor="middle" stroke="none" fill="#000">9 m OD</text>
 <line x1="40" y1="372" x2="108" y2="372" stroke-width="4"/><line x1="40" y1="365" x2="40" y2="379"/><line x1="108" y1="365" x2="108" y2="379"/><text x="74" y="394" text-anchor="middle" stroke="none" fill="#000">2 m</text>
 <path d="M626.2759901400436 62.76614413287177 Q552.8038123077874 87.775936252119 475.38 93.18" fill="none" stroke-width="1"/><text x="640" y="65" text-anchor="middle" stroke="none" fill="#000">90</text>

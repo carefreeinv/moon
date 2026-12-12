@@ -151,8 +151,8 @@
   list-style: none;
 }
 
-/* Line figures are black on white; invert them in dark mode. 0.89 rather than 1
-   keeps the paper close to the page background instead of pure black. */
+/* Line figures are black ink on a transparent sheet; in dark mode the ink
+   turns white. */
 [data-theme='dark'] .theme-doc-markdown img[src*='svg'] {
-  filter: invert(0.89);
+  filter: invert(1);
 }

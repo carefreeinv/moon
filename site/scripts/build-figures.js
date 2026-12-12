@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Patent-draft style line drawings for the docs: black line on white, hatching
-// for solid material, numbered reference callouts and a legend.
+// Patent-draft style line drawings for the docs: black ink on a transparent
+// sheet, hatching for solid material, numbered reference callouts and a legend.
 // Run `node scripts/build-figures.js` after editing; the SVGs are committed.
 'use strict';
 
@@ -57,6 +57,27 @@ const hatches = `<defs>
 <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#000"/></marker>
 </defs>`;
 
+// A part filled white hides what was drawn before it. The sheet is transparent,
+// so turn each of those into a mask that cuts the earlier ink away instead of
+// painting over it.
+const WHITE_SHAPE = /<(?:rect|circle|path) [^>]*fill="#fff"[^>]*\/>/g;
+
+function knockOut(body, width, height) {
+  const masks = [];
+  let ink = '';
+  let end = 0;
+  for (const match of body.matchAll(WHITE_SHAPE)) {
+    const id = `cut${masks.length}`;
+    const hole = match[0].replace('fill="#fff"', 'fill="#000" stroke="none"');
+    masks.push(
+      `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${width}" height="${height}"><rect width="${width}" height="${height}" fill="#fff"/>${hole}</mask>`,
+    );
+    ink = `<g mask="url(#${id})">${ink}${body.slice(end, match.index)}</g>${match[0].replace('fill="#fff"', 'fill="none"')}`;
+    end = match.index + match[0].length;
+  }
+  return { masks: masks.join('\n'), ink: ink + body.slice(end) };
+}
+
 // One figure: the drawing area, then the title and a numbered legend under it.
 function figure({ title, width = 720, height, parts, legend = [], note }) {
   const rows = legend.length;
@@ -66,11 +87,12 @@ function figure({ title, width = 720, height, parts, legend = [], note }) {
       'text-anchor': 'start',
     }),
   );
+  const { masks, ink } = knockOut(parts.join('\n'), width, total);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${total}" width="${width}" height="${total}" role="img" aria-label="${esc(title)}" font-family="Helvetica, Arial, sans-serif" font-size="15">
 ${hatches}
-<rect width="${width}" height="${total}" fill="#fff"/>
+<defs>${masks}</defs>
 <g stroke="#000" stroke-width="1.6" stroke-linejoin="round" fill="none">
-${parts.join('\n')}
+${ink}
 </g>
 ${text(width / 2, height + 26, title, { 'font-weight': 'bold', 'font-size': 17 })}
 ${key.join('\n')}
