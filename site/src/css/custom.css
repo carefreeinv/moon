@@ -125,3 +125,28 @@
 .docusaurus-mermaid-container svg {
   max-width: none;
 }
+
+/* "Beta" navbar badge: yellow pill with a dropdown note. */
+.navbar__link.navbar-beta {
+  background: #facc15;
+  color: #1a1400;
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.15rem 0.6rem;
+  margin: 0 0.4rem;
+  border-radius: 999px;
+}
+.navbar__link.navbar-beta:hover {
+  background: #fde047;
+  color: #1a1400;
+}
+.navbar-beta__note {
+  max-width: 16rem;
+  padding: 0.5rem 0.75rem;
+  white-space: normal;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  list-style: none;
+}

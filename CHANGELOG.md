@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- Yellow **Beta** badge in the navbar; its dropdown notes that the site is in early beta.
+
 ## [0.1.0] — 2026-12-11
 
 First release, for publication at **https://carefreeinv.com/moon/**.
