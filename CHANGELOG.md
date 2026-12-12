@@ -18,6 +18,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Saved camera views for 20 cutaway interiors were in the wrong coordinates; they now look at the right deck, including the craft that are cut on the other side.
 
 ### Added
+- Deck floor plans on the Starlab, Starhospital and Staroffice pages, sectioned directly from their 3D models and drawn to scale.
 - Yellow **Beta** badge in the navbar; its dropdown notes that the site is in early beta.
 - The 3D viewer slowly orbits the model by itself after 3 s without input, starting from the current camera position. Any pointer, wheel or key input stops it. After 30 s without input the AI render fades back in over the model, and the orbit pauses while the render is fully opaque. The orbit stays off while the source editor is open, when the viewer is off screen, and with reduced-motion set.
 

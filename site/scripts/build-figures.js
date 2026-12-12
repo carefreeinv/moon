@@ -125,6 +125,7 @@ const scaleBar = (v, x, y, metres) =>
   ].join('');
 
 require('./figures')({ D, add, view, scaleBar, rect, circle, shape, line, dash, arrow, text, ref, dim });
+require('./floor-plans')({ add, view, scaleBar, shape, line, text, ref });
 
 function build() {
   return Object.fromEntries(Object.entries(FIGURES).map(([name, spec]) => [name, figure(spec)]));
