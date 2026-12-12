@@ -5,7 +5,37 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.1.0] — 2026-12-11
+
+First release, for publication at **https://carefreeinv.com/moon/**.
+
+### Added
+- Public static site on GitHub Pages: every push to `main` is linted, tested, built and deployed by `.github/workflows/deploy-pages.yml`. No secrets or API keys are needed to build or view it.
+- `/build-images` agent skill and `npm --prefix site run build-images`, which regenerate committed module artwork locally (missing-only; the paid Grok render step is skipped without `XAI_API_KEY`).
+- Footer **Community** links: Contribute, GitHub repository (`carefreeinv/moon`) and Donate.
+- Lint, format and test tooling: `npm run lint`, `npm run format`, `npm run format:check` at the repo root and in `site/`, plus `npm run test` (Vitest, OrbitalGraph suite).
+- GitHub Actions workflows for pull-request lint/test/build and a weekly advisory dependency audit. All workflows take the Node version from `.node-version`.
+- Health and readiness endpoints on the local Express server (`GET /_health`, `GET /_ready`) and structured request logging.
+- 59 parametric JSCAD module models under `/models/`, each supporting exterior, interior and descent modes.
+- Cache-aware asset generation that regenerates only missing or stale files.
+- The 3D model viewer gains mode switching, named camera views and a live editable source tab.
+- Interactive components: an orbital mechanics graph, a module catalogue grid and a nose-descent planner.
+- 22 new module pages, a Mission Plan page and a Low Lunar Orbit section; all module docs are now MDX with an embedded 3D viewer.
+- Contributor documentation: `CONTRIBUTING.md` (fork/PR workflow, local artwork regeneration) and `MODULE_SYSTEM.md`.
+- Deploy runbook: `GITHUB_PAGES.md`.
+- On-site Contributing page at `/docs/contributing` (sidebar + Welcome link). Footer **Contribute** now opens that page instead of a GitHub blob.
+- Each 3D viewer shows its mode's Grok render over the model until you click, drag or scroll in it, or use its view, Edit or Pan controls. The mode arrows switch renders. Modes without a committed image look as before.
+- `/regenerate-images` and `npm --prefix site run regenerate-images -- --page=<slug,…|*>` remake the renders of chosen pages, or all of them; `--dry-run` lists them without calling the API.
+- Apache License 2.0 (`LICENSE`).
+- `npm run test` checks that every module page's tags and Class line match `site/data/modules.js`.
+- `npm run test` builds every 3D model in every mode its doc page can open it in, so a model that throws fails the tests.
+
 ### Changed
+- Site canonical URL is `https://carefreeinv.com` with `baseUrl: '/moon/'` and `trailingSlash: false`; components resolve static asset paths through `useBaseUrl`.
+- Pull-request CI now runs the site test suite and fails on test failures.
+- `site` lint now also covers `server.js` and `lib/`.
+- Agent fleet tools read `var/endpoints.yaml` (untracked) when present; the tracked `.anchor/scripts/endpoints.yaml` is now a placeholder example.
+- `scripts/README.md` marks the Python mesh and docs codemods as already applied; do not re-run them.
 - 3D models: every module a person walks into now has the same Startube port at the same height: a 2.0 m × 2.1 m hatch (it was 1.8 m high) with its sill 1.55 m above the regolith, and a landing and steps up to it. Several ports were several metres up or only painted discs, and Starcommons, Starmind and Starspin had none. In the modules whose interior view shows crew, the lowest deck is now level with the sill.
 - 3D models: high doors can be reached. Starhopper's cargo hatch and Starevac's capsule hatch have a ladder and landing, Starbay's EVA hatch (now 2.1 m high, at the port sill) has steps, and Stargarage's vehicle door is down at the bay floor with a ramp.
 - 3D models: one crew figure, 1.8 m in shirtsleeves and 2.0 m suited, replaces 16 copies.
@@ -20,6 +50,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   render shows its 3D model.
 - Starbay's interior shows its parts in their own colours, with closed suit
   lockers instead of open racks.
+- Starnose is redrawn as an Apollo-style escape tower: a low cap, an open lattice tower and eight canted thrusters near the tip, with no landing legs. Every Descent view that uses it shows the same stage, fitted down over the module's own roof, with equipment above the roof stowed. The game flies the same shape, and the page text and render prompts match.
+- Starboost is now a short, flat-topped flying interstage: about 31 m tall in bare stainless steel, with no nose or heat shield and its grid fins mounted high. Its page describes aerobraking home and gives shorter stack lengths, and the Pinwheel ring is built from the same shorter bodies.
+- The 3D viewer's Edit button now keeps the model on screen and opens its source in a floating panel over the right side (the bottom on narrow screens), with Run and close buttons and Esc to close. Recompiling or closing keeps your camera angle and zoom, and the mode, view, Pan and help controls stay available while editing.
+- Every page with a 3D viewer gives the same hint: drag pans, scroll zooms, right-drag orbits, and the Edit button edits the model live.
+- Renders are made for every viewer mode (148), from each mode's `imaginePrompt` and a snapshot of its model, in place of the 24 exterior prompts and thumbnail references. Existing images are kept until remade.
+- Every paid render run now asks before calling the API, including `build-images` and `renders`; without a terminal it needs `--yes`.
+- 32 process and sequence flows in the docs are Mermaid diagrams, in light and dark mode, instead of text drawn with box characters. Wide ones scroll sideways on small screens. Layout drawings and chemical equations stay as text.
+- The local Express server (`npm start`) no longer asks for a username and password, and `AUTH_USER` / `AUTH_PASS` are no longer used.
+- The home page has a short summary of the project, and its four cards sit in one row on wide screens (two or one on narrow ones).
+- The 3D viewer only loads model sources from site-relative `/models/*.jscad.js` paths. Any other `sourceUrl` is refused with a console warning, because the fetched source is run as code.
+- The viewer's Edit tab recompiles on Ctrl/Cmd+Enter or when you switch back to View. It no longer recompiles whenever the editor loses focus, which ran half-typed code.
+- `site/data/modules.js` is now the single list of modules. The catalogue grid reads it, and `site/sidebars.js` builds each module entry with `mod('<id>')`, taking the label and filter tags from it. To add a module, see `MODULE_SYSTEM.md` and `CONTRIBUTING.md`. `npm run test` checks the manifest against the module pages.
+- Removed the duplicate Startent entry from `site/data/modules.js`.
+- The Starmom and Starschool pages, and the pages that reference them, describe the modules' equipment, capacity and deployment only.
+- "StarNose" is spelled Starnose, like every other module.
 
 ### Fixed
 - 3D interiors: crew figures stand on a deck instead of floating, sinking into it or passing through equipment, and the equipment rests on the same decks.
@@ -56,57 +101,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - In the Starboost-X seven-unit cluster, neighbouring units no longer pass
   through each other: grid fins fold flat, spacing grows so docking rings only
   touch, and the crew ports sit between the exoskeleton ribs.
-
-### Added
-- Each 3D viewer shows its mode's Grok render over the model until you click, drag or scroll in it, or use its view, Edit or Pan controls. The mode arrows switch renders. Modes without a committed image look as before.
-- `/regenerate-images` and `npm --prefix site run regenerate-images -- --page=<slug,…|*>` remake the renders of chosen pages, or all of them; `--dry-run` lists them without calling the API.
-- Apache License 2.0 (`LICENSE`).
-- `npm run test` checks that every module page's tags and Class line match `site/data/modules.js`.
-- `npm run test` builds every 3D model in every mode its doc page can open it in, so a model that throws fails the tests.
-
-### Changed
-- Starnose is redrawn as an Apollo-style escape tower: a low cap, an open lattice tower and eight canted thrusters near the tip, with no landing legs. Every Descent view that uses it shows the same stage, fitted down over the module's own roof, with equipment above the roof stowed. The game flies the same shape, and the page text and render prompts match.
-- Starboost is now a short, flat-topped flying interstage: about 31 m tall in bare stainless steel, with no nose or heat shield and its grid fins mounted high. Its page describes aerobraking home and gives shorter stack lengths, and the Pinwheel ring is built from the same shorter bodies.
-- The 3D viewer's Edit button now keeps the model on screen and opens its source in a floating panel over the right side (the bottom on narrow screens), with Run and close buttons and Esc to close. Recompiling or closing keeps your camera angle and zoom, and the mode, view, Pan and help controls stay available while editing.
-- Every page with a 3D viewer gives the same hint: drag pans, scroll zooms, right-drag orbits, and the Edit button edits the model live.
-- Renders are made for every viewer mode (148), from each mode's `imaginePrompt` and a snapshot of its model, in place of the 24 exterior prompts and thumbnail references. Existing images are kept until remade.
-- Every paid render run now asks before calling the API, including `build-images` and `renders`; without a terminal it needs `--yes`.
-- 32 process and sequence flows in the docs are Mermaid diagrams, in light and dark mode, instead of text drawn with box characters. Wide ones scroll sideways on small screens. Layout drawings and chemical equations stay as text.
-- The local Express server (`npm start`) no longer asks for a username and password, and `AUTH_USER` / `AUTH_PASS` are no longer used.
-- The home page has a short summary of the project, and its four cards sit in one row on wide screens (two or one on narrow ones).
-- The 3D viewer only loads model sources from site-relative `/models/*.jscad.js` paths. Any other `sourceUrl` is refused with a console warning, because the fetched source is run as code.
-- The viewer's Edit tab recompiles on Ctrl/Cmd+Enter or when you switch back to View. It no longer recompiles whenever the editor loses focus, which ran half-typed code.
-- `site/data/modules.js` is now the single list of modules. The catalogue grid reads it, and `site/sidebars.js` builds each module entry with `mod('<id>')`, taking the label and filter tags from it. To add a module, see `MODULE_SYSTEM.md` and `CONTRIBUTING.md`. `npm run test` checks the manifest against the module pages.
-- Removed the duplicate Startent entry from `site/data/modules.js`.
-- The Starmom and Starschool pages, and the pages that reference them, describe the modules' equipment, capacity and deployment only.
-- "StarNose" is spelled Starnose, like every other module.
-
-## [0.1.0] — 2026-12-07
-
-First public release, published at **https://carefreeinv.com/moon/**.
-
-### Added
-- Public static site on GitHub Pages: every push to `main` is linted, tested, built and deployed by `.github/workflows/deploy-pages.yml`. No secrets or API keys are needed to build or view it.
-- `/build-images` agent skill and `npm --prefix site run build-images`, which regenerate committed module artwork locally (missing-only; the paid Grok render step is skipped without `XAI_API_KEY`).
-- Footer **Community** links: Contribute, GitHub repository (`carefreeinv/moon`) and Donate.
-- Lint, format and test tooling: `npm run lint`, `npm run format`, `npm run format:check` at the repo root and in `site/`, plus `npm run test` (Vitest, OrbitalGraph suite).
-- GitHub Actions workflows for pull-request lint/test/build and a weekly advisory dependency audit. All workflows take the Node version from `.node-version`.
-- Health and readiness endpoints on the local Express server (`GET /_health`, `GET /_ready`) and structured request logging.
-- 59 parametric JSCAD module models under `/models/`, each supporting exterior, interior and descent modes.
-- Cache-aware asset generation that regenerates only missing or stale files.
-- The 3D model viewer gains mode switching, named camera views and a live editable source tab.
-- Interactive components: an orbital mechanics graph, a module catalogue grid and a nose-descent planner.
-- 22 new module pages, a Mission Plan page and a Low Lunar Orbit section; all module docs are now MDX with an embedded 3D viewer.
-- Contributor documentation: `CONTRIBUTING.md` (fork/PR workflow, local artwork regeneration) and `MODULE_SYSTEM.md`.
-- Deploy runbook: `GITHUB_PAGES.md`.
-- On-site Contributing page at `/docs/contributing` (sidebar + Welcome link). Footer **Contribute** now opens that page instead of a GitHub blob.
-
-### Changed
-- Site canonical URL is `https://carefreeinv.com` with `baseUrl: '/moon/'` and `trailingSlash: false`; components resolve static asset paths through `useBaseUrl`.
-- Pull-request CI now runs the site test suite and fails on test failures.
-- `site` lint now also covers `server.js` and `lib/`.
-- Agent fleet tools read `var/endpoints.yaml` (untracked) when present; the tracked `.anchor/scripts/endpoints.yaml` is now a placeholder example.
-- `scripts/README.md` marks the Python mesh and docs codemods as already applied; do not re-run them.
 
 ### Removed
 - `POST /api/imagine` (Grok Imagine proxy) and its rate limiter from the Express server. The site never generates images at request time.
