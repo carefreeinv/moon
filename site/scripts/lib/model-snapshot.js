@@ -9,6 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const jscad = require('@jscad/modeling');
 const { encodePng } = require('./png');
+const { polygonsBox, frameBox } = require('../../src/components/JscadViewer/frameBox');
 
 // 16:9 is at least as wide as the viewer canvas, so `object-fit: cover` scales
 // the render by height there and it lines up with the model underneath.
@@ -61,23 +62,19 @@ function toTriangles(result) {
   return out;
 }
 
-/** Triangles of the model, centred on it. */
+/** Triangles of the model, centred on its craft (see JscadViewer/frameBox.js). */
 function triangles(result) {
   const out = toTriangles(result);
   if (!out.length) throw new Error('model produced no geometry');
-  const lo = [Infinity, Infinity, Infinity];
-  const hi = [-Infinity, -Infinity, -Infinity];
-  for (const { v } of out) {
-    for (const p of v) {
-      for (let k = 0; k < 3; k++) {
-        lo[k] = Math.min(lo[k], p[k]);
-        hi[k] = Math.max(hi[k], p[k]);
-      }
-    }
-  }
-  const centre = [0, 1, 2].map((k) => (lo[k] + hi[k]) / 2);
+  const boxes = [result]
+    .flat(Infinity)
+    .filter((g) => g?.polygons)
+    .map((g) => polygonsBox(jscad.geometries.geom3.toPolygons(g)));
+  const frame = frameBox(boxes);
+  // Model (Z-up) to the viewer's Y-up space: [x, z, -y].
+  const centre = [frame.centre[0], frame.centre[2], -frame.centre[1]];
   for (const t of out) t.v = t.v.map((p) => sub(p, centre));
-  return { list: out, maxDim: Math.max(...[0, 1, 2].map((k) => hi[k] - lo[k])) };
+  return { list: out, maxDim: frame.maxDim };
 }
 
 /** Clip a camera-space polygon to z >= NEAR (interior views sit inside the hull). */

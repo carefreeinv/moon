@@ -6,6 +6,7 @@ import { isModelSourcePath, resizeToContainer, applyPanelInset, disposeViewer } 
 import cameraViews from './cameraViews';
 import RenderOverlay, { renderPath } from './RenderOverlay';
 import { findHull } from './findHull';
+import { polygonsBox, frameBox } from './frameBox';
 
 // ---------------------------------------------------------------------------
 // Predefined camera views — pos/tgt arrays are multiplied by maxDim at runtime
@@ -108,6 +109,7 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
       const buckets    = new Map(); // colorKey → { color: [r,g,b]|null, verts: number[] }
       const toPolygons = jscad.geometries?.geom3?.toPolygons;
       const modelPolys = []; // for placing the name label on the hull
+      const geomBoxes  = []; // per-solid boxes, for framing the camera
 
       for (const geom of items) {
         if (!geom) continue;
@@ -120,6 +122,7 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
         // polygons. Read geom.color first; fall back to poly.color for mixed meshes.
         const geomColor = geom.color; // [r,g,b,a] 0–1 or undefined
         for (const poly of polys) modelPolys.push(poly);
+        if (polys.length) geomBoxes.push(polygonsBox(polys));
 
         for (const poly of polys) {
           const c   = poly.color ?? geomColor; // [r,g,b,a] or null/undefined
@@ -181,11 +184,14 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
       // Fit camera to assembled model. Clear the previous render's centring
       // offset first, or it is measured as part of this model.
       group.position.set(0, 0, 0);
+      // Frame on the craft itself, not on ground plates (see frameBox.js).
+      const frame = frameBox(geomBoxes);
       const box = new THREE.Box3().setFromObject(group);
       if (!box.isEmpty()) {
-        const centre = box.getCenter(new THREE.Vector3());
         const size   = box.getSize(new THREE.Vector3());
-        const maxDim = Math.max(size.x, size.y, size.z);
+        // Model (Z-up) to three: [x, z, -y].
+        const centre = new THREE.Vector3(frame.centre[0], frame.centre[2], -frame.centre[1]);
+        const maxDim = frame.maxDim;
         group.position.set(-centre.x, -centre.y, -centre.z);
         maxDimRef.current = maxDim;
         if (!keepCamera) {
