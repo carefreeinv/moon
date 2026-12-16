@@ -213,6 +213,8 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
         group.position.set(-centre.x, -centre.y, -centre.z);
         maxDimRef.current = maxDim;
         if (!keepCamera) {
+          // A preset animation still running belongs to the previous mode.
+          camAnimRef.current = null;
           // Apply the current camera view; view 0 = overview (matches default fit).
           const modeViews = getViewsForMode(modesRef.current[modeIdxRef.current]);
           const view      = modeViews[viewIdxRef.current] ?? modeViews[0];

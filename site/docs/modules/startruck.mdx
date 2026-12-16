@@ -19,6 +19,11 @@ Drag to pan · scroll to zoom · right-drag to orbit. Click the Edit button to e
   height={500}
   modes={[
     { label: '🚛 Operating', params: { mode: 'operating' },
+      views: [
+        { label: 'Overview', pos: [0.55, 0.55, 1.55], tgt: [0, 0, 0] },
+        { label: 'Top', pos: [0.02, 1.70, 0.05], tgt: [0, 0, 0] },
+        { label: 'Side', pos: [1.50, 0.30, 0], tgt: [0, 0, 0] },
+      ],
       imaginePrompt: 'intra-base electric cart train on the moon surface, yellow and orange drive unit tractor with LiDAR pod on roof, two grey flatbed cargo carts hitched behind, small wheels, photorealistic cinematic lighting' },
   ]}
 />

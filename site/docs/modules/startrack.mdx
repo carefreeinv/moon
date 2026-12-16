@@ -19,8 +19,18 @@ Drag to pan · scroll to zoom · right-drag to orbit. Click the Edit button to e
   height={500}
   modes={[
     { label: '🚀 Transit', params: { mode: 'transit' },
+      views: [
+        { label: 'Overview', pos: [0.55, 0.55, 1.55], tgt: [0, 0, 0] },
+        { label: 'Top', pos: [0.02, 1.70, 0.05], tgt: [0, 0, 0] },
+        { label: 'Side', pos: [1.50, 0.30, 0], tgt: [0, 0, 0] },
+      ],
       imaginePrompt: 'mass driver rail section compact transit package on the moon surface, grey rectangular block with descent engine nozzles at the base, photorealistic cinematic lighting' },
     { label: '🛤️ Deployed', params: { mode: 'deployed' },
+      views: [
+        { label: 'Overview', pos: [0.55, 0.55, 1.55], tgt: [0, 0, 0] },
+        { label: 'Top', pos: [0.02, 1.70, 0.05], tgt: [0, 0, 0] },
+        { label: 'Side', pos: [1.50, 0.30, 0], tgt: [0, 0, 0] },
+      ],
       imaginePrompt: 'long electromagnetic mass driver rail section deployed flat on the lunar surface, steel I-beam rail with copper conductor strip on top, concrete tie blocks spaced along the rail, levelling feet, photorealistic cinematic lighting' },
   ]}
 />

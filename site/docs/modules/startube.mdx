@@ -24,9 +24,19 @@ Drag to pan · scroll to zoom · right-drag to orbit. Click the Edit button to e
   modes={[
     { label: '🔩 Standard',
       params: { mode: 'standard' },
+      views: [
+        { label: 'Overview', pos: [0.55, 0.55, 1.55], tgt: [0, 0, 0] },
+        { label: 'Top', pos: [0.02, 1.70, 0.05], tgt: [0, 0, 0] },
+        { label: 'Side', pos: [1.50, 0.30, 0], tgt: [0, 0, 0] },
+      ],
       imaginePrompt: 'pressurised cylindrical tunnel module lying horizontal on landing legs on the lunar surface, ready for connection, photorealistic, dramatic side lighting' },
     { label: '🔗 Docking',
       params: { mode: 'docking' },
+      views: [
+        { label: 'Overview', pos: [0.55, 0.55, 1.55], tgt: [0, 0, 0] },
+        { label: 'Top', pos: [0.02, 1.70, 0.05], tgt: [0, 0, 0] },
+        { label: 'Side', pos: [1.50, 0.30, 0], tgt: [0, 0, 0] },
+      ],
       imaginePrompt: 'robotic docking collar extending from a pressurised cylindrical tunnel toward a module port on the moon surface, automated connection in progress, photorealistic' },
     { label: '📐 Section',
       params: { mode: 'section' },

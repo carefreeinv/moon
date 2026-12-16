@@ -11,6 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The remaining 34 ASCII drawings in the docs (physical layouts and cross-sections) are now Mermaid diagrams. Chemical equations and numbered procedures stay as text.
 
 ### Fixed
+- 3D viewers open with the model in frame: cutaway interiors without their own camera views open on the overview instead of inside the hull (Starbay, Stargarage, Starmethane, Starox), low models open from above their ground plate (Startruck, Startube, Stardig, Startrack), and switching mode mid-animation no longer keeps the previous mode's camera.
 - Cutaway views no longer clip the hull at the wrong place, so the name label stays on the wall that is left instead of floating beside the missing half, and interiors are visible.
 - Interior contents are trimmed to the hull (an invisible cylinder is subtracted from every interior shape), so nothing pokes through the outer wall.
 - Starburrow opens on a view of the whole buried module (its interior no longer has the ground disc in the way, and the surface mode has its own views); its transit render was removed.

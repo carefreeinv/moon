@@ -21,6 +21,12 @@ Drag to pan · scroll to zoom · right-drag to orbit. Click the Edit button to e
     { label: '⚗️ Exterior', params: { mode: 'exterior' },
       imaginePrompt: 'water electrolysis module on the moon surface, Starship-derived silver cylinder with rows of large compressed oxygen gas tanks on the exterior hull and pipe manifold, photorealistic cinematic lighting' },
     { label: '🔬 Interior', params: { mode: 'interior' },
+      views: [
+        { label: 'Overview', pos: [0.60, 0.80, 1.40], tgt: [0, -0.05, -0.18] },
+        { label: 'Lower level', pos: [0.45, 0.18, 0.88], tgt: [0, -0.33, -0.18] },
+        { label: 'Mid level', pos: [0.42, 0.42, 0.80], tgt: [0, -0.02, -0.18] },
+        { label: 'Upper level', pos: [0.38, 0.60, 0.72], tgt: [0, 0.22, -0.15] },
+      ],
       imaginePrompt: 'cross-section of a lunar water electrolysis module showing tall PEM electrolyser cell stack, oxygen dryer column, hydrogen dryer unit, cryogenic pipe runs, bright technical lighting, photorealistic' },
     { label: '🚀 Descent', params: { mode: 'descent' },
       imaginePrompt: 'cylindrical lunar electrolysis module under an Apollo-style escape tower in powered descent above the moon surface, engine plumes from the tower, photorealistic' },

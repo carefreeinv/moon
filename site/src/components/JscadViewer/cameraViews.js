@@ -26,11 +26,12 @@ const DEFAULT_VIEWS = {
   // Each level view places camera well ABOVE the target deck for a clear top-down angle.
   // For non-cutaway open-frame interiors (e.g. Starquiver), set mode.views directly.
   interior: [
+    // High 3/4 overview — camera above module looking down across all decks.
+    // First, because a mode opens on view 0 and the other presets can sit inside the hull.
+    { label: 'Overview',     pos: [ 0.60,  0.80, -1.40], tgt: [0, -0.05,  0.18] },
     // Security-cam — outer wall edge at first-floor height, slight downward look across room.
     // THREE X ≈ 4.5 m / 19.5 m maxDim ≈ 0.23 (module radius); Y ≈ floor 1 + 0.5 m; Z ≈ -0 (cut face).
     { label: 'Ground floor', pos: [ 0.23, -0.29, -0.01], tgt: [0, -0.34,  0.32] },
-    // High 3/4 overview — camera above module looking down across all decks
-    { label: 'Overview',     pos: [ 0.60,  0.80, -1.40], tgt: [0, -0.05,  0.18] },
     // Lower deck (~floor 1, THREE Y ≈ −0.33): camera high above it, steep downward look
     { label: 'Lower level',  pos: [ 0.45,  0.18, -0.88], tgt: [0, -0.33,  0.18] },
     // Mid deck (~floor 2, THREE Y ≈ −0.02): camera at mid-module top, ~30° down
