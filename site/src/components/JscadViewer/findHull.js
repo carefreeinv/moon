@@ -71,8 +71,10 @@ function surface(facets) {
   const grid = Array.from({ length: SLICES }, () => new Array(SECTORS).fill(false));
 
   for (const f of facets) {
-    const first = Math.floor((f.from / TAU) * SECTORS);
-    const last = Math.ceil((f.to / TAU) * SECTORS);
+    // A sector counts when its middle is on the wall; rounding outward would
+    // carry the label a sector past a cut edge.
+    const first = Math.ceil((f.from / TAU) * SECTORS - 0.5 - 1e-6);
+    const last = Math.floor((f.to / TAU) * SECTORS - 0.5 + 1e-6) + 1;
     for (let row = 0; row < SLICES; row++) {
       const z = bottom + (row + 0.5) * step;
       if (z < f.z0 || z > f.z1) continue;

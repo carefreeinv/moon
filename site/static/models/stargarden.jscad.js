@@ -30,7 +30,7 @@ const { hull }                                = jscad.hulls
 const { cylinder, cuboid, sphere }            = jscad.primitives
 const { translate, rotate } = jscad.transforms
 const { colorize, colorNameToRgb }            = jscad.colors
-const { seatStarnose, humanFigure, crewDeck, portSteps, portedHull, TUBE, trimToHull } = require('starlib')
+const { seatStarnose, humanFigure, crewDeck, portSteps, portedHull, TUBE, trimToHull, cutFittings } = require('starlib')
 
 const SCALE = 100
 
@@ -250,8 +250,8 @@ function utilityDeck () {
   return union(...parts)
 }
 
-function gardenInterior () {
-  return union(waterJacketRing(), growCylinderShell(), growTiers(), crewDeck(UTILITY_DECK_Z), utilityDeck(),
+function gardenInterior (mask) {
+  return union(subtract(waterJacketRing(), mask), subtract(growCylinderShell(), mask), growTiers(), crewDeck(UTILITY_DECK_Z), utilityDeck(),
     humanFigure(-2.5 * SCALE, 0.0 * SCALE, UTILITY_DECK_Z),
     humanFigure(2.5 * SCALE, 0.0 * SCALE, UTILITY_DECK_Z),
   )
@@ -361,10 +361,10 @@ function main (params) {
   if (mode === 'interior') {
     const mask = cutawayMask()
     return [
-      colorize([0.55, 0.85, 0.98, 0.85], subtract(gardenExteriorHull(), mask)),
+      colorize([0.55, 0.85, 0.98, 0.85], cutFittings(gardenExteriorHull())),
       colorize(colorNameToRgb('dimgray'), subtract(baseAdapter(), mask)),
-      windows(), roofCap(),
-      ...trimToHull(BODY_RADIUS - BODY_WALL, gardenInterior()),
+      cutFittings(windows()), roofCap(),
+      ...trimToHull(BODY_RADIUS - BODY_WALL, gardenInterior(mask)),
       gardenStairways(),
     ]
   }

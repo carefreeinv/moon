@@ -439,6 +439,14 @@ function cutawayMask (radius, zTop) {
  *
  * @returns {Array} the trimmed solids, in order
  */
+// Remove the +Y half of hull fittings (portholes, hatches) for a cutaway view.
+// A half-space: fittings stand proud of the hull, past a hull-sized mask.
+function cutFittings (solid) {
+  const kept = subtract(solid, cuboid({ size: [200 * M, 100 * M, 2000 * M], center: [0, 50 * M + 0.01, 0] }))
+  if (solid.color) kept.color = solid.color
+  return kept
+}
+
 function trimToHull (radius, ...solids) {
   let bound = null
   return solids.flat(Infinity).filter(Boolean).map(solid => {
@@ -621,6 +629,7 @@ module.exports = {
   portedHull,
   portSteps,
   trimToHull,
+  cutFittings,
   utilityFloor,
   utilityFloorRect,
   FIGURE,

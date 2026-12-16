@@ -36,6 +36,13 @@ describe('findHull', () => {
     expect(Math.sin(hull.thetaStart + hull.thetaLength / 2)).toBeCloseTo(-1, 1);
   });
 
+  it('does not run past a cut edge that falls just off a sector boundary', () => {
+    const mask = cuboid({ size: [1000, 500, 4000], center: [0, 255, 900] });
+    const hull = findHull(polygons(subtract(tube(450, 1800), mask)));
+    expect(hull.thetaStart).toBeGreaterThan(Math.PI - 0.03);
+    expect(hull.thetaStart + hull.thetaLength).toBeLessThan(Math.PI * 2 + 0.03);
+  });
+
   it('finds nothing on a thin mast', () => {
     expect(findHull(polygons(tube(100, 4000)))).toBeNull();
   });
