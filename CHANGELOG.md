@@ -11,6 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The remaining 34 ASCII drawings in the docs (physical layouts and cross-sections) are now Mermaid diagrams. Chemical equations and numbered procedures stay as text.
 
 ### Fixed
+- 3D viewer modes that opened cropped, tiny or edge-on have their own camera views (Starburrow, Starcannon, Starcarousel, Starcrete, Stardozer, Starhome Station, Starpiles, Starquiver, Starspin, Startent, Startrack, Starvault, Starwater), and a mode can set `noLabel` where the name cannot be drawn whole (Startriage, Starboost Hex-7).
 - Stardig's boom arm and bucket wheel are attached to the excavator; both boom segments were rotated from vertical instead of from horizontal.
 - Cutaway views no longer leave things floating over the removed half: the name label and accent stripes stop at the cut edge, portholes on the removed half are cut away with the hull, and Stargarden's water jacket and grow shell are cut so its grow tiers are visible.
 - 3D viewers open with the model in frame: cutaway interiors without their own camera views open on the overview instead of inside the hull (Starbay, Stargarage, Starmethane, Starox), low models open from above their ground plate (Startruck, Startube, Stardig, Startrack), and switching mode mid-animation no longer keeps the previous mode's camera.

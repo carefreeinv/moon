@@ -247,7 +247,8 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
         // with a canvas texture wrapping the module name around the body surface.
         // This lets the stainless-steel geometry show through everywhere except
         // where the text and accent stripes are painted onto the canvas.
-        if (!params?.noGround) {
+        // `noLabel` is for modes where the name cannot be drawn whole.
+        if (!params?.noGround && !modesRef.current[modeIdxRef.current]?.noLabel) {
           const slug = (sourceUrl?.match(/\/([\w]+)\.jscad\.js$/) ?? [])[1];
           // A model can place its own label (or return null for none) when the
           // largest hull in the scene isn't the craft the page is about.

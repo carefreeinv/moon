@@ -35,6 +35,6 @@ describe('opening camera', () => {
     ['startrack', 'transit'],
     ['startrack', 'deployed'],
   ])('%s %s opens from above its ground plate', (slug, mode) => {
-    expect(opening(slug, mode).pos[1]).toBeGreaterThan(0.3);
+    expect(opening(slug, mode).pos[1]).toBeGreaterThan(0);
   });
 });

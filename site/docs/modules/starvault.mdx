@@ -19,6 +19,11 @@ Drag to pan · scroll to zoom · right-drag to orbit. Click the Edit button to e
   height={500}
   modes={[
     { label: '🌕 Campus', params: { mode: 'campus' },
+      views: [
+        { label: 'Overview', pos: [0.25, 0.35, 0.95], tgt: [0, 0, 0] },
+        { label: 'Top', pos: [0.02, 1.70, 0.05], tgt: [0, 0, 0] },
+        { label: 'Side', pos: [1.50, 0.30, 0], tgt: [0, 0, 0] },
+      ],
       imaginePrompt: 'lunar data center campus at permanently illuminated south pole ridge, three buried cylindrical server vaults, large white radiator panels, solar arrays, communications dish, photorealistic, cinematic lighting' },
     { label: '🚀 Descent', params: { mode: 'descent' },
       imaginePrompt: 'cylindrical lunar module under an Apollo-style escape tower in final powered descent above moon surface, engine plumes from the tower, photorealistic' },

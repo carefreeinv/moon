@@ -19,8 +19,18 @@ Drag to pan · scroll to zoom · right-drag to orbit. Click the Edit button to e
   height={560}
   modes={[
     { label: '🌕 Operating', params: { mode: 'operating' },
+      views: [
+        { label: 'Overview', pos: [0.38, 0.42, 1.22], tgt: [0, 0, 0] },
+        { label: 'Top', pos: [0.02, 1.70, 0.05], tgt: [0, 0, 0] },
+        { label: 'Side', pos: [1.50, 0.30, 0], tgt: [0, 0, 0] },
+      ],
       imaginePrompt: 'tall tower on lunar surface with two large arms rotating at top, habitat gondolas swinging outward like a carnival ride, photorealistic, dramatic wide angle, cinematic' },
     { label: '🛬 Landed', params: { mode: 'landed' },
+      views: [
+        { label: 'Overview', pos: [0.60, 0.38, 1.50], tgt: [0, 0, 0] },
+        { label: 'Top', pos: [0.02, 1.70, 0.05], tgt: [0, 0, 0] },
+        { label: 'Side', pos: [1.50, 0.30, 0], tgt: [0, 0, 0] },
+      ],
       imaginePrompt: 'tall Starship-derived tower module on moon surface with folded arms at crown, anchor drills deployed, photorealistic' },
     { label: '🚀 Descent', params: { mode: 'descent' },
       imaginePrompt: 'tall tower module in powered descent toward moon surface, engine plumes from the tower on top, photorealistic' },

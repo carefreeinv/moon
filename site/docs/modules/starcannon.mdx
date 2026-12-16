@@ -19,8 +19,18 @@ Drag to pan · scroll to zoom · right-drag to orbit. Click the Edit button to e
   height={500}
   modes={[
     { label: '🌕 Launcher head', params: { mode: 'exterior' },
+      views: [
+        { label: 'Overview', pos: [0.40, 0.40, 1.05], tgt: [0, 0, 0] },
+        { label: 'Top', pos: [0.02, 1.70, 0.05], tgt: [0, 0, 0] },
+        { label: 'Side', pos: [1.50, 0.30, 0], tgt: [0, 0, 0] },
+      ],
       imaginePrompt: 'lunar electromagnetic mass driver launcher on the moon surface, long rail track extending into the distance, solar arrays alongside, capacitor bank building, photorealistic, cinematic lighting' },
     { label: '🧊 Ice block', params: { mode: 'payload' },
+      views: [
+        { label: 'Overview', pos: [0.85, 0.45, 0.75], tgt: [0, 0, 0] },
+        { label: 'Top', pos: [0.02, 1.70, 0.05], tgt: [0, 0, 0] },
+        { label: 'Side', pos: [1.50, 0.30, 0], tgt: [0, 0, 0] },
+      ],
       imaginePrompt: 'close-up of a one-tonne block of lunar ice on a mass driver sled, smooth pale blue ice with embedded radar retroreflectors, launch rail guides, lunar surface background, photorealistic' },
   ]}
 />

@@ -19,6 +19,11 @@ Drag to pan · scroll to zoom · right-drag to orbit. Click the Edit button to e
   height={500}
   modes={[
     { label: '🌕 Surface', params: { mode: 'surface' },
+      views: [
+        { label: 'Overview', pos: [0.55, 0.50, 1.45], tgt: [0, 0, 0] },
+        { label: 'Top', pos: [0.02, 1.70, 0.05], tgt: [0, 0, 0] },
+        { label: 'Side', pos: [1.50, 0.30, 0], tgt: [0, 0, 0] },
+      ],
       imaginePrompt: 'wheeled lunar bulldozer on the moon surface with blade fully deployed forward, pressurised cab, six large wheels on lunar regolith, photorealistic, dramatic side lighting' },
     { label: '🚀 Transit', params: { mode: 'transit' },
       imaginePrompt: 'wheeled lunar bulldozer enclosed in cylindrical shipping ring adapter for Starship payload configuration, blade stowed flat on top, vertical stacked configuration, photorealistic' },

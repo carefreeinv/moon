@@ -44,6 +44,11 @@ Drag to pan · scroll to zoom · right-drag to orbit. Click the Edit button to e
     { label: '🚀 Descent', params: { mode: 'descent' },
       imaginePrompt: 'compact module under an Apollo-style escape tower in final powered descent above moon surface, engine thruster plumes, dramatic overhead angle, photorealistic' },
     { label: '🛸 Station', params: { mode: 'station' },
+      views: [
+        { label: 'Side-on', pos: [1.50, 0.40, 0.50], tgt: [0, 0, 0] },
+        { label: 'Overview', pos: [0, -0.30, 2.20], tgt: [0, 0.20, 0] },
+        { label: 'Top', pos: [0.02, 1.70, 0.05], tgt: [0, 0, 0] },
+      ],
       imaginePrompt: 'orbital habitat module in low lunar orbit, Earth visible in the background, starfield, photorealistic' },
   ]}
 />
