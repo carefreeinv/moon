@@ -2,6 +2,9 @@ import Link from '@docusaurus/Link';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
 
+import RenderSlideshow from '@site/src/components/RenderSlideshow';
+import slides from '@site/src/components/RenderSlideshow/slides';
+
 import styles from './index.module.css';
 
 const CARDS = [
@@ -47,6 +50,10 @@ export default function Home() {
           <Link className={`button button--primary button--lg ${styles.ctaButton}`} to="/docs/intro">
             Read the Docs
           </Link>
+        </div>
+
+        <div className={styles.slideshowSection}>
+          <RenderSlideshow slides={slides} />
         </div>
 
         <section className={styles.cardsSection}>
