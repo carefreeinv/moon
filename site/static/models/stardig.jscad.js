@@ -111,7 +111,8 @@ function boomArm() {
   const dz1 = -Math.sin(BOOM_ANG) * BOOM_L1
   const s1 = c(C_BOOM,
     translate([X_PIVOT + dx1 / 2, 0, Z_PIVOT + dz1 / 2],
-      rotate([0, BOOM_ANG, 0],
+      // a cylinder starts along Z: a quarter turn lays it along X, then it dips
+      rotate([0, Math.PI / 2 + BOOM_ANG, 0],
         cylinder({ radius: BOOM_R, height: BOOM_L1, segments: 16 }),
       ),
     ),
@@ -124,7 +125,7 @@ function boomArm() {
   const dz2 = -Math.sin(ang2) * BOOM_L2
   const s2 = c(C_BOOM,
     translate([x2Start + dx2 / 2, 0, z2Start + dz2 / 2],
-      rotate([0, ang2, 0],
+      rotate([0, Math.PI / 2 + ang2, 0],
         cylinder({ radius: BOOM_R * 0.85, height: BOOM_L2, segments: 16 }),
       ),
     ),
