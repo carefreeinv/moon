@@ -43,10 +43,6 @@ export default function Home() {
         <div className={styles.heroBanner}>
           <div className={styles.moonGlow} />
           <h1 className={styles.heroTitle}>Luna Base Alpha</h1>
-          <p className={styles.heroTagline}>{siteConfig.tagline}</p>
-          <p className={styles.heroSub}>
-            Shackleton Crater rim · 89.67 °S · Lunar South Pole
-          </p>
           <Link className={`button button--primary button--lg ${styles.ctaButton}`} to="/docs/intro">
             Read the Docs
           </Link>
