@@ -12,6 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The remaining 34 ASCII drawings in the docs (physical layouts and cross-sections) are now Mermaid diagrams. Chemical equations and numbered procedures stay as text.
 
 ### Fixed
+- Text is readable in dark and light mode: the Descent Planner no longer shows near-invisible labels on its light panels in dark mode, light-mode links, tags and the Donate button use a darker blue (they were 2:1 on white), and the dimmest viewer and orbit-graph text is lifted to at least 4.5:1. A test keeps the planner's colours above the WCAG AA contrast.
 - 3D viewer modes that opened cropped, tiny or edge-on have their own camera views (Starburrow, Starcannon, Starcarousel, Starcrete, Stardozer, Starhome Station, Starpiles, Starquiver, Starspin, Startent, Startrack, Starvault, Starwater), and a mode can set `noLabel` where the name cannot be drawn whole (Startriage, Starboost Hex-7).
 - Stardig's boom arm and bucket wheel are attached to the excavator; both boom segments were rotated from vertical instead of from horizontal.
 - Cutaway views no longer leave things floating over the removed half: the name label and accent stripes stop at the cut edge, portholes on the removed half are cut away with the hull, and Stargarden's water jacket and grow shell are cut so its grow tiers are visible.

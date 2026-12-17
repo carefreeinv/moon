@@ -1,8 +1,14 @@
 /* The home page is dark in both colour modes, so its text colours are fixed
    rather than taken from the active theme. */
 .heroBanner,
+.slideshowSection,
 .donateSection,
 .cardsSection {
+  /* Keep the bright cyan here: in light mode the site's primary is a darker blue
+     meant for white pages, and these sections are dark. */
+  --ifm-color-primary: #4fc3f7;
+  --ifm-color-primary-dark: #25b6f5;
+  --ifm-button-color: #0d1117;
   --ifm-heading-color: #f5f6f7;
   --ifm-color-emphasis-500: #8d949e;
   --ifm-color-emphasis-600: #a7adb7;

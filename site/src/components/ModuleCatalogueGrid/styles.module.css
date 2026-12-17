@@ -98,7 +98,7 @@
 
 .tileCls {
   font-size: 0.68rem;
-  color: var(--ifm-color-emphasis-500);
+  color: var(--ifm-color-emphasis-700);
   font-family: var(--ifm-font-family-monospace);
   text-transform: uppercase;
   letter-spacing: 0.06em;

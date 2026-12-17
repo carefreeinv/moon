@@ -1,13 +1,16 @@
 /* Space / dark theme overrides for Luna Base Alpha docs */
 
 :root {
-  --ifm-color-primary: #4fc3f7;
-  --ifm-color-primary-dark: #25b6f5;
-  --ifm-color-primary-darker: #13aff4;
-  --ifm-color-primary-darkest: #0591ce;
-  --ifm-color-primary-light: #79d0f9;
-  --ifm-color-primary-lighter: #8bd5fa;
-  --ifm-color-primary-lightest: #bce5fc;
+  /* Light mode: the bright brand cyan is only 2:1 on white, so links, tags and
+     buttons use a darker blue (5.9:1 on white, 5.3:1 on the sidebar highlight).
+     Dark mode below keeps the cyan. */
+  --ifm-color-primary: #0369a1;
+  --ifm-color-primary-dark: #025f92;
+  --ifm-color-primary-darker: #025a8a;
+  --ifm-color-primary-darkest: #014a71;
+  --ifm-color-primary-light: #0475b3;
+  --ifm-color-primary-lighter: #047ab9;
+  --ifm-color-primary-lightest: #0590d9;
   --ifm-code-font-size: 94%;
   --docusaurus-highlighted-code-line-bg: rgba(79, 195, 247, 0.08);
 }
@@ -163,6 +166,11 @@
 .navbar__link.navbar-donate:hover {
   background: var(--ifm-color-primary-dark);
   color: #fff;
+}
+/* The dark-mode primary is the bright cyan, which needs dark text. */
+[data-theme='dark'] .navbar__link.navbar-donate,
+[data-theme='dark'] .navbar__link.navbar-donate:hover {
+  color: #0d1117;
 }
 .navbar__link.navbar-donate svg {
   display: none;

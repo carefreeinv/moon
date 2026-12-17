@@ -1,14 +1,55 @@
+/* Every colour comes from these tokens, one set per colour mode. They are plain
+   hex values so a test can read them and check the contrast (see
+   __tests__/planner-contrast.test.js). */
 .wrapper {
-  border: 1px solid var(--ifm-color-emphasis-300);
+  --calc-surface: #f4f7fa;
+  --calc-panel: #ffffff;
+  --calc-text: #1c1e21;
+  --calc-muted: #4b5563;
+  --calc-border: #cdd5dd;
+  --calc-th-bg: #e8f0f7;
+  --calc-graph-bg: #f9fbfd;
+  --calc-axis: #415163;
+  --calc-axis-label: #2d3a47;
+  --calc-point-label: #27323f;
+  --calc-line: #1f6bb8;
+  --calc-track: #dbe5ee;
+  --calc-fill-from: #0f5a9d;
+  --calc-fill-to: #2b86d2;
+
+  border: 1px solid var(--calc-border);
   border-radius: 14px;
   padding: 1rem;
   margin: 1.25rem 0;
-  background: linear-gradient(180deg, rgba(230, 238, 246, 0.2), rgba(255, 255, 255, 0.9));
+  background: var(--calc-surface);
+  color: var(--calc-text);
+}
+
+[data-theme='dark'] .wrapper {
+  --calc-surface: #161b22;
+  --calc-panel: #1c2330;
+  --calc-text: #e6edf3;
+  --calc-muted: #a8b3c1;
+  --calc-border: #3a4556;
+  --calc-th-bg: #263042;
+  --calc-graph-bg: #0d1117;
+  --calc-axis: #8b949e;
+  --calc-axis-label: #c9d1d9;
+  --calc-point-label: #c9d1d9;
+  --calc-line: #4fc3f7;
+  --calc-track: #2b3544;
+  --calc-fill-from: #3d94dd;
+  --calc-fill-to: #4fc3f7;
+}
+
+.wrapper h3,
+.wrapper h4 {
+  color: inherit;
 }
 
 .lead {
   margin-top: 0;
-  color: var(--ifm-color-emphasis-700);
+  color: var(--calc-muted);
 }
 
 .grid {
@@ -18,10 +59,10 @@
 }
 
 .panel {
-  border: 1px solid var(--ifm-color-emphasis-300);
+  border: 1px solid var(--calc-border);
   border-radius: 10px;
   padding: 0.75rem;
-  background: rgba(255, 255, 255, 0.9);
+  background: var(--calc-panel);
 }
 
 .panel h3 {
@@ -42,7 +83,7 @@
 }
 
 .panel span {
-  color: var(--ifm-color-emphasis-700);
+  color: var(--calc-muted);
   font-size: 0.85rem;
 }
 
@@ -54,16 +95,16 @@
 }
 
 .kpis article {
-  border: 1px solid var(--ifm-color-emphasis-300);
+  border: 1px solid var(--calc-border);
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.95);
+  background: var(--calc-panel);
   padding: 0.6rem;
 }
 
 .kpis h4 {
   margin: 0;
   font-size: 0.82rem;
-  color: var(--ifm-color-emphasis-700);
+  color: var(--calc-muted);
   text-transform: uppercase;
   letter-spacing: 0.02em;
 }
@@ -82,10 +123,10 @@
 }
 
 .graphPanel {
-  border: 1px solid var(--ifm-color-emphasis-300);
+  border: 1px solid var(--calc-border);
   border-radius: 10px;
   padding: 0.65rem;
-  background: rgba(255, 255, 255, 0.95);
+  background: var(--calc-panel);
 }
 
 .graphPanel h3 {
@@ -98,36 +139,36 @@
   width: 100%;
   height: auto;
   border-radius: 8px;
-  border: 1px solid var(--ifm-color-emphasis-300);
+  border: 1px solid var(--calc-border);
 }
 
 .graphBg {
-  fill: #f9fbfd;
+  fill: var(--calc-graph-bg);
 }
 
 .axis {
-  stroke: #415163;
+  stroke: var(--calc-axis);
   stroke-width: 1.2;
 }
 
 .axisLabel {
-  fill: #2d3a47;
+  fill: var(--calc-axis-label);
   font-size: 12px;
   font-weight: 600;
 }
 
 .pathLine {
   fill: none;
-  stroke: #1f6bb8;
+  stroke: var(--calc-line);
   stroke-width: 2.4;
 }
 
 .point {
-  fill: #1f6bb8;
+  fill: var(--calc-line);
 }
 
 .pointLabel {
-  fill: #27323f;
+  fill: var(--calc-point-label);
   font-size: 11px;
 }
 
@@ -151,13 +192,13 @@
 .barTrack {
   height: 12px;
   border-radius: 999px;
-  background: #dbe5ee;
+  background: var(--calc-track);
   overflow: hidden;
 }
 
 .barFill {
   height: 100%;
-  background: linear-gradient(90deg, #0f5a9d, #2b86d2);
+  background: linear-gradient(90deg, var(--calc-fill-from), var(--calc-fill-to));
 }
 
 .tableWrap {
@@ -177,19 +218,20 @@
 
 .tableWrap th,
 .tableWrap td {
-  border: 1px solid var(--ifm-color-emphasis-300);
+  border: 1px solid var(--calc-border);
   padding: 0.4rem 0.5rem;
   text-align: left;
 }
 
 .tableWrap th {
-  background: #f1f6fb;
+  background: var(--calc-th-bg);
+  color: var(--calc-text);
 }
 
 .footnote {
   margin: 0.75rem 0 0;
   font-size: 0.84rem;
-  color: var(--ifm-color-emphasis-700);
+  color: var(--calc-muted);
 }
 
 @media (max-width: 700px) {

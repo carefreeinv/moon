@@ -57,7 +57,7 @@
 }
 
 .pager {
-  color: #334466;
+  color: #7b8db3;
   font-size: 0.74rem;
   font-variant-numeric: tabular-nums;
   min-width: 3.2em;
@@ -90,7 +90,7 @@
   background: transparent;
   border: none;
   border-left: 1px solid #252540;
-  color: #445566;
+  color: #7b8db3;
   cursor: pointer;
   font-size: 0.78rem;
   font-family: inherit;
@@ -458,7 +458,7 @@
   right: 12px;
   background: transparent;
   border: none;
-  color: #445;
+  color: #8a9cc2;
   font-size: 1rem;
   cursor: pointer;
   padding: 2px 5px;
@@ -496,12 +496,12 @@
 
 .helpNote {
   font-size: 0.76rem;
-  color: #445566;
+  color: #7b8db3;
   margin: 0 0 14px;
   line-height: 1.55;
 }
 .helpNote strong {
-  color: #6688aa;
+  color: #a9bbe0;
 }
 
 .helpDismiss {
