@@ -1,0 +1,29 @@
+/* Preset buttons for the Spin-gravity calculator. Colours come from the --calc-* tokens
+   the calculator kit sets on the wrapper (../Calculator/calculator.module.css). */
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+}
+
+.preset {
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--calc-border);
+  border-radius: 6px;
+  background: var(--calc-panel);
+  color: var(--calc-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.preset[aria-pressed='true'] {
+  border-color: var(--calc-line);
+  box-shadow: inset 0 0 0 1px var(--calc-line);
+  font-weight: 600;
+}
+
+.preset:focus-visible {
+  outline: 2px solid var(--calc-line);
+  outline-offset: 2px;
+}
