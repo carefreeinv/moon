@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 572" width="720" height="572" role="img" aria-label="FIG. 1 — Cluster of seven: core and six laterals, end view" font-family="Helvetica, Arial, sans-serif" font-size="15">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 594" width="720" height="594" role="img" aria-label="FIG. 1 — Cluster of seven: core and six laterals, Starexo frames face to face, end view" font-family="Helvetica, Arial, sans-serif" font-size="15">
 <defs>
 <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#000" stroke-width="1"/></pattern>
 <pattern id="cross" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V8M0 0H8" stroke="#000" stroke-width="0.8" fill="none"/></pattern>
@@ -8,28 +8,38 @@
 </defs>
 <defs></defs>
 <g stroke="#000" stroke-width="1.6" stroke-linejoin="round" fill="none">
-<path d="M423 210L391.5 155.44L328.5 155.44L297 210L328.5 264.56L391.5 264.56Z" fill="url(#hatch)"/>
-<circle cx="469.12" cy="147" r="63" fill="none"/>
-<circle cx="469.12" cy="147" r="22.4" fill="url(#stipple)"/>
-<circle cx="360" cy="84" r="63" fill="none"/>
-<circle cx="360" cy="84" r="22.4" fill="url(#stipple)"/>
-<circle cx="250.88" cy="147" r="63" fill="none"/>
-<circle cx="250.88" cy="147" r="22.4" fill="url(#stipple)"/>
-<circle cx="250.88" cy="273" r="63" fill="none"/>
-<circle cx="250.88" cy="273" r="22.4" fill="url(#stipple)"/>
-<circle cx="360" cy="336" r="63" fill="none"/>
-<circle cx="360" cy="336" r="22.4" fill="url(#stipple)"/>
-<circle cx="469.12" cy="273" r="63" fill="none"/>
-<circle cx="469.12" cy="273" r="22.4" fill="url(#stipple)"/>
-<line x1="297" y1="210" x2="423" y2="210" marker-start="url(#arrow)" marker-end="url(#arrow)" stroke-width="1"/><text x="360" y="202" text-anchor="middle" stroke="none" fill="#000">9 m</text>
-<line x1="40" y1="392" x2="110" y2="392" stroke-width="4"/><line x1="40" y1="385" x2="40" y2="399"/><line x1="110" y1="385" x2="110" y2="399"/><text x="75" y="414" text-anchor="middle" stroke="none" fill="#000">5 m</text>
-<path d="M617.4249658913311 66.15374009573158 Q510.60801158547383 129.55903726834356 395 175" fill="none" stroke-width="1"/><text x="630" y="65" text-anchor="middle" stroke="none" fill="#000">30</text>
-<path d="M617.2241796739062 314.2747563374675 Q567.0826300780013 302.76296411594365 525.12 273" fill="none" stroke-width="1"/><text x="630" y="325" text-anchor="middle" stroke="none" fill="#000">32</text>
-<path d="M103.65949190254287 316.9310782081705 Q168.0776589571075 292.20875917369744 236.88 287" fill="none" stroke-width="1"/><text x="90" y="325" text-anchor="middle" stroke="none" fill="#000">34</text>
+<path d="M425 172.47L360 134.94L295 172.47L295 247.53L360 285.06L425 247.53Z" fill="none"/>
+<path d="M555 172.47L490 134.94L425 172.47L425 247.53L490 285.06L555 247.53Z" fill="none"/>
+<path d="M490 59.89L425 22.36L360 59.89L360 134.94L425 172.47L490 134.94Z" fill="none"/>
+<path d="M360 59.89L295 22.36L230 59.89L230 134.94L295 172.47L360 134.94Z" fill="none"/>
+<path d="M295 172.47L230 134.94L165 172.47L165 247.53L230 285.06L295 247.53Z" fill="none"/>
+<path d="M360 285.06L295 247.53L230 285.06L230 360.11L295 397.64L360 360.11Z" fill="none"/>
+<path d="M490 285.06L425 247.53L360 285.06L360 360.11L425 397.64L490 360.11Z" fill="none"/>
+<circle cx="360" cy="210" r="56.25" fill="url(#hatch)"/>
+<circle cx="490" cy="210" r="56.25" fill="none"/>
+<circle cx="425" cy="97.42" r="56.25" fill="none"/>
+<circle cx="295" cy="97.42" r="56.25" fill="none"/>
+<circle cx="230" cy="210" r="56.25" fill="none"/>
+<circle cx="295" cy="322.58" r="56.25" fill="none"/>
+<circle cx="425" cy="322.58" r="56.25" fill="none"/>
+<circle cx="360" cy="210" r="20" fill="url(#stipple)"/>
+<circle cx="490" cy="210" r="20" fill="url(#stipple)"/>
+<circle cx="425" cy="97.42" r="20" fill="url(#stipple)"/>
+<circle cx="295" cy="97.42" r="20" fill="url(#stipple)"/>
+<circle cx="230" cy="210" r="20" fill="url(#stipple)"/>
+<circle cx="295" cy="322.58" r="20" fill="url(#stipple)"/>
+<circle cx="425" cy="322.58" r="20" fill="url(#stipple)"/>
+<line x1="295" y1="246.25" x2="425" y2="246.25" marker-start="url(#arrow)" marker-end="url(#arrow)" stroke-width="1"/><text x="360" y="238.25" text-anchor="middle" stroke="none" fill="#000">10.4 m</text>
+<line x1="40" y1="392" x2="102.5" y2="392" stroke-width="4"/><line x1="40" y1="385" x2="40" y2="399"/><line x1="102.5" y1="385" x2="102.5" y2="399"/><text x="71.25" y="414" text-anchor="middle" stroke="none" fill="#000">5 m</text>
+<path d="M617.4649211061778 66.23472510425711 Q508.8108356275583 131.4459903334301 391.25 178.75" fill="none" stroke-width="1"/><text x="630" y="65" text-anchor="middle" stroke="none" fill="#000">30</text>
+<path d="M616.0019390268478 320.23299998264986 Q545.6673980724595 331.4051149721479 475 322.58" fill="none" stroke-width="1"/><text x="630" y="325" text-anchor="middle" stroke="none" fill="#000">32</text>
+<path d="M101.12100966168074 311.4956984940088 Q153.2360037551324 259.05427091723243 217.5 222.5" fill="none" stroke-width="1"/><text x="90" y="325" text-anchor="middle" stroke="none" fill="#000">34</text>
+<path d="M103.88537186636636 61.787861329276275 Q170.71972973980908 60.310807902947886 235 78.67" fill="none" stroke-width="1"/><text x="90" y="65" text-anchor="middle" stroke="none" fill="#000">36</text>
 </g>
-<text x="360" y="446" text-anchor="middle" stroke="none" fill="#000" font-weight="bold" font-size="17">FIG. 1 — Cluster of seven: core and six laterals, end view</text>
-<text x="60" y="482" text-anchor="start" stroke="none" fill="#000">30 — Hex core</text>
-<text x="60" y="504" text-anchor="start" stroke="none" fill="#000">32 — Lateral unit (six), 9 m diameter</text>
+<text x="360" y="446" text-anchor="middle" stroke="none" fill="#000" font-weight="bold" font-size="17">FIG. 1 — Cluster of seven: core and six laterals, Starexo frames face to face, end view</text>
+<text x="60" y="482" text-anchor="start" stroke="none" fill="#000">30 — Core unit (hull hatched)</text>
+<text x="60" y="504" text-anchor="start" stroke="none" fill="#000">32 — Lateral unit (six), 9 m hull</text>
 <text x="60" y="526" text-anchor="start" stroke="none" fill="#000">34 — Engine</text>
-<text x="360" y="556" text-anchor="middle" stroke="none" fill="#000" font-style="italic" font-size="13">Hull diameters to scale; engines schematic</text>
+<text x="60" y="548" text-anchor="start" stroke="none" fill="#000">36 — Starexo frame, 10.4 m flat to flat</text>
+<text x="360" y="578" text-anchor="middle" stroke="none" fill="#000" font-style="italic" font-size="13">Hulls and frames to scale; engines schematic</text>
 </svg>

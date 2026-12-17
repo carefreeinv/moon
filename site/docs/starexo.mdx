@@ -1,0 +1,88 @@
+---
+id: starexo
+title: Starexo
+description: The hexagonal docking frame any Luna Base Alpha module may wear, so units dock flat to flat in space.
+---
+
+import JscadViewer from '@site/src/components/JscadViewer';
+
+# Starexo
+
+**The hexagonal exoskeleton standard — dock sideways, flat face to flat face**
+
+Starexo is a rigid hexagonal frame that wraps a Starship-diameter module. Every one of its six faces is identical, so any module wearing a Starexo docks with any other, side by side, with nothing between them but the frame. It is **optional and open to any module**: [Starboost](./starboost) wears it most (a Starboost with a Starexo is a **Starboost-X**), but a [Starhome](./modules/starhome) or any other module may carry the same frame.
+
+Hexagons tile with no gaps and each has six neighbours, so one dock builds every cluster: a pair, a seven-unit flower, a hexagonal ring of 6, 12, 18 … units around an empty cell, or a honeycomb of any size. No adapter plates or other added hardware are involved.
+
+---
+
+## 3D model
+
+Drag to pan · scroll to zoom · right-drag to orbit. The model shows a plain 9 m module in its Starexo frame, with the optional pressurised lateral port on every face.
+
+<JscadViewer
+  sourceUrl="/models/starexo.jscad.js"
+  height={520}
+  modes={[
+    { label: '⬡ One module', params: { mode: 'frame' },
+      imaginePrompt: 'one tall bare stainless steel cylindrical module, 9 m wide, inside a hexagonal grey exoskeleton frame with three horizontal bands and six corner posts, short round tunnel collars on each flat face, in orbit above the moon, photorealistic' },
+    { label: '⬡⬡ Docked pair', params: { mode: 'pair' }, noLabel: true,
+      imaginePrompt: 'two tall stainless steel cylindrical modules in hexagonal grey frames docked flat face to flat face, a short round tunnel joining them, in orbit above the moon, photorealistic' },
+    { label: '⬢ Ring of six', params: { mode: 'ring' }, noLabel: true,
+      imaginePrompt: 'six tall stainless steel cylindrical modules in hexagonal frames docked in a ring around an empty hexagonal opening, seen from above at an angle, in orbit above the moon, photorealistic' },
+  ]}
+/>
+
+---
+
+## The frame
+
+Dimensions are full scale; the model is drawn at 1:10.
+
+| Property | Value |
+|----------|-------|
+| Shape | Hexagonal prism around the module hull; flats face the neighbours |
+| Flat to flat | 10.4 m (faces 5.2 m from the axis) |
+| Fits | A hull of 9 m diameter, with the stowed grid fins, inside the frame |
+| Latch levels | Three hexagonal bands, at one quarter, one half and three quarters of the body height (28 m body: 7 m, 14 m, 21 m) |
+| Corner posts | Six, one at each corner, the full height of the body |
+| Faces | Six, identical; each carries the latch plates for all three levels |
+| Docked spacing | 10.4 m between module axes; the frames meet on the face plane with no gap |
+
+Docked units are locked at all three levels, so a cluster carries load across every face it shares, not through a few hardpoints.
+
+---
+
+## Pressurised lateral port (optional)
+
+A module that is crewed and pressurised may add the **standard lateral port** at the centre of each face, 10.5 m up the body, clear of the latch levels. It is the same face as the base-wide Startube standard: a 1.85 m tube radius, a 2.03 m collar and a 2.0 m × 2.1 m hatch.
+
+The port is a short sleeve from the hull to the face plane. When two ported faces dock, the sleeves meet end to end and make one sealed vestibule 1.4 m long, so crew walk from one module into the next without a suit. Because every port is identical, any two ported faces connect.
+
+- A module **without** ports still docks, flat to flat, like any other. A propellant-only Starboost-X has none.
+- A free ported face is sealed by its hatch, like any module hatch.
+- Crew can move between all ported modules in a cluster, hexagonal ring or honeycomb: the vestibules are the corridors.
+
+---
+
+## What it makes possible
+
+Every configuration below is built from Starexo frames alone.
+
+| Configuration | Units | Notes |
+|---------------|-------|-------|
+| Pair | 2 | Symmetric ΔV supplement beneath a Starship |
+| Hex-7 | 7 (1 core + 6) | Largest propellant cluster; the core's six faces are all docked |
+| Hexagonal ring | 6, 12, 18 … (6k) around one empty cell | Rigid ring: rotating station, Moon Crane |
+| Honeycomb | any number | Each new unit joins any free face |
+
+See [Starboost-X](./starboost#starboost-x--lateral-cluster-variant) for the cluster missions, the [Pinwheel](./pinwheel) for a spinning ring with [Starhome](./modules/starhome) habitats, and the Moon Crane on the Starboost page for the empty centre cell used as a payload opening 10.4 m across.
+
+---
+
+## Rules for a module that wears one
+
+1. Build the frame around the hull with the same dimensions (the model's `starexoFrame` in `starlib` takes the hull radius and the body height).
+2. Keep all six faces identical.
+3. If the module is pressurised and crewed, it may add the standard lateral port on every face, and nothing else changes.
+4. Never add a part to make an older arrangement fit: change the arrangement to a hexagonal one.

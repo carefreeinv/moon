@@ -137,7 +137,7 @@ describe('starboost', () => {
     }
   });
 
-  it.each([30, 210])('has nothing across the crew port at %i degrees', (degrees) => {
+  it.each([0, 180])('has nothing across the crew port at %i degrees', (degrees) => {
     // A probe the width of the port, from the hull to just past the port face.
     const probe = jscad.transforms.rotateZ((degrees * Math.PI) / 180, jscad.transforms.translate(
       [475, 0, 265],
@@ -150,10 +150,106 @@ describe('starboost', () => {
     expect(crossing).toHaveLength(1);
   });
 
+  // The Starexo frame is the last part of each unit.
+  const frameOf = (i) => {
+    const parts = [main({ mode: 'hex7' })].flat(Infinity);
+    const size = parts.length / 7;
+    return parts[(i + 1) * size - 1];
+  };
+
+  it('meets each neighbour flat to flat: frames touch along the face plane', () => {
+    const [[, , ], [coreMaxX]] = jscad.measurements.measureBoundingBox(frameOf(0));
+    expect(coreMaxX).toBeCloseTo(520);
+    // unit 1 sits at 0 degrees, 1040 away: its frame starts where the core's ends
+    const [[minX]] = jscad.measurements.measureBoundingBox(frameOf(1));
+    expect(minX).toBeCloseTo(520);
+  }, 120000);
+
   it('is the same height in the hex7 cluster', () => {
     const [min, max] = jscad.measurements.measureAggregateBoundingBox(...main({ mode: 'hex7' }));
     expect(min[2]).toBeCloseTo(-250);
     expect(max[2]).toBeCloseTo(2840);
+  });
+});
+
+describe('starexo', () => {
+  const lib = loadModel(path.join(MODELS_DIR, 'starlib.jscad.js'));
+  const { STAREXO, starexoFrame, starexoPort, starexoRingCells } = lib;
+  const box = (geom) => jscad.measurements.measureBoundingBox(geom);
+  const volume = (a, b) => jscad.measurements.measureVolume(jscad.booleans.intersect(a, b));
+
+  it('is a hexagon: flat faces 10.4 m apart, corners further out', () => {
+    // any module, not only Starboost: a 3 m hull, 12 m tall
+    const frame = starexoFrame({ hullRadius: 300, height: 1200 }).add[0];
+    const [min, max] = box(frame);
+    expect(max[0]).toBeCloseTo(520);
+    expect(min[0]).toBeCloseTo(-520);
+    expect(max[1]).toBeCloseTo(520 / Math.cos(Math.PI / 6), 0);
+    expect(max[2] - min[2]).toBeCloseTo(1200, 0);
+  });
+
+  it('puts the units of every ring exactly one face apart or more, none overlapping', () => {
+    for (const k of [1, 2, 3, 5]) {
+      const cells = starexoRingCells(k);
+      expect(cells).toHaveLength(6 * k);
+      let nearest = Infinity;
+      cells.forEach(([x, y], i) => cells.forEach(([u, v], j) => {
+        if (i < j) nearest = Math.min(nearest, Math.hypot(x - u, y - v));
+      }));
+      expect(nearest).toBeCloseTo(STAREXO.SPACING);
+    }
+  });
+
+  it('leaves the centre cell and every inner ring empty', () => {
+    const cells = starexoRingCells(2);
+    const nearest = Math.min(...cells.map(([x, y]) => Math.hypot(x, y)));
+    expect(nearest).toBeGreaterThan(STAREXO.SPACING);
+  });
+
+  it('gives a ported face a sleeve that ends on the face plane', () => {
+    for (const degrees of [0, 60, 180, 300]) {
+      const angle = (degrees * Math.PI) / 180;
+      const { add } = starexoPort(angle, 450);
+      // turn it back to face +X, then read how far out it reaches
+      const [, max] = box(jscad.transforms.rotateZ(-angle, add[0]));
+      expect(max[0]).toBeCloseTo(STAREXO.APOTHEM, 0);
+    }
+  });
+
+  it('joins two docked ports in one clear bore a person can walk', () => {
+    const a = starexoPort(0, 450);
+    const b = { add: [jscad.transforms.translate([STAREXO.SPACING, 0, 0], starexoPort(Math.PI, 450).add[0])] };
+    // the two sleeves meet at the face plane, 1040 / 2 from each axis
+    const [, maxA] = box(a.add[0]);
+    const [minB] = box(b.add[0]);
+    expect(maxA[0]).toBeCloseTo(520);
+    expect(minB[0]).toBeCloseTo(520);
+    // the bore, 1.5 m radius, from one hull to the other: nothing in it
+    const bore = jscad.transforms.translate([520, 0, STAREXO.PORT_Z],
+      jscad.transforms.rotate([0, Math.PI / 2, 0], jscad.primitives.cylinder({ radius: 150, height: 140, segments: 24 })));
+    expect(volume(jscad.booleans.union(a.add[0], b.add[0]), bore)).toBeCloseTo(0);
+    // and the wall is there
+    const wall = jscad.transforms.translate([520, 0, STAREXO.PORT_Z],
+      jscad.transforms.rotate([0, Math.PI / 2, 0], jscad.primitives.cylinder({ radius: 200, height: 20, segments: 24 })));
+    expect(volume(jscad.booleans.union(a.add[0], b.add[0]), wall)).toBeGreaterThan(1);
+  });
+
+  it('has a page of its own in the sidebar, and a model that builds in every mode', () => {
+    expect(fs.existsSync(path.join(DOCS_DIR, 'starexo.mdx'))).toBe(true);
+    expect(fs.readFileSync(path.join(SITE, 'sidebars.js'), 'utf8')).toContain("id: 'starexo'");
+    const { main } = loadModel(path.join(MODELS_DIR, 'starexo.jscad.js'));
+    for (const mode of ['frame', 'pair', 'ring']) {
+      const [min, max] = jscad.measurements.measureAggregateBoundingBox(...[main({ mode })].flat(Infinity));
+      expect(max[2] - min[2], mode).toBeCloseTo(2800, 0);
+    }
+  });
+
+  it('keeps the latch levels and posts out of the port bore', () => {
+    const { add } = starexoFrame({ hullRadius: 450, height: 2800, ports: true });
+    const bore = jscad.transforms.translate([480, 0, STAREXO.PORT_Z],
+      jscad.transforms.rotate([0, Math.PI / 2, 0], jscad.primitives.cylinder({ radius: 170, height: 80, segments: 24 })));
+    expect(volume(add[0], bore)).toBeCloseTo(0);
+    expect(add).toHaveLength(7); // frame + one sleeve per face
   });
 });
 
@@ -164,6 +260,45 @@ describe('pinwheel', () => {
     const [unit] = [main({})].flat(Infinity);
     const [min, max] = jscad.measurements.measureBoundingBox(unit);
     expect(max[2] - min[2]).toBeCloseTo(2800);
+  });
+
+  const station = () => [main({})].flat(Infinity);
+  const centreOf = (geom) => {
+    const [min, max] = jscad.measurements.measureBoundingBox(geom);
+    return [(min[0] + max[0]) / 2, (min[1] + max[1]) / 2];
+  };
+
+  it('is a hexagonal ring of 12 units, one face apart, round an empty centre', () => {
+    const hulls = station().slice(0, 12).map(centreOf);
+    const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+    for (const [i, a] of hulls.entries()) {
+      const touching = hulls.filter((b, j) => j !== i && Math.abs(dist(a, b) - 1040) < 1);
+      expect(touching.length, `unit ${i} neighbours`).toBeGreaterThanOrEqual(2);
+      expect(Math.min(...hulls.filter((_, j) => j !== i).map((b) => dist(a, b)))).toBeGreaterThan(1039);
+    }
+    expect(Math.min(...hulls.map(([x, y]) => Math.hypot(x, y)))).toBeGreaterThan(1040);
+  });
+
+  it('joins neighbouring units frame to frame with no bars between them', () => {
+    const parts = station();
+    const frames = parts.slice(12, 24);
+    const centres = frames.map(centreOf);
+    for (let i = 0; i < 12; i++) {
+      for (let j = i + 1; j < 12; j++) {
+        if (Math.abs(Math.hypot(centres[i][0] - centres[j][0], centres[i][1] - centres[j][1]) - 1040) > 1) continue;
+        const shared = jscad.measurements.measureVolume(jscad.booleans.intersect(frames[i], frames[j]));
+        expect(shared, `frames ${i} and ${j}`).toBeLessThan(1);
+      }
+    }
+  }, 120000);
+
+  it('has six booms, one off each corner unit, all at the same radius', () => {
+    const parts = station();
+    // the six habitat bodies are the light-blue cylinders after the frames
+    const habs = parts.filter((g) => g.color && g.color[2] > 0.8 && g.color[0] > 0.6 && g.color[0] < 0.75);
+    expect(habs).toHaveLength(6);
+    const radii = habs.map((g) => Math.hypot(...centreOf(g)));
+    for (const r of radii) expect(r).toBeCloseTo(radii[0], 0);
   });
 });
 

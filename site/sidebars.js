@@ -160,6 +160,7 @@ const sidebars = {
         mod('starnose'),
         mod('startower'),
         { type: 'doc', id: 'transit',   label: 'Transit System',  customProps: { tags: ['deployment', 'mobility'] } },
+        { type: 'doc', id: 'starexo',   label: 'Starexo (docking frame)', customProps: { tags: ['deployment'] } },
         mod('stardozer'),
         mod('stardig'),
         mod('starpiles'),

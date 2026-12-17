@@ -301,53 +301,70 @@ module.exports = ({ D, add, view, scaleBar, rect, circle, shape, line, dash, arr
   }
 
   {
-    const v = view(360, 210, 14);
+    const v = view(360, 210, 12.5);
     const r = D.moduleR;
-    const hexPts = (cx, cy, R) => [0, 60, 120, 180, 240, 300].map((a) => polar(a, R)).map(([x, y]) => [cx + x, cy + y]);
-    const laterals = [30, 90, 150, 210, 270, 330].map((a) => polar(a, 2 * r));
+    const A = D.exoApothem;
+    const hexAt = (cx, cy) => [30, 90, 150, 210, 270, 330].map((a) => polar(a, A / Math.cos(Math.PI / 6)))
+      .map(([x, y]) => [cx + x, cy + y]);
+    const neighbours = [0, 60, 120, 180, 240, 300].map((a) => polar(a, D.exoSpacing));
+    const centres = [[0, 0], ...neighbours];
     add('starboost-cluster', {
-      title: 'FIG. 1 — Cluster of seven: core and six laterals, end view',
+      title: 'FIG. 1 — Cluster of seven: core and six laterals, Starexo frames face to face, end view',
       height: 420,
       parts: [
-        poly(v, hexPts(0, 0, r), 'hatch'),
-        ...laterals.flatMap(([x, y]) => [disc(v, x, y, r), disc(v, x, y, 1.6, 'stipple')]),
-        dim(v.x(-r), v.y(0), v.x(r), v.y(0), '9 m'),
+        ...centres.map(([x, y]) => poly(v, hexAt(x, y))),
+        disc(v, 0, 0, r, 'hatch'),
+        ...neighbours.flatMap(([x, y]) => [disc(v, x, y, r)]),
+        ...centres.map(([x, y]) => disc(v, x, y, 1.6, 'stipple')),
+        dim(v.x(-A), v.y(-2.9), v.x(A), v.y(-2.9), '10.4 m'),
         scaleBar(v, 40, 392, 5),
         ref(30, 630, 60, v.x(2.5), v.y(2.5)),
-        ref(32, 630, 320, v.x(laterals[5][0] + r - 0.5), v.y(laterals[5][1])),
-        ref(34, 90, 320, v.x(laterals[3][0] - 1), v.y(laterals[3][1] - 1)),
+        ref(32, 630, 320, v.x(neighbours[5][0] + r - 0.5), v.y(neighbours[5][1])),
+        ref(34, 90, 320, v.x(neighbours[3][0] - 1), v.y(neighbours[3][1] - 1)),
+        ref(36, 90, 60, v.x(neighbours[2][0] - A + 0.4), v.y(neighbours[2][1] + 1.5)),
       ],
-      legend: [[30, 'Hex core'], [32, 'Lateral unit (six), 9 m diameter'], [34, 'Engine']],
-      note: 'Hull diameters to scale; engines schematic',
+      legend: [[30, 'Core unit (hull hatched)'], [32, 'Lateral unit (six), 9 m hull'], [34, 'Engine'], [36, 'Starexo frame, 10.4 m flat to flat']],
+      note: 'Hulls and frames to scale; engines schematic',
     });
   }
 
   {
     const v = view(360, 280, 7.4);
-    const r = D.homeOuterR;
-    const units = Array.from({ length: 12 }, (_, i) => polar(i * 30, D.ringR));
+    const r = D.moduleR;
+    const A = D.exoApothem;
+    const corner = D.ringR;
+    const faceR = corner + A;
+    const hexAt = (cx, cy) => [30, 90, 150, 210, 270, 330].map((a) => polar(a, A / Math.cos(Math.PI / 6)))
+      .map(([x, y]) => [cx + x, cy + y]);
+    // Ring 2 of a honeycomb: six corner units on 0, 60 … 300 degrees, six between them.
+    const units = Array.from({ length: 6 }, (_, i) => {
+      const [cx, cy] = polar(i * 60, 2 * D.exoSpacing);
+      const [sx, sy] = polar(i * 60 + 120, D.exoSpacing);
+      return [[cx, cy], [cx + sx, cy + sy]];
+    }).flat();
+    // Starhome, 9 m wide and drawn 9 m deep, on each corner unit's free face.
+    const home = (a) => [[faceR, -4.5], [faceR + 9, -4.5], [faceR + 9, 4.5], [faceR, 4.5]]
+      .map(([x, y]) => { const [px, py] = polar(a, 1); return [x * px - y * py, x * py + y * px]; });
     add('starboost-ring', {
       title: 'FIG. 2 — Twelve-unit habitat ring, view along the engine (Z) axis',
       height: 540,
       parts: [
-        disc(v, 0, 0, D.ringR, null, dash),
+        disc(v, 0, 0, corner, null, dash),
+        ...units.map(([x, y]) => poly(v, hexAt(x, y))),
         ...units.map(([x, y]) => disc(v, x, y, r)),
-        ...[0, 90, 180, 270].map((a) => {
-          const [x, y] = polar(a, D.ringR + r + 4.5);
-          const [w, h] = a % 180 ? [9, 9] : [9, 9];
-          return box(v, x - w / 2, y - h / 2, w, h, 'hatch');
-        }),
+        ...[0, 60, 120, 180, 240, 300].map((a) => poly(v, home(a), 'hatch')),
         disc(v, 0, 0, 0.6),
         shape(`M${v.x(-6)} ${v.y(6)}A${v.d(8.5)} ${v.d(8.5)} 0 0 1 ${v.x(6)} ${v.y(6)}`, null, { 'marker-end': 'url(#arrow)' }),
-        dim(v.x(0), v.y(0), v.x(polar(-30, D.ringR)[0]), v.y(polar(-30, D.ringR)[1]), ''),
-        text(v.x(6), v.y(-2), '17.2 m'),
+        dim(v.x(0), v.y(0), v.x(polar(-60, corner)[0]), v.y(polar(-60, corner)[1]), ''),
+        text(v.x(6), v.y(-5), '20.8 m'),
         scaleBar(v, 40, 500, 10),
-        ref(40, 110, 90, v.x(units[5][0]), v.y(units[5][1] + r)),
-        ref(42, 620, 70, v.x(3), v.y(D.ringR + r + 7)),
+        ref(40, 110, 90, v.x(units[7][0] - 2), v.y(units[7][1] + r)),
+        ref(42, 620, 70, v.x(polar(60, faceR + 4.5)[0]), v.y(polar(60, faceR + 4.5)[1])),
         ref(44, 620, 460, v.x(0.6), v.y(-0.4)),
+        ref(46, 110, 460, v.x(units[3][0] + 1), v.y(units[3][1] - 2)),
       ],
-      legend: [[40, 'Starboost unit, 9 m (long axis = Z, into page)'], [42, 'Starhome, docked radially outward'], [44, 'Spin axis']],
-      note: 'Ring and unit diameters to scale; Starhome outline schematic',
+      legend: [[40, 'Starboost-X unit, 9 m hull (long axis = Z, into page)'], [42, 'Starhome, docked radially outward on a corner unit'], [44, 'Spin axis'], [46, 'Starexo frames meet flat to flat; no bars']],
+      note: 'Ring, hull and frame sizes to scale; Starhome outline schematic',
     });
   }
 

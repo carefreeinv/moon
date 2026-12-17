@@ -615,6 +615,120 @@ function seatStarnose (moduleParts, roofTop, roofH = 0) {
   return [...stowed, ...starnoseStage(seat)]
 }
 
+// ---------------------------------------------------------------------------
+// Starexo — the hexagonal lateral docking frame
+// ---------------------------------------------------------------------------
+// Any module may wear one. All six faces are identical, so a framed unit docks
+// flat to flat with any other framed unit, and hexagons tile with no gap.
+// Flats face the neighbours at 0°, 60° … 300°; corners point at 30°, 90° ….
+
+const STAREXO = {
+  APOTHEM:  5.2 * M,   // centre to face plane
+  SPACING: 10.4 * M,   // centre to centre of two docked units
+  BAND:     0.2 * M,   // frame band thickness, inward from the face plane
+  LEVEL_H:  0.5 * M,   // frame band height
+  LEVELS:   3,         // evenly spaced latch levels
+  POST_R:   0.12 * M,  // corner post radius
+  PORT_Z:  10.5 * M,   // lateral port centre height (clear of the latch levels)
+}
+
+/** Hexagonal prism with flats at 0°, 60° …, centred on the axis. */
+function hexPrism (apothem, height, z) {
+  return rotateZ(Math.PI / 6, cylinder({
+    radius: apothem / Math.cos(Math.PI / 6), height, segments: 6, center: [0, 0, z] }))
+}
+
+/**
+ * The optional pressurised lateral port of one face: the Startube face (TUBE)
+ * as a sleeve from the hull to the face plane, so two docked ports meet end to
+ * end in a sealed vestibule of Startube diameter.
+ *
+ *   faceAngle   azimuth of the face normal (0 = +X)
+ *   hullRadius  outer radius of the module hull under the frame
+ *   z           height of the port centre
+ *
+ * Returns { add, cut } like startubePort: `add` is the sleeve, `cut` the hatch
+ * opening for a module with a pressure hull to subtract.
+ */
+function starexoPort (faceAngle, hullRadius, z = STAREXO.PORT_Z) {
+  const start = hullRadius - 0.7 * M          // reaches back to meet the curved hull
+  const length = STAREXO.APOTHEM - start
+  const aim = (geom) => rotateZ(faceAngle, geom)
+  const tube = subtract(
+    cylinder({ radius: TUBE.COLLAR_OR, height: length, segments: 32 }),
+    cylinder({ radius: TUBE.OR - TUBE.WALL, height: length + 2, segments: 32 }))
+  const sleeve = subtract(
+    translate([start + length / 2, 0, z], rotate([0, Math.PI / 2, 0], tube)),
+    cylinder({ radius: hullRadius - 1, height: 3 * TUBE.COLLAR_OR, segments: 32, center: [0, 0, z] }))
+  const opening = translate([hullRadius - 0.3 * M, 0, z],
+    cuboid({ size: [0.9 * M, TUBE.HATCH_W, TUBE.HATCH_H] }))
+  return {
+    add: [colorize(colorNameToRgb('dimgray'), aim(sleeve))],
+    cut: [aim(opening)],
+  }
+}
+
+/**
+ * Starexo frame around a vertical cylindrical module: three hexagonal latch
+ * bands and six corner posts, flat faces at the apothem. With opts.ports it
+ * adds the lateral port on every face.
+ *
+ *   opts.hullRadius  module hull outer radius (needed for ports)
+ *   opts.height      frame height
+ *   opts.ports       true → the pressurised lateral port on all six faces
+ *   opts.portZ       port centre height
+ *
+ * Returns { add, cut }: `add` the frame (and ports), `cut` the hatch openings.
+ */
+function starexoFrame (opts) {
+  const o = opts || {}
+  const A = STAREXO.APOTHEM
+  const height = o.height
+  const posts = []
+  const postRadius = (A - 1.5 * STAREXO.POST_R) / Math.cos(Math.PI / 6)
+  for (let i = 0; i < 6; i++) {
+    const a = Math.PI / 6 + (i * Math.PI) / 3
+    posts.push(translate([postRadius * Math.cos(a), postRadius * Math.sin(a), height / 2],
+      cylinder({ radius: STAREXO.POST_R, height, segments: 8 })))
+  }
+  const bands = []
+  for (let k = 1; k <= STAREXO.LEVELS; k++) {
+    const z = (k / (STAREXO.LEVELS + 1)) * height
+    bands.push(subtract(
+      hexPrism(A, STAREXO.LEVEL_H, z),
+      hexPrism(A - STAREXO.BAND, STAREXO.LEVEL_H + 1, z)))
+  }
+  const add = [colorize(colorNameToRgb('lightgray'), union(...posts, ...bands))]
+  const cut = []
+  if (o.ports) {
+    for (let i = 0; i < 6; i++) {
+      const port = starexoPort((i * Math.PI) / 3, o.hullRadius, o.portZ)
+      add.push(...port.add)
+      cut.push(...port.cut)
+    }
+  }
+  return { add, cut }
+}
+
+/**
+ * Centres of the units in ring k of a honeycomb of Starexo units around one
+ * unit at the origin (k = 1 → 6 units, k = 2 → 12 …, 6k in all), in model mm.
+ * Ring k's corner units sit at k × SPACING along 0°, 60° …; the rest lie
+ * between them on the six sides of the hexagon.
+ */
+function starexoRingCells (k) {
+  const cells = []
+  const dir = (n) => [Math.cos((n * Math.PI) / 3), Math.sin((n * Math.PI) / 3)]
+  for (let side = 0; side < 6; side++) {
+    const [cx, cy] = dir(side)
+    const [sx, sy] = dir(side + 2)
+    for (let j = 0; j < k; j++) {
+      cells.push([STAREXO.SPACING * (k * cx + j * sx), STAREXO.SPACING * (k * cy + j * sy)])
+    }
+  }
+  return cells
+}
+
 module.exports = {
   M,
   TUBE,
@@ -640,4 +754,8 @@ module.exports = {
   groundDisc,
   starnoseStage,
   seatStarnose,
+  STAREXO,
+  starexoPort,
+  starexoFrame,
+  starexoRingCells,
 }

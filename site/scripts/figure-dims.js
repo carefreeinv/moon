@@ -60,6 +60,8 @@ module.exports = {
   apertureD: m(10),
   throatD: m(2),
   bermT: m(2),
-  ringR: m(17.2),
+  exoApothem: m(5.2),
+  exoSpacing: m(10.4),
+  ringR: m(20.8),
   homeOuterR: m(4.5),
 };

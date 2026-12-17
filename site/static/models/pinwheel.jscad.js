@@ -2,8 +2,10 @@
  * Pinwheel LLO Station
  * OpenJSCAD V2 model, 1:100 scale (1 unit = 1 cm)
  *
- * A ring of 12 Starboost-X units in Low Lunar Orbit.
- * Four radial booms extend outward, each capped with a Starhome habitat.
+ * A hexagonal ring of 12 Starboost-X units in Low Lunar Orbit, docked face to
+ * face on their Starexo frames around an empty centre cell.
+ * Six radial booms extend outward from the six corner units, each capped with a
+ * Starhome habitat.
  * The ice catch apparatus (cone net + water cushion tank) is mounted at the hub.
  *
  * Mode: station — full orbital station (ring + habitats + catch apparatus)
@@ -15,14 +17,17 @@ const { union }                                         = jscad.booleans
 const { cylinder, cuboid }                              = jscad.primitives
 const { translate, rotateX, rotateY, rotateZ }          = jscad.transforms
 const { colorize, colorNameToRgb }                      = jscad.colors
+const { STAREXO, starexoFrame, starexoRingCells }       = require('starlib')
 
 const SCALE    = 100
 
-// Ring geometry
-const N_UNITS  = 12
+// Ring geometry: ring k of a honeycomb of Starexo units is 6k units
+const RING_K   = 2             // 2 → 12 units
 const UNIT_R   = 4.5 * SCALE   // 4.5 m radius  (9 m diameter Starboost-X)
 const UNIT_H   = 28.0 * SCALE  // 28 m body, as starboost.jscad.js
-const RING_R   = 17.2 * SCALE  // ring radius — 12 units at 9 m diameter spacing
+const RING_R   = RING_K * STAREXO.SPACING   // corner units, 20.8 m from the axis
+const FACE_R   = RING_R + STAREXO.APOTHEM   // free outer face of a corner unit
+const N_BOOMS  = 6             // one per corner unit
 
 // Radial booms + habitats
 const BOOM_LEN = 25.0 * SCALE
@@ -30,9 +35,7 @@ const HAB_R    = 4.5 * SCALE
 const HAB_H    = 18.0 * SCALE
 
 // ── one Starboost-X unit placed in the ring ──────────────────────────────────
-function ringUnit (angle) {
-  const x = RING_R * Math.cos(angle)
-  const y = RING_R * Math.sin(angle)
+function ringUnit (x, y) {
   return colorize(colorNameToRgb('slategrey'),
     translate([x, y, 0],
       cylinder({ radius: UNIT_R, height: UNIT_H, segments: 16 })
@@ -40,29 +43,18 @@ function ringUnit (angle) {
   )
 }
 
-// ── structural bar connecting two adjacent ring units ────────────────────────
-function connectBar (a1, a2) {
-  const x1 = RING_R * Math.cos(a1); const y1 = RING_R * Math.sin(a1)
-  const x2 = RING_R * Math.cos(a2); const y2 = RING_R * Math.sin(a2)
-  const mx  = (x1 + x2) / 2;       const my  = (y1 + y2) / 2
-  const len = Math.sqrt((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1))
-  const ang = Math.atan2(y2 - y1, x2 - x1)
-  return colorize(colorNameToRgb('darkslategrey'),
-    translate([mx, my, UNIT_H * 0.42],
-      rotateZ(ang,
-        cuboid({ size: [len, SCALE * 1.2, SCALE * 1.2] })
-      )
-    )
-  )
+// ── the unit's Starexo frame, which carries the load to its neighbours ───────
+function ringFrame (x, y) {
+  return starexoFrame({ height: UNIT_H }).add.map((g) => translate([x, y, 0], g))
 }
 
 // ── radial boom + Starhome habitat at its tip ────────────────────────────────
 function radialHabitat (angle) {
   const parts = []
 
-  // boom — cylinder oriented radially outward at the given angle
-  const boomCx = (RING_R + BOOM_LEN / 2) * Math.cos(angle)
-  const boomCy = (RING_R + BOOM_LEN / 2) * Math.sin(angle)
+  // boom — cylinder oriented radially outward from the corner unit's free face
+  const boomCx = (FACE_R + BOOM_LEN / 2) * Math.cos(angle)
+  const boomCy = (FACE_R + BOOM_LEN / 2) * Math.sin(angle)
   parts.push(
     colorize(colorNameToRgb('grey'),
       translate([boomCx, boomCy, 0],
@@ -74,8 +66,8 @@ function radialHabitat (angle) {
   )
 
   // Starhome module at the boom tip, also radially oriented
-  const habCx = (RING_R + BOOM_LEN + HAB_H / 2) * Math.cos(angle)
-  const habCy = (RING_R + BOOM_LEN + HAB_H / 2) * Math.sin(angle)
+  const habCx = (FACE_R + BOOM_LEN + HAB_H / 2) * Math.cos(angle)
+  const habCy = (FACE_R + BOOM_LEN + HAB_H / 2) * Math.sin(angle)
   parts.push(
     colorize(colorNameToRgb('lightblue'),
       translate([habCx, habCy, 0],
@@ -87,8 +79,8 @@ function radialHabitat (angle) {
   )
 
   // solar panel above the habitat (flat dark-blue rectangle)
-  const panCx = (RING_R + BOOM_LEN + HAB_H * 0.5) * Math.cos(angle)
-  const panCy = (RING_R + BOOM_LEN + HAB_H * 0.5) * Math.sin(angle)
+  const panCx = (FACE_R + BOOM_LEN + HAB_H * 0.5) * Math.cos(angle)
+  const panCy = (FACE_R + BOOM_LEN + HAB_H * 0.5) * Math.sin(angle)
   parts.push(
     colorize(colorNameToRgb('midnightblue'),
       translate([panCx, panCy, SCALE * 9],
@@ -155,21 +147,14 @@ function catchApparatus (zOffset) {
 function station () {
   const parts = []
 
-  // ring units
-  for (let i = 0; i < N_UNITS; i++) {
-    parts.push(ringUnit((i / N_UNITS) * Math.PI * 2))
-  }
+  // ring units, then their Starexo frames (docked face to face, so no bars)
+  const cells = starexoRingCells(RING_K)
+  for (const [x, y] of cells) parts.push(ringUnit(x, y))
+  for (const [x, y] of cells) parts.push(...ringFrame(x, y))
 
-  // structural connecting bars (at upper end of ring)
-  for (let i = 0; i < N_UNITS; i++) {
-    const a1 = (i / N_UNITS) * Math.PI * 2
-    const a2 = ((i + 1) / N_UNITS) * Math.PI * 2
-    parts.push(connectBar(a1, a2))
-  }
-
-  // four radial booms + habitats at 0°, 90°, 180°, 270°
-  for (let i = 0; i < 4; i++) {
-    parts.push(...radialHabitat((i / 4) * Math.PI * 2))
+  // six radial booms + habitats, one per corner unit (0°, 60° … 300°)
+  for (let i = 0; i < N_BOOMS; i++) {
+    parts.push(...radialHabitat((i / N_BOOMS) * Math.PI * 2))
   }
 
   // catch apparatus at the hub, above the ring plane

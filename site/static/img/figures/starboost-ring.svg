@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 692" width="720" height="692" role="img" aria-label="FIG. 2 — Twelve-unit habitat ring, view along the engine (Z) axis" font-family="Helvetica, Arial, sans-serif" font-size="15">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 714" width="720" height="714" role="img" aria-label="FIG. 2 — Twelve-unit habitat ring, view along the engine (Z) axis" font-family="Helvetica, Arial, sans-serif" font-size="15">
 <defs>
 <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#000" stroke-width="1"/></pattern>
 <pattern id="cross" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V8M0 0H8" stroke="#000" stroke-width="0.8" fill="none"/></pattern>
@@ -8,35 +8,51 @@
 </defs>
 <defs></defs>
 <g stroke="#000" stroke-width="1.6" stroke-linejoin="round" fill="none">
-<circle cx="360" cy="280" r="127.28" fill="none" stroke-dasharray="7 5" stroke-width="1"/>
-<circle cx="487.28" cy="280" r="33.3" fill="none"/>
-<circle cx="470.23" cy="216.36" r="33.3" fill="none"/>
-<circle cx="423.64" cy="169.77" r="33.3" fill="none"/>
-<circle cx="360" cy="152.72" r="33.3" fill="none"/>
-<circle cx="296.36" cy="169.77" r="33.3" fill="none"/>
-<circle cx="249.77" cy="216.36" r="33.3" fill="none"/>
-<circle cx="232.72" cy="280" r="33.3" fill="none"/>
-<circle cx="249.77" cy="343.64" r="33.3" fill="none"/>
-<circle cx="296.36" cy="390.23" r="33.3" fill="none"/>
-<circle cx="360" cy="407.28" r="33.3" fill="none"/>
-<circle cx="423.64" cy="390.23" r="33.3" fill="none"/>
-<circle cx="470.23" cy="343.64" r="33.3" fill="none"/>
-<rect x="520.58" y="246.7" width="66.6" height="66.6" fill="url(#hatch)"/>
-<rect x="326.7" y="52.82" width="66.6" height="66.6" fill="url(#hatch)"/>
-<rect x="132.82" y="246.7" width="66.6" height="66.6" fill="url(#hatch)"/>
-<rect x="326.7" y="440.58" width="66.6" height="66.6" fill="url(#hatch)"/>
+<circle cx="360" cy="280" r="153.92" fill="none" stroke-dasharray="7 5" stroke-width="1"/>
+<path d="M552.4 257.78L513.92 235.57L475.44 257.78L475.44 302.22L513.92 324.43L552.4 302.22Z" fill="none"/>
+<path d="M513.92 191.13L475.44 168.92L436.96 191.13L436.96 235.57L475.44 257.78L513.92 235.57Z" fill="none"/>
+<path d="M475.44 124.48L436.96 102.27L398.48 124.48L398.48 168.92L436.96 191.13L475.44 168.92Z" fill="none"/>
+<path d="M398.48 124.48L360 102.27L321.52 124.48L321.52 168.92L360 191.13L398.48 168.92Z" fill="none"/>
+<path d="M321.52 124.48L283.04 102.27L244.56 124.48L244.56 168.92L283.04 191.13L321.52 168.92Z" fill="none"/>
+<path d="M283.04 191.13L244.56 168.92L206.08 191.13L206.08 235.57L244.56 257.78L283.04 235.57Z" fill="none"/>
+<path d="M244.56 257.78L206.08 235.57L167.6 257.78L167.6 302.22L206.08 324.43L244.56 302.22Z" fill="none"/>
+<path d="M283.04 324.43L244.56 302.22L206.08 324.43L206.08 368.87L244.56 391.08L283.04 368.87Z" fill="none"/>
+<path d="M321.52 391.08L283.04 368.87L244.56 391.08L244.56 435.52L283.04 457.73L321.52 435.52Z" fill="none"/>
+<path d="M398.48 391.08L360 368.87L321.52 391.08L321.52 435.52L360 457.73L398.48 435.52Z" fill="none"/>
+<path d="M475.44 391.08L436.96 368.87L398.48 391.08L398.48 435.52L436.96 457.73L475.44 435.52Z" fill="none"/>
+<path d="M513.92 324.43L475.44 302.22L436.96 324.43L436.96 368.87L475.44 391.08L513.92 368.87Z" fill="none"/>
+<circle cx="513.92" cy="280" r="33.3" fill="none"/>
+<circle cx="475.44" cy="213.35" r="33.3" fill="none"/>
+<circle cx="436.96" cy="146.7" r="33.3" fill="none"/>
+<circle cx="360" cy="146.7" r="33.3" fill="none"/>
+<circle cx="283.04" cy="146.7" r="33.3" fill="none"/>
+<circle cx="244.56" cy="213.35" r="33.3" fill="none"/>
+<circle cx="206.08" cy="280" r="33.3" fill="none"/>
+<circle cx="244.56" cy="346.65" r="33.3" fill="none"/>
+<circle cx="283.04" cy="413.3" r="33.3" fill="none"/>
+<circle cx="360" cy="413.3" r="33.3" fill="none"/>
+<circle cx="436.96" cy="413.3" r="33.3" fill="none"/>
+<circle cx="475.44" cy="346.65" r="33.3" fill="none"/>
+<path d="M552.4 313.3L619 313.3L619 246.7L552.4 246.7Z" fill="url(#hatch)"/>
+<path d="M485.04 130.03L518.34 72.35L460.66 39.05L427.36 96.73Z" fill="url(#hatch)"/>
+<path d="M292.64 96.73L259.34 39.05L201.66 72.35L234.96 130.03Z" fill="url(#hatch)"/>
+<path d="M167.6 246.7L101 246.7L101 313.3L167.6 313.3Z" fill="url(#hatch)"/>
+<path d="M234.96 429.97L201.66 487.65L259.34 520.95L292.64 463.27Z" fill="url(#hatch)"/>
+<path d="M427.36 463.27L460.66 520.95L518.34 487.65L485.04 429.97Z" fill="url(#hatch)"/>
 <circle cx="360" cy="280" r="4.44" fill="none"/>
 <path d="M315.6 235.6A62.9 62.9 0 0 1 404.4 235.6" fill="none" marker-end="url(#arrow)"/>
-<line x1="360" y1="280" x2="470.23" y2="343.64" marker-start="url(#arrow)" marker-end="url(#arrow)" stroke-width="1"/><text x="415.115" y="303.82" text-anchor="middle" stroke="none" fill="#000"></text>
-<text x="404.4" y="294.8" text-anchor="middle" stroke="none" fill="#000">17.2 m</text>
+<line x1="360" y1="280" x2="436.96" y2="413.3" marker-start="url(#arrow)" marker-end="url(#arrow)" stroke-width="1"/><text x="398.48" y="338.65" text-anchor="middle" stroke="none" fill="#000"></text>
+<text x="404.4" y="317" text-anchor="middle" stroke="none" fill="#000">20.8 m</text>
 <line x1="40" y1="500" x2="114" y2="500" stroke-width="4"/><line x1="40" y1="493" x2="40" y2="507"/><line x1="114" y1="493" x2="114" y2="507"/><text x="77" y="522" text-anchor="middle" stroke="none" fill="#000">10 m</text>
-<path d="M121.65331975212956 97.75887483818543 Q191.25371333191154 132.08563759614302 249.77 183.06" fill="none" stroke-width="1"/><text x="110" y="95" text-anchor="middle" stroke="none" fill="#000">40</text>
-<path d="M606.0007011252827 69.85988927114455 Q494.0002714706017 78.73944383179888 382.2 67.62" fill="none" stroke-width="1"/><text x="620" y="75" text-anchor="middle" stroke="none" fill="#000">42</text>
+<path d="M116.61574420738472 102.33823036672827 Q182.00089379421257 203.1185836066608 229.76 313.35" fill="none" stroke-width="1"/><text x="110" y="95" text-anchor="middle" stroke="none" fill="#000">40</text>
+<path d="M606.0678485026884 71.3766461622216 Q540.4422429386453 87.90985986490477 472.85 84.54" fill="none" stroke-width="1"/><text x="620" y="75" text-anchor="middle" stroke="none" fill="#000">42</text>
 <path d="M608.4917091255162 452.0275950210572 Q480.7712795777989 375.714005278017 364.44 282.96" fill="none" stroke-width="1"/><text x="620" y="465" text-anchor="middle" stroke="none" fill="#000">44</text>
+<path d="M119.14263014329332 449.3975326426843 Q235.69812410213547 298.91831621898984 367.4 161.5" fill="none" stroke-width="1"/><text x="110" y="465" text-anchor="middle" stroke="none" fill="#000">46</text>
 </g>
 <text x="360" y="566" text-anchor="middle" stroke="none" fill="#000" font-weight="bold" font-size="17">FIG. 2 — Twelve-unit habitat ring, view along the engine (Z) axis</text>
-<text x="60" y="602" text-anchor="start" stroke="none" fill="#000">40 — Starboost unit, 9 m (long axis = Z, into page)</text>
-<text x="60" y="624" text-anchor="start" stroke="none" fill="#000">42 — Starhome, docked radially outward</text>
+<text x="60" y="602" text-anchor="start" stroke="none" fill="#000">40 — Starboost-X unit, 9 m hull (long axis = Z, into page)</text>
+<text x="60" y="624" text-anchor="start" stroke="none" fill="#000">42 — Starhome, docked radially outward on a corner unit</text>
 <text x="60" y="646" text-anchor="start" stroke="none" fill="#000">44 — Spin axis</text>
-<text x="360" y="676" text-anchor="middle" stroke="none" fill="#000" font-style="italic" font-size="13">Ring and unit diameters to scale; Starhome outline schematic</text>
+<text x="60" y="668" text-anchor="start" stroke="none" fill="#000">46 — Starexo frames meet flat to flat; no bars</text>
+<text x="360" y="698" text-anchor="middle" stroke="none" fill="#000" font-style="italic" font-size="13">Ring, hull and frame sizes to scale; Starhome outline schematic</text>
 </svg>

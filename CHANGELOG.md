@@ -6,12 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
+- Starboost-X units carry a hexagonal Starexo frame (six identical flat faces, three latch levels) instead of round ribs and rings, and dock flat to flat with no gap. Octo-9 is gone, since eight-sided frames cannot tile; larger clusters are hexagonal rings of 6, 12, 18 … units. Pinwheel is a hexagonal ring of 12 units docked face to face (no connecting bars) with six booms and Starhomes, one on each corner unit, instead of four. The transit-mode ring on the Starboost page is 18 units (the third hexagonal ring) instead of 16; its ΔV is unchanged, and its accelerations and de-spin times are scaled from the 16-unit figures.
 - The home page hero shows only the title: the tagline, the Shackleton Crater coordinates line and the "Read the Docs" button are gone.
 - The SVG figures are black ink on a transparent background; dark mode inverts them to white ink.
 - Twelve technical drawings (cross-sections, plans, stacks) are patent-style SVG figures with numbered callouts, drawn to scale where the module pages and 3D models give sizes (a test keeps them in step); the Startube auto-mate and Stardig procedures are flowcharts.
 - The remaining 34 ASCII drawings in the docs (physical layouts and cross-sections) are now Mermaid diagrams. Chemical equations and numbered procedures stay as text.
 
 ### Fixed
+- The spin-gravity tables on the Starboost page gave higher gravity at a Starhome's ceiling than at its floor; floor is the outer end, where gravity is highest, and the tables are recomputed for hexagonal rings of 6k units (about 0.16 g at 12 units, 0.39 g at 42, 0.99 g at 120 at 2 RPM). The Starhome page no longer says the Pinwheel gives 1G.
 - Text is readable in dark and light mode: the Descent Planner no longer shows near-invisible labels on its light panels in dark mode, light-mode links, tags and the Donate button use a darker blue (they were 2:1 on white), and the dimmest viewer and orbit-graph text is lifted to at least 4.5:1. A test keeps the planner's colours above the WCAG AA contrast.
 - 3D viewer modes that opened cropped, tiny or edge-on have their own camera views (Starburrow, Starcannon, Starcarousel, Starcrete, Stardozer, Starhome Station, Starpiles, Starquiver, Starspin, Startent, Startrack, Starvault, Starwater), and a mode can set `noLabel` where the name cannot be drawn whole (Startriage, Starboost Hex-7).
 - Stardig's boom arm and bucket wheel are attached to the excavator; both boom segments were rotated from vertical instead of from horizontal.
@@ -24,6 +26,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Saved camera views for 20 cutaway interiors were in the wrong coordinates; they now look at the right deck, including the craft that are cut on the other side.
 
 ### Added
+- Starexo, the hexagonal docking frame, has its own page with a 3D model (one module, a docked pair, a ring of six): any module may wear it, and a pressurised module may add the standard lateral port (the Startube face) on each face so crew can walk between docked modules. The frame is built once in the shared model library, so any module model can use it.
 - Donate buttons and one-line calls to donate: a navbar button, a band on the home page, a line at the foot of every docs page, and lines on the Welcome, Contributing and module catalogue pages. The link and the wording live in `site/src/donate.js`.
 - Home page slideshow of the module renders, with a slow pan and zoom, captions linking to each module page, and pause/previous/next controls; static when the visitor prefers reduced motion.
 - Deck floor plans on the Starlab, Starhospital and Staroffice pages, sectioned directly from their 3D models and drawn to scale.

@@ -9,12 +9,13 @@
  *   Docking ring OD:   ~10.4 m (top mate interface)
  *   Engine count:      6 Raptor-class methalox bells
  *   Grid fins:         4, mounted high on the body, clear of the crew ports
- *   Exoskeleton ribs:  6 longitudinal ribs (Starboost-X variant)
- *   Hardpoint rings:   3 levels (Starboost-X), lateral docking interfaces
+ *   Starexo frame:     hexagonal exoskeleton (Starboost-X variant), 10.4 m flat to
+ *                      flat, six identical faces, three latch levels (see starlib)
  *
  * Modes:
  *   solo — single standard Starboost (no exoskeleton)
- *   hex7 — Hex-7 cluster: 1 core + 6 Starboost-X units in hex lattice, fins stowed
+ *   hex7 — Hex-7 cluster: 1 core + 6 Starboost-X units, Starexo frames face to face,
+ *          fins stowed
  */
 
 const jscad = require('@jscad/modeling')
@@ -22,6 +23,7 @@ const { union, subtract }          = jscad.booleans
 const { cylinder, cuboid }         = jscad.primitives
 const { translate, rotate, rotateZ } = jscad.transforms
 const { colorize, colorNameToRgb }   = jscad.colors
+const { STAREXO, starexoFrame }      = require('starlib')
 
 // ---------------------------------------------------------------------------
 // Scale factor: all real-world metres × SCALE → model mm
@@ -53,22 +55,21 @@ const FIN_BOTTOM_Z    = 21.5 * SCALE  // above the top hardpoint ring, below the
 const FIN_CHORD       =  3.0 * SCALE  //  300 mm  chord (radial extent)
 const FIN_THICK       =  0.12 * SCALE //   12 mm  thickness
 
-const EXO_RIB_R       =  0.12 * SCALE //   12 mm  rib cross-section radius
-const EXO_NUM_RIBS    = 6
-const EXO_PORT_H      =  0.5  * SCALE //   50 mm  hardpoint ring height
-const EXO_PORT_R_OUT  = BODY_RADIUS + EXO_RIB_R * 5   // just beyond ribs
-const EXO_PORT_R_IN   = BODY_RADIUS - EXO_RIB_R       // bites slightly into body
-const EXO_PORT_LEVELS = 3  // evenly spaced hardpoint rings
+const FIN_HINGE_R     =  0.12 * SCALE //   12 mm  hinge arm sunk into the hull wall
+const FIN_STOW_GAP    =  0.24 * SCALE //   24 mm  stowed fin clear of the hull
 const HULL_COLOUR     = [0.66, 0.68, 0.71, 1.0] // bare stainless
 const TUBE_PORT_R     =  0.8 * SCALE  //   80 mm  Startube-compatible port radius
 const TUBE_PORT_DEPTH =  0.4 * SCALE  //   40 mm
 
-// Hex-7 cluster: centre-to-centre distance between adjacent units, so that
-// their docking rings (the widest part with the fins stowed) just meet.
-const HEX_SPACING     = DOCK_R_OUT * 2
+// Hex-7 cluster: centre-to-centre distance between adjacent units; the Starexo
+// frames meet flat to flat.
+const HEX_SPACING     = STAREXO.SPACING
 
-// Crew ports sit midway between two of the exoskeleton's ribs.
+// Crew boarding ports: at the corners of a bare Starboost, but a Starexo corner
+// is where three units meet, so a Starboost-X has them on two opposite face
+// centres (the faces that stay free on the outside of a cluster).
 const PORT_AZIMUTH    = Math.PI / 6
+const PORT_AZIMUTH_X  = 0
 
 // ---------------------------------------------------------------------------
 // Geometry helpers
@@ -90,7 +91,7 @@ function tubePort (angleRad) {
 }
 
 /** Two Startube ports — crew boarding access at opposite sides */
-function tubePorts () { return union(tubePort(PORT_AZIMUTH), tubePort(PORT_AZIMUTH + Math.PI)) }
+function tubePorts (azimuth) { return union(tubePort(azimuth), tubePort(azimuth + Math.PI)) }
 
 /** Main propellant tank body, ending in an open collar with a flat bulkhead */
 function tankBody () {
@@ -149,10 +150,10 @@ function gridFin (angleRad) {
 
 /** A grid fin folded flat outside the ribs, on two hinge arms from the hull */
 function stowedGridFin (angleRad) {
-  const standoff = BODY_RADIUS + EXO_RIB_R * 2 + FIN_THICK / 2
+  const standoff = BODY_RADIUS + FIN_STOW_GAP + FIN_THICK / 2
   const plate = translate([standoff, 0, FIN_BOTTOM_Z + FIN_HEIGHT / 2],
     cuboid({ size: [FIN_THICK, FIN_CHORD, FIN_HEIGHT] }))
-  const root = BODY_RADIUS - EXO_RIB_R // sunk into the hull wall
+  const root = BODY_RADIUS - FIN_HINGE_R // sunk into the hull wall
   const arms = [0.2, 0.8].map((up) => translate(
     [(root + standoff) / 2, 0, FIN_BOTTOM_Z + FIN_HEIGHT * up],
     cuboid({ size: [standoff - root, 0.4 * SCALE, 0.25 * SCALE] })))
@@ -170,46 +171,12 @@ function gridFins (stowed) {
 }
 
 // ---------------------------------------------------------------------------
-// Starboost-X exoskeleton
-// ---------------------------------------------------------------------------
-
-/** One full-length longitudinal rib */
-function exoRib (angleRad) {
-  const rib = translate([BODY_RADIUS + EXO_RIB_R, 0, BODY_HEIGHT / 2],
-    cylinder({ radius: EXO_RIB_R, height: BODY_HEIGHT, segments: 8,
-               center: [0, 0, 0] })
-  )
-  return colorize(colorNameToRgb('lightgray'), rotateZ(angleRad, rib))
-}
-
-/** Lateral docking hardpoint ring at height z */
-function exoHardpointRing (z) {
-  const outer = cylinder({ radius: EXO_PORT_R_OUT, height: EXO_PORT_H, segments: 32,
-                            center: [0, 0, z] })
-  const inner = cylinder({ radius: EXO_PORT_R_IN,  height: EXO_PORT_H + 1, segments: 32,
-                            center: [0, 0, z] })
-  return colorize(colorNameToRgb('darkgray'), subtract(outer, inner))
-}
-
-/** Full Starboost-X exoskeleton: 6 ribs + 3 hardpoint rings */
-function exoskeleton () {
-  const parts = []
-  for (let i = 0; i < EXO_NUM_RIBS; i++) {
-    parts.push(exoRib((i / EXO_NUM_RIBS) * Math.PI * 2))
-  }
-  for (let k = 1; k <= EXO_PORT_LEVELS; k++) {
-    parts.push(exoHardpointRing((k / (EXO_PORT_LEVELS + 1)) * BODY_HEIGHT))
-  }
-  return colorize(colorNameToRgb('lightgray'), union(...parts))
-}
-
-// ---------------------------------------------------------------------------
 // Vehicle assembly
 // ---------------------------------------------------------------------------
 
 /**
  * Single Starboost unit as an array of coloured geometry objects.
- * withExo — true adds the Starboost-X exoskeleton.
+ * withExo — true adds the Starexo frame (Starboost-X).
  */
 function starboostUnit (withExo, clustered) {
   const parts = [
@@ -218,15 +185,16 @@ function starboostUnit (withExo, clustered) {
     baseSkirt(),
     engines(),
     gridFins(clustered),
-    tubePorts(),
+    tubePorts(withExo ? PORT_AZIMUTH_X : PORT_AZIMUTH),
   ]
-  if (withExo) parts.push(exoskeleton())
+  // Propellant only, so no lateral ports: it docks without them
+  if (withExo) parts.push(...starexoFrame({ height: BODY_HEIGHT }).add)
   return parts
 }
 
 /**
  * Hex-7 cluster — one core Starboost-X at origin plus 6 surrounding units
- * at HEX_SPACING separation (hex lattice).
+ * at HEX_SPACING separation: Starexo frames meet face to face.
  */
 function hex7Cluster () {
   const all = []

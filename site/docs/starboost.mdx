@@ -84,9 +84,11 @@ See [Starboost Modules](./modules/) for the full catalogue of Stage 3 payloads.
 
 ## Starboost-X — lateral-cluster variant
 
-The **Starboost-X** ("exo") variant adds a rigid structural exoskeleton around the propellant barrel. The exoskeleton exposes **six or eight evenly-spaced lateral docking hardpoints** (hex or octo geometry), allowing multiple Starboost-X units to be coupled side-by-side in a radial cluster — top rings aligned, engines pointing the same direction.
+A **Starboost-X** is a Starboost wearing a **[Starexo](./starexo)** frame: a rigid hexagonal exoskeleton around the propellant barrel. All six faces of the frame are identical, so any Starboost-X docks flat to flat with any other, side by side, engines pointing the same way. Once in orbit, docking sideways is all a unit has to do to join a cluster.
 
-![Cluster of seven Starboost units around a hex core](/img/figures/starboost-cluster.svg)
+Starexo is a standard, not part of Starboost: any [module](./modules/) may wear one. Starboost is where it is used most, because that is where large clusters come from.
+
+![Cluster of seven Starboost-X units, frames meeting flat to flat](/img/figures/starboost-cluster.svg)
 
 ### Cluster configurations
 
@@ -94,9 +96,12 @@ The **Starboost-X** ("exo") variant adds a rigid structural exoskeleton around t
 |--------|-------|----------|
 | 2-stack (bilateral) | 2 | Symmetric ΔV supplement beneath Starship |
 | Hex-7 | 7 (1 core + 6) | Maximum propellant cluster; deep-space sprint or heavy LLO ops |
-| Octo-9 | 9 (1 core + 8) | Maximum lateral count; structural ring doubles as truss anchor |
+| Hexagonal ring | 6k around one empty cell (6, 12, 18 …) | Structural ring: the rotating Pinwheel station, the Moon Crane |
+| Larger honeycomb | any number | Each new unit joins any free face |
 
-The exoskeleton is mass-penalised relative to the standard Starboost but the penalty is partially offset by the elimination of the top docking ring (clusters primarily carry propellant, not a Stage 3 payload on top of each unit).
+Hexagons tile with no gaps and each has six neighbours, so a cluster of any size is built with the same dock and nothing else. Eight-sided frames would leave gaps and cannot form a cluster, so none is used.
+
+The frame adds mass to a standard Starboost; this page does not derive a figure for it. A propellant-only Starboost-X has no lateral crew ports and docks without them; pressurised modules that wear a Starexo may carry the standard port and so join crew-passable.
 
 ### Mission profiles enabled
 
@@ -112,84 +117,83 @@ flowchart TB
 ```
 
 **Low Lunar Orbit crane ("Moon Crane")**
-Rather than a free-return trajectory, a Starboost-X cluster loiters in a stable Low Lunar Orbit. The structural ring of an octo cluster acts as a rigid truss from which one or more cabled descent lines can lower large payloads toward the surface slowly and precisely — far beyond what a propulsive lander can manage in terms of mass or dimensional control. The cluster's combined propellant budget sustains station-keeping and multiple crane cycles before the cluster itself is deorbited or transferred to a parking orbit for refuelling.
+Rather than a free-return trajectory, a Starboost-X cluster loiters in a stable Low Lunar Orbit. A hexagonal ring of Starboost-X units around one empty cell acts as a rigid truss, and the empty cell is a 10.4 m opening through the middle, wide enough to pass a 9 m, Starship-diameter payload. One or more cabled descent lines lower large payloads toward the surface slowly and precisely — far beyond what a propulsive lander can manage in terms of mass or dimensional control. The cluster's combined propellant budget sustains station-keeping and multiple crane cycles before the cluster itself is deorbited or transferred to a parking orbit for refuelling.
 
 ```mermaid
 flowchart TB
-  llo["LLO station-keeping"] --- octo["Octo cluster"]
-  octo ---|descent cable| payload["Payload descending"]
+  llo["LLO station-keeping"] --- ring["Hexagonal ring (centre cell empty)"]
+  ring ---|descent cable through the centre cell| payload["Payload descending"]
   payload -.- surface["~lunar surface~"]
 ```
 
-### Exoskeleton geometry
+### The Starexo frame
 
-The hex variant (Starboost-**H**) favours dense packing; six neighbours share maximum contact area with the core, and the cluster cross-section is circular — compatible with a Starship cargo bay fairing as a single launch unit (folded flat, deployed on-orbit).
+Flat to flat the frame is 10.4 m, around the 9 m hull. It has three hexagonal latch bands, at a quarter, a half and three quarters of the body height, and six corner posts; the faces carry the latches, so two docked units are locked at all three levels. Everything about the frame is on the [Starexo](./starexo) page.
 
-The octo variant (Starboost-**O**) adds two more neighbours, produces a squarer cross-section, and allows the structural ring to carry attached truss segments or radiator panels — better suited to the LLO crane role where the cluster is a semi-permanent orbital platform.
-
-Both variants retain the standard top docking ring so a single Starboost-X can still perform a solo Stage 2 mission indistinguishably from a baseline Starboost.
+On a Starboost-X the crew boarding ports sit on two opposite face centres, the faces that stay free on the outside of a cluster. A single Starboost-X still flies a solo Stage 2 mission.
 
 ### Vertical stacking vs lateral clustering
 
-For a pure sequential-staging Mars sprint, lateral docking is not strictly necessary. Standard end-to-end vertical stacking with hot-staging (the next unit ignites as the previous separates) achieves the same ΔV sequence with no exoskeleton hardware at all — and with a lighter dry mass per unit. This is simply a tall multi-stage rocket assembled in LEO.
+For a pure sequential-staging Mars sprint, lateral docking is not strictly necessary. Standard end-to-end vertical stacking with hot-staging (the next unit ignites as the previous separates) achieves the same ΔV sequence with no Starexo hardware at all — and with a lighter dry mass per unit. This is simply a tall multi-stage rocket assembled in LEO.
 
-The exoskeleton earns its mass penalty only when at least one of the following applies:
+The Starexo frame earns its mass penalty only when at least one of the following applies:
 
 | Condition | Vertical stack | Lateral cluster |
 |-----------|---------------|-----------------|
 | N = 2–3 units | Fine — stack ~60–95 m | Unnecessary complexity |
 | N = 7 units | Stack ~220 m — severe structural dynamics, attitude control, tidal stress in LEO | Stays ~31 m (~90 m with a Starship on top) regardless of N |
 | Moon Crane role | Impossible — no structural ring | Native: ring is the crane truss |
-| In-orbit reconfiguration (add/swap units without full disassembly) | Requires docking to one end of the stack | Any free hardpoint, any time |
+| In-orbit reconfiguration (add/swap units without full disassembly) | Requires docking to one end of the stack | Any free face, any time |
 | Units assembled from a single launch vehicle | Requires serial end-to-end alignment | Radial attach, compact pre-deployment fairing |
 
-The critical constraint for large N is **stack length vs structural dynamics**. A seven-unit vertical stack is roughly 220 m end to end. In LEO that structure is subject to gravity-gradient torques, thermal cycling loads, and resonant flex modes during any propulsive manoeuvre or attitude adjustment. Each of these is manageable in isolation but together they demand a thick structural backbone that adds mass approaching the exoskeleton penalty anyway — without the lateral docking benefit.
+The critical constraint for large N is **stack length vs structural dynamics**. A seven-unit vertical stack is roughly 220 m end to end. In LEO that structure is subject to gravity-gradient torques, thermal cycling loads, and resonant flex modes during any propulsive manoeuvre or attitude adjustment. Each of these is manageable in isolation but together they demand a thick structural backbone that adds mass approaching the frame's mass penalty anyway — without the lateral docking benefit.
 
 The practical rule: use vertical stacking for N ≤ 3. Use the lateral cluster for N ≥ 4, or whenever the Moon Crane configuration is the mission.
 
 ### Rotating habitat station ("Pinwheel")
 
-A ring of Starboost-X units, their propellant exhausted, is a rigid structural torus floating in space. Each unit's long axis and engine axis remain **aligned with Z** — the spin axis — exactly as they were during propulsion. The ring is spun up about that same Z axis using tangential thruster impulses at the hardpoints, and [Starhome](./modules/starhome) habitat modules are docked **perpendicular to the outer face** of the ring units, pointing radially outward. When the ring rotates, centripetal acceleration pushes occupants toward the Starhome's outer wall — their "floor."
+A hexagonal ring of Starboost-X units, their propellant exhausted, docked face to face on their Starexo frames around one empty cell, is a rigid structural ring floating in space. Ring *k* of the honeycomb has **6k units** (6, 12, 18 …). Each unit's long axis and engine axis remain **aligned with Z** — the spin axis — exactly as they were during propulsion. The ring is spun up about that same Z axis using tangential thruster impulses at the frames. [Starhome](./modules/starhome) habitat modules dock **perpendicular to the free outer face** of each of the **six corner units**, pointing radially outward. When the ring rotates, centripetal acceleration pushes occupants toward the Starhome's outer end — their "floor."
+
+Only the corner units carry Starhomes. They all sit at the same distance from the axis (*k* × 10.4 m), so six identical Starhomes balance the ring and everyone on the station feels the same gravity. The units between the corners sit up to 13% closer to the axis.
 
 ![Habitat ring of Starboost units with Starhomes docked radially outward](/img/figures/starboost-ring.svg)
 
 In this orientation every engine nozzle points in the same direction (−Z). The station can fire all units along a single common thrust axis without any rotation of individual units — propulsion mode and habitat mode share the same Z axis.
 
-The human comfort threshold is approximately **2 RPM**; above that, head movements trigger vestibular conflict. Gravity at the Starhome floor scales with ring size:
+The human comfort threshold is approximately **2 RPM**; above that, head movements trigger vestibular conflict. A Starhome docked straight onto a corner unit has its inner end at the unit's outer face (*k* × 10.4 m + 5.2 m) and its floor 9 m further out. Gravity at the floor is the highest in the Starhome and falls toward the ceiling, nearer the axis. It scales with ring size:
 
-| Ring units (N) | Ring radius | Starhome floor radius | g at floor (2 RPM) | g at ceiling (+9 m) | Note |
-|---------------|------------|----------------------|-------------------|---------------------|------|
-| 6 | 8.6 m | 13.1 m | 0.06 g | 0.10 g | Sleep, fluid pooling |
-| 9 | 12.9 m | 17.4 m | 0.08 g | 0.12 g | Low but perceptible |
-| 12 | 17.2 m | 21.7 m | 0.10 g | 0.14 g | Consistent "down" |
-| 18 | 25.8 m | 30.3 m | 0.14 g | 0.18 g | ~lunar |
-| 50 | 71.6 m | 76.1 m | 0.34 g | 0.38 g | ~Mars |
-| 153 | 219.1 m | 223.6 m | **1.00 g** | 1.04 g | Earth gravity |
+| Ring units (N) | Corner-unit radius | Starhome floor radius | g at floor (2 RPM) | g at ceiling (9 m above floor) | Floor-to-ceiling gradient | Note |
+|---------------|-------------------|----------------------|-------------------|-------------------------------|---------------------------|------|
+| 6 | 10.4 m | 24.6 m | 0.11 g | 0.07 g | 37% | Sleep, fluid pooling |
+| 12 | 20.8 m | 35.0 m | 0.16 g | 0.12 g | 26% | Consistent "down" |
+| 18 | 31.2 m | 45.4 m | 0.20 g | 0.16 g | 20% | ~Lunar |
+| 42 | 72.8 m | 87.0 m | 0.39 g | 0.35 g | 10% | ~Mars |
+| 120 | 208.0 m | 222.2 m | **0.99 g** | 0.95 g | 4% | Earth gravity |
 
-The gravity gradient across a 9 m deep Starhome improves as the ring grows: a 6-unit ring has a 69% floor-to-ceiling gradient (disorienting); a 50-unit ring has a 12% gradient (imperceptible during normal activity).
+The gradient (the drop in gravity from floor to ceiling, as a share of floor gravity) improves as the ring grows: a 6-unit ring has a 37% gradient, which is noticeable underfoot; a 42-unit ring has 10%, imperceptible during normal activity.
 
-**Radial boom extensions** can substitute for a very large ring. A 6-unit hub ring with a radial structural boom to the Starhome shifts the operating point dramatically:
+**Radial boom extensions** can substitute for a very large ring. A 6-unit hub ring with a radial structural boom from a corner unit's face to the Starhome shifts the operating point dramatically (floor radius = 15.6 m to the face plane + boom length + 9 m):
 
 | Boom length | Starhome floor radius | g at floor | g at ceiling | Gradient |
 |------------|----------------------|-----------|-------------|----------|
-| 0 m (direct) | 13 m | 0.06 g | 0.10 g | 69% |
-| 25 m | 38 m | 0.17 g | 0.21 g | 24% |
-| 75 m | 88 m | 0.39 g | 0.43 g | 10% |
-| 175 m | 188 m | 0.84 g | 0.88 g | 5% |
+| 0 m (direct) | 24.6 m | 0.11 g | 0.07 g | 37% |
+| 25 m | 49.6 m | 0.22 g | 0.18 g | 18% |
+| 75 m | 99.6 m | 0.45 g | 0.41 g | 9% |
+| 175 m | 199.6 m | 0.89 g | 0.85 g | 5% |
 
-A 75 m deployable radial boom from a compact 6-unit ring, supporting a Starhome at its tip, delivers Mars gravity with a tolerable gradient. The boom is a deployable structural element, not a Starboost hull — the Starboost units remain axially oriented in the ring.
+A 75 m deployable radial boom from a compact 6-unit ring, supporting a Starhome at its tip, delivers 0.45 g, above Mars gravity, with a 9% gradient. The boom is a deployable structural element, not a Starboost hull — the Starboost units remain axially oriented in the ring.
 
 During the transit phase the ring is non-rotating and docked below Starship as a propulsion stage. After the transfer burn and jettison, surviving units (those that went sub-escape) can be rendezvous'd and reassembled into a permanent rotating LEO station, reusing hardware that would otherwise be stranded in high elliptic orbit.
 
 ### Ring sizing: practical gravity targets
 
-For a given gravity target and spin rate, the only free parameter is ring circumference — i.e., unit count. The three natural waypoints are:
+For a given gravity target and spin rate, the only free parameter is ring size — i.e., unit count. The three natural waypoints are:
 
-- **~12 units** → 0.10 g at 2 RPM. A consistent sense of "down"; fluids pool, sleep is easier, the body has a constant orientation reference. Not physiologically restorative but meaningfully better than zero-g for long transits.
-- **~50 units** → 0.38 g (Mars gravity) at 2 RPM. A fully functional gravity environment: normal posture, meal preparation, exercise. The gradient across a 9 m Starhome is 12%, imperceptible.
-- **~153 units** → 1.00 g at 2 RPM. True Earth gravity. At this scale the ring is ~440 m in diameter; feasible as a permanent infrastructure project but not a near-term configuration.
+- **12 units** → 0.16 g at the Starhome floor at 2 RPM. A consistent sense of "down"; fluids pool, sleep is easier, the body has a constant orientation reference. Not physiologically restorative but meaningfully better than zero-g for long transits.
+- **42 units** → 0.39 g (Mars gravity) at 2 RPM. A fully functional gravity environment: normal posture, meal preparation, exercise. The gradient across a 9 m Starhome is 10%, imperceptible.
+- **120 units** → 0.99 g at 2 RPM. True Earth gravity. At this scale the ring is ~416 m across the corner units; feasible as a permanent infrastructure project but not a near-term configuration.
 
-For intermediate gravity without a very large ring, a deployable radial boom extends the Starhome outward from the ring perimeter. The boom is a structural element (lattice truss or telescoping tube), not a repurposed Starboost hull — the Starboost units all remain axially oriented in the ring with engines pointing Z. A 6-unit hub with a 75 m boom delivers Mars gravity (0.39 g, 10% gradient) from only 6 propulsion units plus the boom hardware.
+For intermediate gravity without a very large ring, a deployable radial boom extends the Starhome outward from the ring perimeter. The boom is a structural element (lattice truss or telescoping tube), not a repurposed Starboost hull — the Starboost units all remain axially oriented in the ring with engines pointing Z. A 6-unit hub with a 75 m boom delivers 0.45 g (9% gradient) from only 6 propulsion units plus the boom hardware.
 
 ### Pinwheel LLO — lunar orbit station
 
@@ -306,7 +310,7 @@ This means that **prograde burns require no de-spin at all.** The station fires 
 
 ### ΔV and transit performance
 
-A 16-unit ring carries 15 280 t of usable propellant against a dry + reserve mass of ~2 220 t. Burning all propellant sequentially without jettisoning any hulls:
+An 18-unit ring (the third hexagonal ring) carries 17 190 t of usable propellant against a dry + reserve mass of ~2 500 t. Burning all propellant sequentially without jettisoning any hulls:
 
 | Departure ΔV expended | Transit time | v∞ at Mars |
 |-----------------------|-------------|-----------|
@@ -316,7 +320,7 @@ A 16-unit ring carries 15 280 t of usable propellant against a dry + reserve mas
 | 7.0 km/s | 81 days | 6.9 km/s |
 | Total ΔV budget | ~7.7 km/s | — |
 
-A 90-day transit (2× faster than a Hohmann) consumes ~6 km/s, leaving ~1.7 km/s in reserve for Mars approach. Acceleration throughout is gentle: the first unit fires at 0.08 g and even the final unit, burning against the depleted-but-not-jettisoned dry mass, peaks at ~0.66 g — well within crew tolerance and far below the dangerous end-of-burn spikes of the pure-staging configuration.
+A 90-day transit (2× faster than a Hohmann) consumes ~6 km/s, leaving ~1.7 km/s in reserve for Mars approach. Acceleration throughout is gentle: the first unit fires at 0.07 g and even the final unit, burning against the depleted-but-not-jettisoned dry mass, peaks at ~0.59 g — well within crew tolerance and far below the dangerous end-of-burn spikes of the pure-staging configuration.
 
 ### The retro-burn complication and its solution
 
@@ -326,11 +330,11 @@ The solution is a short, planned de-spin:
 
 | De-spin method | Time to zero rotation |
 |----------------|----------------------|
-| 4 × 400 N RCS at ring perimeter | ~285 min (too slow) |
-| 6 × 5 kN monoprop thrusters at ring perimeter | **~15 min** |
-| 1 Raptor at low throttle (~50 kN), firing tangentially at ring perimeter | **~9 min** |
+| 4 × 400 N RCS at ring perimeter | ~435 min (too slow) |
+| 6 × 5 kN monoprop thrusters at ring perimeter | **~23 min** |
+| 1 Raptor at low throttle (~50 kN), firing tangentially at ring perimeter | **~14 min** |
 
-Nine minutes of low-throttle Raptor tangential firing brings the station to rest. The station then flips in a conventional attitude manoeuvre, the retro-burn proceeds sequentially at the same gentle 0.08–0.66 g profile, and the station is optionally spun back up after capture if operations require it. From the crew's perspective: a 9-minute de-spin warning, ~10–20 minutes of freefall orientation, ~3–6 hours of low-g retro-deceleration, then re-spin.
+Fourteen minutes of low-throttle Raptor tangential firing brings the station to rest. The station then flips in a conventional attitude manoeuvre, the retro-burn proceeds sequentially at the same gentle 0.07–0.59 g profile, and the station is optionally spun back up after capture if operations require it. From the crew's perspective: a 14-minute de-spin warning, ~10–20 minutes of freefall orientation, ~3–6 hours of low-g retro-deceleration, then re-spin.
 
 The de-spin itself can double as a physiological event: after months of centripetal gravity, a brief period of freefall before the retro-burn provides a natural transition before the station transitions to Mars orbital operations.
 

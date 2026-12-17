@@ -9,8 +9,8 @@ describe('viewer manifest', () => {
   const entries = loadViewerManifest();
 
   it('lists every viewer mode with a unique file name', () => {
-    expect(new Set(entries.map((e) => e.page)).size).toBe(57);
-    expect(entries).toHaveLength(145);
+    expect(new Set(entries.map((e) => e.page)).size).toBe(58);
+    expect(entries).toHaveLength(148);
     expect(new Set(entries.map((e) => e.id)).size).toBe(entries.length);
   });
 
@@ -31,7 +31,7 @@ describe('viewer manifest', () => {
   it('asks for no added people, and says in space for views set in orbit', () => {
     const prompt = (id) => entries.find((e) => e.id === id).prompt;
     for (const e of entries) expect(e.prompt, e.id).toContain('Add no people absent from the reference.');
-    for (const id of ['starboost', 'starboost--hex7', 'starhome--station']) {
+    for (const id of ['starboost', 'starboost--hex7', 'starhome--station', 'starexo', 'starexo--ring']) {
       expect(prompt(id), id).toContain('reference image in space.');
     }
     expect(prompt('starhome')).toContain('reference image on the Moon.');
