@@ -2,9 +2,12 @@
 title: Starboost Modules
 description: Catalog of Stage 3 deployable payloads delivered to the Moon by Starboost.
 tags: [overview]
+hide_donate: true
 ---
 
 import ModuleCatalogueGrid from '@site/src/components/ModuleCatalogueGrid';
+import DonateCta from '@site/src/components/Donate';
+import { COPY } from '@site/src/donate';
 
 # Starboost Modules
 
@@ -19,5 +22,7 @@ Every module shares the same upstream delivery chain: Starboost performs the tra
 ## Module catalog
 
 Click any tile to open the module page.
+
+<DonateCta line={COPY.more} />
 
 <ModuleCatalogueGrid />

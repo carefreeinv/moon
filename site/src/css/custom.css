@@ -151,6 +151,26 @@
   list-style: none;
 }
 
+/* "Donate" navbar button: a filled pill in the primary colour. */
+.navbar__link.navbar-donate {
+  background: var(--ifm-color-primary);
+  color: #fff;
+  font-weight: 600;
+  padding: 0.25rem 0.9rem;
+  margin: 0 0.4rem;
+  border-radius: 999px;
+}
+.navbar__link.navbar-donate:hover {
+  background: var(--ifm-color-primary-dark);
+  color: #fff;
+}
+.navbar__link.navbar-donate svg {
+  display: none;
+}
+.menu__link.navbar-donate {
+  font-weight: 600;
+}
+
 /* Line figures are black ink on a transparent sheet; in dark mode the ink
    turns white. */
 [data-theme='dark'] .theme-doc-markdown img[src*='svg'] {

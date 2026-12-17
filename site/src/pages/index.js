@@ -2,8 +2,11 @@ import Link from '@docusaurus/Link';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
 
+import DonateCta from '@site/src/components/Donate';
 import RenderSlideshow from '@site/src/components/RenderSlideshow';
 import slides from '@site/src/components/RenderSlideshow/slides';
+
+import { COPY } from '@site/src/donate';
 
 import styles from './index.module.css';
 
@@ -47,6 +50,10 @@ export default function Home() {
 
         <div className={styles.slideshowSection}>
           <RenderSlideshow slides={slides} />
+        </div>
+
+        <div className={styles.donateSection}>
+          <DonateCta line={COPY.home} />
         </div>
 
         <section className={styles.cardsSection}>

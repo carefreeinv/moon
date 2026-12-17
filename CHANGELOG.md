@@ -23,6 +23,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Saved camera views for 20 cutaway interiors were in the wrong coordinates; they now look at the right deck, including the craft that are cut on the other side.
 
 ### Added
+- Donate buttons and one-line calls to donate: a navbar button, a band on the home page, a line at the foot of every docs page, and lines on the Welcome, Contributing and module catalogue pages. The link and the wording live in `site/src/donate.js`.
 - Home page slideshow of the module renders, with a slow pan and zoom, captions linking to each module page, and pause/previous/next controls; static when the visitor prefers reduced motion.
 - Deck floor plans on the Starlab, Starhospital and Staroffice pages, sectioned directly from their 3D models and drawn to scale.
 - Yellow **Beta** badge in the navbar; its dropdown notes that the site is in early beta.

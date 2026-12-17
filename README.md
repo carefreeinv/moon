@@ -30,7 +30,7 @@ npm install && npm --prefix site install
 npm --prefix site start      # http://localhost:3000/moon/
 ```
 
-To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md).
+To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md). To help fund the project, [donate](https://donate.stripe.com/28E6oHeq8fxQ5p7fmBdjO01).
 
 ## License
 

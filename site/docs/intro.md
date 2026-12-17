@@ -3,7 +3,11 @@ id: intro
 title: Welcome to Luna Base Alpha
 description: An introduction to the modular, Starship-compatible lunar base concept.
 tags: [overview]
+hide_donate: true
 ---
+
+import DonateCta from '@site/src/components/Donate';
+import { COPY } from '@site/src/donate';
 
 # Welcome to Luna Base Alpha
 
@@ -90,3 +94,5 @@ The long-term implication is that the Moon becomes the construction yard for the
 ## Contribute
 
 This catalogue is public. See [Contributing](./contributing) for how to add or revise modules, models, and docs.
+
+<DonateCta line={COPY.more} />

@@ -1,5 +1,6 @@
 // @ts-check
 const { themes } = require('prism-react-renderer');
+const { DONATE_URL, COPY } = require('./src/donate');
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
@@ -95,6 +96,12 @@ const config = {
             ],
           },
           {
+            href: DONATE_URL,
+            label: COPY.button,
+            position: 'right',
+            className: 'navbar-donate',
+          },
+          {
             href: 'https://github.com/carefreeinv/moon',
             label: 'GitHub',
             position: 'right',
@@ -118,7 +125,7 @@ const config = {
             items: [
               { label: 'Contribute', to: '/docs/contributing' },
               { label: 'GitHub', href: 'https://github.com/carefreeinv/moon' },
-              { label: 'Donate', href: 'https://donate.stripe.com/28E6oHeq8fxQ5p7fmBdjO01' },
+              { label: COPY.button, href: DONATE_URL },
             ],
           },
           {

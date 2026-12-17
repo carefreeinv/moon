@@ -1,0 +1,36 @@
+.cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 2rem auto;
+  padding: 1rem 1.25rem;
+  max-width: 1140px;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 10px;
+  text-align: center;
+}
+
+.compact {
+  justify-content: space-between;
+  margin: 2rem 0 0;
+  padding: 0.6rem 1rem;
+  text-align: left;
+}
+
+.line {
+  margin: 0;
+  color: var(--ifm-color-emphasis-700);
+}
+
+.button {
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .compact {
+    justify-content: center;
+    text-align: center;
+  }
+}
