@@ -43,9 +43,6 @@ export default function Home() {
         <div className={styles.heroBanner}>
           <div className={styles.moonGlow} />
           <h1 className={styles.heroTitle}>Luna Base Alpha</h1>
-          <Link className={`button button--primary button--lg ${styles.ctaButton}`} to="/docs/intro">
-            Read the Docs
-          </Link>
         </div>
 
         <div className={styles.slideshowSection}>

@@ -35,12 +35,7 @@
   font-size: clamp(2.4rem, 6vw, 4rem);
   font-weight: 800;
   letter-spacing: -0.02em;
-  margin: 0 0 2rem;
-}
-
-.ctaButton {
-  font-size: 1rem;
-  padding: 0.65rem 2rem;
+  margin: 0;
 }
 
 .slideshowSection {
