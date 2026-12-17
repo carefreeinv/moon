@@ -1,6 +1,6 @@
 {
-  "anchor_commit": "5370022b616df1c37f23229b0941a4d96b382950",
-  "generated_at": "2026-12-08T02:33:37Z",
+  "anchor_commit": "38bb651e2a455a054fbf59c2f95836cad62a8c7a",
+  "generated_at": "2026-12-17T02:36:04Z",
   "platforms": [
     "nemotron",
     "grok",
@@ -34,7 +34,7 @@
     },
     ".anchor/system-prompts/mythos-core.md": {
       "src": "anchor/system-prompts/mythos-core.md",
-      "hash": "70901a9b37fdf600152cc6c6bb734a9bad7c9712d2e4464038b33b83f2155c31"
+      "hash": "6ef0333eb877b3b0ccbba51997ffc308a856aa47c3e56bd62f90fca67a54acfa"
     },
     ".anchor/templates/plan.md": {
       "src": "anchor/templates/plan.md",
@@ -102,7 +102,7 @@
     },
     "GROK.md": {
       "src": "platforms/grok-build/GROK.md",
-      "hash": "bcf1dd62e48458a92b6a750279e3f1fa9b868f5a7f87330bedf9ac44e7f9d16f"
+      "hash": "32236fb5899ff7183c5c1032c8a97eb7fe1ec18885332bb0476e8917e887d439"
     },
     ".grok/skills/work/SKILL.md": {
       "src": ".grok/skills/work/SKILL.md",
@@ -110,7 +110,7 @@
     },
     ".grok/skills/draft/SKILL.md": {
       "src": ".grok/skills/draft/SKILL.md",
-      "hash": "bece0ce9582722ab9c0ec609ab646f0848ccac9e9d6bdb0eca850144411037d7"
+      "hash": "c85eb98f5ca027cc5c8bb9247c2b913f027b56aa9e11b6b48278f7109a9d696c"
     },
     ".grok/skills/review/SKILL.md": {
       "src": ".grok/skills/review/SKILL.md",
@@ -138,7 +138,7 @@
     },
     ".grok/skills/push/SKILL.md": {
       "src": ".grok/skills/push/SKILL.md",
-      "hash": "8161697f344e367010365c759dbf8d8c57dbeaa6b10348cc76ab7014e0f6a59d"
+      "hash": "f37dae4634d8f012cc82aa7ca89571f17b437b242f6e194185e73cf40ab34b5f"
     },
     ".grok/skills/release/SKILL.md": {
       "src": ".grok/skills/release/SKILL.md",
@@ -162,7 +162,7 @@
     },
     "CLAUDE.md": {
       "src": "platforms/claude-code/CLAUDE.md",
-      "hash": "94ea15a51b82ae259efd92ed3c7ee80012db77b571c110f31cf4ee38a7b32bfe"
+      "hash": "cc4fb7d24be95a8bd13f1472e34f27682a45af417cb0993559ccd4ad6f40db79"
     },
     ".claude/commands/work.md": {
       "src": ".claude/commands/work.md",
@@ -170,7 +170,7 @@
     },
     ".claude/commands/draft.md": {
       "src": ".claude/commands/draft.md",
-      "hash": "b1aac491bf0789f854a01702263f63c23aca49f413f1ba34d85becdc3783bf57"
+      "hash": "6a3813382c2d0500a802942d1b6216bc2c6c47bae954c08b10f9e5972144f57a"
     },
     ".claude/commands/review.md": {
       "src": ".claude/commands/review.md",
@@ -198,7 +198,7 @@
     },
     ".claude/commands/push.md": {
       "src": ".claude/commands/push.md",
-      "hash": "04f6e481e04a2f57498741994c201fc4526c4aee392d98e6fa545179bccd1f3a"
+      "hash": "cd0b7b160c95cc1d2a871650201e2e7fd7b24d4fc38b973b92bf82eac01b85cc"
     },
     ".claude/commands/release.md": {
       "src": ".claude/commands/release.md",
@@ -234,7 +234,7 @@
     },
     ".anchor/scripts/orchestrate.py": {
       "src": "scripts/orchestrate.py",
-      "hash": "41091b76b237b5ecd6aa19f4974f7e96266c05c646e26af27c22464b36bc7844"
+      "hash": "c5d49a4bc8ce9a59d2557aaa245c11be6fc80d9d944c81f4bf829038a2cc6b3a"
     },
     ".anchor/scripts/handoff.py": {
       "src": "scripts/handoff.py",
@@ -250,7 +250,7 @@
     },
     ".anchor/scripts/plan_parse.py": {
       "src": "scripts/plan_parse.py",
-      "hash": "a084d38f9471a1958c1f4f7795994e2a3b743ba7014071a8d4e950e8d3e6f850"
+      "hash": "9dd1b56e8ead0198a69a038b995ae475d8c029db42c741eb705f60fbec148dea"
     },
     ".anchor/scripts/plan_lease.py": {
       "src": "scripts/plan_lease.py",
@@ -390,7 +390,7 @@
     },
     ".anchor/scripts/anchor_ops.py": {
       "src": "scripts/anchor_ops.py",
-      "hash": "15093d8dc10c5f0bdf2a3a2ef56369a9da32ad043c04ef0b97cff3bcbd9261f8"
+      "hash": "fc1591880b75ce656c0788603e63cddde5d0d685a9c16789d024e299710b3b05"
     },
     ".anchor/scripts/plan_finish_gate.py": {
       "src": "scripts/plan_finish_gate.py",
@@ -422,7 +422,7 @@
     },
     ".anchor/scripts/mqtt_load_publish.py": {
       "src": "scripts/mqtt_load_publish.py",
-      "hash": "a8bfd2f043fd9dff559fc133e2e0c9da516a5843742997ea190c6ff8383a7cdd"
+      "hash": "e00a6f4a67f9d6b8ae2890d86143931eba49801553a6bb28d85c478e382f2765"
     },
     ".anchor/scripts/aider_repo_map_preflight.py": {
       "src": "scripts/aider_repo_map_preflight.py",
@@ -435,6 +435,10 @@
     ".anchor/scripts/local_models_autowire.py": {
       "src": "scripts/local_models_autowire.py",
       "hash": "ed09c015bff8394d4c83e393a93166d290777b372664b4f3f7c567b82b1abf3e"
+    },
+    ".anchor/scripts/branch_protection.py": {
+      "src": "scripts/branch_protection.py",
+      "hash": "b343c113c1320fa11589fd2f1fd1425b680c62845a327a85da2c4ef963304243"
     }
   }
 }
