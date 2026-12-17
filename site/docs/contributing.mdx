@@ -105,6 +105,15 @@ npm --prefix site run build-images -- --help
 
 Never draw ASCII art. Draw flows and relationships as ```mermaid blocks. Draw technical figures where shape matters (cross-sections, plans, stacks) as patent-style SVGs: add them to `site/scripts/figures.js`, run `npm run figures`, and commit the SVG. `flowchart TB` reads best on phones; break long labels with `<br/>`. Chemical equations and numbered procedures stay as plain text. `npm run test` checks that every diagram parses, but look at it in the browser too.
 
+## Calculators
+
+Interactive calculators are built from the shared kit in `site/src/components/Calculator/`: `Calculator` (the framed section), `CalcGrid` and `CalcPanel` (layout), `RangeField` (a labelled slider that shows its value and works from the keyboard), `KpiGrid`, `Warnings`, `GraphPanel`, `SpecTable` and `Footnote`. `NoseDescentPlanner` is the worked example.
+
+- Put the physics in its own plain JavaScript module beside the component (no React, no DOM) and test it with vitest. The component only holds slider state and calls that module.
+- Slider defaults must reproduce the numbers printed on the module page. A test should fail if the page and the calculator drift apart.
+- Take every colour from the kit's `--calc-*` tokens in `calculator.module.css`; do not write colour literals in a calculator's own stylesheet. The tokens are checked for WCAG contrast in light and dark mode by `Calculator/__tests__/contrast.test.js`, which also fails on stray colour literals.
+- Add the calculator to its module page as an MDX import, and look at it in both colour modes in the browser.
+
 ## Pull requests
 
 Open a pull request from your fork's branch against `main`. CI lints, tests, and builds the site. Contributors do not deploy: every push to `main` publishes [https://carefreeinv.com/moon/](https://carefreeinv.com/moon/).

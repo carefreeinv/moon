@@ -26,6 +26,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Saved camera views for 20 cutaway interiors were in the wrong coordinates; they now look at the right deck, including the craft that are cut on the other side.
 
 ### Added
+- A shared calculator kit (`Calculator`, `RangeField`, `KpiGrid`, `Warnings`, `GraphPanel`, `SpecTable`, `Footnote`) with colour tokens checked for contrast in light and dark mode. The Starnose descent planner is rebuilt on it with no change in behaviour, and the Contributing page explains how to add a calculator.
 - Starexo, the hexagonal docking frame, has its own page with a 3D model (one module, a docked pair, a ring of six): any module may wear it, and a pressurised module may add the standard lateral port (the Startube face) on each face so crew can walk between docked modules. The frame is built once in the shared model library, so any module model can use it.
 - Donate buttons and one-line calls to donate: a navbar button, a band on the home page, a line at the foot of every docs page, and lines on the Welcome, Contributing and module catalogue pages. The link and the wording live in `site/src/donate.js`.
 - Home page slideshow of the module renders, with a slow pan and zoom, captions linking to each module page, and pause/previous/next controls; static when the visitor prefers reduced motion.

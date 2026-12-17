@@ -1,0 +1,193 @@
+/* The shared look of every calculator. Every colour comes from the tokens below,
+   one set per colour mode. They are plain hex values so a test can read them and
+   check the contrast (see __tests__/contrast.test.js). */
+.wrapper {
+  --calc-surface: #f4f7fa;
+  --calc-panel: #ffffff;
+  --calc-text: #1c1e21;
+  --calc-muted: #4b5563;
+  --calc-border: #cdd5dd;
+  --calc-th-bg: #e8f0f7;
+  --calc-graph-bg: #f9fbfd;
+  --calc-axis: #415163;
+  --calc-axis-label: #2d3a47;
+  --calc-point-label: #27323f;
+  --calc-line: #1f6bb8;
+  --calc-track: #dbe5ee;
+  --calc-fill-from: #0f5a9d;
+  --calc-fill-to: #2b86d2;
+  --calc-warn: #9a6700;
+
+  border: 1px solid var(--calc-border);
+  border-radius: 14px;
+  padding: 1rem;
+  margin: 1.25rem 0;
+  background: var(--calc-surface);
+  color: var(--calc-text);
+}
+
+[data-theme='dark'] .wrapper {
+  --calc-surface: #161b22;
+  --calc-panel: #1c2330;
+  --calc-text: #e6edf3;
+  --calc-muted: #a8b3c1;
+  --calc-border: #3a4556;
+  --calc-th-bg: #263042;
+  --calc-graph-bg: #0d1117;
+  --calc-axis: #8b949e;
+  --calc-axis-label: #c9d1d9;
+  --calc-point-label: #c9d1d9;
+  --calc-line: #4fc3f7;
+  --calc-track: #2b3544;
+  --calc-fill-from: #3d94dd;
+  --calc-fill-to: #4fc3f7;
+  --calc-warn: #e3b341;
+}
+
+.wrapper h3,
+.wrapper h4 {
+  color: inherit;
+}
+
+.lead {
+  margin-top: 0;
+  color: var(--calc-muted);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0.75rem;
+}
+
+.graphs {
+  margin-top: 0.9rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 0.8rem;
+}
+
+.panel {
+  border: 1px solid var(--calc-border);
+  border-radius: 10px;
+  padding: 0.75rem;
+  background: var(--calc-panel);
+}
+
+.panel h3 {
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+  font-size: 1rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.2rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.92rem;
+}
+
+.field input[type='range'] {
+  width: 100%;
+}
+
+.fieldValue {
+  color: var(--calc-muted);
+  font-size: 0.85rem;
+}
+
+.kpis {
+  margin-top: 0.8rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.6rem;
+}
+
+.kpis article {
+  border: 1px solid var(--calc-border);
+  border-radius: 10px;
+  background: var(--calc-panel);
+  padding: 0.6rem;
+}
+
+.kpis article.warn {
+  border-left: 4px solid var(--calc-warn);
+}
+
+.kpis h4 {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--calc-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.kpis p {
+  margin: 0.2rem 0 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.graphPanel {
+  border: 1px solid var(--calc-border);
+  border-radius: 10px;
+  padding: 0.65rem;
+  background: var(--calc-panel);
+}
+
+.graphPanel h3 {
+  margin-top: 0;
+  margin-bottom: 0.55rem;
+  font-size: 0.98rem;
+}
+
+.tableWrap {
+  margin-top: 0.95rem;
+  overflow-x: auto;
+}
+
+.tableWrap h3 {
+  margin-bottom: 0.4rem;
+}
+
+.tableWrap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.tableWrap th,
+.tableWrap td {
+  border: 1px solid var(--calc-border);
+  padding: 0.4rem 0.5rem;
+  text-align: left;
+}
+
+.tableWrap th {
+  background: var(--calc-th-bg);
+  color: var(--calc-text);
+}
+
+.footnote {
+  margin: 0.75rem 0 0;
+  font-size: 0.84rem;
+  color: var(--calc-muted);
+}
+
+.warnings {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem 0.75rem 2rem;
+  border-left: 3px solid var(--calc-warn);
+  background: rgba(210, 153, 34, 0.1);
+  border-radius: 4px;
+}
+
+@media (max-width: 700px) {
+  .wrapper {
+    padding: 0.75rem;
+  }
+
+  .kpis p {
+    font-size: 1rem;
+  }
+}

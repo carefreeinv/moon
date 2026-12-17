@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import { gateAltitudes, velocityProfile, phaseMasses } from './descent';
+import {
+  Calculator, CalcGrid, CalcPanel, RangeField, KpiGrid, Warnings, GraphPanel, SpecTable, Footnote,
+} from '../Calculator';
+import { fmt } from '../Calculator/format';
 import styles from './styles.module.css';
-
-function fmt(value, digits = 2) {
-  return Number(value).toFixed(digits);
-}
 
 function toSvgPoints(points, width, height, xPad, yPad) {
   const maxAlt = Math.max(...points.map((p) => p.alt), 1);
@@ -72,147 +72,71 @@ export default function NoseDescentPlanner() {
   }, [phaseRows]);
 
   return (
-    <section className={styles.wrapper}>
-      <h2>Descent Profile Graphs and Mass Calculator</h2>
-      <p className={styles.lead}>
-        Interactive planning model for heavy detachable nose descent. Tune mission assumptions, then review
-        velocity profile and phase-by-phase propellant usage.
-      </p>
+    <Calculator
+      title="Descent Profile Graphs and Mass Calculator"
+      lead="Interactive planning model for heavy detachable nose descent. Tune mission assumptions, then review velocity profile and phase-by-phase propellant usage."
+    >
+      <CalcGrid>
+        <CalcPanel title="Vehicle and propellant assumptions">
+          <RangeField label="Payload mass (t)" min={40} max={160} value={payloadMassT} onChange={setPayloadMassT} unit=" t" />
+          <RangeField label="Nose dry mass (t)" min={12} max={45} value={noseDryMassT} onChange={setNoseDryMassT} unit=" t" />
+          <RangeField label="Engine Isp (s)" min={280} max={390} value={ispSec} onChange={setIspSec} unit=" s" />
+          <RangeField label="Reserve margin (%)" min={5} max={40} value={reservePct} onChange={setReservePct} unit="%" />
+        </CalcPanel>
 
-      <div className={styles.grid}>
-        <div className={styles.panel}>
-          <h3>Vehicle and propellant assumptions</h3>
+        <CalcPanel title="Descent profile assumptions">
+          <RangeField label="Release altitude (km)" min={8} max={30} step={0.5} value={approachAltitudeKm} onChange={setApproachAltitudeKm} unit=" km" digits={1} />
+          <RangeField
+            label="Flip transition altitude (km)"
+            min={0.4}
+            max={8}
+            step={0.1}
+            value={transitionAltitudeKm}
+            onChange={setTransitionAltitudeKm}
+            unit=" km"
+            digits={1}
+            shown={gates.transition}
+            note={gates.adjusted.transition ? 'held below release' : undefined}
+          />
+          <RangeField
+            label="Hover gate altitude (km)"
+            min={0.05}
+            max={2}
+            step={0.05}
+            value={hoverAltitudeKm}
+            onChange={setHoverAltitudeKm}
+            unit=" km"
+            digits={2}
+            shown={gates.hover}
+            note={gates.adjusted.hover ? 'held below flip transition' : undefined}
+          />
+          <RangeField label="Initial approach velocity (m/s)" min={900} max={2100} step={10} value={initialVelocity} onChange={setInitialVelocity} unit=" m/s" />
+        </CalcPanel>
 
-          <label>
-            Payload mass (t)
-            <input type="range" min="40" max="160" step="1" value={payloadMassT} onChange={(e) => setPayloadMassT(Number(e.target.value))} />
-            <span>{fmt(payloadMassT, 0)} t</span>
-          </label>
+        <CalcPanel title="Delta-v by phase">
+          <RangeField label="Nose-first retro (m/s)" min={300} max={1300} step={10} value={dvRetro} onChange={setDvRetro} unit=" m/s" />
+          <RangeField label="Flip and settle (m/s)" min={40} max={300} step={5} value={dvFlip} onChange={setDvFlip} unit=" m/s" />
+          <RangeField label="Terminal braking (m/s)" min={120} max={700} step={10} value={dvTerminal} onChange={setDvTerminal} unit=" m/s" />
+          <RangeField label="Lateral trim (m/s)" min={30} max={220} step={5} value={dvLateral} onChange={setDvLateral} unit=" m/s" />
+        </CalcPanel>
+      </CalcGrid>
 
-          <label>
-            Nose dry mass (t)
-            <input type="range" min="12" max="45" step="1" value={noseDryMassT} onChange={(e) => setNoseDryMassT(Number(e.target.value))} />
-            <span>{fmt(noseDryMassT, 0)} t</span>
-          </label>
+      <KpiGrid
+        items={[
+          { title: 'Total dry mass', value: `${fmt(phaseRows.dryMassKg / 1000, 2)} t` },
+          { title: 'Required wet mass', value: `${fmt(phaseRows.wetMassKg / 1000, 2)} t` },
+          { title: 'Required propellant', value: `${fmt(phaseRows.propMassKg / 1000, 2)} t` },
+          { title: 'Mass ratio (m0 / mf)', value: fmt(phaseRows.massRatio, 3) },
+          { title: 'Total delta-v', value: `${fmt(phaseRows.dvTotal, 0)} m/s` },
+          { title: 'Touchdown speed', value: `${fmt(profile.touchdownSpeed, 1)} m/s` },
+          { title: 'Gravity loss (min.)', value: `${fmt(profile.gravityLoss, 0)} m/s` },
+        ]}
+      />
 
-          <label>
-            Engine Isp (s)
-            <input type="range" min="280" max="390" step="1" value={ispSec} onChange={(e) => setIspSec(Number(e.target.value))} />
-            <span>{fmt(ispSec, 0)} s</span>
-          </label>
+      <Warnings items={profile.warnings} />
 
-          <label>
-            Reserve margin (%)
-            <input type="range" min="5" max="40" step="1" value={reservePct} onChange={(e) => setReservePct(Number(e.target.value))} />
-            <span>{fmt(reservePct, 0)}%</span>
-          </label>
-        </div>
-
-        <div className={styles.panel}>
-          <h3>Descent profile assumptions</h3>
-
-          <label>
-            Release altitude (km)
-            <input type="range" min="8" max="30" step="0.5" value={approachAltitudeKm} onChange={(e) => setApproachAltitudeKm(Number(e.target.value))} />
-            <span>{fmt(approachAltitudeKm, 1)} km</span>
-          </label>
-
-          <label>
-            Flip transition altitude (km)
-            <input type="range" min="0.4" max="8" step="0.1" value={transitionAltitudeKm} onChange={(e) => setTransitionAltitudeKm(Number(e.target.value))} />
-            <span>
-              {fmt(gates.transition, 1)} km
-              {gates.adjusted.transition && ' (held below release)'}
-            </span>
-          </label>
-
-          <label>
-            Hover gate altitude (km)
-            <input type="range" min="0.05" max="2" step="0.05" value={hoverAltitudeKm} onChange={(e) => setHoverAltitudeKm(Number(e.target.value))} />
-            <span>
-              {fmt(gates.hover, 2)} km
-              {gates.adjusted.hover && ' (held below flip transition)'}
-            </span>
-          </label>
-
-          <label>
-            Initial approach velocity (m/s)
-            <input type="range" min="900" max="2100" step="10" value={initialVelocity} onChange={(e) => setInitialVelocity(Number(e.target.value))} />
-            <span>{fmt(initialVelocity, 0)} m/s</span>
-          </label>
-        </div>
-
-        <div className={styles.panel}>
-          <h3>Delta-v by phase</h3>
-
-          <label>
-            Nose-first retro (m/s)
-            <input type="range" min="300" max="1300" step="10" value={dvRetro} onChange={(e) => setDvRetro(Number(e.target.value))} />
-            <span>{fmt(dvRetro, 0)} m/s</span>
-          </label>
-
-          <label>
-            Flip and settle (m/s)
-            <input type="range" min="40" max="300" step="5" value={dvFlip} onChange={(e) => setDvFlip(Number(e.target.value))} />
-            <span>{fmt(dvFlip, 0)} m/s</span>
-          </label>
-
-          <label>
-            Terminal braking (m/s)
-            <input type="range" min="120" max="700" step="10" value={dvTerminal} onChange={(e) => setDvTerminal(Number(e.target.value))} />
-            <span>{fmt(dvTerminal, 0)} m/s</span>
-          </label>
-
-          <label>
-            Lateral trim (m/s)
-            <input type="range" min="30" max="220" step="5" value={dvLateral} onChange={(e) => setDvLateral(Number(e.target.value))} />
-            <span>{fmt(dvLateral, 0)} m/s</span>
-          </label>
-        </div>
-      </div>
-
-      <div className={styles.kpis}>
-        <article>
-          <h4>Total dry mass</h4>
-          <p>{fmt(phaseRows.dryMassKg / 1000, 2)} t</p>
-        </article>
-        <article>
-          <h4>Required wet mass</h4>
-          <p>{fmt(phaseRows.wetMassKg / 1000, 2)} t</p>
-        </article>
-        <article>
-          <h4>Required propellant</h4>
-          <p>{fmt(phaseRows.propMassKg / 1000, 2)} t</p>
-        </article>
-        <article>
-          <h4>Mass ratio (m0 / mf)</h4>
-          <p>{fmt(phaseRows.massRatio, 3)}</p>
-        </article>
-        <article>
-          <h4>Total delta-v</h4>
-          <p>{fmt(phaseRows.dvTotal, 0)} m/s</p>
-        </article>
-        <article>
-          <h4>Touchdown speed</h4>
-          <p>{fmt(profile.touchdownSpeed, 1)} m/s</p>
-        </article>
-        <article>
-          <h4>Gravity loss (min.)</h4>
-          <p>{fmt(profile.gravityLoss, 0)} m/s</p>
-        </article>
-      </div>
-
-      {profile.warnings.length > 0 && (
-        <ul className={styles.warnings} role="alert">
-          {profile.warnings.map((w) => (
-            <li key={w}>{w}</li>
-          ))}
-        </ul>
-      )}
-
-      <div className={styles.graphs}>
-        <section className={styles.graphPanel}>
-          <h3>Velocity profile vs altitude</h3>
+      <CalcGrid variant="graphs">
+        <GraphPanel title="Velocity profile vs altitude">
           <svg viewBox="0 0 760 300" className={styles.graph} role="img" aria-label="Velocity profile graph">
             <rect x="0" y="0" width="760" height="300" className={styles.graphBg} />
             <line x1="58" y1="264" x2="716" y2="264" className={styles.axis} />
@@ -230,10 +154,9 @@ export default function NoseDescentPlanner() {
             <text x="350" y="292" className={styles.axisLabel}>Altitude (km)</text>
             <text x="9" y="24" className={styles.axisLabel}>Velocity (m/s)</text>
           </svg>
-        </section>
+        </GraphPanel>
 
-        <section className={styles.graphPanel}>
-          <h3>Propellant burn by phase</h3>
+        <GraphPanel title="Propellant burn by phase">
           <div className={styles.barList}>
             {massBars.map((row) => (
               <div key={row.key} className={styles.barRow}>
@@ -247,42 +170,28 @@ export default function NoseDescentPlanner() {
               </div>
             ))}
           </div>
-        </section>
-      </div>
+        </GraphPanel>
+      </CalcGrid>
 
-      <div className={styles.tableWrap}>
-        <h3>Mass timeline by phase</h3>
-        <table>
-          <thead>
-            <tr>
-              <th>Phase</th>
-              <th>Delta-v (m/s)</th>
-              <th>Start mass (t)</th>
-              <th>End mass (t)</th>
-              <th>Propellant (t)</th>
-            </tr>
-          </thead>
-          <tbody>
-            {phaseRows.rows.map((row) => (
-              <tr key={row.key}>
-                <td>{row.label}</td>
-                <td>{fmt(row.dv, 1)}</td>
-                <td>{fmt(row.startMass / 1000, 3)}</td>
-                <td>{fmt(row.endMass / 1000, 3)}</td>
-                <td>{fmt(row.propBurn / 1000, 3)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <SpecTable
+        title="Mass timeline by phase"
+        columns={[
+          { key: 'label', label: 'Phase' },
+          { key: 'dv', label: 'Delta-v (m/s)', format: (v) => fmt(v, 1) },
+          { key: 'startMass', label: 'Start mass (t)', format: (v) => fmt(v / 1000, 3) },
+          { key: 'endMass', label: 'End mass (t)', format: (v) => fmt(v / 1000, 3) },
+          { key: 'propBurn', label: 'Propellant (t)', format: (v) => fmt(v / 1000, 3) },
+        ]}
+        rows={phaseRows.rows}
+      />
 
-      <p className={styles.footnote}>
+      <Footnote>
         Model basis: ideal rocket equation with a fixed Isp and vacuum operation. Between gates the
         vehicle gains speed from lunar gravity (1.62 m/s²) over the altitude it loses, and each phase&apos;s
         delta-v is applied at its gate, so gravity loss is a lower bound. Stopping from release needs at
         least {fmt(profile.minimumDv, 0)} m/s. Use this as a planning envelope, then replace with engine
         maps, throttle limits, and guidance margins in detailed mission design.
-      </p>
-    </section>
+      </Footnote>
+    </Calculator>
   );
 }
