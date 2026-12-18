@@ -45,7 +45,9 @@ function ringUnit (x, y) {
 
 // ── the unit's Starexo frame, which carries the load to its neighbours ───────
 function ringFrame (x, y) {
-  return starexoFrame({ height: UNIT_H }).add.map((g) => translate([x, y, 0], g))
+  // starexoFrame stands on z = 0; the unit is drawn about its own centre, so lower
+  // the frame by half its height to wrap the whole body, end to end.
+  return starexoFrame({ height: UNIT_H }).add.map((g) => translate([x, y, -UNIT_H / 2], g))
 }
 
 // ── radial boom + Starhome habitat at its tip ────────────────────────────────

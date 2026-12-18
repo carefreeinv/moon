@@ -293,6 +293,17 @@ describe('pinwheel', () => {
     expect(Math.min(...hulls.map(([x, y]) => Math.hypot(x, y)))).toBeGreaterThan(1040);
   });
 
+  it('wraps each body end to end: every Starexo frame is as tall as, and level with, its unit', () => {
+    const parts = station();
+    const z = (g) => jscad.measurements.measureBoundingBox(g).map((p) => p[2]);
+    for (let i = 0; i < 12; i++) {
+      const [hullMin, hullMax] = z(parts[i]);
+      const [frameMin, frameMax] = z(parts[12 + i]);
+      expect(frameMin, `frame ${i} bottom`).toBeCloseTo(hullMin, 0);
+      expect(frameMax, `frame ${i} top`).toBeCloseTo(hullMax, 0);
+    }
+  });
+
   it('joins neighbouring units frame to frame with no bars between them', () => {
     const parts = station();
     const frames = parts.slice(12, 24);
