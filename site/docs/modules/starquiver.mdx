@@ -19,7 +19,7 @@ Drag to pan · scroll to zoom · right-drag to orbit. Click the Edit button to e
   height={500}
   modes={[
     { label: '🏗️ Vertical stow', params: { mode: 'exterior' },
-      imaginePrompt: 'lunar long-cargo quiver module on the moon surface, bundle of vertical tubes in open frame structure, photorealistic, cinematic lighting' },
+      imaginePrompt: 'lunar long-cargo quiver module on the moon surface, bundle of vertical tubes in open frame structure on a flat base plate resting on regolith, plain flat underside with no engines or nozzles, no people, photorealistic, cinematic lighting' },
     { label: '📦 Cargo loaded', params: { mode: 'interior' },
       imaginePrompt: 'cross-section of a lunar cargo quiver module showing I-beams, structural tubes and long cargo items loaded vertically inside quiver tubes, photorealistic',
       views: [
@@ -31,7 +31,7 @@ Drag to pan · scroll to zoom · right-drag to orbit. Click the Edit button to e
         { label: 'Top — open ends', pos: [ 0.03,  0.58,  0.02], tgt: [0.00,  0.00, 0.02] },
       ] },
     { label: '↔️ Horizontal', params: { mode: 'descent' },
-      imaginePrompt: 'cylindrical cargo module tipped horizontal on moon surface with skid rails for horizontal cargo extraction, photorealistic' },
+      imaginePrompt: 'cylindrical cargo module tipped horizontal on moon surface with skid rails for horizontal cargo extraction, plain end plates with no engines or nozzles, no people, photorealistic' },
   ]}
 />
 
@@ -87,9 +87,9 @@ All end-caps and securing hardware are reusable and remain on the Moon as fasten
 ## Landing sequence
 
 1. **TLI and release** — standard Starboost trans-lunar injection; module released at lunar approach and begins autonomous terminal phase  
-2. **Deorbit burn** — module's own descent propulsion reduces periapsis to surface intercept  
+2. **Deorbit burn** — the [Starnose](./starnose) descent stage reduces periapsis to surface intercept (Starquiver has no engines of its own)  
 3. **Tip manoeuvre** — attitude control rotates the module ~90° to horizontal; upper lateral legs deploy  
-4. **Skid-face-down descent** — module descends horizontally; descent engines (on end-plate) apply braking thrust  
+4. **Skid-face-down descent** — module descends horizontally; the Starnose descent stage applies braking thrust  
 5. **Touchdown on skid rails** — low-velocity horizontal touchdown; upper lateral legs contact ground and prevent rolling  
 6. **Quiver tubes accessible** — both ends of the module are open at ground level; [Stardozer](./stardozer) or crew can begin extraction immediately
 
@@ -113,7 +113,7 @@ After all cargo is extracted, Starquiver becomes a source of structural metal �
 | Main frame ring sections | Weld stock, truss chord material |
 | Base plate (heavy gauge) | Flooring plate, foundation plate, weld table |
 | Descent propellant lines | Plumbing for ISRU fluid circuits (after pressure testing) |
-| Descent engine mount | Repurposed as equipment bracket, fixed-point anchor |
+| Base-plate stiffeners | Repurposed as equipment brackets, fixed-point anchors |
 | Upper lateral leg struts | Truss members, shade-structure support poles |
 | Tube end-caps | Individual covers, dust shields, small containers |
 | Fasteners and clips | General fastener stock; sorted and stored in [Starbay](./starbay) |
@@ -128,7 +128,7 @@ Disassembly is performed with standard hand tools in a pressurised suit. The mod
 | Property | Value |
 |----------|-------|
 | Class | Logistics / Long Cargo |
-| Terminal phase | Horizontal propulsive skid landing (tips ~90° before descent) |
+| Terminal phase | Horizontal skid landing under a Starnose descent stage (tips ~90° before touchdown) |
 | Usable cargo length | Up to ~18 m (standard) |
 | Quiver tube classes | QT-150 (≤150 mm OD), QT-400 (≤400 mm OD) |
 | Tube count (typical) | 20–60 QT-150 tubes; 6–18 QT-400 tubes; or mixed manifest |

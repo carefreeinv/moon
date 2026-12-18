@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
+- Starquiver has no engines: the three descent engines under its base plate are gone from the model, the page's landing sequence and scrap table now say it is delivered by a Starnose descent stage, and its image prompts ask for plain end plates with no nozzles. In the horizontal landed view the skid rails now run under the bundle (they were a full length off to one side).
 - The Starox model has larger oxygen and hydrogen tanks, a closed pipe ring with a vertical manifold and branch pipes, and its Overview camera and image prompt now show the tank bank; the Starvault campus lies on a ground slab, with its three vaults on their sides under regolith mounds with end hatches, white radiator panels on legs, and a solar mast and dish standing on the ground. `strut` is exported from the shared model library.
 - The game camera starts low behind the character and tilted up, so the module landing ahead is in view as it descends. Looking down still works as before; the camera's aim rises as it drops.
 - Four renders were removed as inaccurate: Starspin (its slideshow slide too), Starspin's landed and descent views, and Starboost's Hex-7 view, which has no render for now.
