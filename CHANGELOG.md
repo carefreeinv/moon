@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-12-18
+
 ### Changed
 - Starcrete visibly rolls: two crawler tracks with road wheels and tread lugs stand either side of the chassis, which is carried above the ground on frame beams (it used to sit as a solid block on thin hidden tracks); the Overview camera is lower and the image prompt asks for the tracks.
 - Starmom's red cross panel now sits on the front (-Y) face, where the viewer and renders look; its Surface Suite viewer mode has an exterior image prompt and Overview and Cross panel cameras (the prompt used to describe an interior), and the Descent prompt no longer mentions engine plumes.
