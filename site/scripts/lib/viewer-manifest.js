@@ -17,7 +17,7 @@ const PROMPT_LIMIT = 490;
 const IN_SPACE = new Set([
   'starboost', 'starboost--hex7', 'starhome--station', 'starmom--orbital',
   'starschool', 'starschool--transit', 'pinwheel', 'pinwheel--catch',
-  'starexo', 'starexo--pair', 'starexo--ring',
+  'starexo', 'starexo--pair', 'starexo--ring', 'startrack--expanding', 'startrack--transit',
 ]);
 
 // The image model draws added people far too large, so it is asked for none.
