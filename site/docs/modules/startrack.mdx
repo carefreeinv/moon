@@ -20,24 +20,30 @@ Drag to pan · scroll to zoom · right-drag to orbit. Click the Edit button to e
   modes={[
     { label: '🛤️ Deployed', params: { mode: 'deployed' },
       views: [
-        { label: 'Overview', pos: [2.5, 1.5, 5.5], tgt: [0, 0, 0] },
-        { label: 'Top', pos: [0.02, 1.70, 0.05], tgt: [0, 0, 0] },
-        { label: 'Side', pos: [1.50, 0.30, 0], tgt: [0, 0, 0] },
+        { label: 'Overview', pos: [0.40, 0.05, 0.17], tgt: [0.30, 0, 0] },
+        { label: 'Top', pos: [0.02, 6.0, 0.05], tgt: [0, 0, 0] },
+        { label: 'Side', pos: [0, 0.8, 6.0], tgt: [0, 0, 0] },
       ],
-      imaginePrompt: 'long electromagnetic mass driver rail section deployed flat on the lunar surface, steel I-beam rail with copper conductor strip on top, concrete tie blocks spaced along the rail, levelling feet, photorealistic cinematic lighting' },
+      imaginePrompt: 'pair of parallel steel rails carried on two low scissor-lattice trusses of crossing struts, deployed flat on the lunar surface, taut cables along the length, orange winch motor boxes at both ends, cross ties, round footpads on grey regolith, no people, photorealistic cinematic lighting' },
+    { label: '↔️ Expanding', params: { mode: 'expanding' },
+      views: [
+        { label: 'Overview', pos: [0.5, 0.3, 1.0], tgt: [0, 0, 0] },
+        { label: 'Side', pos: [0, 0.6, 5.0], tgt: [0, 0, 0] },
+      ],
+      imaginePrompt: 'two parallel rails on a scissor-lattice truss half expanded in black space, crossing strut pairs opening like an expanding lazy-tongs toy, taut cables, orange winch motor boxes at both ends, no Earth, no people, photorealistic cinematic lighting' },
     { label: '🚀 Transit', params: { mode: 'transit' },
       views: [
         { label: 'Overview', pos: [0.95, 0.80, 1.80], tgt: [0, 0, 0] },
         { label: 'Top', pos: [0.02, 1.70, 0.05], tgt: [0, 0, 0] },
         { label: 'Side', pos: [1.50, 0.30, 0], tgt: [0, 0, 0] },
       ],
-      imaginePrompt: 'mass driver rail section compact transit package on the moon surface, plain grey cuboid block with small dark corner blocks on its top edges, flat base resting on dark regolith, no engines, no people, photorealistic cinematic lighting' },
+      imaginePrompt: 'compact folded stack of scissor-lattice truss with two steel rails packed tightly, crossing struts standing almost upright, orange winch motor boxes at both ends, cables slack, in black space, no engines, no people, photorealistic cinematic lighting' },
   ]}
 />
 
 Startrack is a section of Lunar Mass Driver track — but designed to be delivered before the ISRU manufacturing capacity that would normally be required to produce rail locally. The key insight is that a Startrack section launches in a **compressed configuration** atop Starboost, **expands in space** during the transit phase, and then lands in position ready for welding to adjacent sections.
 
-The expansion mechanism relies on a rigid centre pole (or poles) and strut cables that go taut as the section unfolds — a deployable truss that becomes rigid under cable tension, similar to tensegrity structures used in spacecraft solar arrays.
+A section is a **pair of rails carried on two scissor-lattice trusses** (crossing struts pivoted at their ends, like a lazy-tongs or the expanding geometric toy balls) joined by cross ties. Folded, the struts stand almost upright and the whole section packs into the payload envelope. Before lunar descent, small winch motors take up the tension cables, the lattice opens along the track until the cables are taut, and the section is rigid and ready to land on its footpads.
 
 ---
 
@@ -46,7 +52,7 @@ The expansion mechanism relies on a rigid centre pole (or poles) and strut cable
 ```mermaid
 flowchart TB
   a["Starboost transit<br/>Startrack — folded (compact launch config)"]
-  b["rigid section under cable tension"]
+  b["winches tension the cables; scissor lattice opens;<br/>rigid section under cable tension"]
   c["section lands in place"]
   a -->|"deploy in transit (zero-g)"| b
   b -->|"Starboost releases at lunar approach:<br/>graceful terminal descent, oriented correctly"| c
@@ -60,7 +66,7 @@ flowchart TB
 | Property | Notes |
 |----------|-------|
 | Launch configuration | Folded / compressed; fits within Starship-diameter payload envelope |
-| Expansion mechanism | Rigid centre pole(s) + strut cables that go taut on deployment |
+| Expansion mechanism | Two scissor-lattice trusses opened by simple winch motors pulling tension cables until taut |
 | Terminal phase | Propulsive descent oriented to land track-side down |
 | Surface joining | Sections welded or bolted end-to-end after landing |
 | Gauge | TBD — compatible with [Transit System](../transit) tram specification |

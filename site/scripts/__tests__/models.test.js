@@ -734,15 +734,37 @@ describe('starquiver', () => {
 
 describe('startrack', () => {
   const jscad = require('@jscad/modeling');
-
-  it('transit package is a plain block resting on the ground: no engines on the base', () => {
-    const parts = loadModel(path.join(MODELS_DIR, 'startrack.jscad.js')).main({ mode: 'transit' }).flat();
-    // box + four corner panels + ground disc; no engine cylinders
-    expect(parts).toHaveLength(6);
-    const block = parts.filter((g) => {
-      const [[, , z0]] = jscad.measurements.measureBoundingBox(g);
-      return z0 >= 0;
+  const m = () => loadModel(path.join(MODELS_DIR, 'startrack.jscad.js'));
+  const extent = (mode) => {
+    const parts = m().main({ mode, noGround: true }).flat().filter((g) => {
+      const [[, , z0], [, , z1]] = jscad.measurements.measureBoundingBox(g);
+      return z1 - z0 < 5000 && z0 >= 0; // drop the ground disc
     });
-    expect(block).toHaveLength(5);
+    const [[x0, y0, z0], [x1, y1, z1]] = jscad.measurements.measureAggregateBoundingBox(...parts);
+    return { x: x1 - x0, y: y1 - y0, z: z1 - z0 };
+  };
+
+  it('folds into the 8 m payload envelope with no engines', () => {
+    const e = extent('transit');
+    expect(e.x).toBeLessThanOrEqual(900);
+    expect(e.y).toBeLessThanOrEqual(800);
+    expect(e.z).toBeLessThanOrEqual(700);
+  });
+
+  it('opens through the expanding mode to a long, low, two-rail section', () => {
+    const t = extent('transit');
+    const mid = extent('expanding');
+    const full = extent('deployed');
+    expect(mid.x).toBeGreaterThan(t.x * 3);
+    expect(full.x).toBeGreaterThan(mid.x);
+    expect(full.x).toBeGreaterThanOrEqual(7000);
+    expect(full.z).toBeLessThan(mid.z);
+  });
+
+  it('carries two rails with a copper conductor strip each, a gauge apart', () => {
+    const parts = m().main({ mode: 'deployed' }).flat();
+    const copper = parts.filter((g) => g.color && Math.abs(g.color[0] - 0.85) < 0.01 && Math.abs(g.color[1] - 0.52) < 0.01);
+    const ys = new Set(copper.map((g) => Math.round(jscad.measurements.measureBoundingBox(g).map((p) => p[1]).reduce((a, b) => a + b) / 2)));
+    expect([...ys].sort((a, b) => a - b)).toEqual([-150, 150]);
   });
 });
