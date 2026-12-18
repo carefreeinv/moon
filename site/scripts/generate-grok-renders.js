@@ -55,6 +55,9 @@ const HELP = `generate-grok-renders — photoreal renders for the 3D viewers (pa
   --page=*              remake every render ('*' needs quoting in a shell)
   --page=starbay,starhome
                         remake those pages' renders
+  --primary             only each page's first-mode render (<page>.jpg), not its
+                        other modes; with --page=a,b that page's first render is
+                        remade even if cached
   --dry-run             list what would be made; no API call, nothing written
   --save-references=DIR with --dry-run, write the reference PNGs to DIR
   --yes                 do not ask before the paid calls
@@ -166,6 +169,7 @@ async function main({
   manifest       = null,
   snapshot       = modelSnapshot,
   page           = undefined,
+  primary        = false,
   yes            = false,
   dryRun         = false,
   saveReferences = undefined,
@@ -204,6 +208,7 @@ async function main({
   const wanted = [];
   for (const entry of entries) {
     if (pages && !pages.has(entry.page)) continue;
+    if (primary && entry.id !== entry.page) continue;
     const outPath = path.join(rendersDir, `${entry.id}.jpg`);
     const promptHash = hashString(entry.prompt);
     const cacheKey = `${entry.id}:${promptHash}`;
@@ -301,6 +306,7 @@ function parseArgs(argv) {
     const value = rest.join('=');
     if (flag === '--page' && value) options.page = value;
     else if (flag === '--save-references' && value) options.saveReferences = value;
+    else if (arg === '--primary') options.primary = true;
     else if (arg === '--dry-run') options.dryRun = true;
     else if (arg === '--yes') options.yes = true;
     else if (arg === '--help' || arg === '-h') options.help = true;
