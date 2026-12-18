@@ -11,6 +11,23 @@ import JscadViewer from '@site/src/components/JscadViewer';
 
 **Stage 2 workhorse — reusable Earth–Moon transfer bus**
 
+## 3D model
+
+Drag to pan · scroll to zoom · right-drag to orbit. Click the Edit button to edit the model live.
+
+<JscadViewer
+  sourceUrl="/models/starboost.jscad.js"
+  height={520}
+  modes={[
+    { label: '🚀 Solo', params: { mode: 'solo' },
+      imaginePrompt: 'short flat-topped bare stainless steel rocket stage, an interstage with engines, 9 m wide and 31 m tall, ending at the top in a flat open docking ring with nothing above it, no heat shield tiles, four grid fins near the top, in space above the moon, hard sunlight, photorealistic' },
+    { label: '⬡ Hex-7', params: { mode: 'hex7' }, noLabel: true,
+      imaginePrompt: 'seven short flat-topped bare stainless steel rocket stages joined side by side in a hexagonal cluster, open collars on top, no nose cones, in orbit above the moon, photorealistic, wide angle' },
+  ]}
+/>
+
+---
+
 Starboost is a reusable interplanetary transfer vehicle designed to operate the Earth–Moon logistics run continuously. It is the middle link in a three-stage delivery chain that gets Starship-compatible payloads — any [Starboost Module](./modules/) — to the lunar surface without requiring a crewed mission or any pre-existing infrastructure.
 
 ---
@@ -28,23 +45,6 @@ flowchart TD
   E --> G["shallow aerobraking passes down to LEO"]
   G --> F["rendezvous with tanker<br/>refuel<br/>next mission"]
 ```
-
----
-
-## 3D model
-
-Drag to pan · scroll to zoom · right-drag to orbit. Click the Edit button to edit the model live.
-
-<JscadViewer
-  sourceUrl="/models/starboost.jscad.js"
-  height={520}
-  modes={[
-    { label: '🚀 Solo', params: { mode: 'solo' },
-      imaginePrompt: 'short flat-topped bare stainless steel rocket stage, an interstage with engines, 9 m wide and 31 m tall, ending at the top in a flat open docking ring with nothing above it, no heat shield tiles, four grid fins near the top, in space above the moon, hard sunlight, photorealistic' },
-    { label: '⬡ Hex-7', params: { mode: 'hex7' }, noLabel: true,
-      imaginePrompt: 'seven short flat-topped bare stainless steel rocket stages joined side by side in a hexagonal cluster, open collars on top, no nose cones, in orbit above the moon, photorealistic, wide angle' },
-  ]}
-/>
 
 ---
 

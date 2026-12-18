@@ -10,27 +10,6 @@ import JscadViewer from '@site/src/components/JscadViewer';
 
 **Class: Habitat · Delivered by [Starboost](../starboost)**
 
-Starhome is the habitation variant of a Starboost Stage 3. It consists of the upper portion of a Starship-like vehicle — pressurised living quarters, life support, and internal systems — carried under a **detachable, reusable [Starnose](./starnose)** whose sole purpose is to perform the terminal landing manoeuvre and then fly itself back to a collection area.
-
-Once Starhome is on the surface and secured, the nose detaches, lifts off under its own power, and lands in a designated "nose landing area" where it is recovered and reused for the next Starhome delivery.
-
----
-
-## Concept
-
-```mermaid
-flowchart TD
-  A["Starboost releases at lunar approach"]
-  B["nose / lander<br/>Starhome (pressurised habitat volume)"]
-  C["Surface: Starhome now on surface<br/>nose detaches"]
-  D["nose → lands at collection area → recovered for reuse"]
-  A --> B
-  B -->|descent + touchdown| C
-  C -->|nose lifts off| D
-```
-
----
-
 ## 3D model
 
 Drag to pan · scroll to zoom · right-drag to orbit. Click the Edit button to edit the model live.
@@ -52,6 +31,27 @@ Drag to pan · scroll to zoom · right-drag to orbit. Click the Edit button to e
       imaginePrompt: 'orbital habitat module in low lunar orbit, Earth visible in the background, starfield, photorealistic' },
   ]}
 />
+
+---
+
+Starhome is the habitation variant of a Starboost Stage 3. It consists of the upper portion of a Starship-like vehicle — pressurised living quarters, life support, and internal systems — carried under a **detachable, reusable [Starnose](./starnose)** whose sole purpose is to perform the terminal landing manoeuvre and then fly itself back to a collection area.
+
+Once Starhome is on the surface and secured, the nose detaches, lifts off under its own power, and lands in a designated "nose landing area" where it is recovered and reused for the next Starhome delivery.
+
+---
+
+## Concept
+
+```mermaid
+flowchart TD
+  A["Starboost releases at lunar approach"]
+  B["nose / lander<br/>Starhome (pressurised habitat volume)"]
+  C["Surface: Starhome now on surface<br/>nose detaches"]
+  D["nose → lands at collection area → recovered for reuse"]
+  A --> B
+  B -->|descent + touchdown| C
+  C -->|nose lifts off| D
+```
 
 ---
 
