@@ -3,6 +3,7 @@ import BrowserOnly from '@docusaurus/BrowserOnly';
 import Head from '@docusaurus/Head';
 import { useBaseUrlUtils } from '@docusaurus/useBaseUrl';
 import styles from './game.module.css';
+import { descentFraction } from '../game/descentProfile';
 
 // ---------------------------------------------------------------------------
 // Character model — hosted at three.js examples CDN for now.
@@ -885,16 +886,9 @@ function GameCanvas() {
           sh.t += dt;
 
           if (sh.phase === 'descending' && sh.descentGroup) {
-            // First 85 % of SH_DESCENT_DUR: steady linear descent (far, dark sky).
-            // Last 15 %: quartic deceleration — terminal braking, glow peaks.
-            const raw = Math.min(sh.t / SH_DESCENT_DUR, 1);
-            let frac;
-            if (raw < 0.85) {
-              frac = raw / 0.85;
-            } else {
-              const tail = (raw - 0.85) / 0.15;
-              frac = 1 - Math.pow(1 - tail, 4);
-            }
+            // Steady descent, then smooth terminal braking (see descentProfile).
+            const raw  = Math.min(sh.t / SH_DESCENT_DUR, 1);
+            const frac = descentFraction(raw);
             const alt = sh.groundY + SH_START_ALT * (1 - frac);
             sh.descentGroup.position.y = alt;
 
