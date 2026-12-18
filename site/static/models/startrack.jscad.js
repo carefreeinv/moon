@@ -104,9 +104,9 @@ function section(t) {
     const xb = xa + 2 * w
     parts.push(c(C_CABLE, bar(xa, z0, xb, z0, 0, CABLE_R * 2, CABLE_R * 2)))
   }
-  // winch motor boxes at both ends
+  // winch motor boxes at both ends, inside the strut span so the folded stack keeps its length
   for (const sx of [-1, 1]) {
-    parts.push(c(C_MOTOR, translate([sx * (L / 2 + 0.4 * SCALE), 0, z0 + 0.35 * SCALE],
+    parts.push(c(C_MOTOR, translate([sx * (L / 2 - 0.4 * SCALE), 0, z0 + 0.35 * SCALE],
       cuboid({ size: [0.8 * SCALE, 1.0 * SCALE, 0.7 * SCALE] }))))
   }
   return parts

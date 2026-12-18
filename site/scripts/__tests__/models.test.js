@@ -736,7 +736,7 @@ describe('startrack', () => {
   const jscad = require('@jscad/modeling');
   const m = () => loadModel(path.join(MODELS_DIR, 'startrack.jscad.js'));
   const extent = (mode) => {
-    const parts = m().main({ mode, noGround: true }).flat().filter((g) => {
+    const parts = m().main({ mode }).flat().filter((g) => {
       const [[, , z0], [, , z1]] = jscad.measurements.measureBoundingBox(g);
       return z1 - z0 < 5000 && z0 >= 0; // drop the ground disc
     });
@@ -746,7 +746,7 @@ describe('startrack', () => {
 
   it('folds into the 8 m payload envelope with no engines', () => {
     const e = extent('transit');
-    expect(e.x).toBeLessThanOrEqual(900);
+    expect(e.x).toBeLessThanOrEqual(800);
     expect(e.y).toBeLessThanOrEqual(800);
     expect(e.z).toBeLessThanOrEqual(700);
   });

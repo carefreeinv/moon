@@ -21,14 +21,14 @@ Drag to pan · scroll to zoom · right-drag to orbit. Click the Edit button to e
     { label: '🛤️ Deployed', params: { mode: 'deployed' },
       views: [
         { label: 'Overview', pos: [0.40, 0.05, 0.17], tgt: [0.30, 0, 0] },
-        { label: 'Top', pos: [0.02, 6.0, 0.05], tgt: [0, 0, 0] },
-        { label: 'Side', pos: [0, 0.8, 6.0], tgt: [0, 0, 0] },
+        { label: 'Top', pos: [0.02, 1.8, 0.05], tgt: [0, 0, 0] },
+        { label: 'Side', pos: [0, 0.5, 1.8], tgt: [0, 0, 0] },
       ],
       imaginePrompt: 'pair of parallel steel rails carried on two low scissor-lattice trusses of crossing struts, deployed flat on the lunar surface, taut cables along the length, orange winch motor boxes at both ends, cross ties, round footpads on grey regolith, no people, photorealistic cinematic lighting' },
     { label: '↔️ Expanding', params: { mode: 'expanding' },
       views: [
         { label: 'Overview', pos: [0.5, 0.3, 1.0], tgt: [0, 0, 0] },
-        { label: 'Side', pos: [0, 0.6, 5.0], tgt: [0, 0, 0] },
+        { label: 'Side', pos: [0, 0.4, 1.6], tgt: [0, 0, 0] },
       ],
       imaginePrompt: 'two parallel rails on a scissor-lattice truss half expanded in black space, crossing strut pairs opening like an expanding lazy-tongs toy, taut cables, orange winch motor boxes at both ends, no Earth, no people, photorealistic cinematic lighting' },
     { label: '🚀 Transit', params: { mode: 'transit' },
@@ -67,11 +67,11 @@ flowchart TB
 |----------|-------|
 | Launch configuration | Folded / compressed; fits within Starship-diameter payload envelope |
 | Expansion mechanism | Two scissor-lattice trusses opened by simple winch motors pulling tension cables until taut |
-| Terminal phase | Propulsive descent oriented to land track-side down |
+| Terminal phase | Descent under the delivering [Starboost](../starboost), oriented to land track-side down |
 | Surface joining | Sections welded or bolted end-to-end after landing |
-| Gauge | TBD — compatible with [Transit System](../transit) tram specification |
+| Gauge | 3 m between rail centrelines (modelled); to be confirmed against the [Transit System](../transit) tram specification |
 | Tube ports | N/A — surface track infrastructure |
-| Section length | TBD — optimised for launch compression ratio vs deployed rigidity |
+| Section length | About 7 m folded, about 80 m deployed (modelled); final value to be optimised for launch compression ratio vs deployed rigidity |
 
 ---
 
