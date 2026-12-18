@@ -6,7 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
-- Starspin stands on a ring foundation slab held by twelve anchor piles, and its pods ride wheeled bogies on a circular ground track, in the 3D model, the page text and a new render.
+- Starspin stands on a ring foundation slab held by twelve anchor piles, and its pods ride wheeled bogies on a circular ground track, in the 3D model and the page text.
 - The home page slideshow no longer shows Starspin; its render was removed as inaccurate.
 - The 3D viewer is the first thing under the title and class line on every page that has one: Starhome, Starmom, Startower, Startube, Pinwheel, Starboost and Starexo now show it above their introductions; a test keeps the order.
 - Starboost-X units carry a hexagonal Starexo frame (six identical flat faces, three latch levels) instead of round ribs and rings, and dock flat to flat with no gap. Octo-9 is gone, since eight-sided frames cannot tile; larger clusters are hexagonal rings of 6, 12, 18 … units. Pinwheel is a hexagonal ring of 12 units docked face to face (no connecting bars) with six booms and Starhomes, one on each corner unit, instead of four. The transit-mode ring on the Starboost page is 18 units (the third hexagonal ring) instead of 16; its ΔV is unchanged, and its accelerations and de-spin times are scaled from the 16-unit figures.
