@@ -24,7 +24,7 @@ The same setup notes live in the repo as [`CONTRIBUTING.md`](https://github.com/
 - Fixes to the docs site, viewers, or catalogue
 - [Issues](https://github.com/carefreeinv/moon/issues) for errors and gaps
 
-Most docs pages show one "Have an idea? Spot an issue? Contribute!" line between two of their sections, linking to that page's source in GitHub's editor; a page can opt out with `hide_contribute: true` in its front matter.
+Most docs pages show one "Have an idea? Spot an issue? Contribute!" line between two of their sections, linking to that page's source in GitHub's editor; a page can opt out with `hide_contribute: true` in its front matter. To show fewer, raise `MIN_SECTIONS` in `site/src/contribute.js` (pages with fewer top-level sections get none); to remove them everywhere, take `contributeNudge` out of the docs `remarkPlugins` in `site/docusaurus.config.js`.
 
 <DonateCta line={COPY.contributing} />
 

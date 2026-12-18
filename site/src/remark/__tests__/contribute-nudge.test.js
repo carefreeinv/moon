@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import matter from 'gray-matter';
 import { describe, expect, it } from 'vitest';
 import { unified } from 'unified';
 import remarkParse from 'remark-parse';
@@ -10,10 +11,12 @@ import { editUrl, placementIndex, variantIndex } from '@site/src/contribute';
 
 const docs = path.join(__dirname, '../../../docs');
 
-async function run(source, filePath) {
+// Docusaurus parses the front matter itself and gives it to plugins as
+// `file.data.frontMatter`, so the helper does the same.
+async function run(source, filePath, frontMatter = {}) {
   const processor = unified().use(remarkParse).use(remarkFrontmatter).use(remarkMdx).use(contributeNudge);
   const tree = processor.parse({ value: source, path: filePath });
-  await processor.run(tree, { value: source, path: filePath });
+  await processor.run(tree, { value: source, path: filePath, data: { frontMatter } });
   return tree;
 }
 
@@ -48,9 +51,25 @@ describe('contribute-nudge remark plugin', () => {
 
   it('honours hide_contribute in the real contributing page', async () => {
     const file = path.join(docs, 'contributing.mdx');
-    const source = fs.readFileSync(file, 'utf8');
-    expect(source).toMatch(/^hide_contribute: true$/m);
-    expect(nudges(await run(source, file)).length).toBe(0);
+    const { data, content } = matter(fs.readFileSync(file, 'utf8'));
+    expect(data.hide_contribute).toBe(true);
+    expect(nudges(await run(content, file, data)).length).toBe(0);
+    // the same page without the flag would get a nudge, so the check is not vacuous
+    expect(nudges(await run(content, file, {})).length).toBe(1);
+  });
+
+  it.each([[true], ['true']])('hide_contribute: %j removes the nudge', async (flag) => {
+    expect(nudges(await run(body, fake, { hide_contribute: flag })).length).toBe(0);
+  });
+
+  it.each([[false], ['false'], [undefined]])('hide_contribute: %j keeps the nudge', async (flag) => {
+    expect(nudges(await run(body, fake, { hide_contribute: flag })).length).toBe(1);
+  });
+
+  it('does not depend on the file being readable', async () => {
+    const missing = path.join(docs, 'modules', 'does-not-exist.mdx');
+    expect(nudges(await run(body, missing, { hide_contribute: true })).length).toBe(0);
+    expect(nudges(await run(body, missing)).length).toBe(1);
   });
 
   it('skips files outside site/docs', async () => {

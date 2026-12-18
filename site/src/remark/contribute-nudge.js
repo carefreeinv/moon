@@ -3,20 +3,19 @@
 // path, so every build agrees. Only the root's direct children are walked, so a
 // fenced block or a JSX block can never be split.
 
-const fs = require('fs');
 const path = require('path');
 const { MIN_SECTIONS, editUrl, placementIndex, variantIndex } = require('../contribute');
 
 const DOCS_ROOT = path.join(__dirname, '..', '..', 'docs');
 
-/** True when the page's front matter sets `hide_contribute: true` (the loader strips it before remark runs). */
-function hidden(filePath) {
-  try {
-    const head = fs.readFileSync(filePath, 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/);
-    return Boolean(head && /^hide_contribute:\s*true\s*$/m.test(head[1]));
-  } catch {
-    return false;
-  }
+/**
+ * True when the page's front matter sets `hide_contribute`. Docusaurus parses the
+ * front matter and strips it from the content before remark runs, then hands the
+ * parsed values to plugins as `file.data.frontMatter`.
+ */
+function hidden(file) {
+  const value = file.data && file.data.frontMatter && file.data.frontMatter.hide_contribute;
+  return value === true || value === 'true';
 }
 
 function nudgeNode(href, variant) {
@@ -42,7 +41,7 @@ function docPathOf(filePath) {
 function contributeNudge() {
   return (tree, file) => {
     const docPath = docPathOf(file.path);
-    if (!docPath || hidden(file.path)) return;
+    if (!docPath || hidden(file)) return;
     const sections = tree.children
       .map((node, index) => ({ node, index }))
       .filter(({ node }) => node.type === 'heading' && node.depth === 2);
