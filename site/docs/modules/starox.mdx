@@ -5,6 +5,7 @@ tags: [life-support]
 ---
 
 import JscadViewer from '@site/src/components/JscadViewer';
+import OxygenSupplyCalculator from '@site/src/components/OxygenSupplyCalculator';
 
 # Starox
 
@@ -52,6 +53,10 @@ A lunar base has multiple simultaneous oxygen demands:
 | Industrial oxidant | Variable | Combustion support, chemical synthesis |
 
 Routing all of these through Starlox — a kilometre away at the polar extraction site — over long cryo-insulated pipelines is wasteful and fragile. Starox sits in the habitat cluster and handles local demand from locally available water.
+
+To see what a given crew asks of Starox, set the crew, EVA rate and buffer below.
+
+<OxygenSupplyCalculator />
 
 ---
 
