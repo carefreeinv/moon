@@ -3,6 +3,7 @@ import BrowserOnly from '@docusaurus/BrowserOnly';
 import Head from '@docusaurus/Head';
 import { useBaseUrlUtils } from '@docusaurus/useBaseUrl';
 import styles from './game.module.css';
+import { descentFraction } from '../game/descentProfile';
 
 // ---------------------------------------------------------------------------
 // Character model — hosted at three.js examples CDN for now.
@@ -885,16 +886,9 @@ function GameCanvas() {
           sh.t += dt;
 
           if (sh.phase === 'descending' && sh.descentGroup) {
-            // First 85 % of SH_DESCENT_DUR: steady linear descent (far, dark sky).
-            // Last 15 %: quartic deceleration — terminal braking, glow peaks.
-            const raw = Math.min(sh.t / SH_DESCENT_DUR, 1);
-            let frac;
-            if (raw < 0.85) {
-              frac = raw / 0.85;
-            } else {
-              const tail = (raw - 0.85) / 0.15;
-              frac = 1 - Math.pow(1 - tail, 4);
-            }
+            // Steady descent, then smooth terminal braking (see descentProfile).
+            const raw  = Math.min(sh.t / SH_DESCENT_DUR, 1);
+            const frac = descentFraction(raw);
             const alt = sh.groundY + SH_START_ALT * (1 - frac);
             sh.descentGroup.position.y = alt;
 
@@ -1028,6 +1022,7 @@ function GameCanvas() {
         {/* Top bar */}
         <div className={styles.hudTop}>
           <span className={styles.baseName}>LUNA BASE ALPHA</span>
+          <span className={styles.testBadge} title="The game is an early test: unfinished, with known bugs.">EARLY TEST</span>
           <span className={styles.phase}>{phase}</span>
           <a href="/docs/intro" className={styles.docsLink}>← Docs</a>
         </div>
@@ -1041,6 +1036,9 @@ function GameCanvas() {
               </div>
               <div className={styles.panelSub}>
                 {loading ? status : 'Click to begin'}
+              </div>
+              <div className={styles.panelNotice}>
+                Early test. This game is an unfinished prototype: expect bugs and missing features.
               </div>
               {!loading && (
                 <div className={styles.controls}>
@@ -1106,8 +1104,8 @@ export default function GamePage() {
   return (
     <>
       <Head>
-        <title>Luna Base Alpha · The Game</title>
-        <meta name="description" content="Luna Base Alpha in-browser 3D mission game." />
+        <title>Luna Base Alpha · The Game (early test)</title>
+        <meta name="description" content="Luna Base Alpha in-browser 3D mission game. An early test, not the finished game." />
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
         {/* Prevent Docusaurus injecting a scroll body */}
         <style>{'html,body{overflow:hidden;height:100%;}'}</style>
