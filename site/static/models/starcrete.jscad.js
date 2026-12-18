@@ -23,7 +23,7 @@
 'use strict'
 
 const jscad = require('@jscad/modeling')
-const { union, subtract }                     = jscad.booleans
+const { union, subtract, intersect }                   = jscad.booleans
 const { cylinder, cuboid, sphere }            = jscad.primitives
 const { translate, rotate }                   = jscad.transforms
 const { colorize }                            = jscad.colors
@@ -360,11 +360,14 @@ function main(params = {}) {
 
   if (mode === 'transit') {
     // Chassis raised to sit inside ring centre
-    const CHASSIS_RISE = RING_H / 2 - CHASSIS_H / 2 + 0.55 * SCALE
-    const chassisGroup = translate([0, 0, CHASSIS_RISE], union(
-      chassis(),
-      ...tracks(),
-    ))
+    const CHASSIS_RISE = RING_H / 2 - CHASSIS_H / 2 + TRACK_R
+    // The crawlers' outer corners would reach past the ring wall, so the stowed
+    // package is trimmed to the ring's inner bore.
+    const bore = cylinder({ radius: RING_R - RING_T, height: RING_H * 2, segments: 64 })
+    const chassisGroup = intersect(
+      translate([0, 0, CHASSIS_RISE], union(chassis(), ...tracks())),
+      translate([0, 0, RING_H / 2], bore),
+    )
     parts.push(chassisGroup)
     // Ball mill and crusher visible through ring
     ballMill().forEach(g => parts.push(translate([0, 0, CHASSIS_RISE], g)))

@@ -746,4 +746,12 @@ describe('starcrete', () => {
     const between = boxes.filter(([[, y0], [, y1]]) => y0 > -200 && y1 < 200);
     for (const [[, , z0]] of between) expect(z0).toBeGreaterThanOrEqual(50);
   });
+
+  it('keeps the stowed crawlers inside the shipping ring in transit', () => {
+    const jscad = require('@jscad/modeling');
+    const m = loadModel(path.join(MODELS_DIR, 'starcrete.jscad.js'));
+    const [[x0, y0], [x1, y1]] = jscad.measurements.measureBoundingBox(m.main({ mode: 'transit', noGround: true }).flat()[0]);
+    const innerBore = 430; // ring radius 450 less 20 wall
+    for (const v of [x0, x1, y0, y1]) expect(Math.abs(v)).toBeLessThanOrEqual(innerBore + 1);
+  });
 });
