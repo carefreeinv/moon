@@ -267,14 +267,15 @@ function modulePortStub (zCentre) {
   const holes = []
   for (let i = 0; i < 4; i++) {
     const a = Math.PI / 4 + i * Math.PI / 2
-    holes.push(translate([PIN_R * Math.cos(a), PIN_R * Math.sin(a), flangeZ],
+    // opens at the flange face and stops at its back, so it also cuts the ring beneath it
+    holes.push(translate([PIN_R * Math.cos(a), PIN_R * Math.sin(a), flangeZ + 1],
       cylinder({ radius: PIN_DR + 1, height: FLG_T + 2, segments: 8 })))
   }
   const flange = colorize(colorNameToRgb('slategray'),
     translate([0, 0, flangeZ], subtract(
       cylinder({ radius: FLG_R, height: FLG_T, segments: 36 }),
       cylinder({ radius: TUBE_OR - TUBE_WALL, height: FLG_T + 2, segments: 36 }))))
-  return union(plate, portRing, subtract(flange, ...holes))
+  return union(plate, subtract(union(portRing, flange), ...holes))
 }
 
 // ---------------------------------------------------------------------------

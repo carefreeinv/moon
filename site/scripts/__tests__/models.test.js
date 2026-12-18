@@ -557,6 +557,7 @@ describe('Startube end caps', () => {
     const z = -942;
     expect(solid([TUBE.COLLAR_OR - 8, 0, z])).toBe(true);
     expect(solid([TUBE.COLLAR_OR + 7, 0, z])).toBe(false); // ring is the standard OD
+    expect(solid([136, 136, z])).toBe(false); // the pin hole is open, not refilled by the ring
   });
 });
 
