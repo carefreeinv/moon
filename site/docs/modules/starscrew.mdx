@@ -19,9 +19,12 @@ Drag to pan · scroll to zoom · right-drag to orbit. Click the Edit button to e
   height={500}
   modes={[
     { label: '🚀 Transit', params: { mode: 'transit' },
-      imaginePrompt: 'helical screw anchor vehicle ready for deployment, dark steel cylinder with large helical thread flights, pointed conical drill tip at the base, wide head disc with four tangential spin nozzles at the top, photorealistic cinematic lighting' },
+      imaginePrompt: 'lunar tunnel-boring screw digger standing upright on grey regolith, dark steel cylinder wound with one continuous helical auger flight, conical cutterhead with spiral cutter spokes and carbide teeth at the base, wide head disc with four spin nozzles on top, no people, photorealistic',
+      views: [
+        { label: 'Overview', pos: [0.7, 0.12, 1.5], tgt: [0, 0, 0] },
+      ] },
     { label: '⚓ Anchored', params: { mode: 'anchored' },
-      imaginePrompt: 'giant helical screw anchor driven halfway into the grey lunar regolith, upper thread flights and head plate with spin nozzles visible above the surface, photorealistic' },
+      imaginePrompt: 'giant boring-machine screw digger drilled halfway into a hole in grey lunar regolith, helical auger flight spiralling up the steel body out of the borehole, head plate with spin nozzles above the surface, no people, photorealistic' },
   ]}
 />
 
@@ -41,7 +44,7 @@ flowchart TB
   head --- thread --> surface
 ```
 
-Because the thread is already formed on the vehicle before launch — no drilling, no cutting — installation is purely a matter of applying torque and axial force simultaneously.
+Because the auger flight is already formed on the vehicle before launch, and a conical cutterhead with carbide teeth on its nose loosens the regolith ahead of it — like a boring machine, with the flight carrying spoil up and away — installation is purely a matter of applying torque and axial force simultaneously.
 
 ---
 

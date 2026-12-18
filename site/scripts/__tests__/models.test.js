@@ -797,3 +797,28 @@ describe('starmom', () => {
     expect(y1).toBeLessThan(460);
   });
 });
+
+describe('starscrew', () => {
+  const jscad = require('@jscad/modeling');
+  const load = () => loadModel(path.join(MODELS_DIR, 'starscrew.jscad.js'));
+  const box = (g) => jscad.measurements.measureBoundingBox(g);
+
+  it('reads as a screw digger: one continuous helical flight and a toothed cutterhead', () => {
+    for (const mode of ['transit', 'anchored']) {
+      const parts = load().main({ mode }).flat();
+      // one auger flight ~10 m across that runs most of the body length (the old form was eight 0.6 m rings)
+      const flights = parts.filter((g) => {
+        const [lo, hi] = box(g);
+        return hi[0] - lo[0] > 900 && hi[2] - lo[2] > 1000;
+      });
+      expect(flights.length, mode).toBe(1);
+      // cutterhead: small carbide teeth (6 spokes x 3 + 16 on the rim) below the flight's start
+      const flightZ0 = box(flights[0])[0][2];
+      const teeth = parts.filter((g) => {
+        const [lo, hi] = box(g);
+        return hi[0] - lo[0] < 200 && hi[2] - lo[2] < 250 && hi[2] <= flightZ0;
+      });
+      expect(teeth.length, mode).toBeGreaterThanOrEqual(24);
+    }
+  });
+});
