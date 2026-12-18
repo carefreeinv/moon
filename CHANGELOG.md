@@ -27,7 +27,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Saved camera views for 20 cutaway interiors were in the wrong coordinates; they now look at the right deck, including the craft that are cut on the other side.
 
 ### Added
-- Photoreal renders for twenty more module pages (Starburrow, Startube, Startent, Starcarousel, Starcafe, Stargym, Startheater, Starcommons, Starstudio, Starcare, Starbano, Starwash, Starhospital, Startriage, Starmorgue, Starmind, Starmom, Starevac, Starguard, Starschool), and a `--primary` option on the render generator (`npm --prefix site run renders -- --primary --page=<pages>`) that makes only each page's first-mode render, not its other modes.
+- Photoreal renders for 28 more module pages, and a `--primary` option on the render generator (`npm --prefix site run renders -- --primary --page=<pages>`) that makes only each page's first-mode render, not its other modes.
 - A spin-gravity calculator on the Starspin and Starcarousel pages: change arm radius and rotation rate to see centripetal and resultant gravity (local gravity added as a vector), tilt, Coriolis acceleration, head-to-foot gradient and the RPM for 1 g or Mars gravity.
 - Starcannon has a mass-driver calculator: set exit velocity, track length, block mass, array power and efficiency to see acceleration, shot time, energy per shot, recharge time, shots per day, water delivered per year and the block's stress margin against ice failure.
 - An oxygen-supply calculator on the Starox page: set crew, EVA rate, buffer days and number of units to see oxygen demand, share of Starox capacity, units needed, water and hydrogen, electrical power at the rated draw, and buffer mass.
