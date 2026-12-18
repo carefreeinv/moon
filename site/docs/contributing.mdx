@@ -85,6 +85,8 @@ Before you open a PR, `npm run lint`, `npm run test`, and `npm run build` should
 
 `site/data/modules.js` is the one list of modules: the sidebar and the catalogue grid both read it, and `npm run test` checks it against the module pages.
 
+On a page with a 3D model, put the `## 3D model` block (heading, hint line, viewer and closing rule) directly under the title and class line, before any prose; `npm run test` checks the order.
+
 ## Artwork
 
 Module artwork (SVG thumbnails, SVG textures, photorealistic Grok renders) is **committed to git** and served as static files. The public site and CI never call a paid image API.
