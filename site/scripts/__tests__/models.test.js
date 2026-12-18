@@ -731,3 +731,19 @@ describe('starquiver', () => {
     expect(by0).toBeGreaterThan(-500);
   });
 });
+
+describe('starcrete', () => {
+  it('rolls on two crawler tracks outboard of a chassis that clears the ground', () => {
+    const jscad = require('@jscad/modeling');
+    const m = loadModel(path.join(MODELS_DIR, 'starcrete.jscad.js'));
+    const parts = m.main({ mode: 'surface', noGround: true }).flat();
+    const boxes = parts.map((g) => jscad.measurements.measureBoundingBox(g));
+    // wide ground-level units either side of the 400-unit-wide chassis
+    const crawlers = (sign) => boxes.filter(([[, y0, z0], [, y1]]) => z0 <= 1 && (sign > 0 ? y0 >= 200 : y1 <= -200));
+    expect(crawlers(1).length).toBeGreaterThan(0);
+    expect(crawlers(-1).length).toBeGreaterThan(0);
+    // nothing between the tracks touches the ground: the body is not a solid block on the regolith
+    const between = boxes.filter(([[, y0], [, y1]]) => y0 > -200 && y1 < 200);
+    for (const [[, , z0]] of between) expect(z0).toBeGreaterThanOrEqual(50);
+  });
+});

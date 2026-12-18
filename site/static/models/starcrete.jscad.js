@@ -5,7 +5,8 @@
  * Real-world dimensions (full scale):
  *   Body: NOT a habitat cylinder — a low tracked processing chassis.
  *   Chassis:      8 m long × 4 m wide × 2.5 m tall (low-slung, ground-hugging)
- *   Tracks:       Two continuous steel tracks (1.0 m wide each, full chassis length)
+ *   Tracks:       Two crawler units (0.9 m wide, 1.1 m high, full chassis length) outboard of the chassis,
+ *                 chassis deck carried 0.6 m above the ground on frame beams
  *   Jaw crusher:  Hopper box on +X end, 1.5 m × 1.5 m × 2.0 m
  *   Ball mill:    Large horizontal cylinder on chassis centre, 1.8 m dia × 3 m long
  *   Mixing drum:  Rotating angled drum on −X end, 1.4 m dia × 2.5 m
@@ -38,11 +39,15 @@ const CHASSIS_W = 4.0  * SCALE
 const CHASSIS_H = 2.5  * SCALE
 
 // Track — sits below chassis base
+// Two crawler units stand outboard of the chassis, ground to deck height.
 const TRACK_W   = 0.9  * SCALE
-const TRACK_H   = 0.55 * SCALE   // track height above ground
-const TRACK_R   = 0.28 * SCALE   // track roller radius (sprocket end)
+const TRACK_H   = 1.1  * SCALE   // crawler height (ground to top run)
+const TRACK_R   = TRACK_H / 2    // end roller radius
+const TRACK_L   = CHASSIS_L      // crawler length overall
+const TRACK_Y   = CHASSIS_W / 2 + TRACK_W / 2 + 0.1 * SCALE   // crawler centre-line offset
+const CHASSIS_LIFT = 0.6 * SCALE // chassis underside clear of the ground
 
-const CHASSIS_Z = TRACK_H + CHASSIS_H / 2   // chassis centre above ground
+const CHASSIS_Z = CHASSIS_LIFT + CHASSIS_H / 2   // chassis centre above ground
 
 // Jaw crusher hopper (+X end, top of chassis)
 const HOPPER_W  = 1.6  * SCALE
@@ -108,28 +113,45 @@ function chassis() {
 }
 
 // ---------------------------------------------------------------------------
-// Tracks (two continuous track bands, side-view as extruded rectangles)
+// Crawler tracks: two tread units either side of the chassis, each with end
+// rollers, road wheels, tread lugs and a frame beam bolted to the chassis side
 // ---------------------------------------------------------------------------
+const C_WHEEL = [0.46, 0.47, 0.50]
+
 function tracks() {
+  const runL = TRACK_L - 2 * TRACK_R
   return [-1, 1].map(side => {
-    const yOff = side * (CHASSIS_W / 2 - TRACK_W / 2 + 0.05 * SCALE)
-    // Main flat track band
-    const band = c(C_TRACK,
-      translate([0, yOff, TRACK_H / 2],
-        cuboid({ size: [CHASSIS_L + TRACK_R * 2, TRACK_W, TRACK_H] }),
-      ),
-    )
-    // Front and rear sprocket wheels
-    const sprockets = [-1, 1].map(end =>
-      c(C_TRACK,
-        translate([end * (CHASSIS_L / 2), yOff, TRACK_H / 2],
+    const y = side * TRACK_Y
+    const parts = []
+    // Belt run between the end rollers
+    parts.push(c(C_TRACK,
+      translate([0, y, TRACK_H / 2], cuboid({ size: [runL, TRACK_W, TRACK_H] }))))
+    // End rollers (rounded ends of the crawler)
+    for (const end of [-1, 1]) {
+      parts.push(c(C_TRACK,
+        translate([end * runL / 2, y, TRACK_R],
           rotate([Math.PI / 2, 0, 0],
-            cylinder({ radius: TRACK_R, height: TRACK_W, segments: 20 }),
-          ),
-        ),
-      ),
-    )
-    return [band, ...sprockets]
+            cylinder({ radius: TRACK_R, height: TRACK_W, segments: 24 })))))
+    }
+    // Road wheels, slightly proud of the belt faces
+    for (let i = 0; i < 5; i++) {
+      parts.push(c(C_WHEEL,
+        translate([(i - 2) * runL / 4, y, TRACK_R],
+          rotate([Math.PI / 2, 0, 0],
+            cylinder({ radius: 0.34 * SCALE, height: TRACK_W * 1.1, segments: 20 })))))
+    }
+    // Tread lugs along the ground run
+    for (let i = 0; i < 14; i++) {
+      parts.push(c(C_CHASSIS,
+        translate([-TRACK_L / 2 + 0.5 * SCALE + i * (TRACK_L - SCALE) / 13, y, 0.04 * SCALE],
+          cuboid({ size: [0.18 * SCALE, TRACK_W * 1.04, 0.08 * SCALE]}))))
+    }
+    // Frame beam tying the crawler to the chassis side
+    const beamY = side * (CHASSIS_W / 2 + 0.05 * SCALE)
+    parts.push(c(C_CHASSIS,
+      translate([0, beamY, CHASSIS_LIFT + 0.4 * SCALE],
+        cuboid({ size: [CHASSIS_L * 0.7, 0.2 * SCALE, 0.8 * SCALE] }))))
+    return parts
   }).flat()
 }
 
@@ -338,7 +360,7 @@ function main(params = {}) {
 
   if (mode === 'transit') {
     // Chassis raised to sit inside ring centre
-    const CHASSIS_RISE = RING_H / 2 - CHASSIS_H / 2 + TRACK_H
+    const CHASSIS_RISE = RING_H / 2 - CHASSIS_H / 2 + 0.55 * SCALE
     const chassisGroup = translate([0, 0, CHASSIS_RISE], union(
       chassis(),
       ...tracks(),
