@@ -731,3 +731,22 @@ describe('starquiver', () => {
     expect(by0).toBeGreaterThan(-500);
   });
 });
+
+describe('starschool page', () => {
+  const mdx = fs.readFileSync(path.join(SITE, 'docs/modules/starschool.mdx'), 'utf8');
+  const docked = mdx.slice(mdx.indexOf("mode: 'docked'"), mdx.indexOf("mode: 'transit'"));
+
+  it('first-mode prompt describes the modelled module, not a station around it', () => {
+    const prompt = /imaginePrompt: '([^']*)'/.exec(docked)[1];
+    expect(prompt).toMatch(/vertical white cylind/);
+    expect(prompt).toMatch(/dome/);
+    expect(prompt).toMatch(/no people/);
+    expect(prompt).not.toMatch(/rotating|Earth and Moon/);
+  });
+
+  it('first-mode Overview camera sees the dome end from below', () => {
+    const view = /label: 'Overview', pos: \[\s*([-\d.]+),\s*([-\d.]+),\s*([-\d.]+)\]/.exec(docked);
+    expect(view).not.toBeNull();
+    expect(Number(view[2])).toBeLessThan(0); // below the mid-height, so the cupola shows
+  });
+});

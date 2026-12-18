@@ -19,7 +19,10 @@ Drag to pan · scroll to zoom · right-drag to orbit. Click the Edit button to e
   height={500}
   modes={[
     { label: '🎓 Docked', params: { mode: 'docked' },
-      imaginePrompt: 'educational module docked to a rotating space station in low lunar orbit, lit classroom visible through windows, Earth and Moon in background, photorealistic' },
+      imaginePrompt: 'single vertical white cylindrical space module, 9 m wide, band of eight windows at mid-height, two flat radiator panels on opposite sides, glass observation dome on the bottom end, docking tunnel with four orange capture petals on top, no engines, no station, no people, black space, photorealistic',
+      views: [
+        { label: 'Overview', pos: [ 0.9, -0.15, -1.5], tgt: [0.0, 0.0, 0.0] },
+      ] },
     { label: '🚀 Transit', params: { mode: 'transit' },
       imaginePrompt: 'cylindrical habitat module in transit to lunar orbit, no engines, clean docking collar at one end, stars in background, photorealistic' },
   ]}

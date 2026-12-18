@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
+- Starschool's first viewer mode opens on a 3/4 Overview from below that shows the whole cylinder (windows, radiator panels, observation dome, docking collar), and its image prompt describes that single module instead of an invented station.
 - The Starburrow viewer opens on a new Cutaway mode: a block of regolith and the buried hull are sliced open together, so the hub column, three gallery floors, collar and dock stubs show in section underground. Its Overview camera and image prompt describe the cutaway; the Surface, Interior and Transit modes are unchanged.
 - Starquiver has no engines: the three descent engines under its base plate are gone from the model, the page's landing sequence and scrap table now say it is delivered by a Starnose descent stage, and its image prompts ask for plain end plates with no nozzles. In the horizontal landed view the skid rails now run under the bundle (they were a full length off to one side).
 - The Starox model has larger oxygen and hydrogen tanks, a closed pipe ring with a vertical manifold and branch pipes, and its Overview camera and image prompt now show the tank bank; the Starvault campus lies on a ground slab, with its three vaults on their sides under regolith mounds with end hatches, white radiator panels on legs, and a solar mast and dish standing on the ground. `strut` is exported from the shared model library.
