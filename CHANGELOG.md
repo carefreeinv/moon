@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
+- Four renders were removed as inaccurate: Starspin (its slideshow slide too), Starspin's landed and descent views, and Starboost's Hex-7 view, which has no render for now.
 - The Starexo frame is tied to the module at both ends: a hexagonal band at the top and at the bottom of the body, with six open spokes from the hull to the corner posts (no plates, and a docking opening above stays clear). Starboost-X, Pinwheel and Starexo all use it. Pinwheel's frames now wrap each unit from end to end (they were half a body too high), and it has a closer Overview camera.
 - Starspin stands on a ring foundation slab held by twelve anchor piles, and its pods ride wheeled bogies on a circular ground track, in the 3D model and the page text.
 - The home page slideshow no longer shows Starspin; its render was removed as inaccurate.
@@ -30,7 +31,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Saved camera views for 20 cutaway interiors were in the wrong coordinates; they now look at the right deck, including the craft that are cut on the other side.
 
 ### Added
-- Photoreal renders for 41 more module pages, plus Pinwheel and Starexo, and a `--primary` option on the render generator (`npm --prefix site run renders -- --primary --page=<pages>`) that makes only each page's first-mode render, not its other modes.
+- Photoreal renders for 39 more module pages, plus Pinwheel and Starexo, and a `--primary` option on the render generator (`npm --prefix site run renders -- --primary --page=<pages>`) that makes only each page's first-mode render, not its other modes.
 - A spin-gravity calculator on the Starspin and Starcarousel pages: change arm radius and rotation rate to see centripetal and resultant gravity (local gravity added as a vector), tilt, Coriolis acceleration, head-to-foot gradient and the RPM for 1 g or Mars gravity.
 - Starcannon has a mass-driver calculator: set exit velocity, track length, block mass, array power and efficiency to see acceleration, shot time, energy per shot, recharge time, shots per day, water delivered per year and the block's stress margin against ice failure.
 - An oxygen-supply calculator on the Starox page: set crew, EVA rate, buffer days and number of units to see oxygen demand, share of Starox capacity, units needed, water and hydrogen, electrical power at the rated draw, and buffer mass.
