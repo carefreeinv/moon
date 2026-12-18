@@ -317,12 +317,6 @@
     "promptHash": "63cb477e4c63e2bf37ee795be93d9a2ed44685264133ddad27f238a2bc0dcccc",
     "timestamp": "2026-12-18T06:29:56.287Z"
   },
-  "starforge:94e2bd1c3b0a4c118631737d16c407bf72c05afe3b2a9f056a5f7de375a4e76b": {
-    "v": 2,
-    "sourceHash": "f93a1f9f148aacd20b91ebc4d9b7bef6d7ba862bad98ebc09814c94e586d1df3",
-    "promptHash": "94e2bd1c3b0a4c118631737d16c407bf72c05afe3b2a9f056a5f7de375a4e76b",
-    "timestamp": "2026-12-18T06:29:56.690Z"
-  },
   "stardig:f80555310cd1655abaefe451894485cfb0cb162fcbba46dcac57a9be44160659": {
     "v": 2,
     "sourceHash": "79a29a600e64ecdc650894ff2ae2bbb0f0eea8f84d23266dd217fd5ccaea2339",
@@ -436,5 +430,11 @@
     "sourceHash": "adf432555edb320226f6ffecd632201318fefce0ef16a7e4e95cfbe5dc8a1a6b",
     "promptHash": "47f5a01be1d86f0bbfe651d16015bdf7633a77713a07d0a3bb7e64c93b9df5a0",
     "timestamp": "2026-12-18T10:11:18.387Z"
+  },
+  "starforge:decf2347d630b2303c3d95559bfaabd5bb562ef916568f9f3c9a10e7a7620d43": {
+    "v": 2,
+    "sourceHash": "f93a1f9f148aacd20b91ebc4d9b7bef6d7ba862bad98ebc09814c94e586d1df3",
+    "promptHash": "decf2347d630b2303c3d95559bfaabd5bb562ef916568f9f3c9a10e7a7620d43",
+    "timestamp": "2026-12-18T10:04:35.087Z"
   }
 }
