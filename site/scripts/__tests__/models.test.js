@@ -822,3 +822,22 @@ describe('starscrew', () => {
     }
   });
 });
+
+describe('starschool page', () => {
+  const mdx = fs.readFileSync(path.join(SITE, 'docs/modules/starschool.mdx'), 'utf8');
+  const docked = mdx.slice(mdx.indexOf("mode: 'docked'"), mdx.indexOf("mode: 'transit'"));
+
+  it('first-mode prompt shows the module docked to the station', () => {
+    const prompt = /imaginePrompt: '([^']*)'/.exec(docked)[1];
+    expect(prompt).toMatch(/white cylindrical habitat module/);
+    expect(prompt).toMatch(/docked to a large rotating space station/);
+    expect(prompt).toMatch(/dome/);
+    expect(prompt).toMatch(/no engines, no people/);
+  });
+
+  it('first-mode Overview camera sees the dome end from below', () => {
+    const view = /label: 'Overview', pos: \[\s*([-\d.]+),\s*([-\d.]+),\s*([-\d.]+)\]/.exec(docked);
+    expect(view).not.toBeNull();
+    expect(Number(view[2])).toBeLessThan(0); // below the mid-height, so the cupola shows
+  });
+});
