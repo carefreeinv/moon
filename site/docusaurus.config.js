@@ -1,6 +1,7 @@
 // @ts-check
 const { themes } = require('prism-react-renderer');
 const { DONATE_URL, COPY } = require('./src/donate');
+const contributeNudge = require('./src/remark/contribute-nudge');
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
@@ -35,6 +36,7 @@ const config = {
         docs: {
           sidebarPath: './sidebars.js',
           routeBasePath: 'docs',
+          remarkPlugins: [contributeNudge],
         },
         blog: false,
         theme: {
