@@ -197,12 +197,6 @@
     "promptHash": "6472b86c27315606c9c93e15ef813f2cbd9f6f21a3f3c107b0163371298385d8",
     "timestamp": "2026-12-18T06:02:26.225Z"
   },
-  "starmom:8c9cea09749c3efc05d42090718b93b12aa45b3bec44f55e6fdafd6153f5f664": {
-    "v": 2,
-    "sourceHash": "51b5eff8e75c9f3b5bc9e195377323814973354ed4a7a55ccf47865648d18274",
-    "promptHash": "8c9cea09749c3efc05d42090718b93b12aa45b3bec44f55e6fdafd6153f5f664",
-    "timestamp": "2026-12-18T06:02:26.295Z"
-  },
   "starmorgue:91a9e4d9fbaed96d0fcfd5c4e67681cef52ecf306309d5445c942d474c36c49d": {
     "v": 2,
     "sourceHash": "ee003cd0d2351c4e15b964aea03a62694a71a2b0f4bf40f283c7813e2c3f8aca",
@@ -436,5 +430,11 @@
     "sourceHash": "8c3d694f3b0b6753cc9aa69e3400caefa0486856ac72ed11606bab6fc0352ae4",
     "promptHash": "51ea7b7ecaeaa64459279f64677caeb696cb24094bdb2dca9853e22621a2b154",
     "timestamp": "2026-12-18T10:11:11.420Z"
+  },
+  "starmom:f39015d41fae7c1f1f501463496fb219a88f575e6b80584277abff452d9178a8": {
+    "v": 2,
+    "sourceHash": "cae53383cff623914bc1269785ea3d61dbf1cdfe66bab54e5af13e2250bc1727",
+    "promptHash": "f39015d41fae7c1f1f501463496fb219a88f575e6b80584277abff452d9178a8",
+    "timestamp": "2026-12-18T10:10:58.079Z"
   }
 }
