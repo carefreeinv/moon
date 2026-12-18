@@ -250,6 +250,37 @@ const MANIFEST = [
     out:    'startruck.svg',
     params: {},
   },
+  // --- Modules whose catalogue tile had no thumbnail ---
+  {
+    src:    'startube.jscad.js',
+    out:    'startube.svg',
+    params: { mode: 'standard' },
+  },
+  {
+    src:    'starspin.jscad.js',
+    out:    'starspin.svg',
+    params: { mode: 'deployed' },
+  },
+  {
+    src:    'starcommons.jscad.js',
+    out:    'starcommons.svg',
+    params: { mode: 'exterior' },
+  },
+  {
+    src:    'starmom.jscad.js',
+    out:    'starmom.svg',
+    params: { mode: 'surface' },
+  },
+  {
+    src:    'starschool.jscad.js',
+    out:    'starschool.svg',
+    params: { mode: 'docked' },
+  },
+  {
+    src:    'starvault.jscad.js',
+    out:    'starvault.svg',
+    params: { mode: 'campus' },
+  },
 ];
 
 // ---------------------------------------------------------------------------

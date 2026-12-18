@@ -34,6 +34,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Saved camera views for 20 cutaway interiors were in the wrong coordinates; they now look at the right deck, including the craft that are cut on the other side.
 
 ### Added
+- Catalogue thumbnails for Startube, Starspin, Starcommons, Starmom, Starschool and Starvault, so their tiles no longer show a blank placeholder while they have no render.
 - Docs pages with three or more sections show one "Have an idea? Spot an issue? Contribute!" line between two of them, at a position and wording fixed per page, that opens the page's source in GitHub's web editor; `hide_contribute: true` in front matter turns it off.
 - Photoreal renders for 39 more module pages, plus Pinwheel and Starexo, and a `--primary` option on the render generator (`npm --prefix site run renders -- --primary --page=<pages>`) that makes only each page's first-mode render, not its other modes.
 - A spin-gravity calculator on the Starspin and Starcarousel pages: change arm radius and rotation rate to see centripetal and resultant gravity (local gravity added as a vector), tilt, Coriolis acceleration, head-to-foot gradient and the RPM for 1 g or Mars gravity.
