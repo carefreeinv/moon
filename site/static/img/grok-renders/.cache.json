@@ -77,12 +77,6 @@
     "promptHash": "4fc4c160eeee915f5ff4c4557330ddc37498f8b9de932be459274748896a649c",
     "timestamp": "2026-12-11T08:42:56.343Z"
   },
-  "starspin:8e80c4a21449d4f1bc38a98477b686e722f954e7d7ee0aeb846d9d6956e17565": {
-    "v": 2,
-    "sourceHash": "43e60dfde9c800cfd81ddaece70f639c278ec1eb63996f3d13c4a0ed5cab3c8a",
-    "promptHash": "8e80c4a21449d4f1bc38a98477b686e722f954e7d7ee0aeb846d9d6956e17565",
-    "timestamp": "2026-12-11T08:42:56.716Z"
-  },
   "starpower--stowed:3f90dc3c348c0dc0947ad04cbf79dff15027b0f981e5d30da1f241d0ca20d381": {
     "v": 2,
     "sourceHash": "4317310f6c52fb265265b141b02c96ae6ffa4e66756f415401dc78c9d25e3b31",
@@ -112,5 +106,323 @@
     "sourceHash": "dda8995793f65cf19e28b4defd65814cba401b9b7c1747d99f18b61c67415e09",
     "promptHash": "dd965282f5ed8bad078058763a7e0c2c04493fabb9dbd3af83eeff63cd58b867",
     "timestamp": "2026-12-11T07:31:17.070Z"
+  },
+  "starcommons:958ab4175fba3e6ed2ce95183a35762a95ceabd74dea82996db64d6de7561f1d": {
+    "v": 2,
+    "sourceHash": "11c99371b4a447af7930e8e6fe778892c49ec457802516e4250fe099a1d4f58d",
+    "promptHash": "958ab4175fba3e6ed2ce95183a35762a95ceabd74dea82996db64d6de7561f1d",
+    "timestamp": "2026-12-18T05:54:09.764Z"
+  },
+  "starcafe:f8a60ffd85a2d477bc5e033f412bfb0614bb2e6e39f1c66acda6fc5187b4e85e": {
+    "v": 2,
+    "sourceHash": "098d0140cb0dead6e797e654deaffd4703870746cd4ffd652734a3e8b57064de",
+    "promptHash": "f8a60ffd85a2d477bc5e033f412bfb0614bb2e6e39f1c66acda6fc5187b4e85e",
+    "timestamp": "2026-12-18T05:54:10.102Z"
+  },
+  "starcare:2269da234b0403841ee96b5346ac49c0e38492c5b59f468f61320385d841b432": {
+    "v": 2,
+    "sourceHash": "5e8b1458e5dce2c8009e950c8912b3773eedd45869292370433462e6955f7569",
+    "promptHash": "2269da234b0403841ee96b5346ac49c0e38492c5b59f468f61320385d841b432",
+    "timestamp": "2026-12-18T05:54:10.457Z"
+  },
+  "starcarousel:248c188e854a9289fa63a98ab6e596a01f0f4a5ba1c8f7ba4c5333bcc6b969a9": {
+    "v": 2,
+    "sourceHash": "5dc5c0fcdabf352e00b88570cb0bc3718b2baa6026d2802d5b08a6d53c543fa4",
+    "promptHash": "248c188e854a9289fa63a98ab6e596a01f0f4a5ba1c8f7ba4c5333bcc6b969a9",
+    "timestamp": "2026-12-18T05:54:10.657Z"
+  },
+  "starburrow:9ee7c794b881b0dc7b3d60d049fd4b4df5e9a464be609fbfd591204eefb8a72e": {
+    "v": 2,
+    "sourceHash": "4cce04895c3d602f87155c63d1f70513bca69115a76902324ea07dbfec21d0b3",
+    "promptHash": "9ee7c794b881b0dc7b3d60d049fd4b4df5e9a464be609fbfd591204eefb8a72e",
+    "timestamp": "2026-12-18T05:54:11.067Z"
+  },
+  "stargym:0206dd07345db802556b79c12322b47ab6106e67b0e5c29819aca160ed1ac110": {
+    "v": 2,
+    "sourceHash": "f11544d32132fe85f8da713d961b63b8b266ac7ee0cd0c434c9d6f7591b45599",
+    "promptHash": "0206dd07345db802556b79c12322b47ab6106e67b0e5c29819aca160ed1ac110",
+    "timestamp": "2026-12-18T05:54:15.826Z"
+  },
+  "starstudio:e2030bf8ef8cbe3ae242c9bcaf8a65e5771c2304fd135b0cfeb4bbf140587613": {
+    "v": 2,
+    "sourceHash": "3e62e27eb485202ffbbe1d10e218b4c0569c00db8996cfb78dc4addf892becfa",
+    "promptHash": "e2030bf8ef8cbe3ae242c9bcaf8a65e5771c2304fd135b0cfeb4bbf140587613",
+    "timestamp": "2026-12-18T05:54:16.345Z"
+  },
+  "startheater:db61a04a9ca39ecb2e90a26d08022f1d005abf10f9f5745e0a13a647c634a44a": {
+    "v": 2,
+    "sourceHash": "dfcb1a62d9fab51270066414f329dbe1a8c228a800ec2bae03ab317a7f124e46",
+    "promptHash": "db61a04a9ca39ecb2e90a26d08022f1d005abf10f9f5745e0a13a647c634a44a",
+    "timestamp": "2026-12-18T05:54:17.077Z"
+  },
+  "startube:8844f7f64d9b89e5e3a21e56bfcb55428a8993cdfbbec6d2bb0d74c7e6e6c4c5": {
+    "v": 2,
+    "sourceHash": "766b85816156689a84a789237483696705b34ad6f820adfab3264ef8679f5d05",
+    "promptHash": "8844f7f64d9b89e5e3a21e56bfcb55428a8993cdfbbec6d2bb0d74c7e6e6c4c5",
+    "timestamp": "2026-12-18T05:54:17.819Z"
+  },
+  "startent:8e9094cffcfcf0759c44b749e5329e79e7e9b640ba8077ab1be80eb9e491bd32": {
+    "v": 2,
+    "sourceHash": "e6b57150d2d2635859cafaaff7f8a7949eb1ea5377b2d6e816274fd23382f27f",
+    "promptHash": "8e9094cffcfcf0759c44b749e5329e79e7e9b640ba8077ab1be80eb9e491bd32",
+    "timestamp": "2026-12-18T05:54:17.827Z"
+  },
+  "starmind:6b91ee2e2c8464f6a8645999a96e575e6fdab560eb64d69061e998ec46a3a711": {
+    "v": 2,
+    "sourceHash": "08975eea051a239eff55aa5f6c3cd2ad0f48c04faa27dc064c75311f5cde6239",
+    "promptHash": "6b91ee2e2c8464f6a8645999a96e575e6fdab560eb64d69061e998ec46a3a711",
+    "timestamp": "2026-12-18T06:02:19.325Z"
+  },
+  "starbano:7a16516883e180b65c70148b26409725b1749bfe9a6e62434687ada80c62848f": {
+    "v": 2,
+    "sourceHash": "ab95e3522fb3dee76d4a850e17c9e2424e081a4756e22f5c36e130501f61301f",
+    "promptHash": "7a16516883e180b65c70148b26409725b1749bfe9a6e62434687ada80c62848f",
+    "timestamp": "2026-12-18T06:02:19.923Z"
+  },
+  "starhospital:5de051b15d8fdf9d4607925947130742e22261019ae2f1e2659d545364711c17": {
+    "v": 2,
+    "sourceHash": "d861747a6e64c60470dc3786775043c6538699dcdddc92a196ddfa430882d4c4",
+    "promptHash": "5de051b15d8fdf9d4607925947130742e22261019ae2f1e2659d545364711c17",
+    "timestamp": "2026-12-18T06:02:20.119Z"
+  },
+  "starguard:20262ed603e68bd7e74cb3593eb17ecef2d446ba97b1a899836a06ca11ca6728": {
+    "v": 2,
+    "sourceHash": "7315faa28159fb8d18262fe3c48beb6b24628b869824316ac4f801373e957ce0",
+    "promptHash": "20262ed603e68bd7e74cb3593eb17ecef2d446ba97b1a899836a06ca11ca6728",
+    "timestamp": "2026-12-18T06:02:20.316Z"
+  },
+  "starevac:b9d17f37fbb3ced4cf48fca89cd2d06ff54c328f5967c559cea4c8d93f4ac393": {
+    "v": 2,
+    "sourceHash": "9813dcbd8e920dcff180f0291d43daf2173f9b64a911579c568415da5bfdaed7",
+    "promptHash": "b9d17f37fbb3ced4cf48fca89cd2d06ff54c328f5967c559cea4c8d93f4ac393",
+    "timestamp": "2026-12-18T06:02:20.569Z"
+  },
+  "starschool:6472b86c27315606c9c93e15ef813f2cbd9f6f21a3f3c107b0163371298385d8": {
+    "v": 2,
+    "sourceHash": "0ba59f1fe25ba8bd1c84836b6f3489cf3284abe7bcf9d8976f044dbbead2881a",
+    "promptHash": "6472b86c27315606c9c93e15ef813f2cbd9f6f21a3f3c107b0163371298385d8",
+    "timestamp": "2026-12-18T06:02:26.225Z"
+  },
+  "starmom:8c9cea09749c3efc05d42090718b93b12aa45b3bec44f55e6fdafd6153f5f664": {
+    "v": 2,
+    "sourceHash": "51b5eff8e75c9f3b5bc9e195377323814973354ed4a7a55ccf47865648d18274",
+    "promptHash": "8c9cea09749c3efc05d42090718b93b12aa45b3bec44f55e6fdafd6153f5f664",
+    "timestamp": "2026-12-18T06:02:26.295Z"
+  },
+  "starmorgue:91a9e4d9fbaed96d0fcfd5c4e67681cef52ecf306309d5445c942d474c36c49d": {
+    "v": 2,
+    "sourceHash": "ee003cd0d2351c4e15b964aea03a62694a71a2b0f4bf40f283c7813e2c3f8aca",
+    "promptHash": "91a9e4d9fbaed96d0fcfd5c4e67681cef52ecf306309d5445c942d474c36c49d",
+    "timestamp": "2026-12-18T06:02:26.389Z"
+  },
+  "startriage:fe6c6d714e224d0c1cf7ac62d9d34a919cd64e01792349013f8040634ccecb72": {
+    "v": 2,
+    "sourceHash": "889161e3d299137aeb8d285e7057ff14adda053a04914efee5a18370b6beb3e8",
+    "promptHash": "fe6c6d714e224d0c1cf7ac62d9d34a919cd64e01792349013f8040634ccecb72",
+    "timestamp": "2026-12-18T06:02:27.143Z"
+  },
+  "starwash:7039bd79ac2327fe83eb8d95f385b90cf942745e3436747eac3f6eaa67e9517b": {
+    "v": 2,
+    "sourceHash": "c51698965a12b08dec10cf530bc1e00c517edbbeaf632a3cc98e1d4ab04651e2",
+    "promptHash": "7039bd79ac2327fe83eb8d95f385b90cf942745e3436747eac3f6eaa67e9517b",
+    "timestamp": "2026-12-18T06:02:27.219Z"
+  },
+  "starhopper:daa3622fec1443afa30cbf8a27d84b031a950c2fe97afb9ea8356330ca5d8050": {
+    "v": 2,
+    "sourceHash": "83e4a3e7cbbb001962111edaa52ddf34ab68b88692b091586d870c8bfff1cff2",
+    "promptHash": "daa3622fec1443afa30cbf8a27d84b031a950c2fe97afb9ea8356330ca5d8050",
+    "timestamp": "2026-12-18T06:07:37.920Z"
+  },
+  "starlab:2f0fb0da94cb9e0a2dace399802cc16c2b476ec547c4fca2aa4ccfbfcb953876": {
+    "v": 2,
+    "sourceHash": "686d9417b5fab16c3d938ab7b913f40d1166cba1148d1c681eb428b0f927929e",
+    "promptHash": "2f0fb0da94cb9e0a2dace399802cc16c2b476ec547c4fca2aa4ccfbfcb953876",
+    "timestamp": "2026-12-18T06:07:38.197Z"
+  },
+  "starmail:a12570ccf45ddbcd1e069efe960cc0d288db37831f4853bb7ce4d395e38c123e": {
+    "v": 2,
+    "sourceHash": "5eebde4058ee6a3a9ef802a5a06ce8d0d8f4b77cd1b1cf99e4b9397ebac522c4",
+    "promptHash": "a12570ccf45ddbcd1e069efe960cc0d288db37831f4853bb7ce4d395e38c123e",
+    "timestamp": "2026-12-18T06:07:38.393Z"
+  },
+  "stargarage:851f96d409fa5cbbeef83603cbf488e04d91dcad63c7e063f38124c019c2d11c": {
+    "v": 2,
+    "sourceHash": "87e6bb8ccd63c54183dbead656a96a51b88ad87b4575ae3d4663bb55219e8965",
+    "promptHash": "851f96d409fa5cbbeef83603cbf488e04d91dcad63c7e063f38124c019c2d11c",
+    "timestamp": "2026-12-18T06:07:38.554Z"
+  },
+  "stardata:f708f661b92fc726992af30101519e101dbff564596adb6d339fd2be05e4fde4": {
+    "v": 2,
+    "sourceHash": "196d7dbdac6bcb900b57e49d8ec6966ae6920e7ebc9682833cdb950aba58e537",
+    "promptHash": "f708f661b92fc726992af30101519e101dbff564596adb6d339fd2be05e4fde4",
+    "timestamp": "2026-12-18T06:07:39.340Z"
+  },
+  "starox:36a555727cbeee729e465204b07e8b1b23c139ea62362c9d4a172e4c84dac402": {
+    "v": 2,
+    "sourceHash": "92ec27fca30d8ceaf9aa74aaf8ae193af418ee2590e4733b14025f97ee1233e2",
+    "promptHash": "36a555727cbeee729e465204b07e8b1b23c139ea62362c9d4a172e4c84dac402",
+    "timestamp": "2026-12-18T06:07:44.569Z"
+  },
+  "staroffice:861ea16d406c0f6cc04acd015b052d69a0a75f6df27cff4aa32521d2a6651fe0": {
+    "v": 2,
+    "sourceHash": "e61144a7005e162eff5810722cb0ee911d85164d476f34185848b470a19f8cf1",
+    "promptHash": "861ea16d406c0f6cc04acd015b052d69a0a75f6df27cff4aa32521d2a6651fe0",
+    "timestamp": "2026-12-18T06:07:44.993Z"
+  },
+  "starvault:66f3b9b83d9b7a78719874a10dae3e78e05c3efb30f5ea4287d44d80760ada92": {
+    "v": 2,
+    "sourceHash": "4b9f66462d895a450e803a8221cc419d8686660bc06021aa46d67a515957525a",
+    "promptHash": "66f3b9b83d9b7a78719874a10dae3e78e05c3efb30f5ea4287d44d80760ada92",
+    "timestamp": "2026-12-18T06:07:45.049Z"
+  },
+  "startruck:4667f5e04aca219837e93879620ea0e61fe828c65c6d9e9bb811d8e766636716": {
+    "v": 2,
+    "sourceHash": "fcfd386cc71a3502bfa10019e3a5f8d96b29ffbb09e1666d5a290509c5fb1fbd",
+    "promptHash": "4667f5e04aca219837e93879620ea0e61fe828c65c6d9e9bb811d8e766636716",
+    "timestamp": "2026-12-18T06:07:45.271Z"
+  },
+  "starworkshop:f3e5a5a0a16f3a27191a5ab63a87f74ef259aa80efe90abc65bce2e537234df7": {
+    "v": 2,
+    "sourceHash": "36608c344bacd590fb298626ead3b1c870e90a0a9e8fa90421ef440a70db6019",
+    "promptHash": "f3e5a5a0a16f3a27191a5ab63a87f74ef259aa80efe90abc65bce2e537234df7",
+    "timestamp": "2026-12-18T06:07:45.373Z"
+  },
+  "starheater:e42c075a0234d1b01e8957969ad8be31917ed3834d64b08173cf36b2e3ffb2e7": {
+    "v": 2,
+    "sourceHash": "c7007147aabb95719a696d2bef25499a68b67ac7be26d2a990b13f2af4663f13",
+    "promptHash": "e42c075a0234d1b01e8957969ad8be31917ed3834d64b08173cf36b2e3ffb2e7",
+    "timestamp": "2026-12-18T06:14:12.321Z"
+  },
+  "starcrete:41266ac2a52568abdb6ee40d6668d0243264d53c4307b8770a4edadb8e09f148": {
+    "v": 2,
+    "sourceHash": "ac38d616be1540ce9b35fadb7e5e17f8ad1c26b6941841abcf3c1c1a8ed1028c",
+    "promptHash": "41266ac2a52568abdb6ee40d6668d0243264d53c4307b8770a4edadb8e09f148",
+    "timestamp": "2026-12-18T06:14:12.667Z"
+  },
+  "starfusion:344d1d08f98171bba1f6f6b4c9e6eddcce8ec7b4e5615d2a810f74c27600ead3": {
+    "v": 2,
+    "sourceHash": "a379fcf29a52b33ff9b21ccaf1cd5fe609cfd32b00be8c1ef408c0235b1c23d8",
+    "promptHash": "344d1d08f98171bba1f6f6b4c9e6eddcce8ec7b4e5615d2a810f74c27600ead3",
+    "timestamp": "2026-12-18T06:14:12.770Z"
+  },
+  "starlox:e15761f04c196ce42e7fe9802a8a12a852a8a57ba89c8f29619bb0d165b24163": {
+    "v": 2,
+    "sourceHash": "0435cbe5da23138e591b84f33ab8195b9f420479351e3707304000dcaa750d17",
+    "promptHash": "e15761f04c196ce42e7fe9802a8a12a852a8a57ba89c8f29619bb0d165b24163",
+    "timestamp": "2026-12-18T06:14:13.647Z"
+  },
+  "starhelium:fd2418c6a985fc4e80da4c93cafbc9ecc91f31a2ba959514db7f1aabc530e564": {
+    "v": 2,
+    "sourceHash": "f30d687473ca612f0046887b20aad6f3ca4ffc3083411b6ad908fab6314e14cd",
+    "promptHash": "fd2418c6a985fc4e80da4c93cafbc9ecc91f31a2ba959514db7f1aabc530e564",
+    "timestamp": "2026-12-18T06:14:14.539Z"
+  },
+  "starmethane:83c837a40be50469b9ec48e73c897c8ec9b95dbf3257150f514a4d085c3e229e": {
+    "v": 2,
+    "sourceHash": "5361188d6ae8d678a74b763d1991831be587e2bee1e70d79f9e4f6fdc5685010",
+    "promptHash": "83c837a40be50469b9ec48e73c897c8ec9b95dbf3257150f514a4d085c3e229e",
+    "timestamp": "2026-12-18T06:14:18.475Z"
+  },
+  "starmirror:dcd6cd2949a1ba67d3ec653614301ac9c56b753d72ff9c2b9e17cc1483a04305": {
+    "v": 2,
+    "sourceHash": "0ba43efc17aeb45ccc7a626677b46edaf07a9ce56e509ddd41cfe276706dca57",
+    "promptHash": "dcd6cd2949a1ba67d3ec653614301ac9c56b753d72ff9c2b9e17cc1483a04305",
+    "timestamp": "2026-12-18T06:14:19.344Z"
+  },
+  "starpotash:12e11033b49b66dc3aa6643e7e7192254b2d963ba140802d1b30af3e72f3ceac": {
+    "v": 2,
+    "sourceHash": "18a455474293ea8cf414aaf0c975f66f74ee3c04a77a28e2f43da394e630f2d1",
+    "promptHash": "12e11033b49b66dc3aa6643e7e7192254b2d963ba140802d1b30af3e72f3ceac",
+    "timestamp": "2026-12-18T06:14:19.434Z"
+  },
+  "starpower:d8f8bfe05648e9c5a0328fc986460a92806397df8c09010dbe620203ac3cae7d": {
+    "v": 2,
+    "sourceHash": "2c5a18dff1c7236488d257252048c237842b7c76c49eb26183dcea82a952e9b1",
+    "promptHash": "d8f8bfe05648e9c5a0328fc986460a92806397df8c09010dbe620203ac3cae7d",
+    "timestamp": "2026-12-18T06:14:20.453Z"
+  },
+  "starwater:5e34f2b6fbe82c482738c566bb041891c5031052e249a6f66cce41649c991466": {
+    "v": 2,
+    "sourceHash": "9c851b6dba703638f379cd724d52aceb2ac7bdc34c4bea2ae85146c0d736b25a",
+    "promptHash": "5e34f2b6fbe82c482738c566bb041891c5031052e249a6f66cce41649c991466",
+    "timestamp": "2026-12-18T06:14:20.709Z"
+  },
+  "stargov:63cb477e4c63e2bf37ee795be93d9a2ed44685264133ddad27f238a2bc0dcccc": {
+    "v": 2,
+    "sourceHash": "5dd1193bde412b84df8d1211ede654d8cb5058b54a3062b90d3a7c6fc1ce66c5",
+    "promptHash": "63cb477e4c63e2bf37ee795be93d9a2ed44685264133ddad27f238a2bc0dcccc",
+    "timestamp": "2026-12-18T06:29:56.287Z"
+  },
+  "starforge:94e2bd1c3b0a4c118631737d16c407bf72c05afe3b2a9f056a5f7de375a4e76b": {
+    "v": 2,
+    "sourceHash": "f93a1f9f148aacd20b91ebc4d9b7bef6d7ba862bad98ebc09814c94e586d1df3",
+    "promptHash": "94e2bd1c3b0a4c118631737d16c407bf72c05afe3b2a9f056a5f7de375a4e76b",
+    "timestamp": "2026-12-18T06:29:56.690Z"
+  },
+  "stardig:f80555310cd1655abaefe451894485cfb0cb162fcbba46dcac57a9be44160659": {
+    "v": 2,
+    "sourceHash": "79a29a600e64ecdc650894ff2ae2bbb0f0eea8f84d23266dd217fd5ccaea2339",
+    "promptHash": "f80555310cd1655abaefe451894485cfb0cb162fcbba46dcac57a9be44160659",
+    "timestamp": "2026-12-18T06:29:57.339Z"
+  },
+  "starcannon:23707e7baa218ac5e050aa8642928de44345b3021177552dd5c90c3bd3652dee": {
+    "v": 2,
+    "sourceHash": "bdde8b9ae5544dbd11ff9bdb308aab9e2fa07ab9718337067cf81cc287cbd9a4",
+    "promptHash": "23707e7baa218ac5e050aa8642928de44345b3021177552dd5c90c3bd3652dee",
+    "timestamp": "2026-12-18T06:29:57.484Z"
+  },
+  "stardozer:252df297c18076a9cda79d430f0d381704bae125ff9159a3f74917f4d3e61b74": {
+    "v": 2,
+    "sourceHash": "3b0a15fbcd80e164bc7a323c826d987fb83cf39d4209d650e200cb680ce3562a",
+    "promptHash": "252df297c18076a9cda79d430f0d381704bae125ff9159a3f74917f4d3e61b74",
+    "timestamp": "2026-12-18T06:29:57.607Z"
+  },
+  "starpiles:f255a51e821be330bf68007c0053e648a620e786558451ba50aea931511241dd": {
+    "v": 2,
+    "sourceHash": "14c2a3a821b5383b3c747634e087a569ae6d524e3edb6a587279469204a5d321",
+    "promptHash": "f255a51e821be330bf68007c0053e648a620e786558451ba50aea931511241dd",
+    "timestamp": "2026-12-18T06:30:02.107Z"
+  },
+  "starscrew:7e511e96be97ffb2b9666e09b3fdf881f79bb92ecf63f24000a58d2bf5ee898c": {
+    "v": 2,
+    "sourceHash": "60e10cf70b2b1f1282a010f3d5d1d209251332c385817b7b0abef6f857077e27",
+    "promptHash": "7e511e96be97ffb2b9666e09b3fdf881f79bb92ecf63f24000a58d2bf5ee898c",
+    "timestamp": "2026-12-18T06:30:03.319Z"
+  },
+  "starquiver:e01e358e081e819987ab68411376cc7cf4083cd1f67190083173a1bf8867dae0": {
+    "v": 2,
+    "sourceHash": "6113174999cfe6bfa01545b312e49670948f04b5f8bcd12c580cbb70a099e147",
+    "promptHash": "e01e358e081e819987ab68411376cc7cf4083cd1f67190083173a1bf8867dae0",
+    "timestamp": "2026-12-18T06:30:03.634Z"
+  },
+  "startower:3613be08c0c081dbe09366a761dee513cac2673b9817ecec7cf4fcc5f19dad86": {
+    "v": 2,
+    "sourceHash": "76042731f3a06baabd694654bdb91726519fee31306108d0c9613e07b7363cd3",
+    "promptHash": "3613be08c0c081dbe09366a761dee513cac2673b9817ecec7cf4fcc5f19dad86",
+    "timestamp": "2026-12-18T06:30:03.969Z"
+  },
+  "startrack:713248083311d0c9d0e8098bcdf653b1479fc5e8848bd350fb3698d994e31191": {
+    "v": 2,
+    "sourceHash": "32588e8123433d906023f1ddaa037db79983c98dfcc1df8d403ff88bc673a80f",
+    "promptHash": "713248083311d0c9d0e8098bcdf653b1479fc5e8848bd350fb3698d994e31191",
+    "timestamp": "2026-12-18T06:30:04.691Z"
+  },
+  "starspin:dff8e7d405cd925139cb444474f8752bb8500bca6a0670af20308607904516a6": {
+    "v": 2,
+    "sourceHash": "1a518fb279eff3e61dbc8814ad1975f394014d8540ef74ca7bd49fd5964a84ec",
+    "promptHash": "dff8e7d405cd925139cb444474f8752bb8500bca6a0670af20308607904516a6",
+    "timestamp": "2026-12-18T06:32:33.562Z"
+  },
+  "pinwheel:32da08b94a613f0cf615d385f557c156cb2c31bf6f798df553085ebc226e1719": {
+    "v": 2,
+    "sourceHash": "8f342b55ff6eb0e763dbc912b9270109f58d4143204df1a42d53dda3d117800e",
+    "promptHash": "32da08b94a613f0cf615d385f557c156cb2c31bf6f798df553085ebc226e1719",
+    "timestamp": "2026-12-18T07:27:40.822Z"
+  },
+  "starexo:67876b32adc5d4832fa3acf66f0583e1987c0cfebe9e2cff967d511e9423e28d": {
+    "v": 2,
+    "sourceHash": "729e7a169ec6380befc3a4fab1ff6c638ab3476bede2f3275809d4c9a942ee57",
+    "promptHash": "67876b32adc5d4832fa3acf66f0583e1987c0cfebe9e2cff967d511e9423e28d",
+    "timestamp": "2026-12-18T07:13:52.120Z"
   }
 }

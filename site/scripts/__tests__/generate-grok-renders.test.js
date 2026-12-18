@@ -243,8 +243,38 @@ describe('generate-grok-renders', () => {
     expect(calls).toBe(1);
   });
 
+  describe('--primary', () => {
+    const WITH_MODES = [...MANIFEST, { id: 'alpha--interior', page: 'alpha', prompt: 'interior', source: 'alpha interior' }];
+
+    it('makes only the first-mode render of each page', async () => {
+      fs.unlinkSync(path.join(rendersDir, 'beta.jpg'));
+      expect(await run(fetchWith(IMAGE), { manifest: WITH_MODES, primary: true })).toBe(0);
+      expect(calls).toBe(1);
+      expect(fs.existsSync(path.join(rendersDir, 'beta.jpg'))).toBe(true);
+      expect(fs.existsSync(path.join(rendersDir, 'alpha--interior.jpg'))).toBe(false);
+    });
+
+    it('lists only primaries on a dry run', async () => {
+      fs.unlinkSync(path.join(rendersDir, 'beta.jpg'));
+      const lines = [];
+      expect(await run(fetchWith(IMAGE), { manifest: WITH_MODES, primary: true, dryRun: true, log: (l) => lines.push(l) })).toBe(0);
+      expect(lines.join('\n')).toMatch(/would make beta\.jpg/);
+      expect(lines.join('\n')).not.toMatch(/--interior/);
+      expect(lines.join('\n')).toMatch(/dry run, 1 renders/);
+      expect(calls).toBe(0);
+    });
+
+    it('with --page remakes only that page\'s first-mode render', async () => {
+      expect(await run(fetchWith(IMAGE), { manifest: WITH_MODES, primary: true, page: 'alpha' })).toBe(0);
+      expect(calls).toBe(1);
+      expect(fs.readFileSync(path.join(rendersDir, 'alpha.jpg'), 'utf8')).toBe('new-jpeg');
+      expect(fs.readFileSync(path.join(rendersDir, 'beta.jpg'), 'utf8')).toBe('old-jpeg');
+    });
+  });
+
   it('rejects a mistyped option', () => {
     expect(() => parseArgs(['--pages=*'])).toThrow(/unknown option/);
     expect(parseArgs(['--page=*', '--dry-run', '--yes'])).toEqual({ page: '*', dryRun: true, yes: true });
+    expect(parseArgs(['--primary'])).toEqual({ primary: true });
   });
 });

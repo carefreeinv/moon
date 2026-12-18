@@ -20,7 +20,10 @@ Drag to pan · scroll to zoom · right-drag to orbit. Click the Edit button to e
   height={520}
   modes={[
     { label: '🛸 Station', params: { mode: 'station' },
-      imaginePrompt: 'rotating space station in low lunar orbit, ring of rocket stages with habitat modules on radial booms, solar panels, moon in background, photorealistic' },
+      views: [
+        { label: 'Overview', pos: [0.55, -0.85, 0.60], tgt: [0, 0, 0] },
+      ],
+      imaginePrompt: 'space station in low lunar orbit: twelve tall stainless steel rocket stages in a hexagonal ring, each wrapped in a hexagonal grey exoskeleton frame, six thin radial booms with habitat cylinders, solar panels, the Moon small and far away in the black background, photorealistic' },
     { label: '🎯 Catch', params: { mode: 'catch' },
       imaginePrompt: 'close-up of space station ice catch apparatus, large cone-shaped polyethylene net, pressurised water tank, ice block arriving, photorealistic' },
   ]}
