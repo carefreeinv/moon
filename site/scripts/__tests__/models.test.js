@@ -707,3 +707,27 @@ describe('starburrow cutaway', () => {
     expect(z1).toBeGreaterThan(0); // collar stands above grade
   });
 });
+
+describe('starquiver', () => {
+  const jscad = require('@jscad/modeling');
+  const load = () => loadModel(path.join(MODELS_DIR, 'starquiver.jscad.js'));
+
+  it('has nothing below its base plate: no engines on the base', () => {
+    for (const mode of ['exterior', 'interior']) {
+      const parts = load().main({ mode }).flat();
+      const [[, , z0]] = jscad.measurements.measureAggregateBoundingBox(parts);
+      expect(z0, mode).toBeGreaterThanOrEqual(0);
+    }
+  });
+
+  it('lands on skid rails that run along the whole horizontal bundle', () => {
+    const [bundle, rails] = load().main({ mode: 'descent' });
+    const [[, by0], [, by1]] = jscad.measurements.measureBoundingBox(bundle);
+    const [[, ry0], [, ry1]] = jscad.measurements.measureBoundingBox(rails);
+    // the bundle body spans y = 0..1880; a few metres of extracted cargo may stick out past the open end
+    expect(ry0).toBeLessThanOrEqual(0);
+    expect(ry1).toBeGreaterThanOrEqual(1800);
+    expect(by1).toBeLessThanOrEqual(ry1 + 1); // base end does not overhang the rails
+    expect(by0).toBeGreaterThan(-500);
+  });
+});

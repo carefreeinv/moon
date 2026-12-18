@@ -60,11 +60,6 @@ const LEG_OUT_R   = FRAME_R_OUT + 2.20 * SCALE  // foot radial reach
 const LEG_ATTACH_Z = BASE_Z + BUNDLE_H - 0.60 * SCALE  // just below top frame ring
 const LEG_FOOT_Z   = LEG_ATTACH_Z - 1.80 * SCALE       // foot position (lower)
 
-// Descent engine geometry (on the base end)
-const ENG_R      = 0.38 * SCALE
-const ENG_H      = 0.90 * SCALE
-const ENG_RING_R = 2.20 * SCALE
-
 // Startube-compatible port (for maintenance / cargo transfer crew access)
 const TUBE_PORT_R     = 0.8 * SCALE
 const TUBE_PORT_DEPTH = 0.4 * SCALE
@@ -162,19 +157,6 @@ function tubePort (angleRad) {
 /** Two Startube ports for cargo transfer crew access */
 function tubePorts () { return union(tubePort(0), tubePort(Math.PI)) }
 
-function descentEngines () {
-  return colorize(colorNameToRgb('steelblue'),
-    union(...[0, 1, 2].map(i => {
-      const angle = (i / 3) * Math.PI * 2
-      const cx = ENG_RING_R * Math.cos(angle)
-      const cy = ENG_RING_R * Math.sin(angle)
-      return translate([cx, cy, -ENG_H / 2],
-        cylinder({ radius: ENG_R, height: ENG_H, segments: 12, center: [0, 0, 0] })
-      )
-    }))
-  )
-}
-
 // ---------------------------------------------------------------------------
 // Tube bundle — centre + inner ring + outer ring
 // ---------------------------------------------------------------------------
@@ -251,8 +233,8 @@ function cargoItems () {
 // Horizontal skid rails (descent mode)
 // ---------------------------------------------------------------------------
 function skidRails () {
-  // After rotate([PI/2,0,0]), the bundle lies along -Y axis.  
-  // Original top (z=TOTAL_H) is now at y=-TOTAL_H.
+  // After rotate([PI/2,0,0]) and the +TOTAL_H shift, the bundle spans y = 0..TOTAL_H
+  // (original base at y = TOTAL_H, original top at y = 0).
   // Original bundle radius r was in XY plane; now in XZ plane.
   // The "bottom" of the resting bundle is at Z = -FRAME_R_OUT.
   const RAIL_H = 0.25 * SCALE
@@ -261,8 +243,8 @@ function skidRails () {
   const RAIL_Z = -(FRAME_R_OUT + RAIL_H / 2)
   return colorize(colorNameToRgb('dimgray'),
     union(
-      translate([-2.0 * SCALE, -TOTAL_H / 2, RAIL_Z], cuboid({ size: [RAIL_W, RAIL_L, RAIL_H] })),
-      translate([ 2.0 * SCALE, -TOTAL_H / 2, RAIL_Z], cuboid({ size: [RAIL_W, RAIL_L, RAIL_H] })),
+      translate([-2.0 * SCALE,  TOTAL_H / 2, RAIL_Z], cuboid({ size: [RAIL_W, RAIL_L, RAIL_H] })),
+      translate([ 2.0 * SCALE,  TOTAL_H / 2, RAIL_Z], cuboid({ size: [RAIL_W, RAIL_L, RAIL_H] })),
     )
   )
 }
@@ -307,7 +289,6 @@ function main (params) {
   if (mode === 'exterior') {
     return [
       baseDescentPlate(),
-      descentEngines(),
       frameRings(),
       tubeBundleFramework(),
       tubeEndCaps(),         // all tubes capped (top is open — no dome)
@@ -319,7 +300,6 @@ function main (params) {
   if (mode === 'interior') {
     return [
       baseDescentPlate(),
-      descentEngines(),
       frameRings(),
       tubeBundleFramework(),
       tubeEndCaps(0),        // outer tube #0 cap removed
@@ -332,7 +312,6 @@ function main (params) {
     // Rotate the whole vertical bundle 90° → now it lies horizontal along -Y
     const verticalBundle = union(
       baseDescentPlate(),
-      descentEngines(),
       frameRings(),
       tubeBundleFramework(),
       tubeEndCaps(0),   // one end open for extraction
