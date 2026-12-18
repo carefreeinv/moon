@@ -9,6 +9,10 @@ tags: [game]
 
 **A KSP-inspired mission-management strategy game — from first launch to self-governing lunar settlement**
 
+:::caution Early test
+The game is, right now, only an early test. It is an unfinished prototype with known bugs and missing features, and it does not yet play the design described on this page. Treat the description below as the intended design, not what the test does today.
+:::
+
 Luna Base Alpha is designed to be playable as an in-browser strategy game using the same module catalogue, transit infrastructure, and deployment logic described in this documentation. A future iteration may ship as a React Native mobile app and eventually as a native Apple / Android title.
 
 The game models the real decision chain: you are not a single character, you are the *institution in control at a given moment* — and that institution changes as the base grows.

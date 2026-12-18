@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
+- The game says it is an early test: an "EARLY TEST" badge in its top bar, a notice on the start panel, "(early test)" in the page title, and a caution at the top of the game docs page.
 - The 3D viewer is the first thing under the title and class line on every page that has one: Starhome, Starmom, Startower, Startube, Pinwheel, Starboost and Starexo now show it above their introductions; a test keeps the order.
 - Starboost-X units carry a hexagonal Starexo frame (six identical flat faces, three latch levels) instead of round ribs and rings, and dock flat to flat with no gap. Octo-9 is gone, since eight-sided frames cannot tile; larger clusters are hexagonal rings of 6, 12, 18 … units. Pinwheel is a hexagonal ring of 12 units docked face to face (no connecting bars) with six booms and Starhomes, one on each corner unit, instead of four. The transit-mode ring on the Starboost page is 18 units (the third hexagonal ring) instead of 16; its ΔV is unchanged, and its accelerations and de-spin times are scaled from the 16-unit figures.
 - The home page hero shows only the title: the tagline, the Shackleton Crater coordinates line and the "Read the Docs" button are gone.

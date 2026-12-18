@@ -1028,6 +1028,7 @@ function GameCanvas() {
         {/* Top bar */}
         <div className={styles.hudTop}>
           <span className={styles.baseName}>LUNA BASE ALPHA</span>
+          <span className={styles.testBadge} title="The game is an early test: unfinished, with known bugs.">EARLY TEST</span>
           <span className={styles.phase}>{phase}</span>
           <a href="/docs/intro" className={styles.docsLink}>← Docs</a>
         </div>
@@ -1041,6 +1042,9 @@ function GameCanvas() {
               </div>
               <div className={styles.panelSub}>
                 {loading ? status : 'Click to begin'}
+              </div>
+              <div className={styles.panelNotice}>
+                Early test. This game is an unfinished prototype: expect bugs and missing features.
               </div>
               {!loading && (
                 <div className={styles.controls}>
@@ -1106,8 +1110,8 @@ export default function GamePage() {
   return (
     <>
       <Head>
-        <title>Luna Base Alpha · The Game</title>
-        <meta name="description" content="Luna Base Alpha in-browser 3D mission game." />
+        <title>Luna Base Alpha · The Game (early test)</title>
+        <meta name="description" content="Luna Base Alpha in-browser 3D mission game. An early test, not the finished game." />
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
         {/* Prevent Docusaurus injecting a scroll body */}
         <style>{'html,body{overflow:hidden;height:100%;}'}</style>
