@@ -18,6 +18,12 @@ Drag to pan · scroll to zoom · right-drag to orbit. Click the Edit button to e
   sourceUrl="/models/starburrow.jscad.js"
   height={500}
   modes={[
+    { label: '✂️ Cutaway', params: { mode: 'cutaway' },
+      imaginePrompt: 'cutaway view of a lunar surface: a vertical slice through grey regolith reveals a buried pressurised cylindrical hub module, hull wall, central column and three gallery floors in section, collar ring and six dock stubs at the surface, no people, photorealistic',
+      views: [
+        { label: 'Overview', pos: [0.5, 0.25, 1.25], tgt: [0, 0, 0] },
+        { label: 'Hub', pos: [0.1, 0.0, 0.7], tgt: [0, 0, 0] },
+      ] },
     { label: '🌑 Surface', params: { mode: 'surface' },
       imaginePrompt: 'subterranean lunar base hub viewed from above, only the collar ring and six tunnel dock ports visible above the regolith surface, dusty grey lunar landscape, photorealistic cinematic lighting',
       views: [

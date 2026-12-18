@@ -9,6 +9,8 @@
  *   Regolith:      Represented as thick disc at surface with hole for collar
  *
  * Modes:
+ *   cutaway  — a block of regolith and the buried hull both sliced open (−Y half
+ *              removed): hub floors and column in section, collar and docks at grade
  *   surface  — view from above: regolith disc with collar ring + 6 dock stubs visible
  *   interior — regolith removed, cylinder cut open to show pressurised underground hub
  *   transit  — Starnose + shipping ring (pre-burial delivery config)
@@ -150,12 +152,12 @@ function adapter() {
 }
 
 function getParameterDefinitions() {
-  return [{ name: 'mode', type: 'choice', initial: 'surface',
-    values: ['surface','interior','transit'], captions: ['Surface','Interior','Transit'] }]
+  return [{ name: 'mode', type: 'choice', initial: 'cutaway',
+    values: ['cutaway','surface','interior','transit'], captions: ['Cutaway','Surface','Interior','Transit'] }]
 }
 
 function main(params = {}) {
-  const mode = (params.mode ?? 'surface').toLowerCase()
+  const mode = (params.mode ?? 'cutaway').toLowerCase()
   const parts = []
 
   if (mode === 'surface') {
@@ -192,6 +194,28 @@ function main(params = {}) {
         ),
       ),
     ))
+  }
+
+  if (mode === 'cutaway') {
+    // A block of lunar ground with the buried hull in it, both cut along the
+    // same plane (−Y half removed) so the viewer can look into the regolith and
+    // into the module: hull wall, hub column and three gallery floors in section.
+    const Z_BODY_CTR = -BODY_H / 2
+    const SOIL_DEPTH = BODY_H + 2.0 * SCALE
+    const SOIL_R     = BODY_R * 3.2
+    const cutAll = translate([0, -SOIL_R * 0.6, -SOIL_DEPTH / 2],
+      cuboid({ size: [SOIL_R * 2.4, SOIL_R * 1.2, SOIL_DEPTH + 4.0 * SCALE] }))
+    const soil = subtract(
+      translate([0, 0, -SOIL_DEPTH / 2], cylinder({ radius: SOIL_R, height: SOIL_DEPTH, segments: 64 })),
+      translate([0, 0, Z_BODY_CTR], cylinder({ radius: BODY_R, height: BODY_H, segments: 64 })),
+      cutAll,
+    )
+    parts.push(c(C_REGOLITH, soil))
+    const hull = subtract(translate([0, 0, Z_BODY_CTR], shell()), cutAll)
+    parts.push(c(C_BODY, hull))
+    parts.push(collar(0))
+    dockPorts(0).forEach(g => parts.push(g))
+    trimToHull(BODY_R - BODY_W, interior(Z_BODY_CTR)).forEach(g => parts.push(g))
   }
 
   if (mode === 'transit') {

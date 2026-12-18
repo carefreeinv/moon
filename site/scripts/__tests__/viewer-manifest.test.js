@@ -10,7 +10,7 @@ describe('viewer manifest', () => {
 
   it('lists every viewer mode with a unique file name', () => {
     expect(new Set(entries.map((e) => e.page)).size).toBe(58);
-    expect(entries).toHaveLength(148);
+    expect(entries).toHaveLength(149);
     expect(new Set(entries.map((e) => e.id)).size).toBe(entries.length);
   });
 
