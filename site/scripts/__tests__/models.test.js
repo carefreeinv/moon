@@ -731,3 +731,18 @@ describe('starquiver', () => {
     expect(by0).toBeGreaterThan(-500);
   });
 });
+
+describe('startrack', () => {
+  const jscad = require('@jscad/modeling');
+
+  it('transit package is a plain block resting on the ground: no engines on the base', () => {
+    const parts = loadModel(path.join(MODELS_DIR, 'startrack.jscad.js')).main({ mode: 'transit' }).flat();
+    // box + four corner panels + ground disc; no engine cylinders
+    expect(parts).toHaveLength(6);
+    const block = parts.filter((g) => {
+      const [[, , z0]] = jscad.measurements.measureBoundingBox(g);
+      return z0 >= 0;
+    });
+    expect(block).toHaveLength(5);
+  });
+});

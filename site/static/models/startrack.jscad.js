@@ -3,7 +3,7 @@
  * OpenJSCAD V2 model — 1:10 scale
  *
  * Real-world:
- *   Transit package: Folded rail section on descent stage, 8 m × 8 m × 6 m
+ *   Transit package: Folded rail section delivered by Starboost, 8 m × 8 m × 6 m
  *   Deployed:        One 80 m I-beam rail section lying flat on regolith surface,
  *                    with conductor channel, 21 × rail ties at 4 m spacing,
  *                    flange + web cross-section details, levelling feet at each tie
@@ -23,11 +23,6 @@ const SCALE = 100
 const PKG_W   = 8.0 * SCALE
 const PKG_D   = 8.0 * SCALE
 const PKG_H   = 6.0 * SCALE
-
-// Descent engines on transit package (4 ×)
-const ENG_R   = 0.40 * SCALE
-const ENG_H   = 0.9  * SCALE
-const ENG_OFF = PKG_W / 2 * 0.65
 
 // Deployed rail geometry
 const RAIL_L  = 80.0 * SCALE   // rail length (X axis)
@@ -56,7 +51,6 @@ const C_TIE    = [0.28, 0.30, 0.33]
 const C_FOOT   = [0.40, 0.42, 0.46]
 const C_COND   = [0.85, 0.72, 0.20]   // copper conductor strip
 const C_PKG    = [0.45, 0.47, 0.52]
-const C_ENG    = [0.22, 0.22, 0.24]
 
 function c(col, g) { return colorize(col, g) }
 
@@ -119,15 +113,7 @@ function transitPackage() {
         cuboid({ size: [0.6 * SCALE, 0.6 * SCALE, 0.6 * SCALE] }),
       ),
     )
-  // Descent engines at base
-  const engs = [[-1,-1],[1,-1],[1,1],[-1,1]].map(([sx, sy]) =>
-    c(C_ENG,
-      translate([sx * ENG_OFF, sy * ENG_OFF, ENG_H / 2],
-        cylinder({ radius: ENG_R, height: ENG_H, segments: 16 }),
-      ),
-    ),
-  )
-  return [box, corner(1,1), corner(-1,1), corner(1,-1), corner(-1,-1), ...engs]
+  return [box, corner(1,1), corner(-1,1), corner(1,-1), corner(-1,-1)]
 }
 function groundDisc(R) {
   return c([0.14, 0.13, 0.12],
