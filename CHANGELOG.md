@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
+- The Starexo frame is tied to the module at both ends: a hexagonal band at the top and at the bottom of the body, with six open spokes from the hull to the corner posts (no plates, and a docking opening above stays clear). Starboost-X, Pinwheel and Starexo all use it; Pinwheel also has a closer Overview camera.
 - Starspin stands on a ring foundation slab held by twelve anchor piles, and its pods ride wheeled bogies on a circular ground track, in the 3D model and the page text.
 - The home page slideshow no longer shows Starspin; its render was removed as inaccurate.
 - The 3D viewer is the first thing under the title and class line on every page that has one: Starhome, Starmom, Startower, Startube, Pinwheel, Starboost and Starexo now show it above their introductions; a test keeps the order.

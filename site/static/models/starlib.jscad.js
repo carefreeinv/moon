@@ -629,6 +629,8 @@ const STAREXO = {
   LEVEL_H:  0.5 * M,   // frame band height
   LEVELS:   3,         // evenly spaced latch levels
   POST_R:   0.12 * M,  // corner post radius
+  SPOKE_R:  0.10 * M,  // end spoke radius (hull to corner post, top and bottom)
+  HULL_R:   4.5 * M,   // default hull radius the end spokes start from
   PORT_Z:  10.5 * M,   // lateral port centre height (clear of the latch levels)
 }
 
@@ -670,10 +672,11 @@ function starexoPort (faceAngle, hullRadius, z = STAREXO.PORT_Z) {
 
 /**
  * Starexo frame around a vertical cylindrical module: three hexagonal latch
- * bands and six corner posts, flat faces at the apothem. With opts.ports it
+ * bands, six corner posts, and a hexagonal band with six spokes to the hull at
+ * the top and the bottom, flat faces at the apothem. With opts.ports it
  * adds the lateral port on every face.
  *
- *   opts.hullRadius  module hull outer radius (needed for ports)
+ *   opts.hullRadius  module hull outer radius (ports, end spokes; default 4.5 m)
  *   opts.height      frame height
  *   opts.ports       true → the pressurised lateral port on all six faces
  *   opts.portZ       port centre height
@@ -698,7 +701,21 @@ function starexoFrame (opts) {
       hexPrism(A, STAREXO.LEVEL_H, z),
       hexPrism(A - STAREXO.BAND, STAREXO.LEVEL_H + 1, z)))
   }
-  const add = [colorize(colorNameToRgb('lightgray'), union(...posts, ...bands))]
+  // The ends. A hexagonal band closes the frame at the bottom and at the top, and
+  // six open spokes run from the hull to the corner posts at each of those
+  // heights, so the frame is carried by the module and not just standing round it.
+  // The spokes start at the hull wall and run outward, so a top docking opening
+  // stays clear.
+  const hullR = o.hullRadius ?? STAREXO.HULL_R
+  const ends = []
+  for (const z of [STAREXO.LEVEL_H / 2, height - STAREXO.LEVEL_H / 2]) {
+    ends.push(subtract(hexPrism(A, STAREXO.LEVEL_H, z), hexPrism(A - STAREXO.BAND, STAREXO.LEVEL_H + 1, z)))
+    for (let i = 0; i < 6; i++) {
+      const a = Math.PI / 6 + (i * Math.PI) / 3
+      ends.push(strut(polar(hullR - STAREXO.POST_R, a, z), polar(postRadius, a, z), STAREXO.SPOKE_R))
+    }
+  }
+  const add = [colorize(colorNameToRgb('lightgray'), union(...posts, ...bands, ...ends))]
   const cut = []
   if (o.ports) {
     for (let i = 0; i < 6; i++) {

@@ -188,6 +188,20 @@ describe('starexo', () => {
     expect(max[2] - min[2]).toBeCloseTo(1200, 0);
   });
 
+  it('is tied to the hull at the top and the bottom, with the opening above left clear', () => {
+    const frame = starexoFrame({ hullRadius: 450, height: 2800 }).add[0];
+    const hullWall = (z) => jscad.primitives.cylinder({ radius: 460, height: 6, segments: 32, center: [0, 0, z] });
+    const bore = (z) => jscad.primitives.cylinder({ radius: 430, height: 6, segments: 32, center: [0, 0, z] });
+    // spokes meet the hull wall just inside the top and the bottom ...
+    expect(volume(frame, hullWall(25))).toBeGreaterThan(1);
+    expect(volume(frame, hullWall(2775))).toBeGreaterThan(1);
+    // ... but nothing crosses the hull's own opening, and nothing is above the top
+    expect(volume(frame, bore(25))).toBeCloseTo(0);
+    expect(volume(frame, bore(2775))).toBeCloseTo(0);
+    const [, max] = box(frame);
+    expect(max[2]).toBeCloseTo(2800, 0);
+  });
+
   it('puts the units of every ring exactly one face apart or more, none overlapping', () => {
     for (const k of [1, 2, 3, 5]) {
       const cells = starexoRingCells(k);
