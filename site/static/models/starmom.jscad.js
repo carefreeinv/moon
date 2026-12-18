@@ -60,19 +60,19 @@ function roofCap (zBase) {
   )
 }
 
-// ── Medical cross — white backing panel with red cross, flush on the hull ──
+// ── Medical cross — white backing panel with red cross, flush on the hull, on the -Y (viewer) face ──
 function crossPanel (zBase) {
   const zC = zBase + BODY_HEIGHT * 0.62
   const backing = colorize(colorNameToRgb('white'),
-    translate([0, BODY_RADIUS + 0.05 * SCALE, zC],
+    translate([0, -(BODY_RADIUS + 0.05 * SCALE), zC],
       cuboid({ size: [3.0 * SCALE, 0.12 * SCALE, 3.0 * SCALE] })
     )
   )
   const cross = colorize(colorNameToRgb('red'),
     union(
-      translate([0, BODY_RADIUS + 0.12 * SCALE, zC],
+      translate([0, -(BODY_RADIUS + 0.12 * SCALE), zC],
         cuboid({ size: [0.8 * SCALE, 0.06 * SCALE, 2.4 * SCALE] })),
-      translate([0, BODY_RADIUS + 0.12 * SCALE, zC],
+      translate([0, -(BODY_RADIUS + 0.12 * SCALE), zC],
         cuboid({ size: [2.4 * SCALE, 0.06 * SCALE, 0.8 * SCALE] }))
     )
   )

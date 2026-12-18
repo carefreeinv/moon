@@ -731,3 +731,14 @@ describe('starquiver', () => {
     expect(by0).toBeGreaterThan(-500);
   });
 });
+
+describe('starmom', () => {
+  it('shows its red cross on the -Y face that the viewer and renders face', () => {
+    const jscad = require('@jscad/modeling');
+    const m = loadModel(path.join(MODELS_DIR, 'starmom.jscad.js'));
+    // orbital has no wider base adapter, so the hull (radius 450) and the cross panel set the y extent
+    const [[, y0], [, y1]] = jscad.measurements.measureAggregateBoundingBox([m.main({ mode: 'orbital' })].flat(Infinity));
+    expect(y0).toBeLessThan(-460);
+    expect(y1).toBeLessThan(460);
+  });
+});
