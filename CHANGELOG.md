@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
+- The home page slideshow no longer shows Starspin; its render was removed as inaccurate.
 - The 3D viewer is the first thing under the title and class line on every page that has one: Starhome, Starmom, Startower, Startube, Pinwheel, Starboost and Starexo now show it above their introductions; a test keeps the order.
 - Starboost-X units carry a hexagonal Starexo frame (six identical flat faces, three latch levels) instead of round ribs and rings, and dock flat to flat with no gap. Octo-9 is gone, since eight-sided frames cannot tile; larger clusters are hexagonal rings of 6, 12, 18 … units. Pinwheel is a hexagonal ring of 12 units docked face to face (no connecting bars) with six booms and Starhomes, one on each corner unit, instead of four. The transit-mode ring on the Starboost page is 18 units (the third hexagonal ring) instead of 16; its ΔV is unchanged, and its accelerations and de-spin times are scaled from the 16-unit figures.
 - The home page hero shows only the title: the tagline, the Shackleton Crater coordinates line and the "Read the Docs" button are gone.
@@ -27,7 +28,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Saved camera views for 20 cutaway interiors were in the wrong coordinates; they now look at the right deck, including the craft that are cut on the other side.
 
 ### Added
-- Photoreal renders for 28 more module pages, and a `--primary` option on the render generator (`npm --prefix site run renders -- --primary --page=<pages>`) that makes only each page's first-mode render, not its other modes.
+- Photoreal renders for 34 more module pages, and a `--primary` option on the render generator (`npm --prefix site run renders -- --primary --page=<pages>`) that makes only each page's first-mode render, not its other modes.
 - A spin-gravity calculator on the Starspin and Starcarousel pages: change arm radius and rotation rate to see centripetal and resultant gravity (local gravity added as a vector), tilt, Coriolis acceleration, head-to-foot gradient and the RPM for 1 g or Mars gravity.
 - Starcannon has a mass-driver calculator: set exit velocity, track length, block mass, array power and efficiency to see acceleration, shot time, energy per shot, recharge time, shots per day, water delivered per year and the block's stress margin against ice failure.
 - An oxygen-supply calculator on the Starox page: set crew, EVA rate, buffer days and number of units to see oxygen demand, share of Starox capacity, units needed, water and hydrogen, electrical power at the rated draw, and buffer mass.
