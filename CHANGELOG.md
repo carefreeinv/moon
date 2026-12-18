@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
+- The game camera starts low behind the character and tilted up, so the module landing ahead is in view as it descends. Looking down still works as before; the camera's aim rises as it drops.
 - Four renders were removed as inaccurate: Starspin (its slideshow slide too), Starspin's landed and descent views, and Starboost's Hex-7 view, which has no render for now.
 - The Starexo frame is tied to the module at both ends: a hexagonal band at the top and at the bottom of the body, with six open spokes from the hull to the corner posts (no plates, and a docking opening above stays clear). Starboost-X, Pinwheel and Starexo all use it. Pinwheel's frames now wrap each unit from end to end (they were half a body too high), and it has a closer Overview camera.
 - Starspin stands on a ring foundation slab held by twelve anchor piles, and its pods ride wheeled bogies on a circular ground track, in the 3D model and the page text.

@@ -4,6 +4,7 @@ import Head from '@docusaurus/Head';
 import { useBaseUrlUtils } from '@docusaurus/useBaseUrl';
 import styles from './game.module.css';
 import { descentFraction } from '../game/descentProfile';
+import { orbitCamera, START_LOOK } from '../game/orbitCamera';
 
 // ---------------------------------------------------------------------------
 // Character model — hosted at three.js examples CDN for now.
@@ -375,7 +376,7 @@ function GameCanvas() {
 
       // ── Input state ───────────────────────────────────────────────────────
       const keys = {};                            // KeyW / KeyA / KeyS / KeyD / ArrowUp…
-      const look = { yaw: Math.PI, pitch: -0.18 }; // radians; yaw π = facing +Z initially
+      const look = { ...START_LOOK };             // radians; yaw π = facing +Z; low and tilted up so the landing is in view
 
       const charPos = new THREE.Vector3(0, 0, 0);
       eng.charPos = charPos;
@@ -658,8 +659,6 @@ function GameCanvas() {
 
       // ── Render loop ───────────────────────────────────────────────────────
       const SPEED      = 2.4;   // m/s — suited EVA walk, matches Apollo footage (~1.5–2.5 m/s)
-      const CAM_DIST   = 4.5;   // metres behind character
-      const CAM_HEIGHT = 1.6;   // character head height (look-at point)
       let   last       = performance.now();
 
       // Pre-allocated scratch objects — reused every frame to avoid per-frame GC pressure.
@@ -668,6 +667,7 @@ function GameCanvas() {
       const _rgt     = new THREE.Vector3();
       const _move    = new THREE.Vector3();
       const _headPos = new THREE.Vector3();
+      const _cam     = {};
 
       const tick = () => {
         rafId = requestAnimationFrame(tick);
@@ -853,11 +853,9 @@ function GameCanvas() {
         }
 
         // Third-person camera orbits around character head
-        _headPos.set(charPos.x, charPos.y + CAM_HEIGHT, charPos.z);
-        const camX = charPos.x + CAM_DIST * Math.sin(look.yaw)   * Math.cos(look.pitch);
-        const camY = charPos.y + CAM_HEIGHT + CAM_DIST * Math.sin(-look.pitch) + 0.4;
-        const camZ = charPos.z + CAM_DIST * Math.cos(look.yaw)   * Math.cos(look.pitch);
-        camera.position.set(camX, Math.max(camY, charPos.y + 0.3), camZ);
+        orbitCamera(charPos.x, charPos.y, charPos.z, look, _cam);
+        camera.position.set(_cam.cx, _cam.cy, _cam.cz);
+        _headPos.set(_cam.tx, _cam.ty, _cam.tz);
         camera.lookAt(_headPos);
 
         // Keep shadow frustum glued to the character so all 2048 texels cover
