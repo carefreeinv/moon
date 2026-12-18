@@ -32,6 +32,7 @@ const { union, subtract }          = jscad.booleans
 const { cylinder, cuboid }         = jscad.primitives
 const { translate, rotate }        = jscad.transforms
 const { colorize, colorNameToRgb } = jscad.colors
+const { TUBE } = require('starlib') // the standard Startube docking interface every module port is built to
 
 const S = 100 // 1 real metre = 100 model units
 
@@ -74,6 +75,16 @@ const COL_LEN  = 0.60 * S            // axial thickness of collar ring
 
 // Pressure caps (factory-installed; retracted after docking)
 const CAP_T = 0.12 * S
+
+// Mating face on each end — the same interface a module port presents
+// (starlib TUBE): a flange 6 cm outside the collar, a rectangular hatch frame
+// and door of the standard opening size, and four alignment pins on the
+// diagonals, clear of the hatch frame and outside the hull bore.
+const FLG_R  = TUBE.COLLAR_OR + 0.06 * S
+const FLG_T  = 0.06 * S
+const PIN_R  = 1.93 * S                  // pin circle radius (between bore 1.77 m and flange)
+const PIN_D  = PIN_R * Math.SQRT1_2      // pin X/Y offset on the diagonals
+const PIN_DR = 0.04 * S
 
 // Telescoping extension sleeve (docking mode only)
 const COL_EXT = 2.5 * S  // 2.5 m stroke shown
@@ -164,11 +175,36 @@ function endCollar (zCentre) {
     translate([0, 0, zCentre], subtract(outer, inner)))
 }
 
-/** Sealed pressure cap disk at axial position zFace */
-function pressCap (zFace) {
-  return colorize(colorNameToRgb('darkslategray'),
-    translate([0, 0, zFace],
-      cylinder({ radius: COL_OR, height: CAP_T, segments: 36 })))
+/**
+ * Sealed pressure cap at axial position zFace, with the standard mating face
+ * on its outer side (dir = +1 for the +Z end, −1 for the −Z end): flange,
+ * rectangular hatch frame, door with viewing port, and four alignment pins.
+ */
+function pressCap (zFace, dir) {
+  const d = dir ?? 1
+  const outer = zFace + d * CAP_T / 2 // outer face of the cap disc
+  const at = (z, geom) => translate([0, 0, outer + d * z], geom)
+  const frame = subtract(
+    cuboid({ size: [TUBE.HATCH_W + 0.24 * S, TUBE.HATCH_H + 0.24 * S, 0.12 * S] }),
+    cuboid({ size: [TUBE.HATCH_W, TUBE.HATCH_H, 0.12 * S + 2] }))
+  const pins = []
+  for (let i = 0; i < 4; i++) {
+    const a = Math.PI / 4 + i * Math.PI / 2
+    pins.push(translate([PIN_R * Math.cos(a), PIN_R * Math.sin(a), outer + d * (FLG_T + 0.05 * S)],
+      cylinder({ radius: PIN_DR, height: 0.10 * S, segments: 8 })))
+  }
+  return union(
+    colorize(colorNameToRgb('darkslategray'),
+      translate([0, 0, zFace], cylinder({ radius: COL_OR, height: CAP_T, segments: 36 }))),
+    colorize(colorNameToRgb('slategray'),
+      at(FLG_T / 2, cylinder({ radius: FLG_R, height: FLG_T, segments: 36 }))),
+    colorize(colorNameToRgb('dimgray'), at(0.06 * S, frame)),
+    colorize([0.45, 0.50, 0.55, 1.0],
+      at(0.04 * S, cuboid({ size: [TUBE.HATCH_W, TUBE.HATCH_H, 0.08 * S] }))),
+    colorize([0.5, 0.75, 1.0, 1.0],
+      at(0.09 * S, translate([0, 0.45 * S, 0], cylinder({ radius: 0.16 * S, height: 0.02 * S, segments: 16 })))),
+    colorize(colorNameToRgb('orange'), union(...pins)),
+  )
 }
 
 /**
@@ -196,15 +232,15 @@ function extCollarSleeve (zCentre) {
  * zFace = Z of the floating plate outer face.
  */
 function alignPins (zFace) {
-  const ringR  = TUBE_OR * 0.58
+  const ringR  = PIN_R
   const pinLen = 0.26 * S
   const parts  = []
   for (let i = 0; i < 4; i++) {
-    const a = (i / 4) * Math.PI * 2
+    const a = Math.PI / 4 + (i / 4) * Math.PI * 2
     parts.push(colorize(colorNameToRgb('orange'),
       translate(
         [ringR * Math.cos(a), ringR * Math.sin(a), zFace - pinLen / 2],
-        cylinder({ radius: 0.04 * S, height: pinLen, segments: 8 }),
+        cylinder({ radius: PIN_DR, height: pinLen, segments: 8 }),
       )))
   }
   return union(...parts)
@@ -221,11 +257,25 @@ function modulePortStub (zCentre) {
     translate([0, 0, zCentre],
       cylinder({ radius: COL_OR * 2.2, height: 0.28 * S, segments: 40 })))
   // Port collar ring protruding toward the tube
-  const ringOuter = cylinder({ radius: COL_OR + 0.14 * S, height: 0.35 * S, segments: 36 })
-  const ringInner = cylinder({ radius: TUBE_OR - TUBE_WALL, height: 0.35 * S + 2, segments: 36 })
+  const ringOuter = cylinder({ radius: TUBE.COLLAR_OR, height: TUBE.COLLAR_LEN, segments: 36 })
+  const ringInner = cylinder({ radius: TUBE_OR - TUBE_WALL, height: TUBE.COLLAR_LEN + 2, segments: 36 })
+  const ringZ = zCentre + 0.16 * S
   const portRing  = colorize(colorNameToRgb('steelblue'),
-    translate([0, 0, zCentre + 0.16 * S], subtract(ringOuter, ringInner)))
-  return union(plate, portRing)
+    translate([0, 0, ringZ], subtract(ringOuter, ringInner)))
+  // Flange on the collar end, with blind holes for the four alignment pins
+  const flangeZ = ringZ + TUBE.COLLAR_LEN / 2 - FLG_T / 2
+  const holes = []
+  for (let i = 0; i < 4; i++) {
+    const a = Math.PI / 4 + i * Math.PI / 2
+    // opens at the flange face and stops at its back, so it also cuts the ring beneath it
+    holes.push(translate([PIN_R * Math.cos(a), PIN_R * Math.sin(a), flangeZ + 1],
+      cylinder({ radius: PIN_DR + 1, height: FLG_T + 2, segments: 8 })))
+  }
+  const flange = colorize(colorNameToRgb('slategray'),
+    translate([0, 0, flangeZ], subtract(
+      cylinder({ radius: FLG_R, height: FLG_T, segments: 36 }),
+      cylinder({ radius: TUBE_OR - TUBE_WALL, height: FLG_T + 2, segments: 36 }))))
+  return union(plate, subtract(union(portRing, flange), ...holes))
 }
 
 // ---------------------------------------------------------------------------
@@ -291,7 +341,7 @@ function main (params) {
     const halfL  = TUBE_LEN / 2
     const capPos = halfL + COL_LEN + CAP_T / 2   // far end cap axial pos
     const capNeg = -(halfL + COL_LEN + CAP_T / 2) // near end cap axial pos
-    const assy   = union(tubeAssembly(), pressCap(capPos), pressCap(capNeg))
+    const assy   = union(tubeAssembly(), pressCap(capPos, +1), pressCap(capNeg, -1))
     return union(
       toHorizontal(assy),
       landingLegs(),
@@ -312,7 +362,7 @@ function main (params) {
 
     const assy = union(
       tubeAssembly(),
-      pressCap(+(halfL + COL_LEN + CAP_T / 2)),  // far end still sealed
+      pressCap(+(halfL + COL_LEN + CAP_T / 2), +1),  // far end still sealed
       // No cap on near end — pressure cap retracted as part of auto-mate
       extCollarSleeve(slvCtr),
       alignPins(faceZ),                           // pins protrude toward module

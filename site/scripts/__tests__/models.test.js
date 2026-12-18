@@ -530,6 +530,37 @@ const PORTED = {
 const GROUND = { starcommons: -1100, starmind: -700, starspin: -900 };
 const MODULE_R = 450;
 
+describe('Startube end caps', () => {
+  // Tube-local (x, y, z along the axis) to world: the tube lies along Y at TUBE_CZ.
+  const world = ([x, y, z]) => [x, -z, 265 + y];
+  const mating = (mode) => {
+    const solids = solidsOf(loadModel(path.join(MODELS_DIR, 'startube.jscad.js')).main({ mode, noGround: true }));
+    return (p) => isSolid(solids, world(p));
+  };
+
+  it('present the standard module-port mating face on a sealed cap', () => {
+    const solid = mating('standard');
+    const { TUBE } = lib;
+    for (const z of [676, -676]) {
+      const s = Math.sign(z);
+      expect(solid([0, 0, s * 560])).toBe(false); // corridor is open inside
+      expect(solid([50, -80, z])).toBe(true); // door plate
+      expect(solid([TUBE.COLLAR_OR + 3, 0, z - s * 1])).toBe(true); // flange beyond the collar OD
+      expect(solid([TUBE.HATCH_W / 2 + 6, 0, s * 678])).toBe(true); // hatch frame
+      expect(solid([136, 136, s * 683])).toBe(true); // alignment pin
+    }
+  });
+
+  it('docking mode mates to a stub with the standard collar and pin holes', () => {
+    const solid = mating('docking');
+    const { TUBE } = lib;
+    const z = -942;
+    expect(solid([TUBE.COLLAR_OR - 8, 0, z])).toBe(true);
+    expect(solid([TUBE.COLLAR_OR + 7, 0, z])).toBe(false); // ring is the standard OD
+    expect(solid([136, 136, z])).toBe(false); // the pin hole is open, not refilled by the ring
+  });
+});
+
 describe('Startube ports', () => {
   it('give a suited person 2.1 m of headroom', () => {
     const { cut } = lib.startubePort(0, MODULE_R);
