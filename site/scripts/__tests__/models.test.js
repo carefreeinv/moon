@@ -692,12 +692,16 @@ describe('starvault campus', () => {
 });
 
 describe('starburrow cutaway', () => {
-  it('slices the regolith and the buried hull open along the same plane', () => {
+  it('slices the regolith, hull, collar and interior along the same plane', () => {
     const jscad = require('@jscad/modeling');
     const m = loadModel(path.join(MODELS_DIR, 'starburrow.jscad.js'));
-    const parts = m.main({ mode: 'cutaway' });
-    const [[, y0, z0], [, y1, z1]] = jscad.measurements.measureAggregateBoundingBox(parts.flat());
-    expect(y0).toBeGreaterThan(-1000); // the −Y half of the soil is gone (only dock stubs reach there)
+    const parts = m.main({ mode: 'cutaway' }).flat();
+    const box = (g) => jscad.measurements.measureBoundingBox(g);
+    // Only the six dock stubs (thin at grade) may reach the removed −Y side.
+    const beyond = parts.filter((g) => box(g)[0][1] < -1);
+    expect(beyond.length).toBeLessThanOrEqual(6);
+    for (const g of beyond) expect(box(g)[1][2]).toBeLessThan(200);
+    const [[, , z0], [, y1, z1]] = jscad.measurements.measureAggregateBoundingBox(parts);
     expect(y1).toBeGreaterThan(1000); // the +Y half of the soil block remains
     expect(z0).toBeLessThan(-1800); // soil reaches below the 18 m hull
     expect(z1).toBeGreaterThan(0); // collar stands above grade

@@ -213,9 +213,11 @@ function main(params = {}) {
     parts.push(c(C_REGOLITH, soil))
     const hull = subtract(translate([0, 0, Z_BODY_CTR], shell()), cutAll)
     parts.push(c(C_BODY, hull))
-    parts.push(collar(0))
+    // Collar and interior are sliced by the same plane, so nothing hangs in the
+    // open on the removed side; dock stubs are left whole at grade.
+    parts.push(subtract(collar(0), cutAll))
     dockPorts(0).forEach(g => parts.push(g))
-    trimToHull(BODY_R - BODY_W, interior(Z_BODY_CTR)).forEach(g => parts.push(g))
+    trimToHull(BODY_R - BODY_W, interior(Z_BODY_CTR)).forEach(g => parts.push(subtract(g, cutAll)))
   }
 
   if (mode === 'transit') {
