@@ -23,7 +23,7 @@ const { union, subtract }                     = jscad.booleans
 const { cylinder, cuboid } = jscad.primitives
 const { translate, rotate }                   = jscad.transforms
 const { colorize, colorNameToRgb }            = jscad.colors
-const { seatStarnose, portedHull, portSteps } = require('starlib')
+const { seatStarnose, portedHull, portSteps, strut } = require('starlib')
 
 const PORT_ANGLES = [Math.PI / 2, 3 * Math.PI / 2] // standard Startube ports
 
@@ -45,15 +45,15 @@ const ADAPTER_R_IN  = BODY_R * 0.3
 // Startube ports (±Y)
 
 // Exterior O₂ buffer tanks (horizontal, on −X face) — 3 tanks stacked vertically
-const OX_TANK_R   = 0.55 * SCALE
-const OX_TANK_L   = 2.5  * SCALE
+const OX_TANK_R   = 0.95 * SCALE
+const OX_TANK_L   = 4.5  * SCALE
 
 // Exterior H₂ COPV tanks (+X face, 2 tanks)
-const HY_TANK_R   = 0.4  * SCALE
-const HY_TANK_L   = 1.8  * SCALE
+const HY_TANK_R   = 0.6  * SCALE
+const HY_TANK_L   = 2.6  * SCALE
 
 // Pipe header ring around hull
-const PIPE_R      = 0.07 * SCALE
+const PIPE_R      = 0.18 * SCALE
 const PIPE_RING_R = BODY_R + 0.15 * SCALE
 
 // Electrolyser stack (interior)
@@ -88,9 +88,9 @@ function baseAdapter () {
 /** Three horizontal O₂ buffer tanks on −X face */
 function o2Tanks () {
   return union(...[0, 1, 2].map(i => {
-    const z = ADAPTER_H + 3.5 * SCALE + i * (OX_TANK_R * 2 + 0.3 * SCALE)
+    const z = ADAPTER_H + 3.0 * SCALE + i * (OX_TANK_R * 2 + 0.4 * SCALE)
     return colorize(colorNameToRgb('silver'),
-      translate([-(BODY_R + OX_TANK_R + 0.1 * SCALE), 0, z],
+      translate([-(BODY_R + OX_TANK_L / 2 + 0.3 * SCALE), 0, z],
         rotate([0, Math.PI / 2, 0],
           cylinder({ radius: OX_TANK_R, height: OX_TANK_L, segments: 16, center: [0, 0, 0] })
         )
@@ -103,7 +103,7 @@ function o2Tanks () {
 function h2Tanks () {
   return union(...[-1, 1].map(sign =>
     colorize(colorNameToRgb('whitesmoke'),
-      translate([BODY_R + HY_TANK_R + 0.1 * SCALE, sign * 0.8 * SCALE, ADAPTER_H + 4.5 * SCALE],
+      translate([BODY_R + HY_TANK_L / 2 + 0.3 * SCALE, sign * 1.4 * SCALE, ADAPTER_H + 5.0 * SCALE],
         rotate([0, Math.PI / 2, 0],
           cylinder({ radius: HY_TANK_R, height: HY_TANK_L, segments: 16, center: [0, 0, 0] })
         )
@@ -112,23 +112,22 @@ function h2Tanks () {
   ))
 }
 
-/** Pipe ring at mid-body — four 90° arcs represented as short cylinders */
+/** Pipe header: a closed 16-segment ring round the hull at mid-height, with a
+ *  vertical manifold on the −X side feeding the O₂ tank bank and short
+ *  branch pipes to each tank, and a pair of lines to the H₂ tanks on +X. */
 function pipeHeader () {
   const z = ADAPTER_H + BODY_H * 0.55
-  return union(...[0, 1, 2, 3, 4, 5, 6, 7].map(i => {
-    const ang = (i / 8) * Math.PI * 2
-    const px = PIPE_RING_R * Math.cos(ang)
-    const py = PIPE_RING_R * Math.sin(ang)
-    const pxn = PIPE_RING_R * Math.cos(ang + Math.PI / 8)
-    const pyn = PIPE_RING_R * Math.sin(ang + Math.PI / 8)
-    return colorize(colorNameToRgb('dimgray'),
-      translate([(px + pxn) / 2, (py + pyn) / 2, z],
-        rotate([0, Math.PI / 2, ang + Math.PI / 16],
-          cylinder({ radius: PIPE_R, height: PIPE_RING_R * 0.4, segments: 6, center: [0, 0, 0] })
-        )
-      )
-    )
-  }))
+  const N = 16
+  const at = (r, a, zz) => [r * Math.cos(a), r * Math.sin(a), zz]
+  const ring = [...Array(N).keys()].map(i =>
+    strut(at(PIPE_RING_R, (i / N) * 2 * Math.PI, z), at(PIPE_RING_R, ((i + 1) / N) * 2 * Math.PI, z), PIPE_R))
+  const tankZ = i => ADAPTER_H + 3.0 * SCALE + i * (OX_TANK_R * 2 + 0.4 * SCALE)
+  const xm = -(BODY_R + 0.15 * SCALE)
+  const manifold = strut([xm, 0, tankZ(0)], [xm, 0, tankZ(2)], PIPE_R)
+  const branches = [0, 1, 2].map(i => strut([xm, 0, tankZ(i)], [xm - 0.3 * SCALE, 0, tankZ(i)], PIPE_R))
+  const h2Lines = [-1, 1].map(sign =>
+    strut([PIPE_RING_R, 0, z], [BODY_R + 0.3 * SCALE, sign * 1.4 * SCALE, ADAPTER_H + 5.0 * SCALE], PIPE_R * 0.7))
+  return colorize(colorNameToRgb('dimgray'), union(...ring, manifold, ...branches, ...h2Lines))
 }
 
 // ---------------------------------------------------------------------------

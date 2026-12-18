@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
+- The Starox model has larger oxygen and hydrogen tanks, a closed pipe ring with a vertical manifold and branch pipes, and its Overview camera and image prompt now show the tank bank; the Starvault campus lies on a ground slab, with its three vaults on their sides under regolith mounds with end hatches, white radiator panels on legs, and a solar mast and dish standing on the ground. `strut` is exported from the shared model library.
 - The game camera starts low behind the character and tilted up, so the module landing ahead is in view as it descends. Looking down still works as before; the camera's aim rises as it drops.
 - Four renders were removed as inaccurate: Starspin (its slideshow slide too), Starspin's landed and descent views, and Starboost's Hex-7 view, which has no render for now.
 - The Starexo frame is tied to the module at both ends: a hexagonal band at the top and at the bottom of the body, with six open spokes from the hull to the corner posts (no plates, and a docking opening above stays clear). Starboost-X, Pinwheel and Starexo all use it. Pinwheel's frames now wrap each unit from end to end (they were half a body too high), and it has a closer Overview camera.

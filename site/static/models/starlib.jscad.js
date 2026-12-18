@@ -775,4 +775,5 @@ module.exports = {
   starexoPort,
   starexoFrame,
   starexoRingCells,
+  strut,
 }

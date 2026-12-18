@@ -678,3 +678,15 @@ describe('interior contents stay inside the hull', () => {
   });
 });
 
+
+describe('starvault campus', () => {
+  it('stands on a ground slab with the vaults half-buried under mounds', () => {
+    const jscad = require('@jscad/modeling');
+    const m = loadModel(path.join(MODELS_DIR, 'starvault.jscad.js'));
+    const out = m.main({ mode: 'campus' });
+    const [[, , z0], [x1, , z1]] = jscad.measurements.measureBoundingBox(Array.isArray(out) ? out[0] : out);
+    expect(z0).toBeLessThan(0); // ground slab below z = 0
+    expect(z1).toBeGreaterThan(0); // buildings above it
+    expect(x1).toBeGreaterThan(2500); // campus spans the slab
+  });
+});
