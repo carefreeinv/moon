@@ -5,6 +5,7 @@ tags: [life-support]
 ---
 
 import JscadViewer from '@site/src/components/JscadViewer';
+import Infographic from '@site/src/components/Infographic';
 
 # Starwater
 
@@ -57,6 +58,14 @@ Centralising this function provides:
 
 ## Water treatment process
 
+<Infographic
+  id="starwater-treatment"
+  alt="Starwater treatment. Ice or extracted water (from Starlox, Starbano recovery and Stargarden condensate) passes in order through a coarse sediment filter, an activated carbon block filter, a reverse osmosis membrane and a UV sterilisation chamber (254 nm), then a quality assay. A pass goes to the fresh water network. A fail goes to a recycle loop that returns to the coarse filter and alerts Staroffice."
+/>
+
+<details>
+<summary>Process flow as a diagram</summary>
+
 ```mermaid
 flowchart TD
   IN["Ice / extracted water<br/>(from Starlox, Starbano recovery, Stargarden condensate)"]
@@ -72,6 +81,8 @@ flowchart TD
   E -->|FAIL| F
   F --> A
 ```
+
+</details>
 
 Water that fails certification is never released to the fresh line. It is recycled through the treatment train until it passes or flagged for manual investigation if repeated cycles fail.
 

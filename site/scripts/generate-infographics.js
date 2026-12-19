@@ -1,0 +1,243 @@
+#!/usr/bin/env node
+/**
+ * generate-infographics.js
+ *
+ * Makes an illustrated scene for each process diagram on the docs pages, once
+ * wide (16:9) and once tall (9:16), with the xAI image API (`grok-imagine-image`,
+ * text to image). The Mermaid block on the page stays the record of what the
+ * process says; the picture is an artist's impression of it, with a few short
+ * captions. Each diagram below carries its own scene description and captions,
+ * written from the page and adding no hardware the page does not describe.
+ *
+ * Paid. Run by hand: `npm --prefix site run infographics`. Never wire it into
+ * prebuild, build or CI. No paid call is made until someone answers "y" or
+ * passes --yes. Needs XAI_API_KEY in site/.env.
+ *
+ * Output: static/img/infographics/<id>--landscape.jpg and --portrait.jpg, with
+ * .cache.json beside them. An entry stores a hash of the model, orientation,
+ * prompt and the page's Mermaid text, so an image is made again when any of
+ * those change (or with --force). The test in __tests__/infographics.test.js
+ * checks that every entry is current.
+ */
+
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const readline = require('readline');
+const {
+  hashString,
+  loadCacheIndex,
+  saveCacheIndex,
+  writeFileAtomic,
+} = require('./lib/asset-manager');
+
+const SITE_DIR = path.join(__dirname, '..');
+const OUT_DIR = path.join(SITE_DIR, 'static/img/infographics');
+const MODEL = 'grok-imagine-image';
+
+const ORIENTATIONS = {
+  landscape: { aspect: '16:9', shape: 'wide 16:9 landscape', flow: 'left to right' },
+  portrait:  { aspect: '9:16', shape: 'tall 9:16 portrait', flow: 'top to bottom' },
+};
+
+/** The diagrams turned into infographics. `heading` is the page section the block follows. */
+const DIAGRAMS = [
+  { id: 'starforge-process', page: 'docs/modules/starforge.mdx', heading: 'Production process',
+    scene: 'Starforge, an automated lunar foundry shown as one continuous journey across the grey regolith under a black sky with Earth-free stars. Start: heaps of scrap structural beams and dusty grey Al₂O₃ and iron residue are fed into a large solar-powered induction furnace whose crucible glows orange-white inside a vacuum hall. Molten metal pours into moulds making stacks of 1 m billets. The line then splits: one branch is a rolling mill squeezing glowing billets into I-beams, flat plate and angle iron; the other is an extrusion press pushing out round tube, square hollow section and wire rod. Both branches meet at a bright inspection gantry with scanners measuring a beam. The journey ends at a stack of finished base stock beside a docking port, with a small orbital station glowing in the distance (Pinwheel).',
+    captions: ['Induction furnace', 'Billet casting', 'Rolling mill', 'Extrusion press', 'Inspection', 'Base stock'] },
+  { id: 'starox-electrolysis', page: 'docs/modules/starox.mdx', heading: 'Electrolysis process',
+    scene: 'Starox, a lunar oxygen plant, as one continuous journey. Start: a water supply pipe feeds a large PEM electrolyser stack, a tall glowing cyan cell stack with warm steam. It splits in two: an oxygen line leads to a dryer and a buffer tank and on to a rack of spacesuit life-support backpacks being filled beside a habitat airlock; a hydrogen line leads to a dryer, compressor and storage tank, which sends one pipe to a Sabatier methane reactor and another to a fuel cell that stands as power backup.', captions: ['Water input', 'PEM electrolyser', 'Oxygen dryer and tank', 'Hydrogen storage', 'Fuel cell', 'To Starmethane'] },
+  { id: 'starmethane-process', page: 'docs/modules/starmethane.mdx', heading: 'Process',
+    scene: 'Starmethane, a lunar methane fuel plant, as one continuous journey. Start: a carbon dioxide supply from a cold trap enters a hot Sabatier reactor, a squat glowing orange catalyst vessel. Methane leaves to a frosty cryogenic liquefier and then to a round insulated storage tank. Water leaves to an electrolyser, which sends hydrogen back in a looping pipe to the reactor and sends oxygen away along a pipe to the neighbouring Starlox plant.', captions: ['Carbon dioxide feed', 'Sabatier reactor', 'Methane liquefier', 'Methane storage', 'Electrolyser', 'To Starlox'] },
+  { id: 'starwater-treatment', page: 'docs/modules/starwater.mdx', heading: 'Water treatment process',
+    scene: 'Starwater, a closed-loop water treatment line at a lunar base, as one continuous journey. Start: chunks of lunar ice and water arrive in a tank. The water passes in order through a coarse ceramic sediment filter, an activated carbon block filter, a reverse osmosis membrane skid, and a chamber glowing violet with germicidal UV light, then reaches a sensor panel that tests it. Clean water flows on to a bright fresh water network with a tap at a habitat; failed water runs back along a recycle pipe to the first filter.', captions: ['Ice water', 'Sediment filter', 'Carbon filter', 'Reverse osmosis', 'UV sterilisation', 'Quality assay', 'Fresh water', 'Recycle loop'] },
+  { id: 'starlox-process', page: 'docs/modules/starlox.mdx', heading: 'Process',
+    scene: 'Starlox, a lunar liquid oxygen plant, as one continuous journey. Start: an ice mining rig scrapes frozen regolith in a shadowed crater and sends water in a slurry pipe to a PEM electrolyser. The hydrogen leaves in a pipe toward the Starmethane plant. The oxygen goes to a frosty cryogenic liquefier, then into large white insulated LOX storage tanks, then through a transfer hose to a landed Starship.', captions: ['Ice mining', 'Electrolyser', 'Oxygen liquefier', 'LOX storage', 'To Starmethane', 'Starship transfer'] },
+  { id: 'starcrete-process', page: 'docs/modules/starcrete.mdx', heading: 'Process flow',
+    scene: 'Starcrete, a lunar building material works, as one continuous journey. Start: a dozer loads excavated grey regolith into a jaw crusher and ball mill that produce fine powder, which falls into a mixing chamber together with a potassium hydroxide solution tank and a water tank. A grey geopolymer slurry flows out and splits three ways: a brick press stamping pre-cast bricks, a pump and hose filling cast-in-place forms for a tunnel liner, and a spray nozzle shotcreting a berm and pad surface.', captions: ['Regolith', 'Crusher and ball mill', 'Mixing chamber', 'Brick press', 'Pump and hose', 'Shotcrete'] },
+  { id: 'starpotash-stages', page: 'docs/modules/starpotash.mdx', heading: 'Processing stages',
+    scene: 'Starpotash, a lunar potash and lye plant, as one continuous journey. Start: bins of grey char ash and crop ash feed a water leach tank. The leachate passes through ion exchange columns for purification, then an evaporator that boils off water to leave white crystallised potash. A branch of potassium carbonate solution goes to an electrolysis cell that fills a tank of KOH lye and releases carbon dioxide recycled to a habitat and oxygen for its atmosphere.', captions: ['Ash feedstock', 'Water leach', 'Purification', 'Evaporation', 'Potash crystals', 'Electrolysis', 'KOH lye'] },
+  { id: 'starevac-sequence', page: 'docs/modules/starevac.mdx', heading: 'Activation and launch sequence',
+    scene: 'Starevac, an emergency evacuation capsule at a lunar base, as one continuous sequence. Start: a red alarm beacon flashes in a pressurised module corridor. A lit tunnel leads to a Starevac capsule on its launch mount, hatch closing. Its tunnel and propellant umbilicals pull away, then it lifts off the surface on a plume of exhaust. Beyond, three destinations are shown in orbit and beyond: a lunar surface base, the Gateway station, and a Dragon capsule descending under parachutes toward Earth.', captions: ['Alarm', 'Tunnel to capsule', 'Hatch closes', 'Umbilicals disconnect', 'Launch', 'Gateway', 'Earth return'] },
+  { id: 'game-paths', page: 'docs/game.md', heading: 'Playable paths through the game — quick reference',
+    scene: 'The five phases of a lunar base strategy game as one rising journey, a stepped landscape that grows from left to right, bottom to top. Phase 1: a rocket on a launch pad at Starbase with a small mission control building. Phase 2: a compact moon outpost with ISRU plants and a dual control room. Phase 3: a larger moon base with a Moon mission control dome and deep tunnels. Phase 4: a lit self-governing settlement with a governance hall. Phase 5: mega-infrastructure on the horizon: a mass driver rail, a crane over a crater, a Gateway station in orbit, a Starlink satellite ring, and a Mars-bound ship.', captions: ['Phase 1 Starbase', 'Phase 2 Dual control', 'Phase 3 Moon MCC', 'Phase 4 Stargov', 'Phase 5 Mega-infrastructure'] },
+];
+
+/** The first Mermaid block after `## heading`. */
+function extractMermaid(pageText, heading) {
+  const start = pageText.search(new RegExp(`^#{2,4} ${heading.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`, 'm'));
+  if (start < 0) throw new Error(`heading not found: ${heading}`);
+  const m = /^```mermaid\n([\s\S]*?)^```/m.exec(pageText.slice(start));
+  if (!m) throw new Error(`no mermaid block after: ${heading}`);
+  return m[1];
+}
+
+function buildPrompt(diagram, orientation) {
+  const o = ORIENTATIONS[orientation];
+  return (
+    `${o.shape} cinematic concept-art infographic, richly illustrated, painterly sci-fi, warm industrial glow against cool moonlight, ` +
+    `reading ${o.flow} as a single flowing scene, not a flowchart: no boxes, no grid, no arrows drawn as lines, ` +
+    `let the machines, conveyors and glowing metal carry the eye along the process. ${diagram.scene} ` +
+    `Add only these short captions, each spelled exactly, each appearing exactly once, in clean white sans-serif lettering near its machine, in this order: ${diagram.captions.map((c) => `"${c}"`).join(', ')}. ` +
+    'No other text, no numbers, no logos, no watermarks, no people.'
+  );
+}
+
+/** Prompt, cache key and hash for one image of a diagram. */
+function describe(diagram, orientation) {
+  const source = extractMermaid(fs.readFileSync(path.join(SITE_DIR, diagram.page), 'utf8'), diagram.heading);
+  const prompt = buildPrompt(diagram, orientation);
+  return {
+    key: `${diagram.id}--${orientation}`,
+    prompt,
+    hash: hashString(`${MODEL}\n${orientation}\n${prompt}\n${source}`),
+  };
+}
+
+/** Text-to-image, no reference: the scene prompt alone sets the picture. */
+async function callGenerate({ fetchImpl, apiKey }, prompt, aspect) {
+  const res = await fetchImpl('https://api.x.ai/v1/images/generations', {
+    method:  'POST',
+    headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+    body:    JSON.stringify({ model: MODEL, prompt, aspect_ratio: aspect, response_format: 'b64_json' }),
+  });
+  const text = await res.text();
+  let data;
+  try { data = JSON.parse(text); } catch { data = undefined; }
+  if (!res.ok) throw new Error(`HTTP ${res.status}: ${data?.error?.message ?? text.slice(0, 200)}`);
+  const b64 = data?.data?.[0]?.b64_json;
+  if (!b64) throw new Error('xAI returned no image data');
+  return b64;
+}
+
+async function askOperator(count) {
+  if (!process.stdin.isTTY) return null;
+  const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+  const answer = await new Promise((resolve) => rl.question(`Make ${count} paid infographics? [y/N] `, resolve));
+  rl.close();
+  return /^y(es)?$/i.test(answer.trim());
+}
+
+const HELP = `generate-infographics — Grok Imagine scenes for the process diagrams (paid; needs XAI_API_KEY)
+
+  (no options)   make only missing or out-of-date images
+  --id=a,b       only those diagrams (${DIAGRAMS.map((d) => d.id).join(', ')})
+  --force        make the chosen images again even if cached
+  --adopt        record existing images as current without making them again (after a prompt-only edit)
+  --dry-run      list what would be made; no API call
+  --yes          do not ask before the paid calls
+`;
+
+function parseArgs(argv) {
+  const options = {};
+  for (const arg of argv) {
+    const [flag, ...rest] = arg.split('=');
+    const value = rest.join('=');
+    if (flag === '--id' && value) options.ids = value.split(',').map((s) => s.trim());
+    else if (arg === '--force') options.force = true;
+    else if (arg === '--adopt') options.adopt = true;
+    else if (arg === '--dry-run') options.dryRun = true;
+    else if (arg === '--yes') options.yes = true;
+    else if (arg === '--help' || arg === '-h') options.help = true;
+    else throw new Error(`unknown option: ${arg}`);
+  }
+  return options;
+}
+
+async function main({
+  apiKey    = process.env.XAI_API_KEY,
+  fetchImpl = globalThis.fetch,
+  outDir    = OUT_DIR,
+  diagrams  = DIAGRAMS,
+  ids       = undefined,
+  force     = false,
+  adopt     = false,
+  dryRun    = false,
+  yes       = false,
+  confirm   = askOperator,
+  log       = console.log,
+} = {}) {
+  if (!apiKey && !dryRun) {
+    log('generate-infographics: XAI_API_KEY not set — nothing made.');
+    return 1;
+  }
+  const unknown = (ids ?? []).filter((id) => !diagrams.some((d) => d.id === id));
+  if (unknown.length) throw new Error(`unknown id: ${unknown.join(', ')}. Known: ${diagrams.map((d) => d.id).join(', ')}`);
+
+  const cacheFile = path.join(outDir, '.cache.json');
+  const cache = loadCacheIndex(cacheFile);
+
+  const wanted = [];
+  for (const diagram of diagrams) {
+    if (ids && !ids.includes(diagram.id)) continue;
+    for (const orientation of Object.keys(ORIENTATIONS)) {
+      const { key, prompt, hash } = describe(diagram, orientation);
+      const outPath = path.join(outDir, `${key}.jpg`);
+      if (!force && fs.existsSync(outPath) && cache[key]?.hash === hash) continue;
+      wanted.push({ key, orientation, prompt, hash, outPath });
+    }
+  }
+
+  if (adopt) {
+    const present = wanted.filter((w) => fs.existsSync(w.outPath));
+    for (const w of present) cache[w.key] = { hash: w.hash, model: MODEL, timestamp: new Date().toISOString(), adopted: true };
+    if (present.length) saveCacheIndex(cacheFile, cache);
+    log(`generate-infographics: adopted ${present.length} existing images. No API call made.`);
+    return 0;
+  }
+  if (dryRun) {
+    for (const w of wanted) log(`  would make ${w.key}.jpg\n    ${w.prompt}`);
+    log(`generate-infographics: dry run, ${wanted.length} images. No API call made.`);
+    return 0;
+  }
+  if (!wanted.length) {
+    log('generate-infographics: all images current.');
+    return 0;
+  }
+  if (!yes) {
+    log(`generate-infographics: ${wanted.length} paid images needed: ${wanted.map((w) => w.key).join(', ')}`);
+    const answer = await confirm(wanted.length);
+    if (answer !== true) {
+      log(answer === null ? 'generate-infographics: no terminal to ask; run again with --yes. Nothing made.' : 'generate-infographics: cancelled.');
+      return 1;
+    }
+  }
+
+  fs.mkdirSync(outDir, { recursive: true });
+  let failed = 0;
+  for (const w of wanted) {
+    try {
+      const b64 = await callGenerate({ fetchImpl, apiKey }, w.prompt, ORIENTATIONS[w.orientation].aspect);
+      writeFileAtomic(w.outPath, Buffer.from(b64, 'base64'));
+      cache[w.key] = { hash: w.hash, model: MODEL, timestamp: new Date().toISOString() };
+      saveCacheIndex(cacheFile, cache);
+      log(`  ${w.key}: ok`);
+    } catch (err) {
+      failed += 1;
+      log(`  ${w.key}: ERROR — ${err.message}`);
+    }
+  }
+  log(`generate-infographics: ${wanted.length - failed} made, ${failed} failed.`);
+  return failed ? 1 : 0;
+}
+
+module.exports = { main, parseArgs, extractMermaid, buildPrompt, describe, ORIENTATIONS, DIAGRAMS };
+
+if (require.main === module) {
+  require('dotenv').config({ path: path.join(SITE_DIR, '.env') });
+  (async () => {
+    const { help, ...options } = parseArgs(process.argv.slice(2));
+    if (help) {
+      process.stdout.write(HELP);
+      return 0;
+    }
+    return main(options);
+  })().then(
+    (code) => process.exit(code),
+    (err) => {
+      console.error('generate-infographics:', err.message);
+      process.exit(1);
+    },
+  );
+}

@@ -5,6 +5,7 @@ tags: [isru]
 ---
 
 import JscadViewer from '@site/src/components/JscadViewer';
+import Infographic from '@site/src/components/Infographic';
 
 # Starpotash
 
@@ -84,6 +85,14 @@ Lunar regolith contains ~0.1% K₂O by mass — low but non-zero. During [Starhe
 
 ## Processing stages
 
+<Infographic
+  id="starpotash-stages"
+  alt="Starpotash processing stages. Feedstock (char ash or crop ash) goes to 1, water leach, which dissolves soluble K salts and filters off insoluble carbon and silica. The potassium leachate goes to 2, purification, removing Ca, Mg and Na impurities. Then 3a, evaporation, boils off water to give crystallised K₂CO₃ (potash). A K₂CO₃ solution branch goes to 3b, electrolysis, giving KOH solution (lye), CO₂ recycled to the habitat and O₂ for habitat atmosphere."
+/>
+
+<details>
+<summary>Process flow as a diagram</summary>
+
 ```mermaid
 flowchart TD
   F["Feedstock (char ash / crop ash)"]
@@ -100,6 +109,8 @@ flowchart TD
   S3A -->|K₂CO₃ solution branch| S3B
   S3B --> OUT
 ```
+
+</details>
 
 KOH is the more reactive form — preferred for saponification (soap). K₂CO₃ is milder — preferred for fertiliser applications and glass flux.
 

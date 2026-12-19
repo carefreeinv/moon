@@ -5,6 +5,7 @@ tags: [life-support]
 ---
 
 import JscadViewer from '@site/src/components/JscadViewer';
+import Infographic from '@site/src/components/Infographic';
 import OxygenSupplyCalculator from '@site/src/components/OxygenSupplyCalculator';
 
 # Starox
@@ -62,6 +63,14 @@ To see what a given crew asks of Starox, set the crew, EVA rate and buffer below
 
 ## Electrolysis process
 
+<Infographic
+  id="starox-electrolysis"
+  alt="Starox electrolysis flow. Water input (liquid, any source) goes to a PEM electrolyser stack (2H₂O → 2H₂ + O₂, about 80 °C, 30–50 bar). The oxygen stream goes through an O₂ dryer and buffer tank to habitat air O₂ makeup and PLSS fill. The hydrogen stream goes through an H₂ dryer, compressor and storage tank, then to the Starmethane Sabatier feed (4H₂ + CO₂ → CH₄) and to fuel cell H₂ as power backup."
+/>
+
+<details>
+<summary>Process flow as a diagram</summary>
+
 ```mermaid
 flowchart TD
   W["Water input (liquid, any source)"]
@@ -79,6 +88,8 @@ flowchart TD
   HD --> M
   HD --> F
 ```
+
+</details>
 
 Water purity is critical — feed water passes through a deionising column before the electrolyser stack to prevent membrane degradation. The deioniser resin is regenerated using a small potassium hydroxide flush supplied by [Starpotash](./starpotash).
 

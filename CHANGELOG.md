@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- Nine process diagrams now have an illustrated scene, wide on desktop and tall on phones, above their Mermaid block (which stays on the page, collapsed): Starforge production, Starox electrolysis, Starmethane, Starwater treatment, Starlox, Starcrete, Starpotash stages, the Starevac launch sequence, and the game's playable paths. `npm --prefix site run infographics` makes them (paid, asks first), and a test checks each has both images, alt text and a current cache entry.
+
 ## [0.2.0] — 2026-12-18
 
 ### Changed

@@ -5,6 +5,7 @@ tags: [isru]
 ---
 
 import JscadViewer from '@site/src/components/JscadViewer';
+import Infographic from '@site/src/components/Infographic';
 
 # Starlox
 
@@ -60,6 +61,14 @@ The Moon's permanently shadowed craters at both poles contain water ice deposite
 
 ## Process
 
+<Infographic
+  id="starlox-process"
+  alt="Starlox process. An ice mining front-end sends H₂O (liquid or slurry) to a PEM electrolyser (H₂O → H₂ + ½O₂, about 80 °C, 30–50 bar). The H₂ goes to Starmethane as Sabatier feed. The O₂ goes to an O₂ liquefier (Joule-Thomson or Stirling cycle, about 90 K), then LOX storage, then transfer to Starboost or Starship."
+/>
+
+<details>
+<summary>Process flow as a diagram</summary>
+
 ```mermaid
 flowchart TD
   I["Ice mining front-end"]
@@ -73,6 +82,8 @@ flowchart TD
   P -->|O₂| L
   L --> S --> T
 ```
+
+</details>
 
 Additional oxygen is recovered from the [Starmethane](./starmethane) electrolysis by-product (the water produced in the Sabatier reaction is split again, yielding more hydrogen for methane synthesis and more oxygen for Starlox). The two plants share oxygen streams bidirectionally.
 
