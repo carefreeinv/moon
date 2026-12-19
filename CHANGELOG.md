@@ -11,9 +11,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 - Pinwheel has a Full gravity viewer mode: the 120-unit ring (corner radius 208 m, 2 RPM) with six module bodies on its outer rim, long axis radial, floor end outermost and dome toward the hub, about 1 g at the floors. Starschool (Docked), Starmom (Orbital Module) and Starhome (Station) now show their module attached to a fragment of that rim, and the Pinwheel, Starschool, Starmom, Starhome pages say which ring gives about 1 g and what the 12-unit ring gives. The image prompts for these four views describe the rim; their renders are not yet remade.
 - Nine process diagrams now have an illustrated scene, wide on desktop and tall on phones, above their Mermaid block (which stays on the page, collapsed): Starforge production, Starox electrolysis, Starmethane, Starwater treatment, Starlox, Starcrete, Starpotash stages, the Starevac launch sequence, and the game's playable paths. `npm --prefix site run infographics` makes them (paid, asks first), and a test checks each has both images, alt text and a current cache entry.
+- Starcommons has a photoreal render, so the module list page shows it instead of the line-drawing thumbnail. Starspin keeps its thumbnail until a render that matches its model is approved.
 
 ### Changed
 - Five staged assemblies are drawn as patent-style figures instead of Mermaid flowcharts, one panel per stage, each with the original stage text kept as a numbered list: the Startower mission sequence, the Startrack folded-to-welded deployment (lengths to scale), the Startube auto-mate collar (stages 1 to 3, half-section), and the Starpower and Stargarden stowed-and-deployed pairs. The contributing guide says when a staged assembly is a figure and when it stays Mermaid.
+- The Starcommons Exterior image prompt asks for warm light from the windows and a lit entrance with no people, a hull anchored on the regolith and no engines at its base, and its Descent prompt places the engine plumes at the escape tower; the Starspin Landed prompt describes the plain upright cylinder with an entry stair instead of folded arms, with no engines or landing legs.
 
 ## [0.2.0] — 2026-12-18
 
