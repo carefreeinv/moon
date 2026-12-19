@@ -1,0 +1,23 @@
+.figure {
+  margin: 1.5rem 0;
+  text-align: center;
+}
+
+/* Line figures are black ink on a transparent sheet; in dark mode the ink
+   turns white. */
+.sheet {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+[data-theme='dark'] .sheet {
+  filter: invert(1);
+}
+
+.caption {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--ifm-color-emphasis-700);
+}

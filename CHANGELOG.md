@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+- Line figures (the deck plans on Starhospital, Starlab and Staroffice, and the other eleven figure pages) now render through one `Figure` component: the sheet's box is reserved from its size before the SVG loads, it loads eagerly rather than lazily, and a caption stays under it. The dark-mode ink inversion applies to these figures only, not to every SVG image on a page, and a test fails if a referenced figure file is missing, empty, unparseable or sized differently from its viewBox, or if a Deck plans section loses its figure.
+
 ## [0.2.0] — 2026-12-18
 
 ### Changed
