@@ -6,7 +6,7 @@
  * to LLO and docked to a Pinwheel radial port. Exterior features per the
  * module description:
  *   - Docking collar (Pinwheel radial port end): extended tunnel, flange
- *     ring, and capture guide petals — extended only when docked
+ *     ring — extended only when docked, where the module stands on the outer rim
  *   - Classroom band: large rectangular windows at mid-body
  *   - Library / maker-space porthole rows
  *   - Observation cupola at the free end (Earth/Moon viewing)
@@ -37,7 +37,6 @@ const TUNNEL_R    = 1.5  * SCALE
 const TUNNEL_H    = 1.6  * SCALE
 const FLANGE_R    = 2.2  * SCALE
 const FLANGE_H    = 0.4  * SCALE
-const NUM_PETALS  = 4
 
 // Cupola (bottom end, −Z)
 const CUPOLA_R    = 1.8  * SCALE
@@ -80,20 +79,6 @@ function dockingTunnel () {
   const lip = cylinder({ radius: TUNNEL_R + 0.2 * SCALE, height: 0.18 * SCALE, segments: 24,
                           center: [0, 0, z0 + TUNNEL_H - 0.09 * SCALE] })
   return colorize(colorNameToRgb('lightsteelblue'), union(tube, lip))
-}
-
-// Capture guide petals around the tunnel mouth
-function guidePetals () {
-  const z0 = BODY_HEIGHT + FLANGE_H + TUNNEL_H
-  return colorize(colorNameToRgb('orange'),
-    union(...[...Array(NUM_PETALS)].map((_, i) =>
-      rotateZ((i / NUM_PETALS) * Math.PI * 2 + Math.PI / NUM_PETALS,
-        translate([TUNNEL_R + 0.1 * SCALE, 0, z0 + 0.25 * SCALE],
-          rotate([0, -0.5, 0], cuboid({ size: [0.12 * SCALE, 0.7 * SCALE, 0.8 * SCALE] }))
-        )
-      )
-    ))
-  )
 }
 
 // ── Windows ──────────────────────────────────────────────────────────────────
@@ -193,7 +178,7 @@ function main (params) {
       ...starexoRimFragment(BODY_HEIGHT + FLANGE_H + TUNNEL_H))
   } else {
     // transit — collar retracted, RCS active, dome on the free end
-    parts.push(cupola(), rcsQuads(), guidePetals())
+    parts.push(cupola(), rcsQuads())
   }
 
   return union(...parts)
