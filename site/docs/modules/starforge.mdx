@@ -5,6 +5,7 @@ tags: [isru, construction]
 ---
 
 import JscadViewer from '@site/src/components/JscadViewer';
+import Infographic from '@site/src/components/Infographic';
 
 # Starforge
 
@@ -50,6 +51,14 @@ Once Starforge is operational:
 
 ## Production process
 
+<Infographic
+  id="starforge-process"
+  alt="Starforge process flow. Starquiver structural scrap and Starlox ISRU byproduct (Al₂O₃ residue plus Fe) feed an induction furnace (2,000 °C Al melt, 1,600 °C Fe melt, solar-powered, vacuum prevents oxidation). It goes to billet casting (Al or Fe billets, moulded into standard 1 m billets), which splits to a rolling mill (I-beam, flat plate, angle iron) and an extrusion press (round tube, square HSS, wire rod). Both go to quality and dimensional inspection, then base stock for Pinwheel LLO and Mars."
+/>
+
+<details>
+<summary>Process flow as a diagram</summary>
+
 ```mermaid
 flowchart TD
   subgraph FLOW["STARFORGE PROCESS FLOW"]
@@ -72,6 +81,8 @@ flowchart TD
     Q --> D
   end
 ```
+
+</details>
 
 ### Induction furnace
 

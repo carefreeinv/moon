@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 - Pinwheel has a Full gravity viewer mode: the 120-unit ring (corner radius 208 m, 2 RPM) with six module bodies on its outer rim, long axis radial, floor end outermost and dome toward the hub, about 1 g at the floors. Starschool (Docked), Starmom (Orbital Module) and Starhome (Station) now show their module attached to a fragment of that rim, and the Pinwheel, Starschool, Starmom, Starhome pages say which ring gives about 1 g and what the 12-unit ring gives. The image prompts for these four views describe the rim; their renders are not yet remade.
+- Nine process diagrams now have an illustrated scene, wide on desktop and tall on phones, above their Mermaid block (which stays on the page, collapsed): Starforge production, Starox electrolysis, Starmethane, Starwater treatment, Starlox, Starcrete, Starpotash stages, the Starevac launch sequence, and the game's playable paths. `npm --prefix site run infographics` makes them (paid, asks first), and a test checks each has both images, alt text and a current cache entry.
 
 ## [0.2.0] — 2026-12-18
 
