@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Fixed
+- The viewer keeps a page's committed AI render on screen when the browser cannot create a WebGL context; the "3D viewer unavailable" notice and Retry button now sit over the render instead of replacing it. A test now checks that every committed render maps to a viewer mode and that every rendered page has its first-mode render.
 - Line figures (the deck plans on Starhospital, Starlab and Staroffice, and the other eleven figure pages) now render through one `Figure` component: the sheet's box is reserved from its size before the SVG loads, it loads eagerly rather than lazily, and a caption stays under it. The dark-mode ink inversion applies to these figures only, not to every SVG image on a page, and a test fails if a referenced figure file is missing, empty, unparseable or sized differently from its viewBox, or if a Deck plans section loses its figure.
 
 ### Added

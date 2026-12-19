@@ -834,16 +834,22 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
       <div className={styles.canvasWrap}>
         <div ref={mountRef} className={styles.canvas} style={{ height }} />
 
-        {renderFile && !glError && (
-          <RenderOverlay src={withBaseUrl(renderFile)} alt={`AI render: ${currentLabel}`} height={height} phase={renderPhase} />
+        {renderFile && (
+          <RenderOverlay
+            src={withBaseUrl(renderFile)}
+            alt={`AI render: ${currentLabel}`}
+            height={height}
+            phase={glError ? 'opaque' : renderPhase}
+          />
         )}
 
         {/* WebGL context failure — soft fallback with retry */}
         {glError && (
           <div style={{
-            position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column',
+            position: 'absolute', inset: 0, zIndex: 6, display: 'flex', flexDirection: 'column',
             alignItems: 'center', justifyContent: 'center', gap: '0.75rem',
-            background: '#0a0a18', color: '#c8d0e0', textAlign: 'center', padding: '1rem',
+            background: renderFile ? 'rgba(10, 10, 24, 0.82)' : '#0a0a18',
+            color: '#c8d0e0', textAlign: 'center', padding: '1rem',
           }}>
             <strong>3D viewer unavailable — couldn’t create a WebGL context</strong>
             <span style={{ fontSize: '0.85rem', maxWidth: '36rem' }}>
