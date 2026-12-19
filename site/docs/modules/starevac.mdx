@@ -5,6 +5,7 @@ tags: [health-safety]
 ---
 
 import JscadViewer from '@site/src/components/JscadViewer';
+import Infographic from '@site/src/components/Infographic';
 
 # Starevac
 
@@ -100,7 +101,7 @@ Dragon provides:
 
 The SPM is a purpose-built stage sitting below the Dragon that carries everything Dragon cannot: the main propulsion for lunar ascent and trans-Earth injection, additional propellant, power generation for the standby period, and communications hardware for the multi-day coast.
 
-![Starevac escape vehicle stack on its launch mount](/img/figures/starevac-stack.svg)
+<Figure name="starevac-stack" alt="Starevac escape vehicle stack on its launch mount" width={720} height={760} />
 
 ### Delta-v budget
 
@@ -141,6 +142,14 @@ Module systems:
 
 ## Activation and launch sequence
 
+<Infographic
+  id="starevac-sequence"
+  alt="Starevac activation and launch sequence. Evacuation is declared by crew or an automatic Starguard trigger. Steps 1 to 10: alert sounds in all pressurised modules; crew go to the nearest assigned Starevac via tunnel; board the capsule and the hatch closes; Stardata sends the event and status to Earth or Gateway; launch commit by crew panel or Starguard auto-trigger if crew are incapacitated and the life-sign threshold is breached; tunnel and propellant umbilicals disconnect; SPM fires for lunar surface departure; GNC picks a destination in priority order (surface hop to a reachable base, Gateway rendezvous, trans-Earth injection, else hold in LLO); hold, rendezvous or coast; Earth reentry if Scenario D, with Dragon separating from SPM, direct entry, parachute and landing."
+/>
+
+<details>
+<summary>Process flow as a diagram</summary>
+
 ```mermaid
 flowchart TD
   S0["EVACUATION DECLARED (by crew or automatic Starguard trigger)"]
@@ -156,6 +165,8 @@ flowchart TD
   S10["Step 10: Earth reentry (if Scenario D): Dragon separates from SPM,<br/>direct entry, parachute deploy, landing"]
   S0 --> S1 --> S2 --> S3 --> S4 --> S5 --> S6 --> S7 --> S8 --> S9 --> S10
 ```
+
+</details>
 
 The entire sequence from evacuation declaration to lunar surface departure takes under 5 minutes. No procedure requires contacting Earth for permission — communication delay makes that impossible in any case. Destination selection can be updated in flight as ground conditions become clearer.
 

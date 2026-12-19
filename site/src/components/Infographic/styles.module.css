@@ -1,0 +1,13 @@
+.image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1rem auto;
+  border-radius: 6px;
+}
+
+@media (max-width: 768px) {
+  .image {
+    max-width: min(100%, 420px);
+  }
+}

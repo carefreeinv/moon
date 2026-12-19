@@ -6,7 +6,7 @@
  * to LLO and docked to a Pinwheel radial port. Exterior features per the
  * module description:
  *   - Docking collar (Pinwheel radial port end): extended tunnel, flange
- *     ring, and capture guide petals — extended only when docked
+ *     ring — extended only when docked, where the module stands on the outer rim
  *   - Classroom band: large rectangular windows at mid-body
  *   - Library / maker-space porthole rows
  *   - Observation cupola at the free end (Earth/Moon viewing)
@@ -14,15 +14,18 @@
  *   - RCS quads near the docking end (visible in transit mode)
  *
  * Modes:
- *   docked  — attached to Pinwheel; docking collar extended
+ *   docked  — on the outer rim of the full-gravity (120-unit) Pinwheel ring: long axis
+ *             radial, docking end on the ring's outer face, floor end outermost,
+ *             observation dome on the hub-facing end; collar extended
  *   transit — in transit to LLO; collar retracted, RCS quads shown
  */
 
 const jscad = require('@jscad/modeling')
 const { union, subtract }                     = jscad.booleans
 const { cylinder, cuboid, sphere }            = jscad.primitives
-const { translate, rotate, rotateZ }          = jscad.transforms
+const { translate, rotate, rotateX, rotateZ } = jscad.transforms
 const { colorize, colorNameToRgb }            = jscad.colors
+const { starexoRimFragment }                  = require('starlib')
 
 const SCALE       = 100
 const BODY_RADIUS = 4.5  * SCALE
@@ -34,7 +37,6 @@ const TUNNEL_R    = 1.5  * SCALE
 const TUNNEL_H    = 1.6  * SCALE
 const FLANGE_R    = 2.2  * SCALE
 const FLANGE_H    = 0.4  * SCALE
-const NUM_PETALS  = 4
 
 // Cupola (bottom end, −Z)
 const CUPOLA_R    = 1.8  * SCALE
@@ -77,20 +79,6 @@ function dockingTunnel () {
   const lip = cylinder({ radius: TUNNEL_R + 0.2 * SCALE, height: 0.18 * SCALE, segments: 24,
                           center: [0, 0, z0 + TUNNEL_H - 0.09 * SCALE] })
   return colorize(colorNameToRgb('lightsteelblue'), union(tube, lip))
-}
-
-// Capture guide petals around the tunnel mouth
-function guidePetals () {
-  const z0 = BODY_HEIGHT + FLANGE_H + TUNNEL_H
-  return colorize(colorNameToRgb('orange'),
-    union(...[...Array(NUM_PETALS)].map((_, i) =>
-      rotateZ((i / NUM_PETALS) * Math.PI * 2 + Math.PI / NUM_PETALS,
-        translate([TUNNEL_R + 0.1 * SCALE, 0, z0 + 0.25 * SCALE],
-          rotate([0, -0.5, 0], cuboid({ size: [0.12 * SCALE, 0.7 * SCALE, 0.8 * SCALE] }))
-        )
-      )
-    ))
-  )
 }
 
 // ── Windows ──────────────────────────────────────────────────────────────────
@@ -138,6 +126,12 @@ function cupola () {
   return union(glass, frame)
 }
 
+// Docked on the rim the dome is on the hub-facing end, set into the hull just
+// below the docking flange and looking sideways along the ring (-Y).
+function rimDome () {
+  return translate([0, -BODY_RADIUS, BODY_HEIGHT - 2.5 * SCALE], rotateX(-Math.PI / 2, cupola()))
+}
+
 // ── Radiator panels — reject classroom/lab heat to space ────────────────────
 function radiators () {
   return colorize(colorNameToRgb('white'),
@@ -174,16 +168,17 @@ function main (params) {
     classroomWindows(),
     portholeRow(BODY_HEIGHT * 0.78, 6),  // library / media room
     portholeRow(BODY_HEIGHT * 0.28, 6),  // maker and craft space
-    cupola(),
     radiators(),
     dockingFlange(),
   ]
 
   if (mode === 'docked') {
-    parts.push(dockingTunnel(), guidePetals())
+    // on the rim: tunnel into the ring's outer face (+Z), floor end (-Z) outermost
+    parts.push(rimDome(), dockingTunnel(),
+      ...starexoRimFragment(BODY_HEIGHT + FLANGE_H + TUNNEL_H))
   } else {
-    // transit — collar retracted, RCS active
-    parts.push(rcsQuads())
+    // transit — collar retracted, RCS active, dome on the free end
+    parts.push(cupola(), rcsQuads())
   }
 
   return union(...parts)

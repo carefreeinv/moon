@@ -101,7 +101,16 @@ every build, and they are not committed.
 
 ### Diagrams
 
-Never draw ASCII art. Draw flows and relationships as ```mermaid blocks. Draw technical figures where shape matters (cross-sections, plans, stacks, and a module built up or deployed in stages, one panel per stage) as patent-style SVGs: add them to `site/scripts/figures.js`, run `npm run figures`, and commit the SVG. `flowchart TB` reads best on phones; break long labels with `<br/>`. A flow where nothing changes shape stays a Mermaid block. Chemical equations and numbered procedures stay as plain text; a figure of a staged assembly is followed by its numbered stage list. `npm run test` checks that every diagram parses, but look at it in the browser too.
+Never draw ASCII art. Draw flows and relationships as ```mermaid blocks. Draw technical figures where shape matters (cross-sections, plans, stacks, and a module built up or deployed in stages, one panel per stage) as patent-style SVGs: add them to `site/scripts/figures.js`, run `npm run figures`, commit the SVG, and embed it with the `Figure` component, giving its name, alt text and the SVG's width and height (the test only counts a figure as used when a page embeds it that way). `flowchart TB` reads best on phones; break long labels with `<br/>`. A flow where nothing changes shape stays a Mermaid block. Chemical equations and numbered procedures stay as plain text; a figure of a staged assembly is followed by its numbered stage list. `npm run test` checks that every diagram parses, but look at it in the browser too.
+
+### Process infographics
+
+A few process diagrams also have an illustrated scene, wide and tall, shown above the Mermaid block (which stays on the page in a collapsed section, as the record of what the process says). The picture is an impression of the process with a few short captions; the exact labels, numbers and units live in the Mermaid block and the alt text.
+
+- The diagrams, scenes and captions are listed in `site/scripts/generate-infographics.js`. Write a scene only from what the page says; add no hardware it does not describe.
+- Add `<Infographic id="…" alt="…" />` above the block, with alt text that carries the same facts, and wrap the block in `<details>`. Look at a page for the layout.
+- `npm --prefix site run infographics` makes the missing or out-of-date images (paid, needs `XAI_API_KEY` in `site/.env`, asks before calling the API; `--dry-run` lists them, `--id=a,b` picks diagrams, `--force` remakes). An image is flagged out of date when the scene, captions, model or the page's Mermaid text change, so someone checks the picture still matches the diagram; if it does, `--adopt` records it as current without a paid call.
+- Check each new image for misspelled or invented captions before committing. Commit the images **and** `site/static/img/infographics/.cache.json`; `npm run test` fails if an entry is out of date.
 
 ### Sidebar Configuration
 

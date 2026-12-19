@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 767.0748618951832" width="720" height="767.0748618951832" role="img" aria-label="FIG. 1 — Startrack section, folded to welded in place" font-family="Helvetica, Arial, sans-serif" font-size="15">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 768" width="720" height="768" role="img" aria-label="FIG. 1 — Startrack section, folded to welded in place" font-family="Helvetica, Arial, sans-serif" font-size="15">
 <defs>
 <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#000" stroke-width="1"/></pattern>
 <pattern id="cross" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V8M0 0H8" stroke="#000" stroke-width="0.8" fill="none"/></pattern>
@@ -185,16 +185,16 @@
 <path d="M592.5575875239379 368.9327915853169 Q594.3678353709003 384.85964442910347 579.2381836605289 390.154479449944" fill="none" stroke-width="1"/><text x="600" y="362.07486189518323" text-anchor="middle" stroke="none" fill="#000">48</text>
 <path d="M678.6110145158048 422.9329327846597 Q656.1089354377929 419.1388869714895 645.2381836605289 399.07486189518323" fill="none" stroke-width="1"/><text x="690" y="436.07486189518323" text-anchor="middle" stroke="none" fill="#000">50</text>
 </g>
-<text x="360" y="487.07486189518323" text-anchor="middle" stroke="none" fill="#000" font-weight="bold" font-size="17">FIG. 1 — Startrack section, folded to welded in place</text>
-<text x="60" y="523.0748618951832" text-anchor="start" stroke="none" fill="#000">(a) — Folded: struts near upright, about 7 m long, fits the payload envelope</text>
-<text x="60" y="545.0748618951832" text-anchor="start" stroke="none" fill="#000">(b) — Winches tension the cables; the lattice opens, rigid under cable tension</text>
-<text x="60" y="567.0748618951832" text-anchor="start" stroke="none" fill="#000">(c) — Section lands in place after Starboost releases it at lunar approach</text>
-<text x="60" y="589.0748618951832" text-anchor="start" stroke="none" fill="#000">(d) — Section welded to the adjacent section</text>
-<text x="60" y="611.0748618951832" text-anchor="start" stroke="none" fill="#000">40 — Scissor lattice truss</text>
-<text x="60" y="633.0748618951832" text-anchor="start" stroke="none" fill="#000">42 — Rail, 3 m gauge</text>
-<text x="60" y="655.0748618951832" text-anchor="start" stroke="none" fill="#000">44 — Winch and tension cable</text>
-<text x="60" y="677.0748618951832" text-anchor="start" stroke="none" fill="#000">46 — Footpad</text>
-<text x="60" y="699.0748618951832" text-anchor="start" stroke="none" fill="#000">48 — Weld joint</text>
-<text x="60" y="721.0748618951832" text-anchor="start" stroke="none" fill="#000">50 — Adjacent section (cut off)</text>
-<text x="360" y="751.0748618951832" text-anchor="middle" stroke="none" fill="#000" font-style="italic" font-size="13">Lengths to scale (7 m folded, about 80 m open); heights drawn three times too tall</text>
+<text x="360" y="488" text-anchor="middle" stroke="none" fill="#000" font-weight="bold" font-size="17">FIG. 1 — Startrack section, folded to welded in place</text>
+<text x="60" y="524" text-anchor="start" stroke="none" fill="#000">(a) — Folded: struts near upright, about 7 m long, fits the payload envelope</text>
+<text x="60" y="546" text-anchor="start" stroke="none" fill="#000">(b) — Winches tension the cables; the lattice opens, rigid under cable tension</text>
+<text x="60" y="568" text-anchor="start" stroke="none" fill="#000">(c) — Section lands in place after Starboost releases it at lunar approach</text>
+<text x="60" y="590" text-anchor="start" stroke="none" fill="#000">(d) — Section welded to the adjacent section</text>
+<text x="60" y="612" text-anchor="start" stroke="none" fill="#000">40 — Scissor lattice truss</text>
+<text x="60" y="634" text-anchor="start" stroke="none" fill="#000">42 — Rail, 3 m gauge</text>
+<text x="60" y="656" text-anchor="start" stroke="none" fill="#000">44 — Winch and tension cable</text>
+<text x="60" y="678" text-anchor="start" stroke="none" fill="#000">46 — Footpad</text>
+<text x="60" y="700" text-anchor="start" stroke="none" fill="#000">48 — Weld joint</text>
+<text x="60" y="722" text-anchor="start" stroke="none" fill="#000">50 — Adjacent section (cut off)</text>
+<text x="360" y="752" text-anchor="middle" stroke="none" fill="#000" font-style="italic" font-size="13">Lengths to scale (7 m folded, about 80 m open); heights drawn three times too tall</text>
 </svg>

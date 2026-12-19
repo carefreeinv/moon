@@ -178,9 +178,3 @@
 .menu__link.navbar-donate {
   font-weight: 600;
 }
-
-/* Line figures are black ink on a transparent sheet; in dark mode the ink
-   turns white. */
-[data-theme='dark'] .theme-doc-markdown img[src*='svg'] {
-  filter: invert(1);
-}

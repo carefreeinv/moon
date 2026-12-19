@@ -5,6 +5,7 @@ tags: [isru, construction]
 ---
 
 import JscadViewer from '@site/src/components/JscadViewer';
+import Infographic from '@site/src/components/Infographic';
 
 # Starcrete
 
@@ -46,6 +47,14 @@ The activator — potassium hydroxide (KOH) solution — is produced in-situ by 
 
 ## Process flow
 
+<Infographic
+  id="starcrete-process"
+  alt="Starcrete process. Regolith excavated by Stardozer goes through a jaw crusher and ball mill to a fine powder under 75 µm, then into a mixing chamber with KOH solution from Starpotash and water from base supply. The geopolymer slurry, workable for about 45–90 minutes at lunar surface temperature, goes three ways: a brick press making pre-cast bricks that cure 6–24 hours; a pump and hose for cast-in-place forms and tunnel liners; or a spray nozzle for shotcrete on berms and pad surfaces."
+/>
+
+<details>
+<summary>Process flow as a diagram</summary>
+
 ```mermaid
 flowchart TD
   R["Regolith (excavated by Stardozer)"] --> C["Jaw crusher + ball mill"]
@@ -58,6 +67,8 @@ flowchart TD
   S --> H["Pump + hose"] --> H2["Cast-in-place forms, tunnel liners"]
   S --> N["Spray nozzle"] --> N2["Shotcrete application (berms, pad surfaces)"]
 ```
+
+</details>
 
 Curing is accelerated by the vacuum environment — lower water vapour pressure promotes geopolymerisation at ambient temperature without special equipment. Finished material reaches 20–40 MPa compressive strength within 72 hours. With basalt fibre reinforcement (melt-spun on-site from basaltic regolith), tensile capacity increases significantly.
 

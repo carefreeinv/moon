@@ -549,7 +549,7 @@ module.exports = ({ D, add, view, scaleBar, rect, circle, shape, line, dash, arr
     const sb = base[3] + 40;
     add('startrack-deploy', {
       title: 'FIG. 1 — Startrack section, folded to welded in place',
-      height: sb + 20,
+      height: Math.ceil(sb + 20),
       parts: [
         lab(base[0], a.h, '(a) FOLDED'),
         ...a.out,

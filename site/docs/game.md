@@ -5,6 +5,8 @@ description: Luna Base Alpha — a KSP-inspired incremental strategy game follow
 tags: [game]
 ---
 
+import Infographic from '@site/src/components/Infographic';
+
 # Luna Base Alpha: The Game
 
 **A KSP-inspired mission-management strategy game — from first launch to self-governing lunar settlement**
@@ -166,6 +168,14 @@ Mars ops preparation is the final research tree. It converts Luna Base Alpha fro
 
 ## Playable paths through the game — quick reference
 
+<Infographic
+  id="game-paths"
+  alt="Playable paths through the game, five phases in order. Phase 1, Starbase MC: first crew survives, Staroffice landed. Phase 2, dual control: ISRU over 50%, 12 crew, first autonomous emergency, with fast-ISRU, safety-first and science tracks. Phase 3, Moon MCC: 50 crew, methalox loop closed, governance vote, with deep base, rim expansion and export economy tracks. Phase 4, Stargov activated: choose an endgame path (corporate continuity, scientific commonwealth, self-sufficient settlement or commercial hub). Phase 5, mega-infrastructure in any order: mass driver, moon crane, Gateway, lunar Starlink and the Mars preparation track."
+/>
+
+<details>
+<summary>Process flow as a diagram</summary>
+
 ```mermaid
 flowchart TD
   P1["Phase 1: Starbase MC<br/>first crew survives, Staroffice landed"]
@@ -175,6 +185,8 @@ flowchart TD
   P5["Phase 5: Mega-infrastructure (any order, coalition-dependent)<br/>• Mass driver → export economy at scale<br/>• Moon crane → crater-floor heavy industry<br/>• Gateway (partners) → international legitimacy + NRHO staging<br/>• Lunar Starlink → full-surface coverage, far-side science<br/>• Mars prep track: Starlink Mars design → ISRU cert year → crew selection → “First Mars Window” endgame event"]
   P1 --> P2 --> P3 --> P4 --> P5
 ```
+
+</details>
 
 ---
 

@@ -11,6 +11,7 @@
     "build:lowmem": "npm run prebuild && NODE_OPTIONS=--max-old-space-size=512 docusaurus build",
     "renders": "node scripts/generate-grok-renders.js",
     "regenerate-images": "node scripts/generate-grok-renders.js",
+    "infographics": "node scripts/generate-infographics.js",
     "build-images": "node scripts/build-images.js",
     "serve": "docusaurus serve",
     "clear": "docusaurus clear",

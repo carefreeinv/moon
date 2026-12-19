@@ -47,7 +47,7 @@ describe('patent-style figures', () => {
 
   it.each(svgs)('%s is committed, up to date and used by a page', (name, svg) => {
     expect(fs.readFileSync(path.join(OUT, `${name}.svg`), 'utf8')).toBe(svg);
-    const used = docFiles(DOCS).some((f) => fs.readFileSync(f, 'utf8').includes(`/img/figures/${name}.svg`));
+    const used = docFiles(DOCS).some((f) => fs.readFileSync(f, 'utf8').includes(`<Figure name="${name}"`));
     expect(used).toBe(true);
   });
 });

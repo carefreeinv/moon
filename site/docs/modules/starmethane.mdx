@@ -5,6 +5,7 @@ tags: [isru]
 ---
 
 import JscadViewer from '@site/src/components/JscadViewer';
+import Infographic from '@site/src/components/Infographic';
 
 # Starmethane
 
@@ -65,6 +66,14 @@ CO₂ + 4H₂  →  CH₄ + 2H₂O   (300–400 °C, Ni/Al₂O₃ catalyst, ~5 b
 
 The water produced is electrolysed, and the recovered hydrogen is recycled back into the reactor; the oxygen joins the [Starlox](./starlox) liquefaction stream.
 
+<Infographic
+  id="starmethane-process"
+  alt="Starmethane process. CO₂ (from volatilisation or cold trap) enters a Sabatier reactor (CO₂ + 4H₂ → CH₄ + 2H₂O, Ni/Al₂O₃ catalyst, about 350 °C, about 5 bar). The CH₄ goes to a methane liquefier (about 112 K) and then LCH₄ storage. The H₂O goes to an electrolyser (H₂O → H₂ + ½O₂), whose H₂ is recycled to the Sabatier reactor and whose O₂ goes to Starlox."
+/>
+
+<details>
+<summary>Process flow as a diagram</summary>
+
 ```mermaid
 flowchart TD
   C["CO₂ (from volatilisation or cold trap)"]
@@ -80,6 +89,8 @@ flowchart TD
   E -->|"H₂ (recycled to Sabatier)"| S
   E -->|O₂| O
 ```
+
+</details>
 
 ---
 
