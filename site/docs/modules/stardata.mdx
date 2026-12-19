@@ -5,6 +5,7 @@ tags: [work]
 ---
 
 import JscadViewer from '@site/src/components/JscadViewer';
+import Infographic from '@site/src/components/Infographic';
 
 # Stardata
 
@@ -61,6 +62,14 @@ Running all of this on laptops in a habitat is not a long-term operational postu
 
 ## Architecture
 
+<Infographic
+  id="stardata-architecture"
+  alt="Stardata architecture, a cutaway of the module. A compute cluster, a storage array and a comms rack all connect to a base LAN switch, which links by fibre to Starbay sensor feeds, Starhome life support and the Starlox and other ISRU modules. An artist's impression; the diagram below is the record."
+/>
+
+<details>
+<summary>Architecture as a diagram</summary>
+
 ```mermaid
 flowchart TD
   subgraph SD["STARDATA MODULE"]
@@ -76,6 +85,8 @@ flowchart TD
   L --- HOME["Starhome<br/>life support"]
   L --- ISRU["Starlox / ISRU modules"]
 ```
+
+</details>
 
 The base LAN uses a shielded fibre backbone run through pressurised tunnel conduit between modules. Wireless fallback (short-range UHF mesh) covers surface vehicles and EVA suit uplinks. Stardata's switching fabric presents a single logical network to all connected modules.
 

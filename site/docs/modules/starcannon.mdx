@@ -5,6 +5,7 @@ tags: [isru]
 ---
 
 import JscadViewer from '@site/src/components/JscadViewer';
+import Infographic from '@site/src/components/Infographic';
 import MassDriverCalculator from '@site/src/components/MassDriverCalculator';
 
 # Starcannon
@@ -62,6 +63,14 @@ The only scenario requiring canisters is if the payload is already-certified pot
 
 ## System layout
 
+<Infographic
+  id="starcannon-layout"
+  alt="Starcannon system layout. Solar array panels feed two capacitor banks, which power a 2 km track of about 200 ring-shaped coil stations running from the loading end to the launch end. An ice block loader and a Stardozer place an ice block on a sled at the loading end, and the sled returns on a separate rail. At the launch end the ice block leaves the track on its fire trajectory toward the Pinwheel catch net and water tank in low lunar orbit. An artist's impression; the diagram below is the record."
+/>
+
+<details>
+<summary>System layout as a diagram</summary>
+
 ```mermaid
 flowchart TB
   subgraph site["STARCANNON — South polar installation"]
@@ -76,6 +85,8 @@ flowchart TB
   end
   launch -->|fire trajectory| pin["PINWHEEL (LLO)<br/>catch net + water tank"]
 ```
+
+</details>
 
 ---
 

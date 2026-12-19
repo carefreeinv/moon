@@ -5,6 +5,7 @@ tags: [work]
 ---
 
 import JscadViewer from '@site/src/components/JscadViewer';
+import Infographic from '@site/src/components/Infographic';
 
 # Starvault
 
@@ -82,6 +83,14 @@ Phase 2 expansion campus once Malapert Alpha is revenue-positive. Its 0.8 km² f
 
 A Starvault campus is three to six Starboost-delivered cylinders, **unpressurised**, connected by sealed conduit for power and data. The crew access model is robotic-primary, crewed-monthly:
 
+<Infographic
+  id="starvault-layout"
+  alt="Starvault facility layout at Malapert Alpha. Three unpressurised vault cylinders for compute, storage and communications lie under regolith shielding, linked by a power bus and sealed conduit. A large radiator array faces the sky, a fixed solar array supplies power, and a fixed comms dish is aimed toward Earth. An artist's impression; the diagram below is the record."
+/>
+
+<details>
+<summary>Facility layout as a diagram</summary>
+
 ```mermaid
 flowchart TB
   subgraph campus["STARVAULT — Malapert Alpha (Phase 1, 3-unit campus)"]
@@ -97,6 +106,8 @@ flowchart TB
     solar ~~~ dish["comms dish — fixed, aimed S horizon (Earth dir.)"]
   end
 ```
+
+</details>
 
 **Vault A — Compute**: Radiation-tolerant server blades. Workloads: AI inference, scientific simulation, distributed batch compute for Earth clients. FPGA blades for reconfigurable acceleration.
 
