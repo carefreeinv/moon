@@ -16,7 +16,7 @@ const PROMPT_LIMIT = 490;
 // Views set away from the surface. Saying "on the Moon" for them lands them on it.
 const IN_SPACE = new Set([
   'starboost', 'starboost--hex7', 'starhome--station', 'starmom--orbital',
-  'starschool', 'starschool--transit', 'pinwheel', 'pinwheel--catch',
+  'starschool', 'starschool--transit', 'pinwheel', 'pinwheel--catch', 'pinwheel--rim',
   'starexo', 'starexo--pair', 'starexo--ring', 'startrack--expanding', 'startrack--transit',
 ]);
 

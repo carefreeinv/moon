@@ -317,6 +317,50 @@ describe('pinwheel', () => {
     }
   }, 120000);
 
+  describe('rim mode (full gravity)', () => {
+    const lib = loadModel(path.join(MODELS_DIR, 'pinwheel.jscad.js'));
+    const parts = () => [lib.main({ mode: 'rim' })].flat(Infinity);
+    const radius = ([x, y]) => Math.hypot(x, y);
+
+    it('is the 120-unit ring at 2 RPM, drawn in a few hundred light parts', () => {
+      expect(lib.RIM_K).toBe(20);
+      expect(lib.RIM_RPM).toBe(2);
+      const all = parts();
+      expect(all.length).toBeLessThan(600);
+      const [min, max] = jscad.measurements.measureAggregateBoundingBox(all);
+      // corner radius 208 m plus modules out to ~229-231 m, in 1:10 mm
+      expect(max[0]).toBeGreaterThan(22000);
+      expect(max[0] - min[0]).toBeLessThan(47000);
+    });
+
+    it('puts every module on the outer rim with its floor end outermost, at about 1 g', () => {
+      const modules = lib.rimModules();
+      expect(modules).toHaveLength(6);
+      for (const m of modules) {
+        expect(m.floorR, m.name).toBeGreaterThan(m.innerR);
+        expect(lib.gAt(m.floorR), `${m.name} floor`).toBeGreaterThanOrEqual(0.9);
+        expect(lib.gAt(m.floorR), `${m.name} floor`).toBeLessThanOrEqual(1.05);
+        expect(lib.gAt(m.innerR), `${m.name} ceiling`).toBeLessThan(lib.gAt(m.floorR));
+      }
+      // the drawn bodies agree: each is centred half way between its attached and floor ends
+      const isBody = (g) => g.color && ['aliceblue', 'lightblue'].some((n) =>
+        jscad.colors.colorNameToRgb(n).every((v, i) => Math.abs(v - g.color[i]) < 1e-6));
+      const bodies = parts().filter(isBody);
+      expect(bodies).toHaveLength(6);
+      for (const [i, body] of bodies.entries()) {
+        const [lo, hi] = jscad.measurements.measureBoundingBox(body);
+        const mid = (modules[i].innerR + modules[i].floorR) / 2;
+        expect(radius([(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2]), `${modules[i].name} body`).toBeCloseTo(mid, -1);
+      }
+    });
+
+    it('keeps the 12-unit station and catch modes as before', () => {
+      const [, max] = jscad.measurements.measureAggregateBoundingBox(station());
+      expect(max[0]).toBeLessThan(10000); // 12-unit ring with 25 m booms, not the 208 m ring
+      expect(station().length).toBeGreaterThan(12 * 2);
+    });
+  });
+
   it('has six booms, one off each corner unit, all at the same radius', () => {
     const parts = station();
     // the six habitat bodies are the light-blue cylinders after the frames
@@ -791,8 +835,11 @@ describe('starmom', () => {
   it('shows its red cross on the -Y face that the viewer and renders face', () => {
     const jscad = require('@jscad/modeling');
     const m = loadModel(path.join(MODELS_DIR, 'starmom.jscad.js'));
-    // orbital has no wider base adapter, so the hull (radius 450) and the cross panel set the y extent
-    const [[, y0], [, y1]] = jscad.measurements.measureAggregateBoundingBox([m.main({ mode: 'orbital' })].flat(Infinity));
+    // orbital has no wider base adapter, so the hull (radius 450) and the cross panel set the y extent;
+    // the module is cut out of the ring fragment it sits on, which starts above the docking collar
+    const moduleBox = jscad.primitives.cuboid({ size: [1400, 2000, 1800], center: [0, 0, 900] });
+    const [[, y0], [, y1]] = jscad.measurements.measureAggregateBoundingBox(
+      [jscad.booleans.intersect(moduleBox, ...[m.main({ mode: 'orbital' })].flat(Infinity))]);
     expect(y0).toBeLessThan(-460);
     expect(y1).toBeLessThan(460);
   });
@@ -829,16 +876,17 @@ describe('starschool page', () => {
 
   it('first-mode prompt shows the module docked to the station', () => {
     const prompt = /imaginePrompt: '([^']*)'/.exec(docked)[1];
-    expect(prompt).toMatch(/white cylindrical habitat module/);
-    expect(prompt).toMatch(/docked to a large rotating space station/);
-    expect(prompt).toMatch(/dome/);
+    expect(prompt).toMatch(/white cylindrical school module/);
+    expect(prompt).toMatch(/outer rim of a vast rotating ring/);
+    expect(prompt).toMatch(/floor end outermost/);
+    expect(prompt).toMatch(/dome on the inner end/);
     expect(prompt).toMatch(/no engines, no people/);
   });
 
-  it('first-mode Overview camera sees the dome end from below', () => {
+  it('first-mode Overview camera looks at the module from its -Y side, where the dome faces', () => {
     const view = /label: 'Overview', pos: \[\s*([-\d.]+),\s*([-\d.]+),\s*([-\d.]+)\]/.exec(docked);
     expect(view).not.toBeNull();
-    expect(Number(view[2])).toBeLessThan(0); // below the mid-height, so the cupola shows
+    expect(Number(view[3])).toBeGreaterThan(0); // three.js +z is model -Y
   });
 });
 

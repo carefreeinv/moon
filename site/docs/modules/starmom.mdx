@@ -25,7 +25,10 @@ Drag to pan · scroll to zoom · right-drag to orbit. Click the Edit button to e
         { label: 'Cross panel', pos: [0.2, 0.2, 1.4], tgt: [0, 0.1, 0] },
       ] },
     { label: '🛸 Orbital Module', params: { mode: 'orbital' },
-      imaginePrompt: 'rotating space station module interior in low lunar orbit, prenatal care suite under artificial gravity, large window showing moon surface below, photorealistic' },
+      views: [
+        { label: 'Overview', pos: [0.6, 0.25, 1.1], tgt: [0, 0, 0] },
+      ],
+      imaginePrompt: 'white cylindrical medical module with a red cross panel and rows of portholes standing radially out from the outer rim of a vast rotating ring of stainless steel rocket stages, docking collar at its inner end, solar panels, Moon tiny and far, no engines, no people, photorealistic' },
     { label: '🚀 Descent', params: { mode: 'descent' },
       imaginePrompt: 'tall white cylindrical medical module with a red cross carried under an Apollo-style escape tower in final descent above the moon surface, no people, photorealistic' },
   ]}
@@ -57,7 +60,7 @@ T1 is a medical suite co-located with or physically adjacent to [Starhospital](.
 
 **Scope: extended prenatal care under continuous artificial gravity**
 
-T2 is an orbital module docked to the [Pinwheel LLO station](../pinwheel). Patients transfer from the surface via [Starhopper](./starhopper). The Pinwheel's rotation provides continuous artificial gravity, which neither the 0.165 g surface nor the sleep-period-only provision of [Starspin](./starspin) can.
+T2 is an orbital module docked to the [Pinwheel LLO station](../pinwheel). Patients transfer from the surface via [Starhopper](./starhopper). The Pinwheel's rotation provides continuous artificial gravity (about 1 g on the outer rim of the 120-unit full-gravity ring at 2 RPM, about 0.16 g on the initial 12-unit ring), which neither the 0.165 g surface nor the sleep-period-only provision of [Starspin](./starspin) can.
 
 **Equipment:**
 - Private quarters for 2–4 patients
@@ -103,9 +106,9 @@ Starmom N extends T3's neonatal capability into a permanent paediatric module on
 | Property | Value |
 |----------|-------|
 | T1 | Surface medical suite; Starhospital co-location or dedicated Startube-docked module |
-| T2 | Orbital Pinwheel module; quarters for 2–4 patients; continuous artificial gravity |
-| T3 | Orbital Pinwheel module (adjacent to T2); obstetric theatre + neonatal support |
-| Starmom N | Orbital Pinwheel module; paediatric clinic |
+| T2 | Orbital Pinwheel module on the outer rim, long axis radial, floor end outermost; quarters for 2–4 patients; ~1 g on the 120-unit ring, ~0.16 g on the 12-unit ring |
+| T3 | Orbital Pinwheel module on the outer rim (adjacent to T2); obstetric theatre + neonatal support; same gravity as T2 |
+| Starmom N | Orbital Pinwheel module on the outer rim; paediatric clinic; same gravity as T2 |
 | Power requirement | T1: ~3 kWe · T2: ~8 kWe · T3: ~20 kWe · N: ~35 kWe |
 | Telemedicine | Earth obstetric + neonatal specialist panel; Earth-uplink priority |
 | Artificial-womb provision (T3) | 15 kWe reserved; floor space, fluid and monitoring bus pre-installed |

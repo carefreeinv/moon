@@ -14,15 +14,18 @@
  *   - RCS quads near the docking end (visible in transit mode)
  *
  * Modes:
- *   docked  — attached to Pinwheel; docking collar extended
+ *   docked  — on the outer rim of the full-gravity (120-unit) Pinwheel ring: long axis
+ *             radial, docking end on the ring's outer face, floor end outermost,
+ *             observation dome on the hub-facing end; collar extended
  *   transit — in transit to LLO; collar retracted, RCS quads shown
  */
 
 const jscad = require('@jscad/modeling')
 const { union, subtract }                     = jscad.booleans
 const { cylinder, cuboid, sphere }            = jscad.primitives
-const { translate, rotate, rotateZ }          = jscad.transforms
+const { translate, rotate, rotateX, rotateZ } = jscad.transforms
 const { colorize, colorNameToRgb }            = jscad.colors
+const { starexoRimFragment }                  = require('starlib')
 
 const SCALE       = 100
 const BODY_RADIUS = 4.5  * SCALE
@@ -138,6 +141,12 @@ function cupola () {
   return union(glass, frame)
 }
 
+// Docked on the rim the dome is on the hub-facing end, set into the hull just
+// below the docking flange and looking sideways along the ring (-Y).
+function rimDome () {
+  return translate([0, -BODY_RADIUS, BODY_HEIGHT - 2.5 * SCALE], rotateX(-Math.PI / 2, cupola()))
+}
+
 // ── Radiator panels — reject classroom/lab heat to space ────────────────────
 function radiators () {
   return colorize(colorNameToRgb('white'),
@@ -174,16 +183,17 @@ function main (params) {
     classroomWindows(),
     portholeRow(BODY_HEIGHT * 0.78, 6),  // library / media room
     portholeRow(BODY_HEIGHT * 0.28, 6),  // maker and craft space
-    cupola(),
     radiators(),
     dockingFlange(),
   ]
 
   if (mode === 'docked') {
-    parts.push(dockingTunnel(), guidePetals())
+    // on the rim: tunnel into the ring's outer face (+Z), floor end (-Z) outermost
+    parts.push(rimDome(), dockingTunnel(),
+      ...starexoRimFragment(BODY_HEIGHT + FLANGE_H + TUNNEL_H))
   } else {
-    // transit — collar retracted, RCS active
-    parts.push(rcsQuads())
+    // transit — collar retracted, RCS active, dome on the free end
+    parts.push(cupola(), rcsQuads(), guidePetals())
   }
 
   return union(...parts)

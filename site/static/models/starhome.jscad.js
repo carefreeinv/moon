@@ -16,7 +16,8 @@
  * Modes:
  *   surface  — Starhome on the lunar surface; nose detached and departed
  *   descent  — nose attached, full vehicle as delivered
- *   station  — space station spoke orientation (rotated 90°, nose becomes spoke hub)
+ *   station  — on the outer rim of the full-gravity Pinwheel ring: rotated 90°, the nose
+ *              becomes the spoke interface against the ring, floor end outermost
  */
 
 const jscad = require('@jscad/modeling')
@@ -25,7 +26,7 @@ const { hull }                           = jscad.hulls
 const { cylinder, cuboid, sphere } = jscad.primitives
 const { translate, rotate, rotateX } = jscad.transforms
 const { colorize, colorNameToRgb }            = jscad.colors
-const { seatStarnose, portSteps, portedHull } = require('starlib')
+const { seatStarnose, portSteps, portedHull, starexoRimFragment } = require('starlib')
 
 // ---------------------------------------------------------------------------
 // Scale factor
@@ -355,13 +356,15 @@ function main (params) {
   // station — rotate 90° so the nose (now a spoke interface) points sideways
   if (mode === 'station') {
     const noseBase = ADAPTER_H + BODY_HEIGHT
+    const totalH = ADAPTER_H + BODY_HEIGHT + NOSE_HEIGHT + DOME_RADIUS
     const allParts = [
       ...habitatParts(),
       noseLanderBody(noseBase),
       separationCollar(noseBase),
+      // the spoke interface meets the outer face of a full-gravity Pinwheel ring unit
+      ...starexoRimFragment(totalH),
     ]
     // Re-center along Z first, then pitch 90° so the long axis is horizontal
-    const totalH = ADAPTER_H + BODY_HEIGHT + NOSE_HEIGHT + DOME_RADIUS
     return allParts.map(g =>
       rotateX(Math.PI / 2,
         translate([0, 0, -(totalH / 2)], g)
