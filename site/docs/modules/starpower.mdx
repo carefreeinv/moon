@@ -34,23 +34,10 @@ Starpower is a Stage 3 that deploys a large **hub-and-spokes solar array** from 
 
 ## Deployment concept
 
-```mermaid
-flowchart LR
-  subgraph stowed["Launch (compressed)"]
-    mast["laser mast folded<br/>solar spokes stowed"]
-  end
-  subgraph deployed["Post-deployment (top view)"]
-    hub(("hub"))
-    hub --- s1["spoke"]
-    hub --- s2["spoke"]
-    hub --- s3["spoke"]
-    hub --- s4["spoke"]
-    hub --- s5["spoke"]
-    hub --- s6["spoke"]
-  end
-  stowed --> deployed
-  deployed -.- note["Spokes extend radially from the central hub mast on deployment.<br/>Each spoke carries photovoltaic panels along its full length."]
-```
+![Starpower stowed for launch with the laser mast folded and spokes stowed, beside the deployed top view with six spokes extending radially from the hub](/img/figures/starpower-deploy.svg)
+
+1. **Launch (compressed).** Laser mast folded; solar spokes stowed.
+2. **Post-deployment (top view).** Six spokes extend radially from the central hub mast on deployment. Each spoke carries photovoltaic panels along its full length.
 
 The folded spoke arms are stowed inside the Starship-diameter body for transit. After touchdown the arms hinge outward — driven by stored spring energy or electric actuators — and lock into their radial positions. The laser mast extends from the centre hub vertically.
 

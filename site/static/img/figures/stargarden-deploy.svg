@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 597" width="720" height="597" role="img" aria-label="FIG. 2 — Stargarden module, stowed and deployed" font-family="Helvetica, Arial, sans-serif" font-size="15">
+<defs>
+<pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#000" stroke-width="1"/></pattern>
+<pattern id="cross" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V8M0 0H8" stroke="#000" stroke-width="0.8" fill="none"/></pattern>
+<pattern id="stipple" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r="1" fill="#000"/><circle cx="8" cy="8" r="0.8" fill="#000"/></pattern>
+<pattern id="water" width="16" height="8" patternUnits="userSpaceOnUse"><path d="M0 4q4-3 8 0t8 0" stroke="#000" stroke-width="0.8" fill="none"/></pattern>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#000"/></marker>
+</defs>
+<defs></defs>
+<g stroke="#000" stroke-width="1.6" stroke-linejoin="round" fill="none">
+<text x="180" y="30" text-anchor="middle" stroke="none" fill="#000" font-weight="bold">(a) STOWED, SIDE VIEW</text>
+<rect x="128.02" y="276.2" width="103.95" height="8.8" fill="url(#hatch)"/>
+<rect x="130.5" y="87" width="99" height="189.2" fill="none"/>
+<rect x="130.5" y="87" width="1.65" height="189.2" fill="url(#hatch)"/>
+<rect x="227.85" y="87" width="1.65" height="189.2" fill="url(#hatch)"/>
+<rect x="132.15" y="87" width="4.4" height="189.2" fill="url(#water)"/>
+<rect x="223.45" y="87" width="4.4" height="189.2" fill="url(#water)"/>
+<path d="M147 263L213 253.1L147 243.2Z" fill="url(#cross)"/>
+<path d="M147 234.4L213 224.5L147 214.6Z" fill="url(#cross)"/>
+<path d="M147 205.8L213 195.9L147 186Z" fill="url(#cross)"/>
+<path d="M147 177.2L213 167.3L147 157.4Z" fill="url(#cross)"/>
+<path d="M147 148.6L213 138.7L147 128.8Z" fill="url(#cross)"/>
+<path d="M147 120L213 110.1L147 100.2Z" fill="url(#cross)"/>
+<line x1="10" y1="285" x2="350" y2="285" stroke-width="3"/>
+<line x1="114" y1="276.2" x2="114" y2="87" marker-start="url(#arrow)" marker-end="url(#arrow)" stroke-width="1"/><text x="106" y="181.6" text-anchor="middle" stroke="none" fill="#000" transform="rotate(-90 106 181.6)">18 m</text>
+<path d="M316.26528575606443 102.71249417279265 Q274.43513871574123 121.166757260636 228.73 120" fill="none" stroke-width="1"/><text x="330" y="105" text-anchor="middle" stroke="none" fill="#000">40</text>
+<path d="M316.03106674021706 190.9321499792038 Q271.23135478382557 203.94388446087544 225.1 197" fill="none" stroke-width="1"/><text x="330" y="195" text-anchor="middle" stroke="none" fill="#000">42</text>
+<path d="M316.20336508232407 267.6224245651578 Q259.6034143734176 268.01595150949026 206.4 248.7" fill="none" stroke-width="1"/><text x="330" y="275" text-anchor="middle" stroke="none" fill="#000">44</text>
+<text x="520" y="30" text-anchor="middle" stroke="none" fill="#000" font-weight="bold">(b) DEPLOYED, SIDE VIEW</text>
+<rect x="468.02" y="276.2" width="103.95" height="8.8" fill="url(#hatch)"/>
+<rect x="470.5" y="87" width="99" height="189.2" fill="none"/>
+<rect x="470.5" y="87" width="1.65" height="189.2" fill="url(#hatch)"/>
+<rect x="567.85" y="87" width="1.65" height="189.2" fill="url(#hatch)"/>
+<rect x="472.15" y="87" width="4.4" height="189.2" fill="url(#water)"/>
+<rect x="563.45" y="87" width="4.4" height="189.2" fill="url(#water)"/>
+<rect x="476.55" y="150.8" width="86.9" height="2.2" fill="url(#hatch)"/>
+<rect x="476.55" y="211.3" width="86.9" height="2.2" fill="url(#hatch)"/>
+<line x1="487" y1="153" x2="487" y2="166.2" stroke-dasharray="7 5" stroke-width="1"/>
+<line x1="509" y1="153" x2="509" y2="166.2" stroke-dasharray="7 5" stroke-width="1"/>
+<line x1="531" y1="153" x2="531" y2="166.2" stroke-dasharray="7 5" stroke-width="1"/>
+<line x1="553" y1="153" x2="553" y2="166.2" stroke-dasharray="7 5" stroke-width="1"/>
+<line x1="10" y1="285" x2="700" y2="285" stroke-width="3"/>
+<path d="M676.2130301765488 92.43299467472667 Q599.8443684273649 116.0643329255427 520 120" fill="none" stroke-width="1"/><text x="690" y="95" text-anchor="middle" stroke="none" fill="#000">46</text>
+<path d="M676.0287529424796 189.1031969794159 Q608.3738028851083 194.78106067365107 542 180.5" fill="none" stroke-width="1"/><text x="690" y="195" text-anchor="middle" stroke="none" fill="#000">48</text>
+<path d="M676.1732174203717 267.8045311444509 Q607.5184166705079 267.02853884338856 542 246.5" fill="none" stroke-width="1"/><text x="690" y="275" text-anchor="middle" stroke="none" fill="#000">50</text>
+</g>
+<text x="360" y="361" text-anchor="middle" stroke="none" fill="#000" font-weight="bold" font-size="17">FIG. 2 — Stargarden module, stowed and deployed</text>
+<text x="60" y="397" text-anchor="start" stroke="none" fill="#000">(a) — Stowed: compact cylinder at the Starship payload diameter, grow sections folded</text>
+<text x="60" y="419" text-anchor="start" stroke="none" fill="#000">(b) — Deployed: three tiers stacked inside the water jacket walls</text>
+<text x="60" y="441" text-anchor="start" stroke="none" fill="#000">40 — Hull</text>
+<text x="60" y="463" text-anchor="start" stroke="none" fill="#000">42 — Water jacket</text>
+<text x="60" y="485" text-anchor="start" stroke="none" fill="#000">44 — Grow sections, folded</text>
+<text x="60" y="507" text-anchor="start" stroke="none" fill="#000">46 — Upper grow tier (unlit)</text>
+<text x="60" y="529" text-anchor="start" stroke="none" fill="#000">48 — Mid grow tier (lit)</text>
+<text x="60" y="551" text-anchor="start" stroke="none" fill="#000">50 — Lower utility deck</text>
+<text x="360" y="581" text-anchor="middle" stroke="none" fill="#000" font-style="italic" font-size="13">Schematic: 9 m diameter by 18 m high; the folded sections and tier heights are not to scale</text>
+</svg>

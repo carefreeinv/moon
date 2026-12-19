@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+- Five staged assemblies are drawn as patent-style figures instead of Mermaid flowcharts, one panel per stage, each with the original stage text kept as a numbered list: the Startower mission sequence, the Startrack folded-to-welded deployment (lengths to scale), the Startube auto-mate collar (stages 1 to 3, half-section), and the Starpower and Stargarden stowed-and-deployed pairs. The contributing guide says when a staged assembly is a figure and when it stays Mermaid.
+
 ## [0.2.0] — 2026-12-18
 
 ### Changed

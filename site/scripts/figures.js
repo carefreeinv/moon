@@ -416,4 +416,336 @@ module.exports = ({ D, add, view, scaleBar, rect, circle, shape, line, dash, arr
     ],
     note: 'Schematic — not to scale (the crater is kilometres across)',
   });
+  {
+    // Startower: five stages, schematic. Two rows of panels (a)-(c), (d)-(e).
+    const H = 110;
+    const ringH = 6;
+    const ground = (cx, y) => [
+      rect(cx - 110, y, 220, 36, 'stipple'),
+      line(cx - 110, y, cx + 110, y, { 'stroke-width': 3 }),
+    ];
+    // One Startower with its base ring bottom at (cx, gy).
+    const tower = (cx, gy, { legs = 'stowed', panels = 'stowed', engines = false } = {}) => {
+      const top = gy - ringH - H;
+      const mid = gy - ringH - H * 0.6;
+      const out = [
+        rect(cx - 14, gy - ringH, 28, ringH, 'hatch'),
+        rect(cx - 2.5, top, 5, H, 'hatch'),
+        circle(cx, top - 4, 6, 'cross'),
+      ];
+      if (engines) {
+        out.push(...[-9, 0, 9].map((o) => shape(`M${cx + o - 3} ${gy} L${cx + o + 3} ${gy} L${cx + o + 5} ${gy + 9} L${cx + o - 5} ${gy + 9}Z`, 'hatch')));
+      }
+      if (legs === 'stowed') {
+        out.push(...[-1, 1].map((s) => line(cx + s * 6, gy - ringH, cx + s * 6, gy - ringH - 36, { 'stroke-width': 3 })));
+      } else {
+        out.push(...[-1, 1].flatMap((s) => [
+          line(cx + s * 12, gy - 3, cx + s * 62, gy + 24, { 'stroke-width': 5 }),
+          shape(`M${cx + s * 62 - 3} ${gy + 22} L${cx + s * 66} ${gy + 34} L${cx + s * 62 + 3} ${gy + 26}Z`, 'hatch'),
+        ]));
+      }
+      if (panels === 'stowed') {
+        out.push(...[-1, 1].map((s) => rect(cx + s * 6 - 1.5, mid - 24, 3, 24, 'hatch')));
+      } else {
+        out.push(...[-1, 1].map((s) =>
+          shape(`M${cx + s * 3} ${mid} L${cx + s * 50} ${mid - 8} L${cx + s * 50} ${mid + 14} L${cx + s * 3} ${mid + 14}Z`, 'hatch')));
+      }
+      return out;
+    };
+    const label = (cx, y, s) => text(cx, y, s, { 'font-weight': 'bold' });
+    const [ax, bx, cx3] = [120, 360, 600];
+    const gy1 = 205;
+    const gy2 = 205 + 240;
+    add('startower-sequence', {
+      title: 'FIG. 1 — Startower mission sequence, launch to operational',
+      height: 490,
+      parts: [
+        // (a) Launch: Tower in the fairing on the launch vehicle.
+        label(ax, 28, '(a) LAUNCH'),
+        ...tower(ax, gy1 - 14),
+        shape(`M${ax - 28} ${gy1 - 14} V${gy1 - 14 - H - 40} Q${ax} ${gy1 - 14 - H - 68} ${ax + 28} ${gy1 - 14 - H - 40} V${gy1 - 14}`, null, dash),
+        rect(ax - 28, gy1 - 14, 56, 40, 'cross'),
+        arrow(ax + 44, gy1 + 10, ax + 44, gy1 - 50),
+        ref(20, ax - 84, 110, ax - 3, 110),
+        ref(22, ax - 84, gy1 - 30, ax - 14, gy1 - 16),
+        ref(34, ax + 84, 80, ax + 28, 80),
+        ref(36, ax + 84, gy1 + 24, ax + 28, gy1 + 16),
+        // (b) Transit: riding the top ring of Starboost.
+        label(bx, 28, '(b) TRANSIT'),
+        ...tower(bx, gy1 - 14),
+        rect(bx - 60, gy1 - 14, 120, 10, 'cross'),
+        rect(bx - 40, gy1 - 4, 80, 40, 'hatch'),
+        arrow(bx + 70, 120, bx + 108, 120),
+        text(bx + 88, 110, 'to Moon', { 'font-size': 12 }),
+        ref(32, bx - 84, gy1 + 10, bx - 50, gy1 - 8),
+        // (c) Terminal descent: engines fire.
+        label(cx3, 28, '(c) TERMINAL DESCENT'),
+        ...tower(cx3, gy1 - 30, { engines: true }),
+        ...[-9, 0, 9].map((o) => shape(`M${cx3 + o - 4} ${gy1 - 21} L${cx3 + o} ${gy1 - 4} L${cx3 + o + 4} ${gy1 - 21}`, null, dash)),
+        ...ground(cx3, gy1 + 8),
+        arrow(cx3 + 70, 110, cx3 + 70, 150),
+        ref(24, cx3 - 84, gy1 - 20, cx3 - 11, gy1 - 26),
+        // (d) Anchoring: six drill legs pivot out and down into regolith.
+        label(240, 276, '(d) ANCHORING'),
+        ...ground(240, gy2 + 2),
+        ...tower(240, gy2, { legs: 'deployed' }),
+        shape(`M${240 + 30} ${gy2 - 40} Q${240 + 60} ${gy2 - 20} ${240 + 70} ${gy2 + 4}`, null, { 'marker-end': 'url(#arrow)', 'stroke-width': 1 }),
+        shape(`M${240 - 30} ${gy2 - 40} Q${240 - 60} ${gy2 - 20} ${240 - 70} ${gy2 + 4}`, null, { 'marker-end': 'url(#arrow)', 'stroke-width': 1 }),
+        ref(26, 240 - 108, gy2 - 20, 240 - 50, gy2 + 14),
+        ref(38, 240 + 100, gy2 - 34, 240 + 96, gy2 + 14),
+        // (e) Operational: panels out, sheave ready for cable.
+        label(480, 276, '(e) OPERATIONAL'),
+        ...ground(480, gy2 + 2),
+        ...tower(480, gy2, { legs: 'deployed', panels: 'deployed' }),
+        line(480 + 6, gy2 - 6 - H - 4, 480 + 100, gy2 - 6 - H - 4, { ...dash, 'marker-end': 'url(#arrow)' }),
+        ref(28, 480 - 100, gy2 - 6 - H * 0.6 - 50, 480 - 40, gy2 - 6 - H * 0.6 - 2),
+        ref(30, 480 - 70, gy2 - 6 - H - 30, 480 - 6, gy2 - 6 - H - 6),
+      ],
+      legend: [
+        ['(a)', 'Launch: rides as a standard payload on a launch vehicle to LEO'],
+        ['(b)', 'Transit: rides the top ring of Starboost; no Tower propellant used'],
+        ['(c)', 'Terminal descent: three methalox bells fire for precision touchdown'],
+        ['(d)', 'Anchoring: six drill legs pivot out and down, 2–3 m into regolith'],
+        ['(e)', 'Operational: solar panels deploy; sheave at crown ready for cable'],
+        [20, 'Mast, about 50 m'], [22, 'Base ring, the lander base'], [24, 'Descent engine (three)'],
+        [26, 'Drill leg (six)'], [28, 'Solar panel (two)'], [30, 'Cable sheave at crown'],
+        [32, 'Top ring of Starboost'], [34, 'Payload fairing'], [36, 'Launch vehicle'], [38, 'Regolith'],
+      ],
+      note: 'Schematic — not to scale (mast about 50 m, base ring about 9 m)',
+    });
+  }
+  {
+    // Startrack: scissor lattice, side view. Bars B = 5.1 m, 16 cells; strut angle to the
+    // track axis 85 deg folded, 8 deg open (startrack.jscad.js). Lengths to scale, heights x3.
+    const B = 5.1;
+    const N = 16;
+    const k = 6.5;
+    const ky = 3 * k;
+    const x0 = 50;
+    const lattice = (deg, cells, yb, xs = x0, extra = {}) => {
+      const th = (deg * Math.PI) / 180;
+      const w = B * Math.cos(th) * k;
+      const h = B * Math.sin(th) * ky;
+      const out = [
+        line(xs, yb, xs + cells * w, yb, { 'stroke-width': 1.2, ...extra }),
+        line(xs, yb - h, xs + cells * w, yb - h, { 'stroke-width': 4, ...extra }),
+      ];
+      for (let i = 0; i < cells; i++) {
+        out.push(line(xs + i * w, yb, xs + (i + 1) * w, yb - h, { 'stroke-width': 0.7, ...extra }));
+        out.push(line(xs + i * w, yb - h, xs + (i + 1) * w, yb, { 'stroke-width': 0.7, ...extra }));
+      }
+      return { out, len: cells * w, h };
+    };
+    const hOf = (deg) => B * Math.sin((deg * Math.PI) / 180) * ky;
+    const degs = [85, 45, 8, 8];
+    const base = [];
+    let y = 20;
+    degs.forEach((d, i) => { y += 34 + hOf(d); base[i] = y; y += 16; });
+    const [a, b, c, d] = degs.map((deg, i) => lattice(deg, N, base[i]));
+    const next = lattice(8, 4, base[3], x0 + d.len, dash);
+    const pads = (row, yb) => [0, 4, 8, 12, 16].map((i) => rect(x0 + (row.len / 16) * i - 6, yb, 12, 5, 'hatch'));
+    const ground = (yb) => line(10, yb + 5, 710, yb + 5, { 'stroke-width': 3 });
+    const lab = (yb, h, t) => text(x0, yb - h - 10, t, { 'text-anchor': 'start', 'font-weight': 'bold' });
+    const sb = base[3] + 40;
+    add('startrack-deploy', {
+      title: 'FIG. 1 — Startrack section, folded to welded in place',
+      height: sb + 20,
+      parts: [
+        lab(base[0], a.h, '(a) FOLDED'),
+        ...a.out,
+        lab(base[1], b.h, '(b) LATTICE OPENING'),
+        ...b.out,
+        rect(x0 - 24, base[1] - 16, 18, 16, 'hatch'),
+        line(x0 - 6, base[1] - 4, x0 + b.len, base[1] - 4, dash),
+        arrow(x0 + b.len + 8, base[1] - b.h / 2, x0 + b.len + 54, base[1] - b.h / 2),
+        lab(base[2], c.h, '(c) LANDED ON FOOTPADS'),
+        ...c.out,
+        ...pads(c, base[2]),
+        ground(base[2]),
+        lab(base[3], d.h, '(d) WELDED TO THE NEXT SECTION'),
+        ...d.out,
+        ...next.out,
+        ...pads(d, base[3]),
+        ground(base[3]),
+        circle(x0 + d.len, base[3] - d.h / 2, 7, 'cross'),
+        line(40, sb, 40 + 10 * k, sb, { 'stroke-width': 4 }),
+        line(40, sb - 7, 40, sb + 7),
+        line(40 + 10 * k, sb - 7, 40 + 10 * k, sb + 7),
+        text(40 + 5 * k, sb - 12, '10 m (length scale)'),
+        ref(40, 150, base[0] - 36, x0 + 10, base[0] - 36),
+        ref(42, 640, base[2] - 40, x0 + c.len * 0.6, base[2] - c.h),
+        ref(44, 140, base[1] + 4, x0 - 15, base[1] - 8),
+        ref(46, 500, base[2] + 30, x0 + c.len / 2 + 4, base[2] + 5),
+        ref(48, 600, base[3] - 44, x0 + d.len + 4, base[3] - d.h / 2 - 4),
+        ref(50, 690, base[3] + 30, x0 + d.len + 70, base[3] - 2),
+      ],
+      legend: [
+        ['(a)', 'Folded: struts near upright, about 7 m long, fits the payload envelope'],
+        ['(b)', 'Winches tension the cables; the lattice opens, rigid under cable tension'],
+        ['(c)', 'Section lands in place after Starboost releases it at lunar approach'],
+        ['(d)', 'Section welded to the adjacent section'],
+        [40, 'Scissor lattice truss'], [42, 'Rail, 3 m gauge'], [44, 'Winch and tension cable'],
+        [46, 'Footpad'], [48, 'Weld joint'], [50, 'Adjacent section (cut off)'],
+      ],
+      note: 'Lengths to scale (7 m folded, about 80 m open); heights drawn three times too tall',
+    });
+  }
+
+  {
+    // Startube mating: half-section above the tube axis, three stages stacked.
+    const R = D.tubeOuterR;
+    const bore = R - D.tubeWall;
+    const wallX = 3.2;
+    const panel = (axisY, ext, clamp) => {
+      const v = view(170, axisY, 50);
+      return {
+        v,
+        parts: [
+          box(v, -2.5, bore, 2.5, D.tubeWall, 'hatch'),
+          box(v, -0.6, bore, 0.6, 0.18, 'cross'),
+          box(v, -0.6, 1.69, ext + 0.6, 0.08, 'hatch'),
+          box(v, ext - 0.12, 1.69, 0.12, 0.91, 'hatch'),
+          box(v, ext, 1.89, 0.26, 0.08, 'hatch'),
+          box(v, wallX, bore, 0.5, 2.6 - bore, 'hatch'),
+          box(v, wallX, 1.89, 0.34, 0.08, null, dash),
+          ...(clamp ? [box(v, wallX - 0.35, 2.6, 0.7, 0.2, 'cross'), disc(v, wallX, 1.8, 0.07, 'cross')] : []),
+          line(v.x(-2.5), v.y(2.7), v.x(-2.5), v.y(0), dash),
+          line(v.x(-2.5), v.y(0), v.x(wallX + 0.5), v.y(0), { 'stroke-width': 1, 'stroke-dasharray': '10 4 2 4' }),
+        ],
+      };
+    };
+    const pa = panel(170, 0, false);
+    const pb = panel(355, 2.9, false);
+    const pc = panel(540, 3.2, true);
+    const lab = (v, t) => text(40, v.y(2.9), t, { 'text-anchor': 'start', 'font-weight': 'bold' });
+    add('startube-mating', {
+      title: 'FIG. 2 — Startube auto-mate: landing, collar extension, mated',
+      height: 585,
+      parts: [
+        lab(pa.v, '(a) LANDED'), ...pa.parts,
+        dim(pa.v.x(0), pa.v.y(-0.6), pa.v.x(wallX), pa.v.y(-0.6), 'about 3 m'),
+        ref(60, 480, 100, pa.v.x(-0.3), pa.v.y(1.86)),
+        ref(66, 600, 100, pa.v.x(wallX + 0.3), pa.v.y(2.2)),
+        lab(pb.v, '(b) COLLAR EXTENDS'), ...pb.parts,
+        arrow(pb.v.x(0.3), pb.v.y(0.8), pb.v.x(2.2), pb.v.y(0.8)),
+        ref(62, 480, 285, pb.v.x(1.4), pb.v.y(1.73)),
+        ref(64, 600, 285, pb.v.x(3.05), pb.v.y(1.93)),
+        lab(pc.v, '(c) PINS SEATED, CLAMPED'), ...pc.parts,
+        ref(68, 560, 470, pc.v.x(3.2), pc.v.y(2.7)),
+        ref(70, 640, 530, pc.v.x(3.2), pc.v.y(1.8)),
+      ],
+      legend: [
+        ['(a)', 'Stage 1: Startube lands; Stardozer nudges it within collar reach (about 3 m)'],
+        ['(b)', 'Stage 2: collar extends toward the module port face (about 50 mm/s)'],
+        ['(c)', 'Stage 3: alignment pins seat, ring clamp engages; mechanical bond and pressure seal'],
+        [60, 'Collar ring'], [62, 'Telescoping extension sleeve'], [64, 'Alignment pin (four)'],
+        [66, 'Module port wall'], [68, 'Motorised ring clamp'], [70, 'Annular seal'],
+      ],
+      note: 'Half-section on the tube axis, tube 3.7 m OD, to scale. Stages 4 to 8 are not drawn',
+    });
+  }
+
+  {
+    // Starpower: stowed (side view) beside deployed (top view). Hub 9 m, spokes 20 m (starpower.jscad.js).
+    const hubR = D.moduleR;
+    const vs = view(170, 300, 6);
+    const spokeBase = 0.8;
+    const hubTop = spokeBase + 5;
+    const vt = view(520, 190, 5.5);
+    const corner = (r, side, a) => {
+      const [px, py] = polar(a, r);
+      const [qx, qy] = polar(a + 90, side);
+      return [vt.x(px + qx), vt.y(-(py + qy))];
+    };
+    const spokes = [0, 1, 2, 3, 4, 5].map((i) => {
+      const a = 30 + i * 60;
+      const pts = [corner(hubR, 1, a), corner(hubR + 20, 1, a), corner(hubR + 20, -1, a), corner(hubR, -1, a)];
+      return shape(`M${pts.map(([x, y]) => `${x} ${y}`).join('L')}Z`, 'hatch');
+    });
+    const lab = (cx, t) => text(cx, 30, t, { 'font-weight': 'bold' });
+    add('starpower-deploy', {
+      title: 'FIG. 1 — Starpower array, stowed and deployed',
+      height: 375,
+      parts: [
+        lab(170, '(a) STOWED, SIDE VIEW'),
+        box(vs, -hubR * 1.05, 0, hubR * 2.1, spokeBase, 'hatch'),
+        box(vs, -hubR, spokeBase, 2 * hubR, 5, null),
+        ...[-4.2, -2.1, 2.1, 4.2].map((x) => line(vs.x(x), vs.y(hubTop), vs.x(x), vs.y(spokeBase + 20), { 'stroke-width': 4 })),
+        disc(vs, 0, spokeBase + 2.5, 0.8, 'cross'),
+        line(10, vs.y(0), 330, vs.y(0), { 'stroke-width': 3 }),
+        dim(vs.x(-hubR), vs.y(-3.4), vs.x(hubR), vs.y(-3.4), '9 m'),
+        dim(vs.x(9), vs.y(spokeBase), vs.x(9), vs.y(spokeBase + 20), '20 m'),
+        ref(80, 70, 190, vs.x(-4.2), vs.y(14)),
+        ref(82, 70, 270, vs.x(-hubR), vs.y(3.5)),
+        ref(84, 300, 250, vs.x(0.8), vs.y(spokeBase + 3)),
+        lab(520, '(b) DEPLOYED, TOP VIEW'),
+        ...spokes,
+        disc(vt, 0, 0, hubR, 'hatch'),
+        disc(vt, 0, 0, hubR - 0.6, null, white),
+        disc(vt, 0, 0, 0.75, 'cross'),
+        dim(vt.x(-hubR - 20), vt.y(-hubR - 24), vt.x(hubR + 20), vt.y(-hubR - 24), 'about 49 m across'),
+        ref(86, 690, 80, ...corner(hubR + 14, 0, 30)),
+        ref(88, 640, 300, vt.x(2.2), vt.y(-2.4)),
+      ],
+      legend: [
+        ['(a)', 'Stowed: laser mast folded, solar spokes stowed against the hub'],
+        ['(b)', 'Deployed: six spokes extend radially from the central hub mast'],
+        [80, 'Solar spoke, folded vertically (six)'], [82, 'Hub body, 9 m diameter, 5 m high'],
+        [84, 'Laser mast, folded'], [86, 'Spoke with PV panels along its full length'], [88, 'Hub with laser mast at centre'],
+      ],
+      note: 'Hub and spokes to scale; the two views use different scales',
+    });
+  }
+
+  {
+    // Stargarden: stowed and deployed, side view, schematic (same 9 m x 18 m envelope).
+    const v = view(180, 285, 11);
+    const v2 = view(520, 285, 11);
+    const r = D.moduleR;
+    const top = 18;
+    const lab = (cx, t) => text(cx, 30, t, { 'font-weight': 'bold' });
+    const hullOf = (vv) => [
+      box(vv, -r * 1.05, 0, r * 2.1, 0.8, 'hatch'),
+      box(vv, -r, 0.8, r * 2, top - 0.8, null),
+      box(vv, -r, 0.8, D.moduleWall, top - 0.8, 'hatch'),
+      box(vv, r - D.moduleWall, 0.8, D.moduleWall, top - 0.8, 'hatch'),
+      box(vv, -r + D.moduleWall, 0.8, 0.4, top - 0.8, 'water'),
+      box(vv, r - D.moduleWall - 0.4, 0.8, 0.4, top - 0.8, 'water'),
+    ];
+    const zig = [];
+    for (let i = 0; i < 6; i++) {
+      const z = 2 + i * 2.6;
+      zig.push(poly(v, [[-3, z], [3, z + 0.9], [-3, z + 1.8]], 'cross'));
+    }
+    add('stargarden-deploy', {
+      title: 'FIG. 2 — Stargarden module, stowed and deployed',
+      height: 335,
+      parts: [
+        lab(180, '(a) STOWED, SIDE VIEW'),
+        ...hullOf(v),
+        ...zig,
+        line(10, v.y(0), 350, v.y(0), { 'stroke-width': 3 }),
+        dim(v.x(-r - 1.5), v.y(0.8), v.x(-r - 1.5), v.y(top), '18 m'),
+        ref(40, 330, 100, v.x(r - 0.07), v.y(15)),
+        ref(42, 330, 190, v.x(r - 0.4), v.y(8)),
+        ref(44, 330, 270, v.x(2.4), v.y(3.3)),
+        lab(520, '(b) DEPLOYED, SIDE VIEW'),
+        ...hullOf(v2),
+        box(v2, -r + 0.55, 12, 2 * (r - 0.55), 0.2, 'hatch'),
+        box(v2, -r + 0.55, 6.5, 2 * (r - 0.55), 0.2, 'hatch'),
+        ...[-3, -1, 1, 3].map((x) => line(v2.x(x), v2.y(12), v2.x(x), v2.y(10.8), dash)),
+        line(10, v2.y(0), 700, v2.y(0), { 'stroke-width': 3 }),
+        ref(46, 690, 90, v2.x(0), v2.y(15)),
+        ref(48, 690, 190, v2.x(2), v2.y(9.5)),
+        ref(50, 690, 270, v2.x(2), v2.y(3.5)),
+      ],
+      legend: [
+        ['(a)', 'Stowed: compact cylinder at the Starship payload diameter, grow sections folded'],
+        ['(b)', 'Deployed: three tiers stacked inside the water jacket walls'],
+        [40, 'Hull'], [42, 'Water jacket'], [44, 'Grow sections, folded'],
+        [46, 'Upper grow tier (unlit)'], [48, 'Mid grow tier (lit)'], [50, 'Lower utility deck'],
+      ],
+      note: 'Schematic: 9 m diameter by 18 m high; the folded sections and tier heights are not to scale',
+    });
+  }
 };

@@ -108,7 +108,7 @@ npm --prefix site run build-images -- --help
 
 ## Diagrams
 
-Never draw ASCII art. Draw flows and relationships as ```mermaid blocks. Draw technical figures where shape matters (cross-sections, plans, stacks) as patent-style SVGs: add them to `site/scripts/figures.js`, run `npm run figures`, and commit the SVG. `flowchart TB` reads best on phones; break long labels with `<br/>`. Chemical equations and numbered procedures stay as plain text. `npm run test` checks that every diagram parses, but look at it in the browser too.
+Never draw ASCII art. Draw flows and relationships as ```mermaid blocks. Draw technical figures where shape matters (cross-sections, plans, stacks, and a module built up or deployed in stages, one panel per stage) as patent-style SVGs: add them to `site/scripts/figures.js`, run `npm run figures`, and commit the SVG. `flowchart TB` reads best on phones; break long labels with `<br/>`. A flow where nothing changes shape stays a Mermaid block. Chemical equations and numbered procedures stay as plain text; a figure of a staged assembly is followed by its numbered stage list. `npm run test` checks that every diagram parses, but look at it in the browser too.
 
 ## Calculators
 

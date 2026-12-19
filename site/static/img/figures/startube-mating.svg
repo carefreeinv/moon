@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 869" width="720" height="869" role="img" aria-label="FIG. 2 — Startube auto-mate: landing, collar extension, mated" font-family="Helvetica, Arial, sans-serif" font-size="15">
+<defs>
+<pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#000" stroke-width="1"/></pattern>
+<pattern id="cross" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V8M0 0H8" stroke="#000" stroke-width="0.8" fill="none"/></pattern>
+<pattern id="stipple" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r="1" fill="#000"/><circle cx="8" cy="8" r="0.8" fill="#000"/></pattern>
+<pattern id="water" width="16" height="8" patternUnits="userSpaceOnUse"><path d="M0 4q4-3 8 0t8 0" stroke="#000" stroke-width="0.8" fill="none"/></pattern>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#000"/></marker>
+</defs>
+<defs></defs>
+<g stroke="#000" stroke-width="1.6" stroke-linejoin="round" fill="none">
+<text x="40" y="25" text-anchor="start" stroke="none" fill="#000" font-weight="bold">(a) LANDED</text>
+<rect x="45" y="77.5" width="125" height="4" fill="url(#hatch)"/>
+<rect x="140" y="72.5" width="30" height="9" fill="url(#cross)"/>
+<rect x="140" y="81.5" width="30" height="4" fill="url(#hatch)"/>
+<rect x="164" y="40" width="6" height="45.5" fill="url(#hatch)"/>
+<rect x="170" y="71.5" width="13" height="4" fill="url(#hatch)"/>
+<rect x="330" y="40" width="25" height="41.5" fill="url(#hatch)"/>
+<rect x="330" y="71.5" width="17" height="4" fill="none" stroke-dasharray="7 5" stroke-width="1"/>
+<line x1="45" y1="35" x2="45" y2="170" stroke-dasharray="7 5" stroke-width="1"/>
+<line x1="45" y1="170" x2="355" y2="170" stroke-width="1" stroke-dasharray="10 4 2 4"/>
+<line x1="170" y1="200" x2="330" y2="200" marker-start="url(#arrow)" marker-end="url(#arrow)" stroke-width="1"/><text x="250" y="192" text-anchor="middle" stroke="none" fill="#000">about 3 m</text>
+<path d="M466.03492685009417 99.01170251554512 Q309.81153665043644 97.98090350770528 155 77" fill="none" stroke-width="1"/><text x="480" y="105" text-anchor="middle" stroke="none" fill="#000">60</text>
+<path d="M586.1691266305648 97.83045123616704 Q464.0348856268303 88.79442088196579 345 60" fill="none" stroke-width="1"/><text x="600" y="105" text-anchor="middle" stroke="none" fill="#000">66</text>
+<text x="40" y="210" text-anchor="start" stroke="none" fill="#000" font-weight="bold">(b) COLLAR EXTENDS</text>
+<rect x="45" y="262.5" width="125" height="4" fill="url(#hatch)"/>
+<rect x="140" y="257.5" width="30" height="9" fill="url(#cross)"/>
+<rect x="140" y="266.5" width="175" height="4" fill="url(#hatch)"/>
+<rect x="309" y="225" width="6" height="45.5" fill="url(#hatch)"/>
+<rect x="315" y="256.5" width="13" height="4" fill="url(#hatch)"/>
+<rect x="330" y="225" width="25" height="41.5" fill="url(#hatch)"/>
+<rect x="330" y="256.5" width="17" height="4" fill="none" stroke-dasharray="7 5" stroke-width="1"/>
+<line x1="45" y1="220" x2="45" y2="355" stroke-dasharray="7 5" stroke-width="1"/>
+<line x1="45" y1="355" x2="355" y2="355" stroke-width="1" stroke-dasharray="10 4 2 4"/>
+<line x1="185" y1="315" x2="280" y2="315" marker-end="url(#arrow)"/>
+<path d="M466.03296911050444 284.03976662634716 Q352.33060357407163 286.24633394852754 240 268.5" fill="none" stroke-width="1"/><text x="480" y="290" text-anchor="middle" stroke="none" fill="#000">62</text>
+<path d="M586.0634024121957 283.6691177078313 Q453.33107099740596 281.03927141663297 322.5 258.5" fill="none" stroke-width="1"/><text x="600" y="290" text-anchor="middle" stroke="none" fill="#000">64</text>
+<text x="40" y="395" text-anchor="start" stroke="none" fill="#000" font-weight="bold">(c) PINS SEATED, CLAMPED</text>
+<rect x="45" y="447.5" width="125" height="4" fill="url(#hatch)"/>
+<rect x="140" y="442.5" width="30" height="9" fill="url(#cross)"/>
+<rect x="140" y="451.5" width="190" height="4" fill="url(#hatch)"/>
+<rect x="324" y="410" width="6" height="45.5" fill="url(#hatch)"/>
+<rect x="330" y="441.5" width="13" height="4" fill="url(#hatch)"/>
+<rect x="330" y="410" width="25" height="41.5" fill="url(#hatch)"/>
+<rect x="330" y="441.5" width="17" height="4" fill="none" stroke-dasharray="7 5" stroke-width="1"/>
+<rect x="312.5" y="400" width="35" height="10" fill="url(#cross)"/>
+<circle cx="330" cy="450" r="3.5" fill="url(#cross)"/>
+<line x1="45" y1="405" x2="45" y2="540" stroke-dasharray="7 5" stroke-width="1"/>
+<line x1="45" y1="540" x2="355" y2="540" stroke-width="1" stroke-dasharray="10 4 2 4"/>
+<path d="M546.5276683564992 466.19260192683674 Q435.54426412599014 445.21939499449036 330 405" fill="none" stroke-width="1"/><text x="560" y="475" text-anchor="middle" stroke="none" fill="#000">68</text>
+<path d="M626.444117468069 526.5017077336952 Q475.7232785438168 497.93362710394115 330 450" fill="none" stroke-width="1"/><text x="640" y="535" text-anchor="middle" stroke="none" fill="#000">70</text>
+</g>
+<text x="360" y="611" text-anchor="middle" stroke="none" fill="#000" font-weight="bold" font-size="17">FIG. 2 — Startube auto-mate: landing, collar extension, mated</text>
+<text x="60" y="647" text-anchor="start" stroke="none" fill="#000">(a) — Stage 1: Startube lands; Stardozer nudges it within collar reach (about 3 m)</text>
+<text x="60" y="669" text-anchor="start" stroke="none" fill="#000">(b) — Stage 2: collar extends toward the module port face (about 50 mm/s)</text>
+<text x="60" y="691" text-anchor="start" stroke="none" fill="#000">(c) — Stage 3: alignment pins seat, ring clamp engages; mechanical bond and pressure seal</text>
+<text x="60" y="713" text-anchor="start" stroke="none" fill="#000">60 — Collar ring</text>
+<text x="60" y="735" text-anchor="start" stroke="none" fill="#000">62 — Telescoping extension sleeve</text>
+<text x="60" y="757" text-anchor="start" stroke="none" fill="#000">64 — Alignment pin (four)</text>
+<text x="60" y="779" text-anchor="start" stroke="none" fill="#000">66 — Module port wall</text>
+<text x="60" y="801" text-anchor="start" stroke="none" fill="#000">68 — Motorised ring clamp</text>
+<text x="60" y="823" text-anchor="start" stroke="none" fill="#000">70 — Annular seal</text>
+<text x="360" y="853" text-anchor="middle" stroke="none" fill="#000" font-style="italic" font-size="13">Half-section on the tube axis, tube 3.7 m OD, to scale. Stages 4 to 8 are not drawn</text>
+</svg>

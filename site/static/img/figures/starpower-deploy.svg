@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 615" width="720" height="615" role="img" aria-label="FIG. 1 — Starpower array, stowed and deployed" font-family="Helvetica, Arial, sans-serif" font-size="15">
+<defs>
+<pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#000" stroke-width="1"/></pattern>
+<pattern id="cross" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V8M0 0H8" stroke="#000" stroke-width="0.8" fill="none"/></pattern>
+<pattern id="stipple" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r="1" fill="#000"/><circle cx="8" cy="8" r="0.8" fill="#000"/></pattern>
+<pattern id="water" width="16" height="8" patternUnits="userSpaceOnUse"><path d="M0 4q4-3 8 0t8 0" stroke="#000" stroke-width="0.8" fill="none"/></pattern>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#000"/></marker>
+</defs>
+<defs><mask id="cut0" maskUnits="userSpaceOnUse" x="0" y="0" width="720" height="615"><rect width="720" height="615" fill="#fff"/><circle cx="520" cy="190" r="21.45" fill="#000" stroke="none"/></mask></defs>
+<g stroke="#000" stroke-width="1.6" stroke-linejoin="round" fill="none">
+<g mask="url(#cut0)"><text x="170" y="30" text-anchor="middle" stroke="none" fill="#000" font-weight="bold">(a) STOWED, SIDE VIEW</text>
+<rect x="141.65" y="295.2" width="56.7" height="4.8" fill="url(#hatch)"/>
+<rect x="143" y="265.2" width="54" height="30" fill="none"/>
+<line x1="144.8" y1="265.2" x2="144.8" y2="175.2" stroke-width="4"/>
+<line x1="157.4" y1="265.2" x2="157.4" y2="175.2" stroke-width="4"/>
+<line x1="182.6" y1="265.2" x2="182.6" y2="175.2" stroke-width="4"/>
+<line x1="195.2" y1="265.2" x2="195.2" y2="175.2" stroke-width="4"/>
+<circle cx="170" cy="280.2" r="4.8" fill="url(#cross)"/>
+<line x1="10" y1="300" x2="330" y2="300" stroke-width="3"/>
+<line x1="143" y1="320.4" x2="197" y2="320.4" marker-start="url(#arrow)" marker-end="url(#arrow)" stroke-width="1"/><text x="170" y="312.4" text-anchor="middle" stroke="none" fill="#000">9 m</text>
+<line x1="224" y1="295.2" x2="224" y2="175.2" marker-start="url(#arrow)" marker-end="url(#arrow)" stroke-width="1"/><text x="216" y="235.2" text-anchor="middle" stroke="none" fill="#000" transform="rotate(-90 216 235.2)">20 m</text>
+<path d="M83.2239088807601 194.5965458676439 Q117.29520148869713 195.85262373327902 144.8 216" fill="none" stroke-width="1"/><text x="70" y="195" text-anchor="middle" stroke="none" fill="#000">80</text>
+<path d="M83.89479882476807 271.71305738935496 Q114.67101183335188 265.4316723912717 143 279" fill="none" stroke-width="1"/><text x="70" y="275" text-anchor="middle" stroke="none" fill="#000">82</text>
+<path d="M286.31913654141437 252.97220036799945 Q232.68256853356394 274.8581455115609 174.8 277.2" fill="none" stroke-width="1"/><text x="300" y="255" text-anchor="middle" stroke="none" fill="#000">84</text>
+<text x="520" y="30" text-anchor="middle" stroke="none" fill="#000" font-weight="bold">(b) DEPLOYED, TOP VIEW</text>
+<path d="M538.68 207.14L633.95 262.14L639.45 252.61L544.18 197.61Z" fill="url(#hatch)"/>
+<path d="M514.5 214.75L514.5 324.75L525.5 324.75L525.5 214.75Z" fill="url(#hatch)"/>
+<path d="M495.82 197.61L400.55 252.61L406.05 262.14L501.32 207.14Z" fill="url(#hatch)"/>
+<path d="M501.32 172.86L406.05 117.86L400.55 127.39L495.82 182.39Z" fill="url(#hatch)"/>
+<path d="M525.5 165.25L525.5 55.25L514.5 55.25L514.5 165.25Z" fill="url(#hatch)"/>
+<path d="M544.18 182.39L639.45 127.39L633.95 117.86L538.68 172.86Z" fill="url(#hatch)"/>
+<circle cx="520" cy="190" r="24.75" fill="url(#hatch)"/>
+</g><circle cx="520" cy="190" r="21.45" fill="none"/>
+<circle cx="520" cy="190" r="4.13" fill="url(#cross)"/>
+<line x1="385.25" y1="346.75" x2="654.75" y2="346.75" marker-start="url(#arrow)" marker-end="url(#arrow)" stroke-width="1"/><text x="520" y="338.75" text-anchor="middle" stroke="none" fill="#000">about 49 m across</text>
+<path d="M683.6498260828383 92.47699047133564 Q654.7970490923732 171.2143337479261 608.12 240.88" fill="none" stroke-width="1"/><text x="690" y="85" text-anchor="middle" stroke="none" fill="#000">86</text>
+<path d="M629.5790078916184 290.65104693149823 Q574.1616803254508 254.36908925745024 532.1 203.2" fill="none" stroke-width="1"/><text x="640" y="305" text-anchor="middle" stroke="none" fill="#000">88</text>
+</g>
+<text x="360" y="401" text-anchor="middle" stroke="none" fill="#000" font-weight="bold" font-size="17">FIG. 1 — Starpower array, stowed and deployed</text>
+<text x="60" y="437" text-anchor="start" stroke="none" fill="#000">(a) — Stowed: laser mast folded, solar spokes stowed against the hub</text>
+<text x="60" y="459" text-anchor="start" stroke="none" fill="#000">(b) — Deployed: six spokes extend radially from the central hub mast</text>
+<text x="60" y="481" text-anchor="start" stroke="none" fill="#000">80 — Solar spoke, folded vertically (six)</text>
+<text x="60" y="503" text-anchor="start" stroke="none" fill="#000">82 — Hub body, 9 m diameter, 5 m high</text>
+<text x="60" y="525" text-anchor="start" stroke="none" fill="#000">84 — Laser mast, folded</text>
+<text x="60" y="547" text-anchor="start" stroke="none" fill="#000">86 — Spoke with PV panels along its full length</text>
+<text x="60" y="569" text-anchor="start" stroke="none" fill="#000">88 — Hub with laser mast at centre</text>
+<text x="360" y="599" text-anchor="middle" stroke="none" fill="#000" font-style="italic" font-size="13">Hub and spokes to scale; the two views use different scales</text>
+</svg>

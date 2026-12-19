@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 906" width="720" height="906" role="img" aria-label="FIG. 1 — Startower mission sequence, launch to operational" font-family="Helvetica, Arial, sans-serif" font-size="15">
+<defs>
+<pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#000" stroke-width="1"/></pattern>
+<pattern id="cross" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V8M0 0H8" stroke="#000" stroke-width="0.8" fill="none"/></pattern>
+<pattern id="stipple" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r="1" fill="#000"/><circle cx="8" cy="8" r="0.8" fill="#000"/></pattern>
+<pattern id="water" width="16" height="8" patternUnits="userSpaceOnUse"><path d="M0 4q4-3 8 0t8 0" stroke="#000" stroke-width="0.8" fill="none"/></pattern>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="#000"/></marker>
+</defs>
+<defs></defs>
+<g stroke="#000" stroke-width="1.6" stroke-linejoin="round" fill="none">
+<text x="120" y="28" text-anchor="middle" stroke="none" fill="#000" font-weight="bold">(a) LAUNCH</text>
+<rect x="106" y="185" width="28" height="6" fill="url(#hatch)"/>
+<rect x="117.5" y="75" width="5" height="110" fill="url(#hatch)"/>
+<circle cx="120" cy="71" r="6" fill="url(#cross)"/>
+<line x1="114" y1="185" x2="114" y2="149" stroke-width="3"/>
+<line x1="126" y1="185" x2="126" y2="149" stroke-width="3"/>
+<rect x="112.5" y="95" width="3" height="24" fill="url(#hatch)"/>
+<rect x="124.5" y="95" width="3" height="24" fill="url(#hatch)"/>
+<path d="M92 191 V41 Q120 13 148 41 V191" fill="none" stroke-dasharray="7 5" stroke-width="1"/>
+<rect x="92" y="191" width="56" height="40" fill="url(#cross)"/>
+<line x1="164" y1="215" x2="164" y2="155" marker-end="url(#arrow)"/>
+<path d="M50 110 Q83.5 100 117 110" fill="none" stroke-width="1"/><text x="36" y="115" text-anchor="middle" stroke="none" fill="#000">20</text>
+<path d="M49.728129459672886 177.74562589193457 Q79.82522608121829 173.56700618905808 106 189" fill="none" stroke-width="1"/><text x="36" y="180" text-anchor="middle" stroke="none" fill="#000">22</text>
+<path d="M190 80 Q169 90 148 80" fill="none" stroke-width="1"/><text x="204" y="85" text-anchor="middle" stroke="none" fill="#000">34</text>
+<path d="M190.14070708874368 227.02010101267766 Q167.65613998199873 233.90954544295047 148 221" fill="none" stroke-width="1"/><text x="204" y="234" text-anchor="middle" stroke="none" fill="#000">36</text>
+<text x="360" y="28" text-anchor="middle" stroke="none" fill="#000" font-weight="bold">(b) TRANSIT</text>
+<rect x="346" y="185" width="28" height="6" fill="url(#hatch)"/>
+<rect x="357.5" y="75" width="5" height="110" fill="url(#hatch)"/>
+<circle cx="360" cy="71" r="6" fill="url(#cross)"/>
+<line x1="354" y1="185" x2="354" y2="149" stroke-width="3"/>
+<line x1="366" y1="185" x2="366" y2="149" stroke-width="3"/>
+<rect x="352.5" y="95" width="3" height="24" fill="url(#hatch)"/>
+<rect x="364.5" y="95" width="3" height="24" fill="url(#hatch)"/>
+<rect x="300" y="191" width="120" height="10" fill="url(#cross)"/>
+<rect x="320" y="201" width="80" height="40" fill="url(#hatch)"/>
+<line x1="430" y1="120" x2="468" y2="120" marker-end="url(#arrow)"/>
+<text x="448" y="110" text-anchor="middle" stroke="none" fill="#000" font-size="12">to Moon</text>
+<path d="M288.3730308288589 208.44957191413354 Q294.5076382102391 193.88690679359615 310 197" fill="none" stroke-width="1"/><text x="276" y="220" text-anchor="middle" stroke="none" fill="#000">32</text>
+<text x="600" y="28" text-anchor="middle" stroke="none" fill="#000" font-weight="bold">(c) TERMINAL DESCENT</text>
+<rect x="586" y="169" width="28" height="6" fill="url(#hatch)"/>
+<rect x="597.5" y="59" width="5" height="110" fill="url(#hatch)"/>
+<circle cx="600" cy="55" r="6" fill="url(#cross)"/>
+<path d="M588 175 L594 175 L596 184 L586 184Z" fill="url(#hatch)"/>
+<path d="M597 175 L603 175 L605 184 L595 184Z" fill="url(#hatch)"/>
+<path d="M606 175 L612 175 L614 184 L604 184Z" fill="url(#hatch)"/>
+<line x1="594" y1="169" x2="594" y2="133" stroke-width="3"/>
+<line x1="606" y1="169" x2="606" y2="133" stroke-width="3"/>
+<rect x="592.5" y="79" width="3" height="24" fill="url(#hatch)"/>
+<rect x="604.5" y="79" width="3" height="24" fill="url(#hatch)"/>
+<path d="M587 184 L591 201 L595 184" fill="none" stroke-dasharray="7 5" stroke-width="1"/>
+<path d="M596 184 L600 201 L604 184" fill="none" stroke-dasharray="7 5" stroke-width="1"/>
+<path d="M605 184 L609 201 L613 184" fill="none" stroke-dasharray="7 5" stroke-width="1"/>
+<rect x="490" y="213" width="220" height="36" fill="url(#stipple)"/>
+<line x1="490" y1="213" x2="710" y2="213" stroke-width="3"/>
+<line x1="670" y1="110" x2="670" y2="150" marker-end="url(#arrow)"/>
+<path d="M529.9529498295836 183.85318220578765 Q558.6573193474974 171.46019836747695 589 179" fill="none" stroke-width="1"/><text x="516" y="190" text-anchor="middle" stroke="none" fill="#000">24</text>
+<text x="240" y="276" text-anchor="middle" stroke="none" fill="#000" font-weight="bold">(d) ANCHORING</text>
+<rect x="130" y="447" width="220" height="36" fill="url(#stipple)"/>
+<line x1="130" y1="447" x2="350" y2="447" stroke-width="3"/>
+<rect x="226" y="439" width="28" height="6" fill="url(#hatch)"/>
+<rect x="237.5" y="329" width="5" height="110" fill="url(#hatch)"/>
+<circle cx="240" cy="325" r="6" fill="url(#cross)"/>
+<line x1="228" y1="442" x2="178" y2="469" stroke-width="5"/>
+<path d="M175 467 L174 479 L181 471Z" fill="url(#hatch)"/>
+<line x1="252" y1="442" x2="302" y2="469" stroke-width="5"/>
+<path d="M299 467 L306 479 L305 471Z" fill="url(#hatch)"/>
+<rect x="232.5" y="349" width="3" height="24" fill="url(#hatch)"/>
+<rect x="244.5" y="349" width="3" height="24" fill="url(#hatch)"/>
+<path d="M270 405 Q300 425 310 449" fill="none" marker-end="url(#arrow)" stroke-width="1"/>
+<path d="M210 405 Q180 425 170 449" fill="none" marker-end="url(#arrow)" stroke-width="1"/>
+<path d="M144.07777158136722 432.08007299597386 Q172.0960807878078 436.91305679701037 190 459" fill="none" stroke-width="1"/><text x="132" y="430" text-anchor="middle" stroke="none" fill="#000">26</text>
+<path d="M338.83736328204765 424.95164061542835 Q347.3841392234726 442.8062751062516 336 459" fill="none" stroke-width="1"/><text x="340" y="416" text-anchor="middle" stroke="none" fill="#000">38</text>
+<text x="480" y="276" text-anchor="middle" stroke="none" fill="#000" font-weight="bold">(e) OPERATIONAL</text>
+<rect x="370" y="447" width="220" height="36" fill="url(#stipple)"/>
+<line x1="370" y1="447" x2="590" y2="447" stroke-width="3"/>
+<rect x="466" y="439" width="28" height="6" fill="url(#hatch)"/>
+<rect x="477.5" y="329" width="5" height="110" fill="url(#hatch)"/>
+<circle cx="480" cy="325" r="6" fill="url(#cross)"/>
+<line x1="468" y1="442" x2="418" y2="469" stroke-width="5"/>
+<path d="M415 467 L414 479 L421 471Z" fill="url(#hatch)"/>
+<line x1="492" y1="442" x2="542" y2="469" stroke-width="5"/>
+<path d="M539 467 L546 479 L545 471Z" fill="url(#hatch)"/>
+<path d="M477 373 L430 365 L430 387 L477 387Z" fill="url(#hatch)"/>
+<path d="M483 373 L530 365 L530 387 L483 387Z" fill="url(#hatch)"/>
+<line x1="486" y1="325" x2="580" y2="325" stroke-dasharray="7 5" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M390.93216333220244 331.7457306657619 Q421.71303214164544 343.56417723845067 440 371" fill="none" stroke-width="1"/><text x="380" y="328" text-anchor="middle" stroke="none" fill="#000">28</text>
+<path d="M423.1086084859666 303.9157281822375 Q452.06553865886724 304.09457231542825 474 323" fill="none" stroke-width="1"/><text x="410" y="304" text-anchor="middle" stroke="none" fill="#000">30</text>
+</g>
+<text x="360" y="516" text-anchor="middle" stroke="none" fill="#000" font-weight="bold" font-size="17">FIG. 1 — Startower mission sequence, launch to operational</text>
+<text x="60" y="552" text-anchor="start" stroke="none" fill="#000">(a) — Launch: rides as a standard payload on a launch vehicle to LEO</text>
+<text x="60" y="574" text-anchor="start" stroke="none" fill="#000">(b) — Transit: rides the top ring of Starboost; no Tower propellant used</text>
+<text x="60" y="596" text-anchor="start" stroke="none" fill="#000">(c) — Terminal descent: three methalox bells fire for precision touchdown</text>
+<text x="60" y="618" text-anchor="start" stroke="none" fill="#000">(d) — Anchoring: six drill legs pivot out and down, 2–3 m into regolith</text>
+<text x="60" y="640" text-anchor="start" stroke="none" fill="#000">(e) — Operational: solar panels deploy; sheave at crown ready for cable</text>
+<text x="60" y="662" text-anchor="start" stroke="none" fill="#000">20 — Mast, about 50 m</text>
+<text x="60" y="684" text-anchor="start" stroke="none" fill="#000">22 — Base ring, the lander base</text>
+<text x="60" y="706" text-anchor="start" stroke="none" fill="#000">24 — Descent engine (three)</text>
+<text x="60" y="728" text-anchor="start" stroke="none" fill="#000">26 — Drill leg (six)</text>
+<text x="60" y="750" text-anchor="start" stroke="none" fill="#000">28 — Solar panel (two)</text>
+<text x="60" y="772" text-anchor="start" stroke="none" fill="#000">30 — Cable sheave at crown</text>
+<text x="60" y="794" text-anchor="start" stroke="none" fill="#000">32 — Top ring of Starboost</text>
+<text x="60" y="816" text-anchor="start" stroke="none" fill="#000">34 — Payload fairing</text>
+<text x="60" y="838" text-anchor="start" stroke="none" fill="#000">36 — Launch vehicle</text>
+<text x="60" y="860" text-anchor="start" stroke="none" fill="#000">38 — Regolith</text>
+<text x="360" y="890" text-anchor="middle" stroke="none" fill="#000" font-style="italic" font-size="13">Schematic — not to scale (mast about 50 m, base ring about 9 m)</text>
+</svg>
