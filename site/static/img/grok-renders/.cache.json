@@ -83,12 +83,6 @@
     "promptHash": "3f90dc3c348c0dc0947ad04cbf79dff15027b0f981e5d30da1f241d0ca20d381",
     "timestamp": "2026-12-11T08:42:57.235Z"
   },
-  "starspin--landed:5881f828f1afd9ca6327c9d1c57261f98d9162c7164b720175627e71ef7deaaa": {
-    "v": 2,
-    "sourceHash": "f86c077f7344f9a939ae180be95ff2c93b66fc4f6901915ffc0732804eca413e",
-    "promptHash": "5881f828f1afd9ca6327c9d1c57261f98d9162c7164b720175627e71ef7deaaa",
-    "timestamp": "2026-12-11T08:43:02.516Z"
-  },
   "starspin--descent:3bf8afdd9b16bfd00a0c78f9eb3b4f5d3898b7ce54354e961ecbb1c0d54e097d": {
     "v": 2,
     "sourceHash": "e070d028215aefc6871a1c5f6f450bba1df419a0d10992a12bf5148bbb8c8364",
@@ -106,12 +100,6 @@
     "sourceHash": "dda8995793f65cf19e28b4defd65814cba401b9b7c1747d99f18b61c67415e09",
     "promptHash": "dd965282f5ed8bad078058763a7e0c2c04493fabb9dbd3af83eeff63cd58b867",
     "timestamp": "2026-12-11T07:31:17.070Z"
-  },
-  "starcommons:958ab4175fba3e6ed2ce95183a35762a95ceabd74dea82996db64d6de7561f1d": {
-    "v": 2,
-    "sourceHash": "11c99371b4a447af7930e8e6fe778892c49ec457802516e4250fe099a1d4f58d",
-    "promptHash": "958ab4175fba3e6ed2ce95183a35762a95ceabd74dea82996db64d6de7561f1d",
-    "timestamp": "2026-12-18T05:54:09.764Z"
   },
   "starcafe:f8a60ffd85a2d477bc5e033f412bfb0614bb2e6e39f1c66acda6fc5187b4e85e": {
     "v": 2,

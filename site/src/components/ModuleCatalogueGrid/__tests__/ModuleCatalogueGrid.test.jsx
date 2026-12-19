@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, it, expect, vi } from 'vitest';
 import { act, render, fireEvent } from '@testing-library/react';
 import { hydrateRoot } from 'react-dom/client';
@@ -29,6 +31,21 @@ describe('ModuleCatalogueGrid', () => {
     fireEvent.error(img);
     expect(tile.querySelector('img')).toBeNull();
     expect(tile.textContent).toContain('home');
+  });
+
+  it('requests the committed render first for every module that has one', () => {
+    const rendersDir = path.resolve(__dirname, '../../../../static/img/grok-renders');
+    const withRender = manifest.modules.filter((m) => fs.existsSync(path.join(rendersDir, `${m.id}.jpg`)));
+    expect(withRender.length).toBeGreaterThan(0);
+    const { container } = render(<ModuleCatalogueGrid />);
+    const firstSrc = new Map(
+      [...container.querySelectorAll('a')].map((a) => [a.getAttribute('href'), a.querySelector('img')?.getAttribute('src')]),
+    );
+    for (const m of withRender) {
+      const tile = [...container.querySelectorAll('a')].find((a) => a.querySelector('img')?.getAttribute('src') === `/moon/img/grok-renders/${m.id}.jpg`);
+      expect(tile, `${m.id} tile requests its render first`).toBeTruthy();
+    }
+    expect(firstSrc.size).toBe(manifest.modules.length);
   });
 
   it('moves past a render that failed before the page hydrated', async () => {

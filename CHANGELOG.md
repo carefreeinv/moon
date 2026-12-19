@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+- The Starcommons Exterior image prompt asks for warm light from the windows and a lit entrance with no people, a hull anchored on the regolith and no engines at its base, and its Descent prompt places the engine plumes at the escape tower; the Starspin Landed prompt describes the plain upright cylinder with an entry stair instead of folded arms, with no engines or landing legs.
+
 ## [0.2.0] — 2026-12-18
 
 ### Changed
