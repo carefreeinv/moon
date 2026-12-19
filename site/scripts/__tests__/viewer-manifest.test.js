@@ -10,7 +10,7 @@ describe('viewer manifest', () => {
 
   it('lists every viewer mode with a unique file name', () => {
     expect(new Set(entries.map((e) => e.page)).size).toBe(58);
-    expect(entries).toHaveLength(150);
+    expect(entries).toHaveLength(151);
     expect(new Set(entries.map((e) => e.id)).size).toBe(entries.length);
   });
 
@@ -36,6 +36,17 @@ describe('viewer manifest', () => {
     }
     expect(prompt('starhome')).toContain('reference image on the Moon.');
     expect(prompt('starnose--surface')).not.toMatch(/astronaut/i);
+  });
+
+  it('shows the rim pictures: modules on the outer rim of a large ring, in space, no engines or people', () => {
+    for (const id of ['pinwheel--rim', 'starschool', 'starmom--orbital', 'starhome--station']) {
+      const e = entries.find((x) => x.id === id);
+      expect(e.prompt.length, id).toBeLessThanOrEqual(PROMPT_LIMIT);
+      expect(e.prompt, id).toContain('reference image in space.');
+      expect(e.prompt, id).toMatch(/rim/);
+      expect(e.prompt, id).toMatch(/no engines, no people/);
+      expect(e.prompt, id).not.toMatch(/astronaut|crew|person|woman|man\b/i);
+    }
   });
 
   it('draws a reference PNG of a model', () => {

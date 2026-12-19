@@ -7,7 +7,8 @@
  * Startube-docked) and orbital Pinwheel modules (T2/T3/N — continuous spin gravity):
  *   surface — base adapter, roof cap, Startube port (Starhospital link),
  *             medical cross panel, porthole rows
- *   orbital — no adapter; Pinwheel docking collar + solar panels
+ *   orbital — no adapter; docking collar on the outer face of a full-gravity Pinwheel
+ *             ring unit (long axis radial, floor end outermost) + solar panels
  *   descent — carried under Starnose for terminal landing
  */
 
@@ -16,7 +17,7 @@ const { union, subtract }                     = jscad.booleans
 const { cylinder, cuboid } = jscad.primitives
 const { translate, rotate } = jscad.transforms
 const { colorize, colorNameToRgb }            = jscad.colors
-const { seatStarnose, portedHull, portSteps } = require('starlib')
+const { seatStarnose, portedHull, portSteps, starexoRimFragment } = require('starlib')
 
 const PORT_ANGLES = [0] // standard Startube ports
 
@@ -132,7 +133,8 @@ function main (params) {
       portholeRow(0, 0.35, 6),
       portholeRow(0, 0.75, 6),
       dockingCollar(0),
-      solarPanels(0)
+      solarPanels(0),
+      ...starexoRimFragment(BODY_HEIGHT + 2.0 * SCALE)
     )
   }
 

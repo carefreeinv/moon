@@ -36,7 +36,7 @@
 const jscad = require('@jscad/modeling')
 const { union, subtract, intersect } = jscad.booleans
 const { cylinder, cylinderElliptic, cuboid, sphere } = jscad.primitives
-const { translate, rotate, rotateZ } = jscad.transforms
+const { translate, rotate, rotateY, rotateZ } = jscad.transforms
 const { colorize, colorNameToRgb } = jscad.colors
 const { measureBoundingBox }       = jscad.measurements
 
@@ -746,6 +746,49 @@ function starexoRingCells (k) {
   return cells
 }
 
+/**
+ * One Starexo unit drawn cheaply for a large ring: the hull and three solid
+ * hexagonal plates (both ends and the middle) in place of the full frame, so a
+ * ring of a hundred units stays light to build and to draw. Centred on z = 0.
+ */
+function starexoLiteUnit (x, y, height) {
+  const A = STAREXO.APOTHEM
+  const hull = colorize(colorNameToRgb('slategrey'),
+    translate([x, y, 0], cylinder({ radius: STAREXO.HULL_R, height, segments: 12 })))
+  const plates = [-height / 2 + STAREXO.LEVEL_H / 2, 0, height / 2 - STAREXO.LEVEL_H / 2].map((z) =>
+    colorize(colorNameToRgb('lightgray'), translate([x, y, 0], hexPrism(A, STAREXO.LEVEL_H, z))))
+  return [hull, ...plates]
+}
+
+/**
+ * A short run of a large rotating ring, seen from one module attached to it.
+ * It is the corner unit of the ring plus `reach` neighbours along each of the
+ * two sides that meet there, drawn in the module's own frame: the module's
+ * long axis is Z, the ring's free outer face lies in the plane z = attachZ
+ * with the ring on the +Z side, the outward (floor) direction is -Z and the
+ * spin axis is X. Ring units stand `height` long along the spin axis.
+ *
+ *   attachZ   z of the ring face the module's docking end meets
+ *   k         ring size (corner unit at k × SPACING from the axis); 20 → 120 units
+ *   reach     neighbours drawn on each side of the corner unit
+ *   height    unit length along the spin axis
+ *
+ * Returns an array of coloured solids.
+ */
+function starexoRimFragment (attachZ, opts) {
+  const o = opts || {}
+  const k = o.k ?? 20
+  const reach = o.reach ?? 3
+  const height = o.height ?? 28 * M
+  const cells = starexoRingCells(k)
+  // starexoRingCells lists side 0 from the corner at 0° inward, then side 5 ends next to it
+  const corner = cells[0]
+  const near = cells.filter(([cx, cy]) => Math.hypot(cx - corner[0], cy - corner[1]) <= reach * STAREXO.SPACING + 1)
+  // ring frame: x outward, z spin axis → module frame: -Z outward, X spin axis
+  const place = (g) => translate([0, 0, attachZ + STAREXO.APOTHEM], rotateY(Math.PI / 2, translate([-corner[0], 0, 0], g)))
+  return near.flatMap(([cx, cy]) => starexoLiteUnit(cx, cy, height)).map(place)
+}
+
 module.exports = {
   M,
   TUBE,
@@ -775,5 +818,7 @@ module.exports = {
   starexoPort,
   starexoFrame,
   starexoRingCells,
+  starexoLiteUnit,
+  starexoRimFragment,
   strut,
 }

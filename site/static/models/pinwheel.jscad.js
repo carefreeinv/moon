@@ -10,14 +10,19 @@
  *
  * Mode: station — full orbital station (ring + habitats + catch apparatus)
  * Mode: catch   — close-up of the ice catch apparatus with an incoming ice block
+ * Mode: rim     — the full-gravity configuration: a 120-unit ring (RIM_K = 20, corner
+ *                 radius 208 m) at 2 RPM with Starschool- and Starhome-sized modules
+ *                 on the outer faces of its corner units, long axis radial, floor end
+ *                 outermost, dome toward the hub. Units are drawn simplified so the
+ *                 whole ring stays light.
  */
 
 const jscad = require('@jscad/modeling')
 const { union }                                         = jscad.booleans
-const { cylinder, cuboid }                              = jscad.primitives
+const { cylinder, cuboid, sphere }                      = jscad.primitives
 const { translate, rotateX, rotateY, rotateZ }          = jscad.transforms
 const { colorize, colorNameToRgb }                      = jscad.colors
-const { STAREXO, starexoFrame, starexoRingCells }       = require('starlib')
+const { STAREXO, starexoFrame, starexoRingCells, starexoLiteUnit } = require('starlib')
 
 const SCALE    = 100
 
@@ -194,9 +199,49 @@ function catchCloseup () {
   return parts
 }
 
+// ── full-gravity configuration: modules on the outer rim ─────────────────────
+const RIM_K    = 20                       // 120 units, corner radius 208 m
+const RIM_RPM  = 2                        // comfort limit
+const OMEGA    = (RIM_RPM * 2 * Math.PI) / 60
+const RIM_CORNER_R = RIM_K * STAREXO.SPACING
+const RIM_FACE_R   = RIM_CORNER_R + STAREXO.APOTHEM
+const RIM_MODULES = [                     // lengths in model units, one per corner unit
+  { name: 'Starschool', len: 16 * SCALE, color: 'aliceblue' },
+  { name: 'Starhome',   len: 18 * SCALE, color: 'lightblue' },
+]
+
+/** g at a radius (model units) from the axis at the rim's spin rate. */
+function gAt (r) { return (OMEGA * OMEGA * (r / SCALE)) / 9.80665 }
+
+/** The rim modules: radii of the attached (inner) and floor (outer) ends, per corner unit. */
+function rimModules () {
+  return [...Array(6)].map((_, i) => {
+    const m = RIM_MODULES[i % 2]
+    return { ...m, angle: (i / 6) * Math.PI * 2, innerR: RIM_FACE_R, floorR: RIM_FACE_R + m.len }
+  })
+}
+
+function rimModule (m) {
+  const along = (r, g) => translate([r * Math.cos(m.angle), r * Math.sin(m.angle), 0], rotateZ(m.angle, g))
+  const body = colorize(colorNameToRgb(m.color),
+    along((m.innerR + m.floorR) / 2, rotateY(Math.PI / 2, cylinder({ radius: HAB_R, height: m.len, segments: 16 }))))
+  // observation dome on the hub-facing end, beside the docking collar
+  const dome = colorize([0.55, 0.8, 1.0, 1.0],
+    along(m.innerR + HAB_R * 0.4, translate([0, 0, HAB_R * 0.9], sphere({ radius: HAB_R * 0.4, segments: 12 }))))
+  return [body, dome]
+}
+
+function rim () {
+  const parts = []
+  for (const [x, y] of starexoRingCells(RIM_K)) parts.push(...starexoLiteUnit(x, y, UNIT_H))
+  for (const m of rimModules()) parts.push(...rimModule(m))
+  return parts
+}
+
 function main ({ mode = 'station' }) {
   if (mode === 'catch') return catchCloseup()
+  if (mode === 'rim') return rim()
   return station()
 }
 
-module.exports = { main }
+module.exports = { main, rimModules, gAt, RIM_K, RIM_RPM }

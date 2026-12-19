@@ -24,6 +24,12 @@ Drag to pan · scroll to zoom · right-drag to orbit. Click the Edit button to e
         { label: 'Overview', pos: [0.55, -0.85, 0.60], tgt: [0, 0, 0] },
       ],
       imaginePrompt: 'space station in low lunar orbit: twelve tall stainless steel rocket stages in a hexagonal ring, each wrapped in a hexagonal grey exoskeleton frame, six thin radial booms with habitat cylinders, solar panels, the Moon small and far away in the black background, photorealistic' },
+    { label: '⚖️ Full gravity', params: { mode: 'rim' },
+      views: [
+        { label: 'Overview', pos: [0.45, 0.85, 0.75], tgt: [0, 0, 0] },
+        { label: 'Rim module', pos: [0.62, 0.08, 0.14], tgt: [0.47, 0, 0] },
+      ],
+      imaginePrompt: 'enormous rotating space station in low lunar orbit: a vast hexagonal ring of many stainless steel rocket stages with grey frames, six white cylindrical habitat modules standing radially out from its outer rim, glass domes toward the hub, Moon tiny and far away, no engines, no people, photorealistic' },
     { label: '🎯 Catch', params: { mode: 'catch' },
       imaginePrompt: 'close-up of space station ice catch apparatus, large cone-shaped polyethylene net, pressurised water tank, ice block arriving, photorealistic' },
   ]}
@@ -124,7 +130,11 @@ Pinwheel's structural core is a hexagonal ring of expended [Starboost-X](./starb
 
 See [Starboost — Rotating habitat station](./starboost#rotating-habitat-station-pinwheel) for the full gravity and spin-rate table.
 
-At the initial 12-unit configuration, six Starhome habitats, one on a 25 m radial boom from each corner unit, sit with their inner ends 51 m from the axis: approximately **0.23 g** at 2 RPM there, and 0.27 g at the Starhome floor 9 m further out — enough for a consistent sense of "down," easier sleep, and reduced fluid redistribution compared to zero-g. For full Earth gravity (1 g at 2 RPM), a 120-unit ring or a boom of about 190 m is required. The practical target for Phase 3–4 is the intermediate range, roughly 0.2–0.5 g from a deployable boom configuration.
+At the initial 12-unit configuration, six Starhome habitats, one on a 25 m radial boom from each corner unit, sit with their inner ends 51 m from the axis: approximately **0.23 g** at 2 RPM there, and 0.31 g at the Starhome floor 18 m further out — enough for a consistent sense of "down," easier sleep, and reduced fluid redistribution compared to zero-g. For full Earth gravity (about 1 g at 2 RPM) a 120-unit ring (about 1.03 g at the Starhome floor) or a boom of about 175 m (0.89 g) is required; see [Full-gravity configuration](#full-gravity-configuration). The practical target for Phase 3–4 is the intermediate range, roughly 0.2–0.5 g from a deployable boom configuration.
+
+### Full-gravity configuration
+
+The long-term full-gravity configuration is the 120-unit ring of the [Starboost sizing table](./starboost#rotating-habitat-station-pinwheel): a corner radius of 208 m and a ring about 416 m across, spun at 2 RPM. Modules ride the **outer rim**: each docks to the free outer face of a corner unit with its long axis radial, its **floor end outermost** and its observation dome on the hub-facing end. A 16 m [Starschool](./modules/starschool) then has its floor at 229 m from the axis (about 1.03 g) and its ceiling end at 213 m (about 0.95 g); a Starhome 18 m long has its floor at 231 m (about 1.03 g). The 12-unit ring gives only about 0.20 g at the same Starhome floor (44 m from the axis, docked directly to the ring) and about 0.23 g on the 25 m booms. This is a permanent-infrastructure configuration, not the Phase 4 build. Choose **Full gravity** in the viewer above to see it.
 
 ### Who lives on Pinwheel
 
@@ -146,7 +156,8 @@ A regular [Starhopper](./modules/starhopper) service — weekly schedule — kee
 | Ring units | 12 × Starboost-X (initial), expandable in steps of six (hexagonal ring) |
 | Ring radius | 20.8 m to the six corner units (12-unit ring) |
 | Habitat booms | 6 × 25 m deployable, one per corner unit, each with one Starhome module |
-| Gravity (boom tips, 2 RPM) | ~0.23 g |
+| Gravity (boom tips, 2 RPM) | ~0.23 g (12-unit ring) |
+| Gravity (120-unit ring, module floor, 2 RPM) | ~1 g (1.03 g Starhome, 1.03 g Starschool) |
 | Ice catch aperture | 10 m diameter polyethylene cone net |
 | Net service life | 50–200 impacts |
 | Water cushion tank | Pressurised, ~20 t capacity |
