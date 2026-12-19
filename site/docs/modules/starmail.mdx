@@ -5,6 +5,7 @@ tags: [work]
 ---
 
 import JscadViewer from '@site/src/components/JscadViewer';
+import Infographic from '@site/src/components/Infographic';
 
 # Starmail
 
@@ -129,6 +130,14 @@ The arm is an **eventual upgrade** — it requires a Starmail unit already on th
 
 Starmail is a pressurised module connected to the tunnel network, sized to accommodate two to four crew working simultaneously. Key zones:
 
+<Infographic
+  id="starmail-layout"
+  alt="Starmail physical layout, a cutaway of the pressurised module. Along its length are the receiving bay, packaging station, inventory racks, secure store, outbound staging and ops terminal. A tunnel leads to the base, a cargo airlock passes items to the surface on a tracked sled, and an arm root port sits on the opposite face. An artist's impression; the diagram below is the record."
+/>
+
+<details>
+<summary>Physical layout as a diagram</summary>
+
 ```mermaid
 flowchart TB
   subgraph mail["STARMAIL"]
@@ -141,6 +150,8 @@ flowchart TB
   mail --- lock["cargo airlock"]
   mail --- port["arm root port"]
 ```
+
+</details>
 
 The **cargo airlock port** is a large-diameter low-pressure pass-through — not a crew airlock — allowing bulky items to be moved between the pressurised interior and the surface without fully depressurising the module. Items pass through on a tracked sled. The **arm root port** on the opposite face is the structural and pressure bulkhead interface for the Starship direct-connect arm when installed.
 
