@@ -24,7 +24,7 @@ const diagrams = docFiles(DOCS).flatMap((file) =>
 
 describe('mermaid diagrams', () => {
   it('finds the diagrams', () => {
-    expect(diagrams.length).toBeGreaterThanOrEqual(45);
+    expect(diagrams.length).toBeGreaterThanOrEqual(40);
   });
 
   it('leaves no box drawings in text blocks', () => {

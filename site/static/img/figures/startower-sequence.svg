@@ -16,7 +16,7 @@
 <line x1="126" y1="185" x2="126" y2="149" stroke-width="3"/>
 <rect x="112.5" y="95" width="3" height="24" fill="url(#hatch)"/>
 <rect x="124.5" y="95" width="3" height="24" fill="url(#hatch)"/>
-<path d="M92 191 V41 Q120 13 148 41 V191" fill="none" stroke-dasharray="7 5" stroke-width="1"/>
+<path d="M92 191 V57 Q120 35 148 57 V191" fill="none" stroke-dasharray="7 5" stroke-width="1"/>
 <rect x="92" y="191" width="56" height="40" fill="url(#cross)"/>
 <line x1="164" y1="215" x2="164" y2="155" marker-end="url(#arrow)"/>
 <path d="M50 110 Q83.5 100 117 110" fill="none" stroke-width="1"/><text x="36" y="115" text-anchor="middle" stroke="none" fill="#000">20</text>

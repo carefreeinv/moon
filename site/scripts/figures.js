@@ -463,7 +463,7 @@ module.exports = ({ D, add, view, scaleBar, rect, circle, shape, line, dash, arr
         // (a) Launch: Tower in the fairing on the launch vehicle.
         label(ax, 28, '(a) LAUNCH'),
         ...tower(ax, gy1 - 14),
-        shape(`M${ax - 28} ${gy1 - 14} V${gy1 - 14 - H - 40} Q${ax} ${gy1 - 14 - H - 68} ${ax + 28} ${gy1 - 14 - H - 40} V${gy1 - 14}`, null, dash),
+        shape(`M${ax - 28} ${gy1 - 14} V${gy1 - 14 - H - 24} Q${ax} ${gy1 - 14 - H - 46} ${ax + 28} ${gy1 - 14 - H - 24} V${gy1 - 14}`, null, dash),
         rect(ax - 28, gy1 - 14, 56, 40, 'cross'),
         arrow(ax + 44, gy1 + 10, ax + 44, gy1 - 50),
         ref(20, ax - 84, 110, ax - 3, 110),
@@ -573,8 +573,8 @@ module.exports = ({ D, add, view, scaleBar, rect, circle, shape, line, dash, arr
         line(40 + 10 * k, sb - 7, 40 + 10 * k, sb + 7),
         text(40 + 5 * k, sb - 12, '10 m (length scale)'),
         ref(40, 150, base[0] - 36, x0 + 10, base[0] - 36),
-        ref(42, 640, base[2] - 40, x0 + c.len * 0.6, base[2] - c.h),
-        ref(44, 140, base[1] + 4, x0 - 15, base[1] - 8),
+        ref(42, 520, base[2] - 38, x0 + c.len * 0.6, base[2] - c.h),
+        ref(44, 22, base[1] - 50, x0 - 15, base[1] - 10),
         ref(46, 500, base[2] + 30, x0 + c.len / 2 + 4, base[2] + 5),
         ref(48, 600, base[3] - 44, x0 + d.len + 4, base[3] - d.h / 2 - 4),
         ref(50, 690, base[3] + 30, x0 + d.len + 70, base[3] - 2),
@@ -592,56 +592,68 @@ module.exports = ({ D, add, view, scaleBar, rect, circle, shape, line, dash, arr
   }
 
   {
-    // Startube mating: half-section above the tube axis, three stages stacked.
-    const R = D.tubeOuterR;
-    const bore = R - D.tubeWall;
-    const wallX = 3.2;
+    // Startube mating: half-section above the tube axis, three stages stacked. Radii and the
+    // 2.5 m stroke come from startube.jscad.js (collar OR = tube OR + 0.18, sleeve OR = tube OR
+    // + 0.04 with a 0.07 wall, floating plate OR = collar OR + 0.06 and 0.08 thick, pins on
+    // a 1.93 m circle, 0.26 m long, module wall 0.28 m thick). The ring clamp and the
+    // annular seal are not modelled and are schematic.
+    const bore = D.tubeOuterR - D.tubeWall;
+    const collarOR = D.tubeOuterR + 0.18;
+    const sleeveOR = D.tubeOuterR + 0.04;
+    const plateOR = collarOR + 0.06;
+    const plateT = 0.08;
+    const pinLen = 0.26;
+    const wallT = 0.28;
+    const wallTop = 2.7;
+    const wallX = D.collarStroke;
     const panel = (axisY, ext, clamp) => {
       const v = view(170, axisY, 50);
+      const sleeveFrom = Math.max(ext - D.collarStroke, -D.collarLen);
       return {
         v,
         parts: [
           box(v, -2.5, bore, 2.5, D.tubeWall, 'hatch'),
-          box(v, -0.6, bore, 0.6, 0.18, 'cross'),
-          box(v, -0.6, 1.69, ext + 0.6, 0.08, 'hatch'),
-          box(v, ext - 0.12, 1.69, 0.12, 0.91, 'hatch'),
-          box(v, ext, 1.89, 0.26, 0.08, 'hatch'),
-          box(v, wallX, bore, 0.5, 2.6 - bore, 'hatch'),
-          box(v, wallX, 1.89, 0.34, 0.08, null, dash),
-          ...(clamp ? [box(v, wallX - 0.35, 2.6, 0.7, 0.2, 'cross'), disc(v, wallX, 1.8, 0.07, 'cross')] : []),
-          line(v.x(-2.5), v.y(2.7), v.x(-2.5), v.y(0), dash),
-          line(v.x(-2.5), v.y(0), v.x(wallX + 0.5), v.y(0), { 'stroke-width': 1, 'stroke-dasharray': '10 4 2 4' }),
+          box(v, -D.collarLen, bore, D.collarLen, collarOR - bore, 'cross'),
+          box(v, sleeveFrom, sleeveOR - 0.07, ext - sleeveFrom, 0.07, 'hatch'),
+          box(v, ext - plateT, bore, plateT, plateOR - bore, 'hatch'),
+          box(v, ext, D.pinCircleR - D.pinR, pinLen, 2 * D.pinR, 'hatch'),
+          box(v, wallX, bore, wallT, wallTop - bore, 'hatch'),
+          box(v, wallX, D.pinCircleR - D.pinR, wallT, 2 * D.pinR, null, dash),
+          ...(clamp ? [box(v, wallX - 0.3, plateOR + 0.03, 0.6, 0.2, 'cross'), disc(v, wallX, bore + 0.03, 0.06, 'cross')] : []),
+          line(v.x(-2.5), v.y(wallTop), v.x(-2.5), v.y(0), dash),
+          line(v.x(-2.5), v.y(0), v.x(wallX + wallT), v.y(0), { 'stroke-width': 1, 'stroke-dasharray': '10 4 2 4' }),
+          line(v.x(wallX), v.y(wallTop), v.x(wallX + wallT), v.y(wallTop), dash),
         ],
       };
     };
     const pa = panel(170, 0, false);
-    const pb = panel(355, 2.9, false);
-    const pc = panel(540, 3.2, true);
-    const lab = (v, t) => text(40, v.y(2.9), t, { 'text-anchor': 'start', 'font-weight': 'bold' });
+    const pb = panel(355, 1.6, false);
+    const pc = panel(540, D.collarStroke, true);
+    const lab = (v, t) => text(40, v.y(wallTop) - 8, t, { 'text-anchor': 'start', 'font-weight': 'bold' });
     add('startube-mating', {
       title: 'FIG. 2 — Startube auto-mate: landing, collar extension, mated',
       height: 585,
       parts: [
         lab(pa.v, '(a) LANDED'), ...pa.parts,
-        dim(pa.v.x(0), pa.v.y(-0.6), pa.v.x(wallX), pa.v.y(-0.6), 'about 3 m'),
-        ref(60, 480, 100, pa.v.x(-0.3), pa.v.y(1.86)),
-        ref(66, 600, 100, pa.v.x(wallX + 0.3), pa.v.y(2.2)),
+        dim(pa.v.x(0), pa.v.y(1.0), pa.v.x(wallX), pa.v.y(1.0), '2.5 m stroke'),
+        ref(60, 480, 100, pa.v.x(-0.3), pa.v.y(collarOR - 0.05)),
+        ref(66, 600, 100, pa.v.x(wallX + 0.2), pa.v.y(2.3)),
         lab(pb.v, '(b) COLLAR EXTENDS'), ...pb.parts,
-        arrow(pb.v.x(0.3), pb.v.y(0.8), pb.v.x(2.2), pb.v.y(0.8)),
-        ref(62, 480, 285, pb.v.x(1.4), pb.v.y(1.73)),
-        ref(64, 600, 285, pb.v.x(3.05), pb.v.y(1.93)),
+        arrow(pb.v.x(0.3), pb.v.y(0.8), pb.v.x(1.1), pb.v.y(0.8)),
+        ref(62, 480, 285, pb.v.x(0.8), pb.v.y(sleeveOR - 0.03)),
+        ref(64, 600, 285, pb.v.x(1.7), pb.v.y(D.pinCircleR)),
         lab(pc.v, '(c) PINS SEATED, CLAMPED'), ...pc.parts,
-        ref(68, 560, 470, pc.v.x(3.2), pc.v.y(2.7)),
-        ref(70, 640, 530, pc.v.x(3.2), pc.v.y(1.8)),
+        ref(68, 560, 470, pc.v.x(wallX), pc.v.y(plateOR + 0.13)),
+        ref(70, 640, 530, pc.v.x(wallX), pc.v.y(bore + 0.03)),
       ],
       legend: [
-        ['(a)', 'Stage 1: Startube lands; Stardozer nudges it within collar reach (about 3 m)'],
+        ['(a)', 'Stage 1: Startube lands; Stardozer nudges it within collar reach'],
         ['(b)', 'Stage 2: collar extends toward the module port face (about 50 mm/s)'],
         ['(c)', 'Stage 3: alignment pins seat, ring clamp engages; mechanical bond and pressure seal'],
         [60, 'Collar ring'], [62, 'Telescoping extension sleeve'], [64, 'Alignment pin (four)'],
-        [66, 'Module port wall'], [68, 'Motorised ring clamp'], [70, 'Annular seal'],
+        [66, 'Module port wall'], [68, 'Motorised ring clamp (schematic)'], [70, 'Annular seal (schematic)'],
       ],
-      note: 'Half-section on the tube axis, tube 3.7 m OD, to scale. Stages 4 to 8 are not drawn',
+      note: 'Half-section on the tube axis, to scale from the model (tube 3.7 m OD, 2.5 m stroke); clamp and seal schematic',
     });
   }
 
@@ -658,7 +670,7 @@ module.exports = ({ D, add, view, scaleBar, rect, circle, shape, line, dash, arr
       return [vt.x(px + qx), vt.y(-(py + qy))];
     };
     const spokes = [0, 1, 2, 3, 4, 5].map((i) => {
-      const a = 30 + i * 60;
+      const a = i * 60;
       const pts = [corner(hubR, 1, a), corner(hubR + 20, 1, a), corner(hubR + 20, -1, a), corner(hubR, -1, a)];
       return shape(`M${pts.map(([x, y]) => `${x} ${y}`).join('L')}Z`, 'hatch');
     });
@@ -670,7 +682,10 @@ module.exports = ({ D, add, view, scaleBar, rect, circle, shape, line, dash, arr
         lab(170, '(a) STOWED, SIDE VIEW'),
         box(vs, -hubR * 1.05, 0, hubR * 2.1, spokeBase, 'hatch'),
         box(vs, -hubR, spokeBase, 2 * hubR, 5, null),
-        ...[-4.2, -2.1, 2.1, 4.2].map((x) => line(vs.x(x), vs.y(hubTop), vs.x(x), vs.y(spokeBase + 20), { 'stroke-width': 4 })),
+        ...[-4.2, -2.1, 2.1, 4.2].flatMap((x) => [
+          line(vs.x(x), vs.y(hubTop), vs.x(x), vs.y(spokeBase + 20), { 'stroke-width': 4 }),
+          line(vs.x(x), vs.y(spokeBase), vs.x(x), vs.y(hubTop), { ...dash, 'stroke-width': 2 }),
+        ]),
         disc(vs, 0, spokeBase + 2.5, 0.8, 'cross'),
         line(10, vs.y(0), 330, vs.y(0), { 'stroke-width': 3 }),
         dim(vs.x(-hubR), vs.y(-3.4), vs.x(hubR), vs.y(-3.4), '9 m'),
@@ -684,13 +699,13 @@ module.exports = ({ D, add, view, scaleBar, rect, circle, shape, line, dash, arr
         disc(vt, 0, 0, hubR - 0.6, null, white),
         disc(vt, 0, 0, 0.75, 'cross'),
         dim(vt.x(-hubR - 20), vt.y(-hubR - 24), vt.x(hubR + 20), vt.y(-hubR - 24), 'about 49 m across'),
-        ref(86, 690, 80, ...corner(hubR + 14, 0, 30)),
+        ref(86, 690, 80, ...corner(hubR + 14, 0, 60)),
         ref(88, 640, 300, vt.x(2.2), vt.y(-2.4)),
       ],
       legend: [
         ['(a)', 'Stowed: laser mast folded, solar spokes stowed against the hub'],
         ['(b)', 'Deployed: six spokes extend radially from the central hub mast'],
-        [80, 'Solar spoke, folded vertically (six)'], [82, 'Hub body, 9 m diameter, 5 m high'],
+        [80, 'Solar spoke, folded vertically (six; four seen from the side)'], [82, 'Hub body, 9 m diameter, 5 m high'],
         [84, 'Laser mast, folded'], [86, 'Spoke with PV panels along its full length'], [88, 'Hub with laser mast at centre'],
       ],
       note: 'Hub and spokes to scale; the two views use different scales',
@@ -709,8 +724,8 @@ module.exports = ({ D, add, view, scaleBar, rect, circle, shape, line, dash, arr
       box(vv, -r, 0.8, r * 2, top - 0.8, null),
       box(vv, -r, 0.8, D.moduleWall, top - 0.8, 'hatch'),
       box(vv, r - D.moduleWall, 0.8, D.moduleWall, top - 0.8, 'hatch'),
-      box(vv, -r + D.moduleWall, 0.8, 0.4, top - 0.8, 'water'),
-      box(vv, r - D.moduleWall - 0.4, 0.8, 0.4, top - 0.8, 'water'),
+      box(vv, -r + D.moduleWall, 0.8, D.gardenJacket, top - 0.8, 'water'),
+      box(vv, r - D.moduleWall - D.gardenJacket, 0.8, D.gardenJacket, top - 0.8, 'water'),
     ];
     const zig = [];
     for (let i = 0; i < 6; i++) {

@@ -14,6 +14,10 @@ module.exports = {
   linerT: m(0.04, ['startube', 'LIN_T']),
   bundleR: m(0.09, ['startube', 'BUN_R']),
   footR: m(0.22, ['startube', 'PAD_R']),
+  collarLen: m(0.6, ['startube', 'COL_LEN']),
+  collarStroke: m(2.5, ['startube', 'COL_EXT']),
+  pinCircleR: m(1.93, ['startube', 'PIN_R']),
+  pinR: m(0.04, ['startube', 'PIN_DR']),
 
   moduleR: m(4.5, ['starburrow', 'BODY_R']),
   moduleWall: m(0.15, ['starburrow', 'BODY_W']),
