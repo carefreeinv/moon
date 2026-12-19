@@ -9,7 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The Starcommons Exterior image prompt asks for warm light from the windows and a lit entrance with no people, a hull anchored on the regolith and no engines at its base, and its Descent prompt places the engine plumes at the escape tower; the Starspin Landed prompt describes the plain upright cylinder with an entry stair instead of folded arms, with no engines or landing legs.
 
 ### Added
-- Starspin and Starcommons have photoreal renders, so the module list page shows them instead of the line-drawing thumbnails.
+- Starcommons has a photoreal render, so the module list page shows it instead of the line-drawing thumbnail. Starspin keeps its thumbnail until a render that matches its model is approved.
 
 ## [0.2.0] — 2026-12-18
 

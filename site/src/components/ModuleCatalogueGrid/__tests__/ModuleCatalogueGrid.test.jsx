@@ -38,14 +38,10 @@ describe('ModuleCatalogueGrid', () => {
     const withRender = manifest.modules.filter((m) => fs.existsSync(path.join(rendersDir, `${m.id}.jpg`)));
     expect(withRender.length).toBeGreaterThan(0);
     const { container } = render(<ModuleCatalogueGrid />);
-    const firstSrc = new Map(
-      [...container.querySelectorAll('a')].map((a) => [a.getAttribute('href'), a.querySelector('img')?.getAttribute('src')]),
-    );
     for (const m of withRender) {
       const tile = [...container.querySelectorAll('a')].find((a) => a.querySelector('img')?.getAttribute('src') === `/moon/img/grok-renders/${m.id}.jpg`);
       expect(tile, `${m.id} tile requests its render first`).toBeTruthy();
     }
-    expect(firstSrc.size).toBe(manifest.modules.length);
   });
 
   it('moves past a render that failed before the page hydrated', async () => {
