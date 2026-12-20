@@ -1,6 +1,6 @@
 {
-  "anchor_commit": "38bb651e2a455a054fbf59c2f95836cad62a8c7a",
-  "generated_at": "2026-12-17T02:36:04Z",
+  "anchor_commit": "93c5eebceaae45c63eecf5140360ef28696b570c",
+  "generated_at": "2026-12-20T03:17:24Z",
   "platforms": [
     "nemotron",
     "grok",
@@ -234,7 +234,7 @@
     },
     ".anchor/scripts/orchestrate.py": {
       "src": "scripts/orchestrate.py",
-      "hash": "c5d49a4bc8ce9a59d2557aaa245c11be6fc80d9d944c81f4bf829038a2cc6b3a"
+      "hash": "31d4f30d9c6c6c4f8bd2584d077203dea2106a1456a93cd19e3edb66b3790870"
     },
     ".anchor/scripts/handoff.py": {
       "src": "scripts/handoff.py",
@@ -378,7 +378,7 @@
     },
     ".anchor/scripts/commit_prep.py": {
       "src": "scripts/commit_prep.py",
-      "hash": "a68f707fe4eab9b4aadbe7b3ae109ebb18c32000a9f879c5aec6f41155198e90"
+      "hash": "9de0db442631ced25543e480dcb0bc3bdeaf19f36c28a904faeb888709aa2f54"
     },
     ".anchor/scripts/plan_changes.py": {
       "src": "scripts/plan_changes.py",
@@ -390,7 +390,7 @@
     },
     ".anchor/scripts/anchor_ops.py": {
       "src": "scripts/anchor_ops.py",
-      "hash": "fc1591880b75ce656c0788603e63cddde5d0d685a9c16789d024e299710b3b05"
+      "hash": "fedb81e4efae24a391672347f3cc83c4638321c79d5d994a635b5a48e8b6fa1b"
     },
     ".anchor/scripts/plan_finish_gate.py": {
       "src": "scripts/plan_finish_gate.py",
@@ -439,6 +439,10 @@
     ".anchor/scripts/branch_protection.py": {
       "src": "scripts/branch_protection.py",
       "hash": "b343c113c1320fa11589fd2f1fd1425b680c62845a327a85da2c4ef963304243"
+    },
+    ".anchor/scripts/changelog_layout.py": {
+      "src": "scripts/changelog_layout.py",
+      "hash": "8b71ce609a02e7ff6837cda0b77b71a58b2a78590e404a3f12bff4545636df7f"
     }
   }
 }
