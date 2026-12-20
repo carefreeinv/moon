@@ -3,9 +3,11 @@ id: starboost
 title: Starboost
 description: Reusable Earth–Moon transfer bus for the Luna Base Alpha logistics chain.
 tags: [deployment]
+image: /img/social/starboost-concept.jpg
 ---
 
 import JscadViewer from '@site/src/components/JscadViewer';
+import Infographic from '@site/src/components/Infographic';
 
 # Starboost
 
@@ -38,6 +40,14 @@ Starboost enters a **free-return Earth–Moon orbit** with a Stage 3 payload mat
 
 Starboost carries **no heat shield**, so it cannot shed that speed in a single atmospheric pass. The design intent is to lower the orbit with many shallow aerobraking passes, each gentle enough for bare stainless steel, then rendezvous with a tanker in Low Earth Orbit, refuel and fly again. How many passes that takes, and whether the bare hull stays within limits, has not been analysed.
 
+<Infographic
+  id="starboost-concept"
+  alt="Starboost concept. A fuelled Starboost in low Earth orbit makes a trans-lunar injection burn and cruises to the Moon with a payload on its top ring. Near the Moon it releases the payload, then loops back on a free-return path. At Earth it lowers its orbit with shallow aerobraking passes, then meets a tanker in low Earth orbit to refuel for the next mission."
+/>
+
+<details>
+<summary>Concept as a diagram</summary>
+
 ```mermaid
 flowchart TD
   A["LEO (fuelled)"] --> B["TLI burn"] --> C["cruise"] --> D["release payload at lunar approach"]
@@ -45,6 +55,8 @@ flowchart TD
   E --> G["shallow aerobraking passes down to LEO"]
   G --> F["rendezvous with tanker<br/>refuel<br/>next mission"]
 ```
+
+</details>
 
 ---
 
@@ -108,6 +120,14 @@ The frame adds mass to a standard Starboost; this page does not derive a figure 
 **High-ΔV sprint beneath Starship**
 A cluster of Starboost-X units docks below a crewed or cargo Starship in LEO. The cluster fires in concert, supplying ΔV that Starship's own tanks cannot — enabling rapid transits to high-lunar orbit, Earth–Mars transfer windows, or Earth–L2 without expending Starship propellant. Starship jettisons the spent cluster before its own deceleration burn.
 
+<Infographic
+  id="starboost-x-sprint"
+  alt="High-delta-V sprint. A cluster of six Starboost-X units, frames meeting flat to flat, docks below a Starship at its top docking ring in low Earth orbit. All the cluster engines fire together, so the cluster works as a booster stage under the Starship."
+/>
+
+<details>
+<summary>Sprint profile as a diagram</summary>
+
 ```mermaid
 flowchart TB
   ship["Starship (payload / crew)"]
@@ -116,8 +136,18 @@ flowchart TB
   ship ---|top docking ring| cluster --- engines
 ```
 
+</details>
+
 **Low Lunar Orbit crane ("Moon Crane")**
 Rather than a free-return trajectory, a Starboost-X cluster loiters in a stable Low Lunar Orbit. A hexagonal ring of Starboost-X units around one empty cell acts as a rigid truss, and the empty cell is a 10.4 m opening through the middle, wide enough to pass a 9 m, Starship-diameter payload. One or more cabled descent lines lower large payloads toward the surface slowly and precisely — far beyond what a propulsive lander can manage in terms of mass or dimensional control. The cluster's combined propellant budget sustains station-keeping and multiple crane cycles before the cluster itself is deorbited or transferred to a parking orbit for refuelling.
+
+<Infographic
+  id="starboost-x-moon-crane"
+  alt="Moon Crane. Six Starboost-X units dock side by side in a hexagonal ring around one empty centre cell in low lunar orbit. A descent cable runs through the centre cell and lowers a Starship-diameter payload toward the lunar surface."
+/>
+
+<details>
+<summary>Moon Crane as a diagram</summary>
 
 ```mermaid
 flowchart TB
@@ -125,6 +155,8 @@ flowchart TB
   ring ---|descent cable through the centre cell| payload["Payload descending"]
   payload -.- surface["~lunar surface~"]
 ```
+
+</details>
 
 ### The Starexo frame
 
@@ -286,6 +318,14 @@ The hub-and-spoke station described above is not just a habitat. With all tanks 
 
 All Starboost-X units in the ring share a single Z axis — their long axis and engine axis. The ring spins in the XY plane around that same Z axis. Thrust and rotation are therefore **orthogonal**: engines fire along Z, the ring spins in XY.
 
+<Infographic
+  id="starboost-thrust-axis"
+  alt="Thrust axis geometry. A ring of Starboost units docked side by side shares one long axis with all engines pointing the same way. Starhomes hang off the outer corners of the ring with their floors away from the axis. The ring spins in the plane perpendicular to the axis while the engines fire along it, so thrust and rotation do not interfere."
+/>
+
+<details>
+<summary>Thrust axis geometry as a diagram</summary>
+
 ```mermaid
 flowchart TB
   subgraph side["Side view (looking radially inward at one arc of the ring)"]
@@ -305,6 +345,8 @@ flowchart TB
   end
   side ~~~ top
 ```
+
+</details>
 
 This means that **prograde burns require no de-spin at all.** The station fires one unit at a time sequentially along Z. The crew in the Starhomes continue experiencing centripetal gravity throughout. Rotation and thrust are on orthogonal axes and do not interfere.
 
@@ -342,6 +384,14 @@ The de-spin itself can double as a physiological event: after months of centripe
 
 The ring has no heat shield and no landing capability of its own. For crew to reach the Martian surface — or to return to Earth — compact Starships are docked **nose-first to the +Z face of the ring**, one per Starboost unit top ring, or at a central hub adapter. In this configuration each Starship's body extends along +Z away from the ring, with its heat shield at the base (−Z end) facing the direction of travel during any retro-burn or atmospheric entry.
 
+<Infographic
+  id="starboost-terminal-landers"
+  alt="Terminal landers. Compact Starships are docked nose-first to the top docking rings on the top face of the Starboost ring, bodies pointing away from the ring with heat shields at their bases. The ring itself has no heat shield and no landing capability, and the engines are at the bottom."
+/>
+
+<details>
+<summary>Terminal landers as a diagram</summary>
+
 ```mermaid
 flowchart TB
   travel["Side view during transit / retro-burn<br/>direction of travel / engines: −Z"]
@@ -358,6 +408,8 @@ flowchart TB
   note["Starships: nose attached, body pointing +Z.<br/>Heat shields at Starship base, facing −Z (into travel)."]
   h2 ~~~ note
 ```
+
+</details>
 
 Before Mars orbit insertion the station de-spins, flips 180°, and performs the capture burn. The docked Starships remain attached throughout. After capture and orbit circularisation, individual Starships undock, reorient for atmospheric entry independently, and descend to the surface. The ring itself stays in Mars orbit as a depot and will be refuelled for the return leg or future missions.
 

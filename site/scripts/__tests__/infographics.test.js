@@ -39,7 +39,7 @@ describe('infographics', () => {
       const alt = new RegExp(`<Infographic\\s+id="${diagram.id}"\\s+alt="([^"]+)"`).exec(page);
       expect(alt, 'no <Infographic> with alt text on the page').not.toBeNull();
       expect(alt[1].length).toBeGreaterThan(80);
-      expect(extractMermaid(page, diagram.heading)).toMatch(/^flowchart/);
+      expect(extractMermaid(page, diagram.heading, diagram.block)).toMatch(/^flowchart/);
       const embedAt = page.indexOf(`id="${diagram.id}"`);
       const open = page.indexOf('<details>', embedAt);
       const fence = page.indexOf('```mermaid', open);
@@ -48,6 +48,13 @@ describe('infographics', () => {
       expect(page.indexOf('</details>', fence)).toBeGreaterThan(fence);
       expect(page.slice(open, fence)).not.toContain('</details>');
     });
+  });
+
+  it('picks the nth Mermaid block under one heading', () => {
+    const page = '## Heading\n\n```mermaid\nflowchart TD\n  A\n```\n\ntext\n\n```mermaid\nflowchart TB\n  B\n```\n';
+    expect(extractMermaid(page, 'Heading')).toContain('A');
+    expect(extractMermaid(page, 'Heading', 1)).toContain('B');
+    expect(() => extractMermaid(page, 'Heading', 2)).toThrow(/no mermaid block 2/);
   });
 
   it('has no image without a diagram', () => {

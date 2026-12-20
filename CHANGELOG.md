@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- The five diagrams on the Starboost page (the concept loop, the Starship sprint, the Moon Crane, the thrust-axis geometry and the terminal landers) each have an illustrated scene, wide on desktop and tall on phones, above their Mermaid block, which stays on the page, collapsed. The page has its own share card, from the concept scene. The pictures are artists' impressions: they add machinery the page does not describe in places, so the Mermaid block and the text remain the record. `npm --prefix site run infographics` makes them (paid, asks first).
+
 ## [0.4.0] — 2026-12-19
 
 ### Added

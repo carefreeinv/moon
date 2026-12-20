@@ -40,7 +40,16 @@ describe('social cards', () => {
     expect(value('og:image:alt')).toBeTruthy();
   });
 
-  it.each(DIAGRAMS)('$id: its page sets image front matter to its card', ({ id, page }) => {
+  it('makes one card per page, from the first infographic listed for it', () => {
+    const pages = [...new Set(DIAGRAMS.map((d) => d.page))];
+    const cards = plannedCards().filter((c) => c.name !== 'default');
+    expect(cards).toHaveLength(pages.length);
+    for (const page of pages) {
+      expect(cards.map((c) => c.name)).toContain(DIAGRAMS.find((d) => d.page === page).id);
+    }
+  });
+
+  it.each(plannedCards().filter((c) => c.name !== 'default').map((c) => ({ id: c.name, page: DIAGRAMS.find((d) => d.id === c.name).page })))('$id: its page sets image front matter to its card', ({ id, page }) => {
     const text = fs.readFileSync(path.join(SITE, page), 'utf8');
     const front = text.slice(4, text.indexOf('\n---\n', 4));
     expect(front).toContain(`image: /img/social/${id}.jpg`);

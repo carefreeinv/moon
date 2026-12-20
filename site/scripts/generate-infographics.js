@@ -74,15 +74,30 @@ const DIAGRAMS = [
   { id: 'stardata-architecture', page: 'docs/modules/stardata.mdx', heading: 'Architecture',
     scene: 'Stardata, the data module of a lunar base, shown as a cutaway of one pressurised cylinder with three equipment racks inside: a compute cluster of server blades and circuit boards, a storage array of tall drive racks with a tape archive, and a communications rack with a small dish feed, all wired by glowing fibre into one central base LAN switch in the middle. From the switch three fibre trunks run out through tunnel conduit to three neighbouring modules drawn as simple pressurised cylinders: one with sensor feeds, one with life support plant, one with processing plant. The module sits anchored on the regolith with no engines. No people.',
     captions: ['Compute cluster', 'Storage array', 'Comms rack', 'Base LAN switch', 'Starbay', 'Starhome', 'ISRU modules'] },
+  { id: 'starboost-concept', page: 'docs/starboost.mdx', heading: 'Concept',
+    scene: 'Starboost, a reusable Earth–Moon transfer bus, shown as one looping journey through space. The vehicle is a short, flat-topped, bare stainless steel rocket stage with engines at its base and a docking ring on its open top collar, and it has no heat shield. Start: it floats fuelled in low Earth orbit above the blue curve of Earth. A bright engine burn sends it toward the Moon. It cruises through dark space with a payload module mated on its top ring. Near the Moon the payload is released and drops away toward the grey cratered surface for its own descent, while Starboost swings around the Moon on a curved free-return path back toward Earth. Back at Earth it dips into the thin upper atmosphere several times in shallow aerobraking passes, each leaving a faint glowing trail, lowering its orbit step by step. It ends beside a tanker spacecraft in low Earth orbit, joined by fuel lines for refuelling, ready for the next mission.',
+    captions: ['LEO, fuelled', 'TLI burn', 'Cruise', 'Payload released', 'Free-return to Earth', 'Aerobraking passes', 'Tanker refuel'] },
+  { id: 'starboost-x-sprint', page: 'docs/starboost.mdx', heading: 'Mission profiles enabled', block: 0,
+    scene: 'A Starboost-X cluster as a high-delta-V booster stage beneath a Starship in low Earth orbit, drawn as one stack with the curve of Earth below. Six short, flat-topped, bare stainless steel Starboost units, each wearing a hexagonal exoskeleton frame, stand side by side in one compact block, their long axes parallel and their frames meeting flat to flat. A Starship sits nose-up on top of the block, joined at the top docking ring. All the engines at the base of the block fire together in one bright plume.',
+    captions: ['Starship', 'Top docking ring', 'Starboost-X cluster', 'Engines fire together'] },
+  { id: 'starboost-x-moon-crane', page: 'docs/starboost.mdx', heading: 'Mission profiles enabled', block: 1,
+    scene: 'A Starboost-X Moon Crane in low lunar orbit. Exactly six short, flat-topped, bare stainless steel Starboost units, each in a hexagonal exoskeleton frame, are docked side by side along their long axes in a hexagonal ring around one empty hexagonal cell, forming a rigid truss, seen from slightly off its axis so the open centre shows. A single cable runs down through the open centre cell to a large Starship-diameter payload module hanging below, descending slowly toward the grey cratered lunar surface far beneath. Show nothing else: no gantry, tower, crane arm or station, nothing above the ring, only the ring, the cable, the payload and the Moon. Do not write the name of the structure anywhere.',
+    captions: ['Low lunar orbit', 'Hexagonal ring', 'Empty centre cell', 'Descent cable', 'Payload descending', 'Lunar surface'] },
+  { id: 'starboost-thrust-axis', page: 'docs/starboost.mdx', heading: 'Thrust axis geometry',
+    scene: 'A propulsive rotating station seen from the side, with its axis vertical. A single ring of twelve identical short, flat-topped, bare stainless steel Starboost units in hexagonal frames stands upright side by side around an empty centre, each unit with its long axis parallel to the central axis and its engines at the bottom, all pointing down. There is no central column, spindle, spokes or hub. A few Starhome habitat modules hang off the outer corners of the ring, radially outward and beyond the mated units, their floors facing away from the axis. A bright thrust plume streams down from the engines. In one corner is a small inset of the same ring seen from above along its axis, with the Starhomes spaced evenly around its rim and a soft motion blur showing that it spins. Show nothing else: no other structures or spacecraft.',
+    captions: ['Starhomes on outer face', 'Ring of Starboost units', 'Engines', 'Thrust along the axis', 'Ring spins in this plane'] },
+  { id: 'starboost-terminal-landers', page: 'docs/starboost.mdx', heading: 'Terminal landers: Starships docked at the top face',
+    scene: 'A Starboost ring in transit seen from the side with its axis vertical. A single ring of identical short, flat-topped, bare stainless steel Starboost units in hexagonal frames stands upright side by side around an empty centre, with the engines at the bottom of the ring and the top face flat. Three compact Starships are docked nose-first to top docking rings on that top face: each Starship hangs nose-down with its nose touching the ring and its body pointing straight up away from the ring, so its base, with black heat shield tiles, is the highest part. The Starboost units themselves have no heat shield. Show nothing else: no conveyors, rails, robots, welding sparks, platforms or buildings.',
+    captions: ['Starboost ring', 'Top docking rings', 'Starships docked nose-first', 'Heat shield at base', 'Engines'] },
 ];
 
-/** The first Mermaid block after `## heading`. */
-function extractMermaid(pageText, heading) {
+/** The Mermaid block after `## heading`: the first, or the 0-based `block`th when a heading holds several. */
+function extractMermaid(pageText, heading, block = 0) {
   const start = pageText.search(new RegExp(`^#{2,4} ${heading.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`, 'm'));
   if (start < 0) throw new Error(`heading not found: ${heading}`);
-  const m = /^```mermaid\n([\s\S]*?)^```/m.exec(pageText.slice(start));
-  if (!m) throw new Error(`no mermaid block after: ${heading}`);
-  return m[1];
+  const blocks = [...pageText.slice(start).matchAll(/^```mermaid\n([\s\S]*?)^```/gm)];
+  if (!blocks[block]) throw new Error(`no mermaid block ${block} after: ${heading}`);
+  return blocks[block][1];
 }
 
 function buildPrompt(diagram, orientation) {
@@ -98,7 +113,7 @@ function buildPrompt(diagram, orientation) {
 
 /** Prompt, cache key and hash for one image of a diagram. */
 function describe(diagram, orientation) {
-  const source = extractMermaid(fs.readFileSync(path.join(SITE_DIR, diagram.page), 'utf8'), diagram.heading);
+  const source = extractMermaid(fs.readFileSync(path.join(SITE_DIR, diagram.page), 'utf8'), diagram.heading, diagram.block);
   const prompt = buildPrompt(diagram, orientation);
   return {
     key: `${diagram.id}--${orientation}`,

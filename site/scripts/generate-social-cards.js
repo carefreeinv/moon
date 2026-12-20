@@ -81,9 +81,13 @@ async function makeCard(sourceFile, text) {
   throw new Error(`card from ${path.basename(sourceFile)} stays over ${MAX_BYTES} bytes`);
 }
 
-/** Output names (without .jpg) and the diagram each is made from. */
+/**
+ * Output names (without .jpg) and the diagram each is made from: the default, then
+ * one card per page, made from the first infographic listed for that page.
+ */
 function plannedCards(diagrams = DIAGRAMS) {
-  return [{ name: 'default', diagramId: DEFAULT_DIAGRAM }, ...diagrams.map((d) => ({ name: d.id, diagramId: d.id }))];
+  const firstOnPage = diagrams.filter((d, i) => diagrams.findIndex((e) => e.page === d.page) === i);
+  return [{ name: 'default', diagramId: DEFAULT_DIAGRAM }, ...firstOnPage.map((d) => ({ name: d.id, diagramId: d.id }))];
 }
 
 function siteText() {
