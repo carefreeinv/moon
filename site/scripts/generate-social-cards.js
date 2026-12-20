@@ -4,8 +4,8 @@
  *
  * Makes the 1200x630 cards that social platforms, chat apps and search results
  * show when a link to the site is shared (og:image / twitter:image). Each card
- * is a cover crop of a committed process infographic with the site title and
- * tagline set in a band along the top, where the scenes have dark sky. The
+ * shows a whole committed process infographic under a strip with the site title and
+ * tagline; the strip never covers the scene, so its captions stay readable. The
  * default card (static/img/social/default.jpg) uses the Starforge scene.
  *
  * Local only: it reads the committed infographics, makes no network or paid
@@ -32,33 +32,47 @@ const CARD = { width: 1200, height: 630 };
 const MAX_BYTES = 300 * 1024;
 /** The infographic the default card is made from. */
 const DEFAULT_DIAGRAM = 'starforge-process';
-const BAND_HEIGHT = 190;
+const BAND_HEIGHT = 118;
 const FONT = 'DejaVu Sans, Lato, Helvetica, Arial, sans-serif';
 
 function escapeXml(text) {
   return text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[c]);
 }
 
-/** The title band as an SVG the size of the card: a dark fade from the top, then two lines of text. */
+/**
+ * The title strip as an SVG the size of the card: a solid dark strip across the
+ * top with two lines of text. The scene is placed below it, so the strip never
+ * covers a caption.
+ */
 function bandSvg({ title, tagline }) {
   return Buffer.from(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD.width}" height="${CARD.height}">` +
-      '<defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0" stop-color="#000" stop-opacity="0.86"/>' +
-      '<stop offset="0.6" stop-color="#000" stop-opacity="0.6"/>' +
-      '<stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient></defs>' +
-      `<rect width="${CARD.width}" height="${BAND_HEIGHT}" fill="url(#fade)"/>` +
-      `<text x="56" y="86" font-family="${FONT}" font-size="68" font-weight="700" fill="#fff">${escapeXml(title)}</text>` +
-      `<text x="58" y="130" font-family="${FONT}" font-size="24" fill="#e4e8ee">${escapeXml(tagline)}</text>` +
+      `<rect width="${CARD.width}" height="${BAND_HEIGHT}" fill="#05070b"/>` +
+      `<text x="48" y="64" font-family="${FONT}" font-size="54" font-weight="700" fill="#fff">${escapeXml(title)}</text>` +
+      `<text x="50" y="97" font-family="${FONT}" font-size="22" fill="#e4e8ee">${escapeXml(tagline)}</text>` +
       '</svg>'
   );
 }
 
-/** The card for one source image, as JPEG bytes under MAX_BYTES. */
+/**
+ * The card for one source image, as JPEG bytes under MAX_BYTES. The whole scene is
+ * scaled to fit below the title strip (nothing is cropped, so none of its captions
+ * is lost or covered); a dark blurred copy of the scene fills the sides.
+ */
 async function makeCard(sourceFile, text) {
-  const base = await sharp(sourceFile)
-    .resize(CARD.width, CARD.height, { fit: 'cover', position: 'centre' })
-    .composite([{ input: bandSvg(text) }])
+  const sceneBox = { width: CARD.width, height: CARD.height - BAND_HEIGHT };
+  const backdrop = await sharp(sourceFile)
+    .resize(CARD.width, CARD.height, { fit: 'cover' })
+    .blur(28)
+    .modulate({ brightness: 0.45 })
+    .toBuffer();
+  const scene = await sharp(sourceFile).resize(sceneBox.width, sceneBox.height, { fit: 'inside' }).toBuffer();
+  const { width } = await sharp(scene).metadata();
+  const base = await sharp(backdrop)
+    .composite([
+      { input: scene, left: Math.round((CARD.width - width) / 2), top: BAND_HEIGHT },
+      { input: bandSvg(text) },
+    ])
     .toBuffer();
   for (const quality of [86, 80, 74, 68, 60]) {
     const jpeg = await sharp(base).jpeg({ quality, mozjpeg: true }).toBuffer();

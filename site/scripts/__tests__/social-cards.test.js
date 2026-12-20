@@ -31,9 +31,19 @@ describe('social cards', () => {
     expect(fs.existsSync(path.join(SITE, 'static', config.themeConfig.image))).toBe(true);
   });
 
+  it('sets the twitter and og image metadata', () => {
+    const meta = config.themeConfig.metadata;
+    const value = (key) => meta.find((m) => m.name === key || m.property === key)?.content;
+    expect(value('twitter:card')).toBe('summary_large_image');
+    expect(value('og:image:width')).toBe(String(CARD.width));
+    expect(value('og:image:height')).toBe(String(CARD.height));
+    expect(value('og:image:alt')).toBeTruthy();
+  });
+
   it.each(DIAGRAMS)('$id: its page sets image front matter to its card', ({ id, page }) => {
     const text = fs.readFileSync(path.join(SITE, page), 'utf8');
     const front = text.slice(4, text.indexOf('\n---\n', 4));
     expect(front).toContain(`image: /img/social/${id}.jpg`);
+    expect(front.match(/^image:/gm)).toHaveLength(1);
   });
 });
