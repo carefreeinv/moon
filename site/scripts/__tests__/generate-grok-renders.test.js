@@ -93,6 +93,18 @@ describe('generate-grok-renders', () => {
     expect(fs.readFileSync(path.join(rendersDir, 'alpha.jpg'), 'utf8')).toBe('old-jpeg');
   });
 
+  it("keeps the viewer's list of render ids equal to the folder, and leaves it alone on a scratch folder or a dry run", async () => {
+    const idsFile = path.join(root, 'renderIds.json');
+    fs.unlinkSync(path.join(rendersDir, 'beta.jpg'));
+    expect(await run(fetchWith(IMAGE), { idsFile, dryRun: true })).toBe(0);
+    expect(fs.existsSync(idsFile)).toBe(false);
+    expect(await run(fetchWith(IMAGE), { idsFile })).toBe(0);
+    expect(JSON.parse(fs.readFileSync(idsFile, 'utf8'))).toEqual(['alpha', 'beta']);
+    fs.unlinkSync(path.join(rendersDir, 'alpha.jpg'));
+    expect(await run(fetchWith(IMAGE), { idsFile })).toBe(0);
+    expect(JSON.parse(fs.readFileSync(idsFile, 'utf8'))).toEqual(['alpha', 'beta']);
+  });
+
   it('re-renders when the model changed', async () => {
     await run(fetchWith(IMAGE));
     const changed = [{ ...MANIFEST[0], source: 'alpha model v2' }, MANIFEST[1]];

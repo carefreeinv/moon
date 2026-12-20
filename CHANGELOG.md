@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+- 3D viewers now open on a mode that has a render, so the render shows when the page opens. Before, 22 pages (Starburrow, Starlab, Starwater and 19 others) opened on their Interior mode, which has no render, and showed none; they now open on the first mode with a render, usually the exterior, and Interior is one ‹ › click away. The four pages with an Interior render (Starbay, Stargarden, Starhospital, Starox) still open on it. Starspin has no render yet. The render script keeps `renderIds.json` in step with the render folder, and a test fails if they differ or a page opens on a mode without a render.
+
 ### Added
 - Every model viewer has a **Print** button that downloads an STL of the view on screen, named for the page, mode and scale (for example `starhome-exterior-1to100.stl`). A scale choice beside it sets how big it prints: 1:100 (the default) makes one metre 10 mm, so a 12 m module is 120 mm; 1:50 and 1:200 are the alternatives. The file is built in the browser when the button is clicked, so pages load no extra code. Cut-open views (interior, cutaway, section) have no button. The STL is the shape as drawn, with no colour: thin walls and fine detail may need repair or a larger scale before a slicer accepts it. The older STL viewer has a Print link to its own file.
 - The five diagrams on the Starboost page (the concept loop, the Starship sprint, the Moon Crane, the thrust-axis geometry and the terminal landers) each have an illustrated scene, wide on desktop and tall on phones, above their Mermaid block, which stays on the page, collapsed. The page has its own share card, from the concept scene. The pictures are artists' impressions: they add machinery the page does not describe in places, so the Mermaid block and the text remain the record. `npm --prefix site run infographics` makes them (paid, asks first).

@@ -4,10 +4,14 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'fs';
 import path from 'path';
-import { loadViewerManifest } from '../lib/viewer-manifest';
+import { loadViewerManifest, readViewer } from '../lib/viewer-manifest';
+import { openingModeIndex, renderId } from '../../src/components/JscadViewer/openingMode';
+import renderIds from '../../src/components/JscadViewer/renderIds.json';
 import { renderPath } from '../../src/components/JscadViewer/RenderOverlay';
 
 const RENDERS = path.resolve(__dirname, '../../static/img/grok-renders');
+const DOCS = path.resolve(__dirname, '../../docs');
+const pageDoc = (page) => (fs.existsSync(path.join(DOCS, 'modules', `${page}.mdx`)) ? ['modules', `${page}.mdx`] : [`${page}.mdx`]);
 const manifest = loadViewerManifest();
 const committed = new Set(fs.readdirSync(RENDERS).filter((f) => f.endsWith('.jpg')).map((f) => f.replace(/\.jpg$/, '')));
 
@@ -31,5 +35,22 @@ describe('viewer render coverage', () => {
     const missing = [...new Set(manifest.filter((e) => committed.has(e.id)).map((e) => e.page))]
       .filter((page) => !committed.has(page));
     expect(missing).toEqual([]);
+  });
+
+  it("lists exactly the committed renders for the viewer's opening-mode rule", () => {
+    expect([...renderIds].sort()).toEqual([...committed].sort());
+  });
+
+  it('every viewer opens on a mode that has a render, except the named pages', () => {
+    const NO_RENDER = ['starspin']; // its render was dropped on purpose
+    const opens = [];
+    for (const page of new Set(manifest.map((e) => e.page))) {
+      const viewer = readViewer(fs.readFileSync(path.join(DOCS, ...pageDoc(page)), 'utf8'));
+      const sourceUrl = `/models/${page}.jscad.js`;
+      const i = openingModeIndex(viewer.modes, sourceUrl, renderIds);
+      const id = renderId(sourceUrl, viewer.modes[i], i);
+      if (!committed.has(id)) opens.push(page);
+    }
+    expect(opens).toEqual(NO_RENDER);
   });
 });

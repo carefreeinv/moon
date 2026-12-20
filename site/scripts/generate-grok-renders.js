@@ -47,6 +47,15 @@ const { loadViewerManifest, PROMPT_LIMIT } = require('./lib/viewer-manifest');
 const { snapshot: modelSnapshot } = require('./lib/model-snapshot');
 
 const RENDERS_DIR = path.join(__dirname, '../static/img/grok-renders');
+// The viewer cannot list the folder at run time, so it opens on a mode that has
+// a render by reading this list, which the script keeps equal to the folder.
+const RENDER_IDS_FILE = path.join(__dirname, '../src/components/JscadViewer/renderIds.json');
+
+function writeRenderIds(idsFile, rendersDir) {
+  const ids = fs.readdirSync(rendersDir).filter((f) => f.endsWith('.jpg')).map((f) => f.slice(0, -4)).sort();
+  const text = `${JSON.stringify(ids, null, 2)}\n`;
+  if (!fs.existsSync(idsFile) || fs.readFileSync(idsFile, 'utf8') !== text) writeFileAtomic(idsFile, text);
+}
 const CACHE_VERSION = 2;
 
 const HELP = `generate-grok-renders — photoreal renders for the 3D viewers (paid; needs XAI_API_KEY)
@@ -166,6 +175,8 @@ async function main({
   apiKey         = process.env.XAI_API_KEY,
   fetchImpl      = globalThis.fetch,
   rendersDir     = RENDERS_DIR,
+  // Only the committed folder feeds the viewer's list; a scratch folder does not.
+  idsFile        = rendersDir === RENDERS_DIR ? RENDER_IDS_FILE : null,
   manifest       = null,
   snapshot       = modelSnapshot,
   page           = undefined,
@@ -252,8 +263,12 @@ async function main({
   }
 
   fs.mkdirSync(rendersDir, { recursive: true });
-  const save = () => saveCacheIndex(cacheFile, cacheIndex);
+  const save = () => {
+    saveCacheIndex(cacheFile, cacheIndex);
+    if (idsFile) writeRenderIds(idsFile, rendersDir);
+  };
   if (JSON.stringify(cacheIndex) !== before) save();
+  else if (idsFile) writeRenderIds(idsFile, rendersDir);
 
   if (!wanted.length) {
     log('generate-grok-renders: all renders cached.');

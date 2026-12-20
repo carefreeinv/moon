@@ -40,4 +40,13 @@ describe('JscadViewer render overlay', () => {
     expect(screen.getByAltText('AI render: Cutaway')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy();
   });
+
+  it('opens on the mode that has a render, not on an Interior with none', () => {
+    const three = [
+      { label: 'Exterior', params: { mode: 'exterior' }, imaginePrompt: 'outside' },
+      { label: 'Interior', params: { mode: 'interior' }, imaginePrompt: 'inside' },
+    ];
+    render(<JscadViewer sourceUrl="/models/starburrow.jscad.js" modes={three} />);
+    expect(screen.getByAltText('AI render: Exterior').getAttribute('src')).toBe('/moon/img/grok-renders/starburrow.jpg');
+  });
 });

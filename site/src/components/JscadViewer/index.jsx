@@ -7,6 +7,8 @@ import cameraViews from './cameraViews';
 import RenderOverlay, { renderPath } from './RenderOverlay';
 import { findHull } from './findHull';
 import { polygonsBox, frameBox } from './frameBox';
+import { openingModeIndex } from './openingMode';
+import renderIds from './renderIds.json';
 import { idlePlan, ORBIT_TURN_S, FADE_MS } from './idle';
 import { PRINT_SCALES, DEFAULT_PRINT_SCALE, isPrintable, stlBytes, stlFileName } from './exportStl';
 
@@ -35,11 +37,8 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
   const starlibModRef = useRef(null);  // memoized evaluated starlib exports
 
   const [source,        setSource]        = useState(initialSource || '');
-  // Default to the first mode whose params.mode is 'interior'; fall back to index 0.
-  const [modeIdx,       setModeIdx]       = useState(() => {
-    const i = modes.findIndex(m => m.params?.mode === 'interior');
-    return i >= 0 ? i : 0;
-  });                                                          // current gallery index
+  // Open on a mode that has a committed render, so the render shows; see openingMode.js.
+  const [modeIdx,       setModeIdx]       = useState(() => openingModeIndex(modes, sourceUrl, renderIds));  // current gallery index
   const [viewIdx,       setViewIdx]       = useState(0);       // current camera view index
   const [uiMode,        setUiMode]        = useState('view');  // 'view' | 'edit'
   // The render covers the model until the reader first touches the viewer, and

@@ -1,16 +1,15 @@
 import React, { useState } from 'react';
 import styles from './styles.module.css';
 import { FADE_MS } from './idle';
+import { renderId } from './openingMode';
 
 /**
  * Path of the committed render for one viewer mode, or null. Names follow
  * scripts/lib/viewer-manifest.js: the first mode is `<page>.jpg`.
  */
 export function renderPath(sourceUrl, mode, index) {
-  const page = sourceUrl?.match(/^\/models\/([\w.-]+)\.jscad\.js$/)?.[1];
-  if (!page || !mode?.imaginePrompt) return null;
-  const id = index === 0 ? page : `${page}--${mode.params?.mode}`;
-  return `/img/grok-renders/${id}.jpg`;
+  const id = renderId(sourceUrl, mode, index);
+  return id && `/img/grok-renders/${id}.jpg`;
 }
 
 /**
