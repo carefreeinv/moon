@@ -53,6 +53,18 @@ const config = {
   themeConfig:
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
+      // Default share card (og:image / twitter:image) for every page without its own
+      // `image:` front matter. Made by scripts/generate-social-cards.js, committed.
+      image: 'img/social/default.jpg',
+      metadata: [
+        { name: 'twitter:card', content: 'summary_large_image' },
+        { property: 'og:image:width', content: '1200' },
+        { property: 'og:image:height', content: '630' },
+        {
+          property: 'og:image:alt',
+          content: 'Luna Base Alpha: an illustrated scene of a lunar base process, with the site title and tagline across the top.',
+        },
+      ],
       mermaid: {
         theme: { light: 'neutral', dark: 'dark' },
         // Lines are broken by hand with <br/>; the 200 px default re-wraps them.

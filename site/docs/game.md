@@ -3,6 +3,7 @@ id: game
 title: The Game
 description: Luna Base Alpha — a KSP-inspired incremental strategy game following the real-world deployment sequence of the Luna Base Alpha infrastructure stack.
 tags: [game]
+image: /img/social/game-paths.jpg
 ---
 
 import Infographic from '@site/src/components/Infographic';
