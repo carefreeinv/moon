@@ -161,6 +161,12 @@ export default function StlViewer({ url, height = 460, label }) {
         <span className={styles.filename}>{label || url.split('/').pop()}</span>
         {status === 'loading' && <span className={styles.hint}>loading…</span>}
         {status === 'ready'   && <span className={styles.hint}>drag to orbit · scroll to zoom · right-drag to pan</span>}
+        <a
+          className={styles.print}
+          href={url}
+          download={url.split('/').pop()}
+          title="Download this STL for 3D printing, as drawn"
+        >Print</a>
       </div>
 
       {status === 'error' ? (

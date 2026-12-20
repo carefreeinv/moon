@@ -8,6 +8,7 @@ import RenderOverlay, { renderPath } from './RenderOverlay';
 import { findHull } from './findHull';
 import { polygonsBox, frameBox } from './frameBox';
 import { idlePlan, ORBIT_TURN_S, FADE_MS } from './idle';
+import { PRINT_SCALES, DEFAULT_PRINT_SCALE, isPrintable, stlBytes, stlFileName } from './exportStl';
 
 // ---------------------------------------------------------------------------
 // Predefined camera views — pos/tgt arrays are multiplied by maxDim at runtime
@@ -25,6 +26,7 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
   const mountRef  = useRef(null);  // container div for Three.js canvas
   const threeRef  = useRef(null);  // { scene, camera, renderer, controls, group, THREE }
   const jscadRef  = useRef(null);  // loaded @jscad/modeling module
+  const solidsRef = useRef([]);    // the solids on screen, for Print
   const sourceRef = useRef(initialSource || '');
   const panelRef   = useRef(null);  // floating source editor, while open
   const editorRef  = useRef(null);
@@ -45,6 +47,8 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
   const [renderPhase, setRenderPhase] = useState('opaque');  // 'opaque' | 'fading' | 'hidden'
   const [compileError,  setCompileError]  = useState(null);
   const [compileStatus, setCompileStatus] = useState('idle');  // 'idle'|'compiling'|'ok'|'error'
+  const [printScale,   setPrintScale]     = useState(DEFAULT_PRINT_SCALE);
+  const [printError,   setPrintError]     = useState(null);
   const [panMode,      setPanMode]        = useState(true);    // true = left-drag pans (default); false = orbits
   const [showHelp,     setShowHelp]       = useState(() => {
     try { return !localStorage.getItem('jscad-help-dismissed'); } catch { return true; }
@@ -354,6 +358,7 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
         }
       }
 
+      solidsRef.current = items;
       needsRenderRef.current = true;
       setCompileError(null);
       setCompileStatus('ok');
@@ -711,6 +716,26 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
   const nextView       = () => { dismissRender(); setViewIdx(i => (i + 1) % viewTotal); };
   const currentViewLabel = currentViews[viewIdx]?.label ?? '';
 
+  // ── Print: download the STL of the solids on screen ───────────────────────
+  const canPrint = isPrintable(modes[modeIdx]);
+  const printStl = async () => {
+    setPrintError(null);
+    try {
+      const serializer = await import('@jscad/stl-serializer');
+      const bytes = stlBytes(jscadRef.current, serializer.default ?? serializer, solidsRef.current, printScale);
+      const url = URL.createObjectURL(new Blob([bytes], { type: 'model/stl' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = stlFileName(sourceUrl, modes[modeIdx], printScale);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setPrintError(err.message);
+    }
+  };
+
   // ── Edit mode handlers ────────────────────────────────────────────────────
   const runSource = () => compileAndRender(modes[modeIdx]?.params ?? {}, { keepCamera: true });
   const openEditor = () => { dismissRender(); setUiMode('edit'); };
@@ -783,6 +808,25 @@ function JscadViewerInner({ modes = [], source: initialSource, sourceUrl, height
               title={compileStatus === 'error' ? (compileError ?? '') : undefined}
             >
               {compileStatus === 'ok' ? '●' : compileStatus === 'error' ? '●' : '○'}
+            </span>
+          )}
+          {canPrint && (
+            <span className={styles.printGroup}>
+              <select
+                className={styles.printScale}
+                value={printScale}
+                onChange={(e) => setPrintScale(Number(e.target.value))}
+                aria-label="Print scale"
+                title="Print scale: at 1:100 one metre prints as 10 mm"
+              >
+                {PRINT_SCALES.map((n) => <option key={n} value={n}>1:{n}</option>)}
+              </select>
+              <button
+                className={styles.panBtn}
+                onClick={printStl}
+                disabled={compileStatus !== 'ok'}
+                title={printError ?? 'Download an STL of this view for 3D printing, as drawn (no colour; thin walls may need repair or a larger scale)'}
+              >Print</button>
             </span>
           )}
           <button

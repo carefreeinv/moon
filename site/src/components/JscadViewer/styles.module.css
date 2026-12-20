@@ -341,6 +341,27 @@
   border-color: #3a3a6a !important;
 }
 
+/* ── Print (STL download) ─────────────────────────────────────────────────── */
+.printGroup {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+.printScale {
+  background: transparent;
+  border: 1px solid #252540;
+  border-radius: 4px;
+  color: #445566;
+  font-size: 0.75rem;
+  font-family: inherit;
+  padding: 2px 4px;
+  line-height: 1.5;
+}
+.panBtn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 /* ── Context / AI-prompt input bar ───────────────────────────────────────── */
 .contextBar {
   display: flex;
