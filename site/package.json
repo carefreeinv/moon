@@ -12,6 +12,7 @@
     "renders": "node scripts/generate-grok-renders.js",
     "regenerate-images": "node scripts/generate-grok-renders.js",
     "infographics": "node scripts/generate-infographics.js",
+    "social-cards": "node scripts/generate-social-cards.js",
     "build-images": "node scripts/build-images.js",
     "serve": "docusaurus serve",
     "clear": "docusaurus clear",

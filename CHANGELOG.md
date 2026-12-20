@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- Shared links now unfurl as a 1200×630 card (`og:image`, `twitter:image`, `summary_large_image`). The default card is the Starforge production scene under the site title and tagline. The 13 pages that own an infographic (Starforge, Starox, Starmethane, Starwater, Starlox, Starcrete, Starpotash, Starevac, Starcannon, Starmail, Starvault, Stardata and the game page) show that scene instead. `npm --prefix site run social-cards` makes the cards from the committed infographics (local, no network), and a test checks each card's size and the front-matter wiring.
+
 ## [0.3.0] — 2026-12-19
 
 ### Fixed

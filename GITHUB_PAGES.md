@@ -14,7 +14,9 @@ publishes the result with `actions/upload-pages-artifact` +
 The build needs **no environment variables**. All artwork (thumbnails, textures,
 Grok renders) is committed under `site/static/img/`, and nothing calls an image
 API at build or request time. To regenerate art, use `/build-images` locally
-(`npm --prefix site run build-images`) and commit the output.
+(`npm --prefix site run build-images`) and commit the output. The share cards under
+`site/static/img/social/` are made the same way, locally, from the committed
+infographics with `npm --prefix site run social-cards`.
 
 Node is pinned by `/.node-version`. Every workflow reads that file, so bump the
 version there.
