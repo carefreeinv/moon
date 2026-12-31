@@ -18,8 +18,8 @@ The stack needs 55 kWh per kg.[^example]
 At 2 kg a day that is 110 kWh.
 The tank holds 30 days.[^design]
 
-[^example]: A. Author, T. ${URL}
-[^design]: Chosen by this project, for 12 crew.
+[^example]: A. Author, T. ${URL} (Table 1)
+[^design]: Chosen by this project.
 `;
 
 const CLAIMS = [
@@ -33,7 +33,7 @@ const CLAIMS = [
 
 /** Problems of the passing page after changing one claim, the page or the sources. */
 function problems({ id, change = {}, page = PAGE, claims = CLAIMS, sources = [source()], more = [] } = {}) {
-  const edited = claims.map((c) => (c.id === id ? { ...c, ...change } : c));
+  const edited = claims.map((c) => (c && c.id === id ? { ...c, ...change } : c));
   return check({
     pages: { 'a.mdx': page, 'b.mdx': PAGE },
     ledgers: [{ page: 'a.mdx', claims: edited }, ...more],
@@ -77,6 +77,17 @@ describe('finding figures', () => {
     expect(quantities(readable(page)).map((q) => [q.text, q.line])).toEqual([['9 m', 2], ['10 bar', 4]]);
   });
 
+  it('finds spelled-out units, money, powers of ten and marked-up numbers', () => {
+    const text = '47 metres, $2,000, €3 million, 0.02 mJ, 5 tons, 6 feet, 3 mbar, 2 kilograms, **20** kg, 20&nbsp;kg, 10⁸ K, -40 °C';
+    expect(found(text)).toEqual([
+      '47 metres', '$2,000', '€3 million', '0.02 mJ', '5 tons', '6 feet', '3 mbar', '2 kilograms', '20** kg', '20&nbsp;kg', '10⁸ K', '-40 °C',
+    ]);
+  });
+
+  it('reads the notes that explain a claim, but not the ones that cite a source', () => {
+    expect(found('x\n\n[^design]: Sized for 6 hours.\n[^std]: Page 9, 5 kg.\n')).toEqual(['6 hours']);
+  });
+
   it('counts every copy of a quote as covered', () => {
     expect(uncovered('5 kg here and 5 kg there', [{ quote: '5 kg', verdict: 'holds' }])).toEqual([]);
   });
@@ -117,10 +128,26 @@ describe('the rules', () => {
     ['a repeated source id', { sources: [source(), source()] }, /already defined/],
     ['a second ledger for a page', { more: [{ page: 'a.mdx', claims: CLAIMS }] }, /more than one ledger/],
     ['a ledger for a missing page', { more: [{ page: 'gone.mdx', claims: CLAIMS }] }, /page does not exist/],
+    ['a quote that is on the page twice', { page: PAGE.replace('The tank', 'It holds 30 days. The tank') }, /on the page 2 times/],
+    ['a figure in a note', { page: PAGE.replace('by this project', 'for 9 hours') }, /"9 hours" is in no ledger quote/],
+    ['a longer link that starts with the source URL', { page: PAGE.replace(`${URL} (`, `${URL}-other (`) }, /does not give the source's URL/],
+    ['a footnote that does not say where', { page: PAGE.replace(' (Table 1)', '') }, /does not say where in the source: "Table 1"/],
+    ['an empty calculation', { id: 'daily', change: { calculation: [] } }, /derived but has no calculation/],
+    ['a tolerance that accepts anything', { id: 'daily', change: { calculation: { expression: '900', expected: 110, tolerance: 1000 } } }, /has tolerance 1000/],
+    ['a quantity in another unit', { id: 'tank', change: { quantity: { key: 'k', value: 30, unit: 'hours' } } }, /is in hours, but the quote says 30 day/],
+    ['a claim that is no object', { claims: [...CLAIMS, null] }, /every claim must be an object/],
+    ['a source that is no object', { sources: [source(), null] }, /every source must be an object/],
+    ['a ledger that is no object', { more: [null] }, /must hold one object/],
     ['a quantity the quote does not state', { id: 'tank', change: { quantity: { key: 'k', value: 31, unit: 'd' } } }, /k is 31, which the quote does not state/],
   ];
   it.each(cases)('fails on %s', (_name, input, message) => {
     expect(problems(input).join('\n')).toMatch(message);
+  });
+
+  it('accepts a negative quantity', () => {
+    const page = PAGE.replace('holds 30 days', 'holds gas at -40 °C');
+    const change = { quote: 'gas at -40 °C', quantity: { key: 'k', value: -40, unit: '°C' } };
+    expect(problems({ id: 'tank', change, page })).toEqual([]);
   });
 
   it('fails when two pages give a shared quantity different values', () => {

@@ -135,7 +135,7 @@ No time for a whole page? One wrong number, with a source, is a useful issue.
 
 ## Claims and sources
 
-Every page should be right, and a reader should be able to see why. A page is **audited** when it has a claim ledger, `site/data/claims/<page>.json`. From then on `npm run test` fails if a figure on that page has no ledger entry, a citation is broken, a calculation is wrong, or the page disagrees with another audited page. Pages without a ledger are not checked yet.
+Every page should be right, and a reader should be able to see why. A page is **audited** when it has a claim ledger, `site/data/claims/<page>.json`. From then on `npm run test` fails if a figure the checker recognises has no ledger entry, a citation is broken, a calculation is wrong, or the page disagrees with another audited page. Pages without a ledger are not checked yet.
 
 To audit a page, read it whole and list what it claims, in numbers or in words, including tables, captions, alt text and diagrams. Then give each claim one class and one verdict.
 
@@ -162,7 +162,7 @@ To audit a page, read it whole and list what it claims, in numbers or in words, 
 
 ### Ledger and source files
 
-A ledger names its page and lists claims. `quote` is exact page text, or a list when the same claim appears more than once:
+A ledger names its page and lists claims. `quote` is exact page text that appears once on the page. When a claim is stated in several places, give a list with enough words around each to tell them apart:
 
 ```json
 {
@@ -173,19 +173,19 @@ A ledger names its page and lists claims. `quote` is exact page text, or a list 
       "quote": "~0.32 kg/h at 2.5 kg/h O₂",
       "class": "derived",
       "verdict": "holds",
-      "calculation": { "expression": "2.5 * 4.032 / 31.998", "expected": 0.32, "tolerance": 0.005 },
+      "calculation": { "expression": "2.5 * 4.032 / 31.998", "expected": 0.32, "tolerance": 0.006 },
       "quantity": { "key": "starox.h2-rate", "value": 0.32, "unit": "kg/h" }
     }
   ]
 }
 ```
 
-- `sources` lists source ids. Each needs a `[^source-id]` footnote on the same line as the quote, and the footnote text must contain the source's URL.
-- `calculation` takes numbers, `+ - * / **` and parentheses. `expected` must be a number the quote states.
-- `quantity` is optional. Give it when another page uses the same figure: one key has one value across the site.
+- `sources` lists source ids. Each needs a `[^source-id]` footnote on the same line as the quote, and the footnote text must contain the source's `url` and its `location`, word for word.
+- `calculation` takes numbers, `+ - * / **` and parentheses. `expected` must be a number the quote states, and `tolerance` is for rounding: at most 10% of it.
+- `quantity` is optional. Give it when another page uses the same figure: one key has one value and unit across the site.
 - `note` is required for `corrected`, `open` and `unverified`.
 
-Sources go in `site/data/sources/<audit>.json`, a list with one file per audit. Each has `id`, `authors`, `title`, `venue`, `year`, `url` (a DOI as `https://doi.org/...`), `kind` (`peer-reviewed`, `agency report`, `standard`, `patent`, `vendor` or `news`), `accessed` and `location` (the page, table or section). An id is used once across all files.
+Sources go in `site/data/sources/<audit>.json`, a list with one file per audit. Each has `id`, `authors`, `title`, `venue`, `year` (`n.d.` for a web page without a date; put the access date in the footnote), `url` (a DOI as `https://doi.org/...`), `kind` (`peer-reviewed`, `agency report`, `standard`, `patent`, `vendor` or `news`), `accessed` and `location` (the page, table or section, in words a reader can follow). An id is used once across all files.
 
 ### Checking
 
@@ -195,7 +195,7 @@ npm --prefix site run check-claims -- --report docs/modules/starlox.mdx   # figu
 npm --prefix site run check-claims -- --links                             # also open every source link
 ```
 
-The checker finds numbers with units. It cannot find claims made in words, or tell whether a source supports a claim, so someone who did not write the audit opens the sources and redoes the calculations before it is merged.
+The checker finds numbers with a unit it knows, percentages, ratios and money, in the text and in notes. It does not find bare numbers, units it does not know, or claims made in words, and it does not read figures inside a footnote that cites a source. It cannot tell whether a source supports a claim, so someone who did not write the audit opens the sources and redoes the calculations before it is merged.
 
 ## Pull requests
 

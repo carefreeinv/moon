@@ -23,23 +23,26 @@
     },
     {
       "id": "eva-oxygen",
-      "quote": "~0.5 kg O₂/EVA",
+      "quote": [
+        "~0.55 kg O₂ per person per EVA",
+        "Assumes 6 hours outside at 0.092 kg of oxygen per person per hour"
+      ],
       "class": "assumption",
-      "verdict": "holds",
+      "verdict": "corrected",
       "sources": [
         "bvad"
       ],
       "calculation": {
-        "expression": "0.076 * 6",
-        "expected": 0.5,
-        "tolerance": 0.05
+        "expression": "0.092 * 6",
+        "expected": 0.55,
+        "tolerance": 0.005
       },
       "quantity": {
-        "key": "eva.oxygen-per-sortie",
-        "value": 0.5,
+        "key": "eva.oxygen-per-person",
+        "value": 0.55,
         "unit": "kg"
       },
-      "note": "Holds for a 6-hour EVA in a closed-loop suit; the page now says so."
+      "note": "Was ~0.5 kg, with no duration, suit or purge stated. 0.092 kg/h is the nominal lunar value in Table 4-69."
     },
     {
       "id": "buffer-30-day",
@@ -67,7 +70,7 @@
         "~80 °C, 30–50 bar operating",
         "its 80 °C operating temperature"
       ],
-      "class": "sourced",
+      "class": "assumption",
       "verdict": "holds",
       "sources": [
         "irena-electrolysers"
@@ -85,13 +88,13 @@
     },
     {
       "id": "resin-regeneration",
-      "quote": "the anion resin is regenerated with an alkali, here potassium hydroxide from [Starpotash]",
+      "quote": "the anion resin is regenerated with a strong alkali (sodium hydroxide in the cited design",
       "class": "sourced",
       "verdict": "corrected",
       "sources": [
         "us4648976"
       ],
-      "note": "The page said KOH regenerates the deioniser. It regenerates only the anion resin."
+      "note": "The page said KOH regenerates the deioniser. An alkali regenerates only the anion resin."
     },
     {
       "id": "resin-acid",
@@ -125,7 +128,7 @@
     {
       "id": "hydrogen-alarm",
       "quote": "at 10% of the lower flammable limit",
-      "class": "sourced",
+      "class": "assumption",
       "verdict": "holds",
       "sources": [
         "cfr-1910-146"
@@ -134,11 +137,15 @@
         "key": "hydrogen.alarm-level",
         "value": 10,
         "unit": "% of LFL"
-      }
+      },
+      "note": "The project chose the alarm level; the source only gives the hazard threshold it matches."
     },
     {
       "id": "hydrogen-pressure",
-      "quote": "350–700 bar",
+      "quote": [
+        "350–700 bar in composite-overwrapped",
+        "350–700 bar COPV"
+      ],
       "class": "sourced",
       "verdict": "holds",
       "sources": [
@@ -149,8 +156,7 @@
       "id": "hydrogen-buffer",
       "quote": [
         "48 hours of full Starmethane load",
-        "48-hour Starmethane buffer",
-        "the 48-hour store"
+        "48-hour Starmethane buffer"
       ],
       "class": "assumption",
       "verdict": "holds"
@@ -192,23 +198,24 @@
     },
     {
       "id": "hydrogen-store-mass",
-      "quote": "(about 165 kg)",
+      "quote": "48 hours needs about 330 kg",
       "class": "derived",
       "verdict": "holds",
       "calculation": {
-        "expression": "2 * 10000 / 30.44 * 2 * 2.016 / (12.011 + 2 * 2.016)",
-        "expected": 165,
+        "expression": "2 * 10000 / 30.44 * 4 * 2.016 / (12.011 + 4 * 1.008)",
+        "expected": 330,
         "tolerance": 1
-      }
+      },
+      "note": "Gross need: the recycled half stops when the power does."
     },
     {
       "id": "hydrogen-store-fill",
-      "quote": "would take about 22 days",
+      "quote": "would take about 44 days",
       "class": "derived",
       "verdict": "holds",
       "calculation": {
-        "expression": "165 / 7.56",
-        "expected": 22,
+        "expression": "330 / 7.56",
+        "expected": 44,
         "tolerance": 0.5
       }
     },
@@ -276,7 +283,10 @@
     },
     {
       "id": "power",
-      "quote": "~20 kWe at full rate",
+      "quote": [
+        "~20 kWe at full rate (17 kWe",
+        "sufficient capacity (~20 kWe at full rate)"
+      ],
       "class": "assumption",
       "verdict": "corrected",
       "calculation": {
@@ -289,11 +299,11 @@
         "value": 20,
         "unit": "kWe"
       },
-      "note": "Was ~150 kWe, about nine times the electrolysis load. The prerequisites on the same page already said ~20 kWe. 2.7 kWe is an allowance for drying, compression and cooling."
+      "note": "Was ~150 kWe, about nine times the electrolysis load. The prerequisites on the same page already said ~20 kWe. 2.7 kWe is an allowance for hydrogen compression and heat rejection."
     },
     {
       "id": "electrolysis-power",
-      "quote": "17 kWe for electrolysis",
+      "quote": "17 kWe for the electrolyser system",
       "class": "derived",
       "verdict": "holds",
       "calculation": {
@@ -314,7 +324,8 @@
         "key": "electrolysis.energy-per-kg-hydrogen",
         "value": 55,
         "unit": "kWh/kg"
-      }
+      },
+      "note": "Whole system, 2022 status; the stack alone is lower."
     },
     {
       "id": "phase-order",
@@ -383,6 +394,50 @@
       "class": "sourced",
       "verdict": "removed",
       "note": "Replaced by the claim \"power\"."
+    },
+    {
+      "id": "eva-purge",
+      "quote": "would add about 0.54 kg per person",
+      "class": "sourced",
+      "verdict": "holds",
+      "sources": [
+        "bvad"
+      ]
+    },
+    {
+      "id": "alkali-supply",
+      "quote": [
+        "here potassium hydroxide, imported until [Starpotash]",
+        "KOH (imported at first, from Starpotash in Phase 2)"
+      ],
+      "class": "assumption",
+      "verdict": "corrected",
+      "note": "Starpotash arrives in Phase 2, after Starox, so early KOH must be imported."
+    },
+    {
+      "id": "lox-backup",
+      "quote": "storage becomes the emergency backup from Phase 2",
+      "class": "assumption",
+      "verdict": "corrected",
+      "note": "Was given as a backup from the start; Starlox arrives in Phase 2."
+    },
+    {
+      "id": "hydrogen-gross",
+      "quote": "takes about 165 kg of hydrogen a day",
+      "class": "derived",
+      "verdict": "holds",
+      "calculation": {
+        "expression": "10000 / 30.44 * 4 * 2.016 / (12.011 + 4 * 1.008)",
+        "expected": 165,
+        "tolerance": 1
+      }
+    },
+    {
+      "id": "water-order",
+      "quote": "although the mission plan lands it one flight after Starox",
+      "class": "assumption",
+      "verdict": "open",
+      "note": "Starox is on Flight 12 and Starwater on Flight 13. Swap them, or start Starox on imported purified water. A mission-sequence decision."
     }
   ]
 }

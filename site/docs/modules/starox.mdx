@@ -49,7 +49,7 @@ A lunar base has multiple simultaneous oxygen demands:
 | Demand | Rate | Notes |
 |--------|------|-------|
 | Breathing air (habitat O₂ makeup) | ~0.9 kg O₂/person/day[^bvad] | Metabolic consumption only; airlock and leakage losses are extra |
-| EVA suit PLSS recharge | ~0.5 kg O₂/EVA[^bvad] [^assumed-eva] | Depends on sortie frequency |
+| EVA suit PLSS recharge | ~0.55 kg O₂ per person per EVA[^bvad] [^assumed-eva] | Airlock purging is extra; depends on sortie frequency |
 | Fuel cell oxidant (power backup) | Variable | Scales with off-grid periods or [Starfusion](./starfusion) downtime |
 | Emergency reserve | Stored buffer | 30-day supply minimum at all times[^design] |
 | Industrial oxidant | Variable | Combustion support, chemical synthesis |
@@ -64,7 +64,7 @@ To see what a given crew asks of Starox, set the crew, EVA rate and buffer below
 
 ## Electrolysis process
 
-The stack runs at about 80 °C and 30–50 bar, within the range reported for PEM electrolysers (50–80 °C, below 70 bar).[^irena-electrolysers]
+The stack runs at about 80 °C and 30–50 bar,[^design] within the range reported for PEM electrolysers (50–80 °C, below 70 bar).[^irena-electrolysers]
 
 <Infographic
   id="starox-electrolysis"
@@ -94,7 +94,7 @@ flowchart TD
 
 </details>
 
-Water purity is critical — feed water passes through a deionising column before the electrolyser stack to prevent membrane degradation. A deioniser holds two resins: the anion resin is regenerated with an alkali, here potassium hydroxide from [Starpotash](./starpotash), and the cation resin needs an acid.[^us4648976] Where the acid comes from is not yet decided.[^open-acid]
+Water purity is critical — feed water passes through a deionising column before the electrolyser stack to prevent membrane degradation. A deioniser holds two resins: the anion resin is regenerated with a strong alkali (sodium hydroxide in the cited design; here potassium hydroxide, imported until [Starpotash](./starpotash) arrives in Phase 2[^design]), and the cation resin needs an acid.[^us4648976] Where the acid comes from is not yet decided.[^open-acid]
 
 ---
 
@@ -102,7 +102,7 @@ Water purity is critical — feed water passes through a deionising column befor
 
 Starox pipes gaseous oxygen at medium pressure (~10 bar)[^design] through the [Startube](./startube) service-run network to mixing nodes in each habitat module, where it is diluted with nitrogen (imported at first, later a by-product of [Starhelium](./starhelium)) to a standard breathable atmosphere.
 
-The breathing air system is designed with redundancy: Starox produces oxygen continuously, a buffer tank holds a 30-day supply[^design], and [Starlox](./starlox) liquid oxygen cryogenic storage is the ultimate emergency backup — LOX can be vaporised and fed to the habitat network directly if all electrolyser capacity is lost.
+The breathing air system is designed with redundancy: Starox produces oxygen continuously, a buffer tank holds a 30-day supply[^design], and [Starlox](./starlox) liquid oxygen cryogenic storage becomes the emergency backup from Phase 2 — LOX can be vaporised and fed to the habitat network directly if all electrolyser capacity is lost.
 
 ---
 
@@ -112,12 +112,12 @@ Hydrogen is the more dangerous product: it is flammable, burns with a nearly inv
 
 - Stainless steel or composite-lined pipework rated for H₂ at service pressure
 - Automatic isolation valves at each module junction that default closed on loss of supply pressure
-- Continuous H₂ sensor network throughout the tube and module interiors, alarmed to [Staroffice](./staroffice) at 10% of the lower flammable limit, the level at which US workplace rules class a confined space as hazardous[^cfr-1910-146]
+- Continuous H₂ sensor network throughout the tube and module interiors, alarmed to [Staroffice](./staroffice) at 10% of the lower flammable limit,[^design] the level above which US workplace rules class a confined space as hazardous[^cfr-1910-146]
 - Storage tanks located outside the habitat pressure envelope in a vented alcove
 
 Hydrogen not immediately consumed is stored at 350–700 bar in composite-overwrapped pressure vessels, the pressures used for vehicle tanks today.[^doe-h2-storage] Tank capacity is set at 48 hours of full Starmethane load,[^design] so that methane production can ride through short power dips.
 
-Starox is a minor hydrogen source for Starmethane. At full rate it makes about 7.6 kg of hydrogen a day. Starmethane at its target of 10 t of methane a month[^design] needs about 83 kg a day on top of what it recycles from its own water, so most of its hydrogen must come from [Starlox](./starlox). Filling the 48-hour store (about 165 kg) from Starox alone would take about 22 days.
+Starox is a minor hydrogen source for Starmethane. At full rate it makes about 7.6 kg of hydrogen a day. Starmethane at its target of 10 t of methane a month[^design] needs about 83 kg a day on top of what it recycles from its own water, so most of its hydrogen must come from [Starlox](./starlox). The store has to hold more than that net figure, because recycling stops in a power dip too: at full load the reactor takes about 165 kg of hydrogen a day, so 48 hours needs about 330 kg. Filling it from Starox alone would take about 44 days.
 
 ---
 
@@ -134,8 +134,8 @@ Starox is a minor hydrogen source for Starmethane. At full rate it makes about 7
 | H₂ output rate | ~0.32 kg/h at 2.5 kg/h O₂ (mass ratio about 7.9:1, O₂:H₂)[^ciaaw] |
 | O₂ buffer storage | 30-day base supply[^design] (compressed gas tanks on exterior) |
 | H₂ storage | 350–700 bar COPV[^doe-h2-storage]; 48-hour Starmethane buffer[^design] |
-| Power requirement | ~20 kWe at full rate (17 kWe for electrolysis at 55 kWh per kg H₂[^doe-pem]; the rest is an allowance for gas drying, compression and cooling[^assumed-power]) |
-| Water pre-treatment | Inline deioniser; anion resin regenerated with KOH via Starpotash |
+| Power requirement | ~20 kWe at full rate (17 kWe for the electrolyser system at 55 kWh per kg H₂[^doe-pem]; the rest is an allowance for compressing hydrogen into storage and rejecting heat[^assumed-power]) |
+| Water pre-treatment | Inline deioniser; anion resin regenerated with KOH (imported at first, from Starpotash in Phase 2) |
 | H₂ safety | Auto-isolation valves; continuous sensor network; exterior storage |
 
 ---
@@ -158,7 +158,7 @@ Generate breathable oxygen on the base by electrolysing water, so that no oxygen
 
 ### Prerequisites
 
-- [Starwater](./starwater) online (certified water supply; water electrolysed here)
+- [Starwater](./starwater) online (certified water supply; water electrolysed here), although the mission plan lands it one flight after Starox[^open-water]
 - [Starpower](./starpower) at sufficient capacity (~20 kWe at full rate)
 - [Stardata](./stardata) online (electrolysis telemetry; O₂ sensor network alarming)
 - [Starhome](./starhome) connected (atmosphere demand and distribution network)
@@ -186,15 +186,16 @@ A crew of 8 consumes roughly 7 kg of O₂ per day for breathing alone,[^bvad] or
 
 First atmospheric certification: the base medical officer verifies O₂ partial pressure and CO₂ scrubbing are within spec across all connected modules before crew arrival is authorised. Starox O₂ purity data is logged continuously in [Stardata](./stardata) from first production.
 
-[^bvad]: Ewert, M. K. et al. *Life Support Baseline Values and Assumptions Document*. NASA/TP-2015-218570, Rev 2, 2022. https://ntrs.nasa.gov/citations/20210024855
-[^assumed-eva]: Assumes a 6-hour EVA in a closed-loop suit, which uses 0.076 kg of oxygen an hour. A suit that vents oxygen to remove carbon dioxide uses about twice as much.
+[^bvad]: Ewert, M. K., Chen, T. T. and Powell, C. D. (eds). *Life Support Baseline Values and Assumptions Document*. NASA/TP-2015-218570, Rev 2, 2022. Oxygen use: Table 3-31. Spacewalks: Table 4-69 and page 134. Mask oxygen purity: section 3.3.2. https://ntrs.nasa.gov/citations/20210024855
+[^assumed-eva]: Assumes 6 hours outside at 0.092 kg of oxygen per person per hour, the nominal loss given for lunar suits.[^bvad] Purging nitrogen before and after an EVA through a suitport would add about 0.54 kg per person.[^bvad]
 [^design]: A design figure chosen by this project, not a sourced fact.
-[^irena-electrolysers]: IRENA. *Green Hydrogen Cost Reduction: Scaling up Electrolysers to Meet the 1.5 °C Climate Goal*. International Renewable Energy Agency, 2020. https://www.irena.org/-/media/Files/IRENA/Agency/Publication/2020/Dec/IRENA_Green_hydrogen_cost_2020.pdf
-[^us4648976]: Chen, J. Y. *Integral Water Demineralizer System and Method*. US Patent 4,648,976, 1987. https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/4648976
+[^irena-electrolysers]: IRENA. *Green Hydrogen Cost Reduction: Scaling up Electrolysers to Meet the 1.5 °C Climate Goal*. International Renewable Energy Agency, 2020. Table 1, PEM column. https://www.irena.org/-/media/Files/IRENA/Agency/Publication/2020/Dec/IRENA_Green_hydrogen_cost_2020.pdf
+[^us4648976]: Chen, J. Y. *Integral Water Demineralizer System and Method*. US Patent 4,648,976, 1987. Page 3 of the PDF, resin regeneration. https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/4648976
+[^open-water]: Open question: either the two flights swap, or Starox starts on imported purified water.
 [^open-acid]: Open question: no module on the base makes an acid for this yet. Replacing the cation resin instead of regenerating it is the other option.
-[^nss-1740-16]: NASA Office of Safety and Mission Assurance. *Safety Standard for Hydrogen and Hydrogen Systems*. NSS 1740.16, 1997. https://ntrs.nasa.gov/citations/19970033338
-[^cfr-1910-146]: US Occupational Safety and Health Administration. *Permit-required confined spaces*. 29 CFR 1910.146, 2026. https://www.law.cornell.edu/cfr/text/29/1910.146
-[^doe-h2-storage]: US Department of Energy. *Physical Hydrogen Storage*. energy.gov, 2026. https://www.energy.gov/eere/fuelcells/physical-hydrogen-storage
-[^ciaaw]: IUPAC Commission on Isotopic Abundances and Atomic Weights. *Abridged Standard Atomic Weights*. ciaaw.org, 2026. https://www.ciaaw.org/abridged-atomic-weights.htm
-[^doe-pem]: US Department of Energy. *Technical Targets for Proton Exchange Membrane Electrolysis*. energy.gov, 2026. https://www.energy.gov/eere/fuelcells/technical-targets-proton-exchange-membrane-electrolysis
-[^assumed-power]: An allowance chosen by this project. The dryers, hydrogen compressor and cooling loop have not been sized.
+[^nss-1740-16]: NASA Office of Safety and Mission Assurance. *Safety Standard for Hydrogen and Hydrogen Systems*. NSS 1740.16, 1997 (cancelled in 2005; cited for its physical data). Ignition energy: page 2-10. Embrittlement: pages 3-6 and 3-7. Flame: page 4-36. https://ntrs.nasa.gov/citations/19970033338
+[^cfr-1910-146]: US Occupational Safety and Health Administration. *Permit-required confined spaces*. 29 CFR 1910.146, accessed 30 December 2026. Paragraph (b), “hazardous atmosphere”, item (1). https://www.law.cornell.edu/cfr/text/29/1910.146
+[^doe-h2-storage]: US Department of Energy. *Physical Hydrogen Storage*. energy.gov, accessed 30 December 2026. Opening paragraphs. https://www.energy.gov/eere/fuelcells/physical-hydrogen-storage
+[^ciaaw]: IUPAC Commission on Isotopic Abundances and Atomic Weights. *Abridged Standard Atomic Weights*. ciaaw.org, accessed 30 December 2026. Hydrogen, carbon and oxygen rows. https://www.ciaaw.org/abridged-atomic-weights.htm
+[^doe-pem]: US Department of Energy. *Technical Targets for Proton Exchange Membrane Electrolysis*. energy.gov, accessed 30 December 2026. System energy efficiency, 2022 status. https://www.energy.gov/eere/fuelcells/technical-targets-proton-exchange-membrane-electrolysis
+[^assumed-power]: An allowance chosen by this project. The hydrogen compressor and cooling loop have not been sized.

@@ -5,11 +5,11 @@ import {
 } from '../oxygen';
 
 describe('o2PerDay', () => {
-  it('uses 0.9 kg per person per day and 0.5 kg per EVA', () => {
+  it('uses 0.9 kg per person per day and 0.55 kg per EVA', () => {
     const d = o2PerDay({ crew: 8, evasPerWeek: 4 });
     expect(d.breathing).toBeCloseTo(7.2, 6);
-    expect(d.eva).toBeCloseTo(2 / 7, 6);
-    expect(d.total).toBeCloseTo(7.2 + 2 / 7, 6);
+    expect(d.eva).toBeCloseTo(2.2 / 7, 6);
+    expect(d.total).toBeCloseTo(7.2 + 2.2 / 7, 6);
   });
 
   it('is zero with no crew', () => {

@@ -8,7 +8,7 @@ const kpi = (title) => screen.getByText(title).nextSibling;
 describe('OxygenSupplyCalculator', () => {
   it('default crew of 8 needs well under one unit and a 30-day buffer', () => {
     render(<OxygenSupplyCalculator />);
-    expect(kpi('Oxygen demand')).toHaveTextContent('7.49 kg/day');
+    expect(kpi('Oxygen demand')).toHaveTextContent('7.51 kg/day');
     expect(kpi('Share of Starox capacity')).toHaveTextContent('12.5%');
     expect(kpi('Starox units needed')).toHaveTextContent('1');
     expect(kpi('Buffer mass')).toHaveTextContent('225 kg');

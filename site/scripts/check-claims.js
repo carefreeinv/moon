@@ -23,9 +23,14 @@ const NOTE_PREFIX = { assumption: ['design', 'assumed'], speculative: ['speculat
 const OPEN_PREFIX = ['open'];
 const ALL_NOTES = [...Object.values(NOTE_PREFIX).flat(), ...OPEN_PREFIX];
 
+const isNote = (id) => ALL_NOTES.some((p) => String(id).startsWith(p));
+
 const NUMBER = String.raw`\d+(?:[,\u202f\u00a0 ]\d{3})*(?:\.\d+)?`;
-// Longest first, so "kWh" is not read as "kW".
+// A unit must not be followed by a letter, so "kWh" is not read as "kW".
 const UNITS = [
+  'kilometres?', 'kilometers?', 'centimetres?', 'centimeters?', 'millimetres?', 'millimeters?', 'metres?', 'meters?',
+  'miles?', 'feet', 'foot', 'ft', 'inch(?:es)?', 'kilograms?', 'grams?', 'tons?', 'pounds?', 'lbs?', 'kilowatts?', 'megawatts?', 'gigawatts?',
+  'watts?', 'degrees?', 'percent', 'mbar', 'atm', 'mJ', 'µJ', 'TJ', 'TW', 'mW', 'mV', 'mA', 'Ah', 'kcal', 'kPa', 'Mt', 'kt',
   'kWh', 'MWh', 'GWh', 'kWe', 'MWe', 'GWe', 'kWt', 'MWt', 'kW', 'MW', 'GW', 'Wh', 'W',
   'MeV', 'keV', 'MJ', 'kJ', 'GJ', 'J', 'MN', 'kN', 'N', 'MPa', 'kPa', 'GPa', 'Pa', 'bar', 'psi',
   'km/h', 'km/s', 'm/s²', 'm/s', 'mm/s', 'm³', 'm²', 'km²', 'cm²', 'mm²',
@@ -37,8 +42,12 @@ const UNITS = [
   'units?', 'flights?', 'million', 'billion', 'percent', 'degrees?',
 ].join('|');
 // "20 kW", "~30-50 bar", "30-day", "2 x 10 m", "8:1".
+// Powers of ten, and bold marks or a space between a number and its unit.
+const POWER = String.raw`(?:[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+|\^-?\d+)?`;
+const GAP = String.raw`\*{0,2}(?:[\s\u00a0\u202f-]|&nbsp;)?\*{0,2}`;
 const QUANTITY = new RegExp(
-  `(?<![\\w.^])[~≈<>≥≤±−-]?\\s?${NUMBER}(?:\\s*(?:[–−-]|to|×|x)\\s*${NUMBER})*(?:[\\s\\u00a0-]?(?:${UNITS})(?![A-Za-z])|:\\d+(?!\\d))`,
+  `[$€£]\\s?${NUMBER}(?:\\s?(?:thousand|million|billion|trillion|[kMB])(?![A-Za-z]))?` +
+    `|(?<![\\w.^])[~≈<>≥≤±−-]?\\s?${NUMBER}${POWER}(?:\\s*(?:[–−-]|to|×|x)\\s*${NUMBER}${POWER})*(?:${GAP}(?:${UNITS})(?![A-Za-z])|:\\d+(?!\\d))`,
   'g',
 );
 
@@ -95,7 +104,8 @@ const blank = (s) => s.replace(/[^\n]/g, ' ');
 /**
  * The page text a reader sees, same length and line numbers as the file:
  * everything else is replaced by spaces. Alt text, captions and Mermaid labels
- * stay, because they state figures too. Footnote definitions are read apart.
+ * stay, because they state figures too. So do footnotes that explain a claim;
+ * a footnote that cites a source is checked against the source file instead.
  */
 function readable(markdown) {
   return markdown
@@ -103,7 +113,7 @@ function readable(markdown) {
     .replace(/^(?:import|export)\s.*$/gm, blank)
     .replace(/\{\/\*[\s\S]*?\*\/\}|<!--[\s\S]*?-->/g, blank)
     .replace(/<JscadViewer\b[\s\S]*?\/>/g, blank)
-    .replace(/^\[\^[^\]\s]+\]:.*(?:\n[ \t]+\S.*)*/gm, blank)
+    .replace(/^\[\^([^\]\s]+)\]:.*(?:\n[ \t]+\S.*)*/gm, (note, id) => (isNote(id) ? note : blank(note)))
     .replace(/<[A-Za-z][^>]*>/g, (tag) => {
       const keep = tag.match(/\b(?:alt|caption|title|line)="[^"]*"/g) || [];
       let out = blank(tag);
@@ -125,6 +135,9 @@ function footnotes(markdown) {
 
 const refsIn = (text) => [...text.matchAll(/\[\^([^\]\s]+)\](?!:)/g)].map((m) => m[1]);
 const lineAt = (text, index) => text.slice(0, index).split('\n').length;
+
+/** Footnotes a line belongs to: those it refers to, or the one it defines. */
+const notesOf = (line) => [...refsIn(line), ...(line.match(/^\[\^([^\]\s]+)\]:/) || []).slice(1)];
 
 /** The full line (paragraph, list item or table row) around a position. */
 function lineAround(text, index) {
@@ -154,7 +167,7 @@ function occurrences(text, quote) {
 /** Numeric statements that no quote covers. */
 function uncovered(text, claims = []) {
   const spans = claims
-    .filter((c) => c.verdict !== 'removed')
+    .filter((c) => isRecord(c) && c.verdict !== 'removed')
     .flatMap(quotesOf)
     .flatMap((q) => occurrences(text, q).map((at) => [at, at + q.length]));
   return quantities(text).filter(
@@ -162,11 +175,27 @@ function uncovered(text, claims = []) {
   );
 }
 
-/** The numbers written in a string. */
+/** The numbers written in a string, with a minus sign where one is written. */
 const numbersIn = (text) =>
-  [...text.replace(/\[\^[^\]\s]+\]/g, '').matchAll(new RegExp(NUMBER, 'g'))].map((m) =>
-    Number(m[0].replace(/[,\u202f\u00a0 ]/g, '')),
+  [...text.replace(/\[\^[^\]\s]+\]/g, '').matchAll(new RegExp(`(?<![\\w.%°)\\]*])[−-]?${NUMBER}|${NUMBER}`, 'g'))].map((m) =>
+    Number(m[0].replace(/[,\u202f\u00a0 ]/g, '').replace('−', '-')),
   );
+
+const singular = (unit) => unit.replace(/(?<=[a-z]{2})s$/, '');
+
+/** The units a quote writes after a value; null where it writes none we know. */
+function unitsAfter(quote, value) {
+  const bare = quote.replace(/\[\^[^\]\s]+\]/g, '');
+  const pattern = new RegExp(`(${NUMBER})(?:\\s*[–−-]\\s*${NUMBER})?(?:${GAP}(${UNITS})(?![A-Za-z]))?`, 'g');
+  return [...bare.matchAll(pattern)]
+    .filter((m) => Number(m[1].replace(/[,\u202f\u00a0 ]/g, '')) === Math.abs(value))
+    .map((m) => (m[2] === undefined ? null : singular(m[2])));
+}
+
+/** The links in a footnote, without the punctuation that ends a sentence. */
+const linksIn = (text) => (text.match(/https:\/\/[^\s<>]+/g) || []).map((u) => u.replace(/[.,;*]+$/, ''));
+
+const isRecord = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
 
 /* ---------- the rules ---------- */
 
@@ -179,12 +208,16 @@ function sourceProblems(files) {
       continue;
     }
     for (const s of entries) {
+      if (!isRecord(s)) {
+        problems.push(`${file}: every source must be an object`);
+        continue;
+      }
       const where = `${file}: source "${s.id}"`;
       for (const field of SOURCE_FIELDS) if (!s[field]) problems.push(`${where} has no ${field}`);
       if (s.kind && !KINDS.includes(s.kind)) problems.push(`${where} has unknown kind "${s.kind}"`);
       if (s.url && !/^https:\/\/\S+$/.test(s.url)) problems.push(`${where} needs an https URL (a DOI as https://doi.org/...)`);
       if (s.accessed && !/^\d{4}-\d{2}-\d{2}$/.test(s.accessed)) problems.push(`${where} needs an accessed date as YYYY-MM-DD`);
-      if (ALL_NOTES.some((p) => String(s.id).startsWith(p))) problems.push(`${where} starts with a prefix kept for notes`);
+      if (isNote(s.id)) problems.push(`${where} starts with a prefix kept for notes`);
       if (sources.has(s.id)) problems.push(`${where} is already defined in ${sources.get(s.id).file}`);
       else sources.set(s.id, { ...s, file });
     }
@@ -192,12 +225,18 @@ function sourceProblems(files) {
   return { problems, sources };
 }
 
+/** Largest rounding a page may use, as a share of the figure. */
+const MAX_TOLERANCE = 0.1;
+
 function calculationProblems(claim, quoted) {
   const problems = [];
   for (const c of [claim.calculation].flat().filter(Boolean)) {
     if (typeof c.expected !== 'number' || typeof c.tolerance !== 'number') {
       problems.push('calculation needs a numeric expected value and tolerance');
       continue;
+    }
+    if (c.tolerance < 0 || c.tolerance > Math.abs(c.expected) * MAX_TOLERANCE) {
+      problems.push(`calculation has tolerance ${c.tolerance}; use 0 to ${MAX_TOLERANCE * 100}% of the expected value`);
     }
     try {
       const value = evaluate(c.expression);
@@ -226,7 +265,11 @@ function claimProblems(claim, text, defs, sources) {
     return [...problems, ...calculationProblems(claim, [])];
   }
 
-  for (const q of quotes) if (!text.includes(q)) problems.push(`quotes text that is not on the page: "${q}"`);
+  for (const q of quotes) {
+    const copies = occurrences(text, q).length;
+    if (!copies) problems.push(`quotes text that is not on the page: "${q}"`);
+    if (copies > 1) problems.push(`quotes text that is on the page ${copies} times; quote more words around each: "${q}"`);
+  }
   if (['corrected', 'open', 'unverified'].includes(claim.verdict) && !claim.note) {
     problems.push(`is ${claim.verdict} but has no note saying why`);
   }
@@ -235,7 +278,7 @@ function claimProblems(claim, text, defs, sources) {
   problems.push(...calculationProblems(claim, quoted));
 
   // A quote in alt text or a diagram cannot carry a footnote, so one marked copy is enough.
-  const refs = new Set(quotes.flatMap((q) => occurrences(text, q).flatMap((at) => refsIn(lineAround(text, at)))));
+  const refs = new Set(quotes.flatMap((q) => occurrences(text, q).flatMap((at) => notesOf(lineAround(text, at)))));
   const hasNote = (prefixes) => [...refs].some((r) => prefixes.some((p) => r.startsWith(p)));
 
   if (claim.class === 'sourced' && claim.verdict !== 'unverified' && !claim.sources?.length) {
@@ -245,7 +288,7 @@ function claimProblems(claim, text, defs, sources) {
     if (!sources.has(id)) problems.push(`names source "${id}", which is not in data/sources`);
     else if (!refs.has(id)) problems.push(`has no [^${id}] footnote on its line`);
   }
-  if (claim.class === 'derived' && !claim.calculation) problems.push('is derived but has no calculation');
+  if (claim.class === 'derived' && ![claim.calculation].flat().filter(Boolean).length) problems.push('is derived but has no calculation');
   const notes = NOTE_PREFIX[claim.class];
   const unsettled = ['open', 'unverified'].includes(claim.verdict);
   if (notes && !unsettled && !hasNote(notes)) problems.push(`is ${claim.class} but its line has no [^${notes.join('…] or [^')}…] note`);
@@ -257,6 +300,13 @@ function claimProblems(claim, text, defs, sources) {
   if (q) {
     if (!q.key || typeof q.value !== 'number' || !q.unit) problems.push('quantity needs a key, a numeric value and a unit');
     else if (!quoted.includes(q.value)) problems.push(`quantity ${q.key} is ${q.value}, which the quote does not state`);
+    else {
+      const written = quotes.flatMap((text) => unitsAfter(text, q.value));
+      const unit = singular(String(q.unit).split(/[/ ]/)[0]);
+      if (!written.includes(null) && !written.includes(unit)) {
+        problems.push(`quantity ${q.key} is in ${q.unit}, but the quote says ${q.value} ${written[0]}`);
+      }
+    }
   }
   return problems;
 }
@@ -270,6 +320,10 @@ function pageProblems(page, markdown, ledger, sources) {
 
   const seen = new Set();
   for (const c of claims) {
+    if (!isRecord(c)) {
+      problems.push(`${page}: every claim must be an object`);
+      continue;
+    }
     if (!c.id || seen.has(c.id)) problems.push(`${page}: claim id "${c.id}" is missing or repeated`);
     seen.add(c.id);
     problems.push(...claimProblems(c, text, defs, sources).map((p) => `${page}: claim "${c.id}" ${p}`));
@@ -279,10 +333,13 @@ function pageProblems(page, markdown, ledger, sources) {
   for (const id of refs) if (!(id in defs)) problems.push(`${page}: footnote [^${id}] has no text`);
   for (const [id, body] of Object.entries(defs)) {
     if (!refs.has(id)) problems.push(`${page}: footnote [^${id}] is never used`);
-    if (ALL_NOTES.some((p) => id.startsWith(p))) continue;
+    if (isNote(id)) continue;
     const s = sources.get(id);
     if (!s) problems.push(`${page}: footnote [^${id}] is neither a source in data/sources nor a labelled note`);
-    else if (!body.includes(s.url)) problems.push(`${page}: footnote [^${id}] does not give the source's URL ${s.url}`);
+    else {
+      if (!linksIn(body).includes(s.url)) problems.push(`${page}: footnote [^${id}] does not give the source's URL ${s.url}`);
+      if (!body.includes(s.location)) problems.push(`${page}: footnote [^${id}] does not say where in the source: "${s.location}"`);
+    }
   }
 
   for (const n of uncovered(text, claims)) problems.push(`${page}:${n.line}: "${n.text}" is in no ledger quote`);
@@ -294,8 +351,8 @@ function sharedProblems(ledgers) {
   const first = new Map();
   const problems = [];
   for (const { page, claims } of ledgers) {
-    for (const c of claims || []) {
-      const q = c.quantity;
+    for (const c of Array.isArray(claims) ? claims : []) {
+      const q = c?.quantity;
       if (!q?.key || c.verdict === 'removed') continue;
       const known = first.get(q.key);
       if (!known) first.set(q.key, { ...q, page });
@@ -311,14 +368,16 @@ function sharedProblems(ledgers) {
 function check({ pages, ledgers, sourceFiles }) {
   const { problems, sources } = sourceProblems(sourceFiles);
   const audited = new Set();
-  for (const ledger of ledgers) {
+  const usable = ledgers.filter(isRecord);
+  if (usable.length < ledgers.length) problems.push('every file in data/claims must hold one object');
+  for (const ledger of usable) {
     if (audited.has(ledger.page)) problems.push(`${ledger.page}: has more than one ledger`);
     audited.add(ledger.page);
     const markdown = pages[ledger.page];
     if (markdown === undefined) problems.push(`${ledger.page}: the ledger's page does not exist`);
     else problems.push(...pageProblems(ledger.page, markdown, ledger, sources));
   }
-  return [...problems, ...sharedProblems(ledgers)];
+  return [...problems, ...sharedProblems(usable)];
 }
 
 /* ---------- files and command line ---------- */
@@ -337,7 +396,7 @@ function load(site = SITE) {
   const ledgers = jsonFiles(path.join(site, 'data/claims')).map((f) => f.data);
   const sourceFiles = jsonFiles(path.join(site, 'data/sources')).map((f) => ({ file: f.file, entries: f.data }));
   const pages = {};
-  for (const { page } of ledgers) {
+  for (const page of ledgers.map((l) => l?.page)) {
     const file = path.join(site, 'docs', String(page));
     if (fs.existsSync(file)) pages[page] = fs.readFileSync(file, 'utf8');
   }
@@ -347,7 +406,7 @@ function load(site = SITE) {
 function report(page, site = SITE) {
   const name = path.relative(path.join(site, 'docs'), path.resolve(page));
   const file = path.join(site, 'docs', name);
-  const ledger = load(site).ledgers.find((l) => l.page === name);
+  const ledger = load(site).ledgers.find((l) => l?.page === name);
   const text = readable(fs.readFileSync(file, 'utf8'));
   const lines = text.split('\n');
   const byLine = new Map();
@@ -356,7 +415,7 @@ function report(page, site = SITE) {
 }
 
 async function deadLinks(sourceFiles) {
-  const urls = [...new Set(sourceFiles.flatMap((f) => f.entries.map((s) => s.url)))];
+  const urls = [...new Set(sourceFiles.flatMap((f) => [f.entries].flat().map((s) => s?.url)).filter(Boolean))];
   const results = await Promise.all(
     urls.map(async (url) => {
       try {
@@ -385,7 +444,7 @@ async function main(argv) {
   const problems = check(loaded);
   if (argv.includes('--links')) problems.push(...(await deadLinks(loaded.sourceFiles)));
   for (const p of problems) console.error(p);
-  const claims = loaded.ledgers.reduce((n, l) => n + (l.claims?.length || 0), 0);
+  const claims = loaded.ledgers.reduce((n, l) => n + (l?.claims?.length || 0), 0);
   console.log(`${loaded.ledgers.length} audited page(s), ${claims} claim(s), ${problems.length} problem(s).`);
   return problems.length ? 1 : 0;
 }
