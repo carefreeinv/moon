@@ -87,3 +87,5 @@ Left to other pages' audits:
 - Starlox: 50 kWh per kg of LOX does not fit Starox's ~7 kWh per kg of oxygen, and its stated daily output may not supply the hydrogen Starmethane needs.
 - Mission plan: says Starox "closes atmosphere loop"; Starox now says it does not.
 - Starhelium: sends hydrogen to Starox, which Starox does not mention.
+
+2026-12-30: approved by the operator in /review; merged to `dev` and `main`.
