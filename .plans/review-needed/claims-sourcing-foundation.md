@@ -68,3 +68,22 @@ Docusaurus MDX pages, plain JavaScript, Vitest (`npm --prefix site test`). Small
 
 ## Handoff
 handed to /review 2026-12-30: branch `feature/claims-sourcing-foundation`, commit `0416f03`. Not yet done: an independent check that each source on the Starox page supports its claim.
+
+## Review notes
+2026-12-30: an independent critic opened the Starox sources, redid the arithmetic and attacked the checker. Verdict: REVISE.
+
+Fixed in `429e4f3` on `feature/claims-sourcing-foundation` (tests, lint, build and `check-claims` pass; the fixes have not had a second independent review):
+- EVA oxygen uses the lunar table: 0.55 kg per person for 6 hours, not 0.5.
+- The 48-hour hydrogen store covers gross demand: 330 kg, not 165.
+- Starpotash and Starlox are no longer treated as available in Phase 1.
+- Design choices are labelled as such, and every source footnote says where in the source the fact is.
+- The checker catches the false passes the critic found: missed units and money, ambiguous quotes, figures in notes, empty calculations, wide tolerances, similar links, mismatched units and malformed files.
+
+Open design questions, marked on the page:
+- Starox (Flight 12) needs Starwater (Flight 13): swap the flights, or start on imported purified water.
+- No module makes the acid that regenerates the cation resin.
+
+Left to other pages' audits:
+- Starlox: 50 kWh per kg of LOX does not fit Starox's ~7 kWh per kg of oxygen, and its stated daily output may not supply the hydrogen Starmethane needs.
+- Mission plan: says Starox "closes atmosphere loop"; Starox now says it does not.
+- Starhelium: sends hydrogen to Starox, which Starox does not mention.
