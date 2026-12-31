@@ -23,6 +23,7 @@ The same setup notes live in the repo as [`CONTRIBUTING.md`](https://github.com/
 - Committed artwork (SVG thumbnails and textures; optional Grok renders)
 - Fixes to the docs site, viewers, or catalogue
 - [Issues](https://github.com/carefreeinv/moon/issues) for errors and gaps
+- Fact checks: [help check the pages](#help-check-the-pages)
 
 Most docs pages show one "Have an idea? Spot an issue? Contribute!" line between two of their sections, linking to that page's source in GitHub's editor; a page can opt out with `hide_contribute: true` in its front matter. To show fewer, raise `MIN_SECTIONS` in `site/src/contribute.js` (pages with fewer top-level sections get none); to remove them everywhere, take `contributeNudge` out of the docs `remarkPlugins` in `site/docusaurus.config.js`.
 
@@ -118,6 +119,83 @@ Interactive calculators are built from the shared kit in `site/src/components/Ca
 - Slider defaults must reproduce the numbers printed on the module page. A test should fail if the page and the calculator drift apart.
 - Take every colour from the kit's `--calc-*` tokens in `calculator.module.css`; do not write colour literals in a calculator's own stylesheet. The tokens are checked for WCAG contrast in light and dark mode by `Calculator/__tests__/contrast.test.js`, which also fails on stray colour literals.
 - Add the calculator to its module page as an MDX import, and look at it in both colour modes in the browser.
+
+## Help check the pages
+
+Most pages here have not been fact-checked, and we already know some are wrong. Each page has an audit plan in [`.plans/features/`](https://github.com/carefreeinv/moon/tree/main/.plans/features), named `claims-audit-<page>.md`. It lists the errors we suspect, the steps, and what counts as done. The work is slow and worth doing carefully, so it is split into one page at a time for people to share.
+
+You can do an audit by hand, or give the plan to an AI coding tool that can browse the web. Use a strong reasoning model, and check its work: open the sources it cites and redo its calculations.
+
+1. Pick a plan. Those with the lowest `Priority` number matter most.
+2. Look for an open [issue](https://github.com/carefreeinv/moon/issues) or [pull request](https://github.com/carefreeinv/moon/pulls) with the plan's name. If there is none, open an issue with that name so nobody does the same page twice.
+3. Follow the plan and the method below, using Starox ([page](./modules/starox), [ledger](https://github.com/carefreeinv/moon/blob/main/site/data/claims/starox.json)) as the example.
+4. Open a pull request for that one page. Say which claims you corrected and which you could not settle.
+
+No time for a whole page? One wrong number, with a source, is a useful issue.
+
+## Claims and sources
+
+Every page should be right, and a reader should be able to see why. A page is **audited** when it has a claim ledger, `site/data/claims/<page>.json`. From then on `npm run test` fails if a figure on that page has no ledger entry, a citation is broken, a calculation is wrong, or the page disagrees with another audited page. Pages without a ledger are not checked yet.
+
+To audit a page, read it whole and list what it claims, in numbers or in words, including tables, captions, alt text and diagrams. Then give each claim one class and one verdict.
+
+| Class | Use it when | What the reader sees |
+|-------|-------------|----------------------|
+| `sourced` | A source you opened says it | A footnote with the source, its link and where in it the fact is |
+| `derived` | It follows from other figures | The inputs in the text; the ledger holds the calculation |
+| `assumption` | The project chose it: a design figure, or an input nobody has measured | A footnote whose id starts with `design` or `assumed` |
+| `speculative` | It rests on technology or behaviour not yet shown to work | A footnote whose id starts with `speculative` |
+
+| Verdict | Meaning |
+|---------|---------|
+| `holds` | Checked and right as written |
+| `corrected` | The page was wrong; the quote is the new text and the note says what changed |
+| `removed` | The claim is gone from the page |
+| `open` | It needs a design decision; the page says so in a footnote whose id starts with `open` |
+| `unverified` | No source could be opened; it gets an `open` footnote too |
+
+**Sources.** Prefer peer-reviewed papers, agency reports and standards, then vendor data sheets; use news only for events. Open the source and record where the fact is. Never cite from memory, and never cite a source that is only about the same subject.
+
+**Logic.** Redo every calculation from its inputs. Check units, size, direction (perpendicular forces do not add as plain numbers) and whether the conclusion follows. Compare the figure with other pages that use it.
+
+**Design and fiction.** Dimensions, crew numbers and schedules the project made up are `assumption`, not fact. If a correction would change the design rather than a number, mark the claim `open` and raise it in an issue.
+
+### Ledger and source files
+
+A ledger names its page and lists claims. `quote` is exact page text, or a list when the same claim appears more than once:
+
+```json
+{
+  "page": "modules/starox.mdx",
+  "claims": [
+    {
+      "id": "hydrogen-rate",
+      "quote": "~0.32 kg/h at 2.5 kg/h O₂",
+      "class": "derived",
+      "verdict": "holds",
+      "calculation": { "expression": "2.5 * 4.032 / 31.998", "expected": 0.32, "tolerance": 0.005 },
+      "quantity": { "key": "starox.h2-rate", "value": 0.32, "unit": "kg/h" }
+    }
+  ]
+}
+```
+
+- `sources` lists source ids. Each needs a `[^source-id]` footnote on the same line as the quote, and the footnote text must contain the source's URL.
+- `calculation` takes numbers, `+ - * / **` and parentheses. `expected` must be a number the quote states.
+- `quantity` is optional. Give it when another page uses the same figure: one key has one value across the site.
+- `note` is required for `corrected`, `open` and `unverified`.
+
+Sources go in `site/data/sources/<audit>.json`, a list with one file per audit. Each has `id`, `authors`, `title`, `venue`, `year`, `url` (a DOI as `https://doi.org/...`), `kind` (`peer-reviewed`, `agency report`, `standard`, `patent`, `vendor` or `news`), `accessed` and `location` (the page, table or section). An id is used once across all files.
+
+### Checking
+
+```bash
+npm --prefix site run check-claims                                        # every audited page
+npm --prefix site run check-claims -- --report docs/modules/starlox.mdx   # figures no ledger covers
+npm --prefix site run check-claims -- --links                             # also open every source link
+```
+
+The checker finds numbers with units. It cannot find claims made in words, or tell whether a source supports a claim, so someone who did not write the audit opens the sources and redoes the calculations before it is merged.
 
 ## Pull requests
 

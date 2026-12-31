@@ -2,6 +2,10 @@
 
 Welcome! This document outlines how to set up the project, run tests, and contribute changes. The same guide is on the docs site at [https://carefreeinv.com/moon/docs/contributing](https://carefreeinv.com/moon/docs/contributing).
 
+## Most wanted: fact checks
+
+Most pages have not been checked against sources. Each has an audit plan in [`.plans/features/`](.plans/features) (`claims-audit-*.md`). [Help check the pages](https://carefreeinv.com/moon/docs/contributing#help-check-the-pages) explains how to take one, by hand or with an AI coding tool.
+
 ## Local Setup
 
 ### Prerequisites

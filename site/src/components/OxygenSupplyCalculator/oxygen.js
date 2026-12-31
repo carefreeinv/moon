@@ -1,15 +1,15 @@
 /**
  * Oxygen-supply model for Starox. Pure functions, SI units (kg, kW, days).
  *
- * Figures from the Starox page: breathing air 0.84 kg O2 per person per day,
+ * Figures from the Starox page: breathing air 0.9 kg O2 per person per day,
  * 0.5 kg O2 per EVA suit recharge, up to 60 kg O2/day per unit at a rated
- * 150 kWe, and a buffer of 30 days of base supply. The EVA rate is an editable
+ * 20 kWe, and a buffer of 30 days of base supply. The EVA rate is an editable
  * assumption. The water and hydrogen figures are textbook stoichiometry,
  * 2 H2O -> 2 H2 + O2.
  */
 
-/** Breathing-air makeup (kg O2 per person per day), Starox page. */
-export const O2_PER_PERSON_DAY = 0.84;
+/** Metabolic oxygen (kg O2 per person per day), Starox page; airlock losses are extra. */
+export const O2_PER_PERSON_DAY = 0.9;
 
 /** O2 used to recharge one EVA suit (kg), Starox page. */
 export const O2_PER_EVA = 0.5;
@@ -18,7 +18,7 @@ export const O2_PER_EVA = 0.5;
 export const STAROX_KG_PER_DAY = 60;
 
 /** Electrical power of one Starox at full rate (kW), Starox page. */
-export const STAROX_RATED_KW = 150;
+export const STAROX_RATED_KW = 20;
 
 /** Molar masses (g/mol). */
 const M_H2 = 2.016;

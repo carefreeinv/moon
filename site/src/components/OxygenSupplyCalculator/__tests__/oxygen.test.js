@@ -5,11 +5,11 @@ import {
 } from '../oxygen';
 
 describe('o2PerDay', () => {
-  it('uses 0.84 kg per person per day and 0.5 kg per EVA', () => {
+  it('uses 0.9 kg per person per day and 0.5 kg per EVA', () => {
     const d = o2PerDay({ crew: 8, evasPerWeek: 4 });
-    expect(d.breathing).toBeCloseTo(6.72, 6);
+    expect(d.breathing).toBeCloseTo(7.2, 6);
     expect(d.eva).toBeCloseTo(2 / 7, 6);
-    expect(d.total).toBeCloseTo(6.72 + 2 / 7, 6);
+    expect(d.total).toBeCloseTo(7.2 + 2 / 7, 6);
   });
 
   it('is zero with no crew', () => {
@@ -39,7 +39,7 @@ describe('waterAndHydrogen', () => {
     expect(r.hydrogen).toBeCloseTo(0.126, 3);
   });
 
-  it('keeps the O2:H2 mass ratio near the page 8:1', () => {
+  it('keeps the O2:H2 mass ratio near the page 7.9:1', () => {
     expect(1 / H2_PER_O2).toBeCloseTo(7.94, 2);
   });
 
@@ -49,12 +49,12 @@ describe('waterAndHydrogen', () => {
 });
 
 describe('powerKw', () => {
-  it('equals the rated 150 kWe at 60 kg/day', () => {
+  it('equals the rated 20 kWe at 60 kg/day', () => {
     expect(powerKw(STAROX_KG_PER_DAY)).toBe(STAROX_RATED_KW);
   });
 
   it('scales linearly', () => {
-    expect(powerKw(30)).toBeCloseTo(75, 6);
+    expect(powerKw(30)).toBeCloseTo(10, 6);
     expect(powerKw(0)).toBe(0);
   });
 });

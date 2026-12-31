@@ -8,14 +8,14 @@ const kpi = (title) => screen.getByText(title).nextSibling;
 describe('OxygenSupplyCalculator', () => {
   it('default crew of 8 needs well under one unit and a 30-day buffer', () => {
     render(<OxygenSupplyCalculator />);
-    expect(kpi('Oxygen demand')).toHaveTextContent('7.01 kg/day');
-    expect(kpi('Share of Starox capacity')).toHaveTextContent('11.7%');
+    expect(kpi('Oxygen demand')).toHaveTextContent('7.49 kg/day');
+    expect(kpi('Share of Starox capacity')).toHaveTextContent('12.5%');
     expect(kpi('Starox units needed')).toHaveTextContent('1');
-    expect(kpi('Buffer mass')).toHaveTextContent('210 kg');
+    expect(kpi('Buffer mass')).toHaveTextContent('225 kg');
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
-  it('shows a second unit needed and a warning past about 70 crew', () => {
+  it('shows a second unit needed and a warning past about 65 crew', () => {
     render(<OxygenSupplyCalculator />);
     fireEvent.change(slider('Crew'), { target: { value: '72' } });
     expect(kpi('Starox units needed')).toHaveTextContent('2');

@@ -1,0 +1,388 @@
+{
+  "page": "modules/starox.mdx",
+  "claims": [
+    {
+      "id": "breathing-oxygen",
+      "quote": "~0.9 kg O₂/person/day",
+      "class": "sourced",
+      "verdict": "corrected",
+      "sources": [
+        "bvad"
+      ],
+      "calculation": {
+        "expression": "0.895",
+        "expected": 0.9,
+        "tolerance": 0.01
+      },
+      "quantity": {
+        "key": "crew.oxygen-per-day",
+        "value": 0.9,
+        "unit": "kg/person/day"
+      },
+      "note": "Was 0.84 kg, said to include airlock losses. The source gives 0.895 kg for metabolism alone."
+    },
+    {
+      "id": "eva-oxygen",
+      "quote": "~0.5 kg O₂/EVA",
+      "class": "assumption",
+      "verdict": "holds",
+      "sources": [
+        "bvad"
+      ],
+      "calculation": {
+        "expression": "0.076 * 6",
+        "expected": 0.5,
+        "tolerance": 0.05
+      },
+      "quantity": {
+        "key": "eva.oxygen-per-sortie",
+        "value": 0.5,
+        "unit": "kg"
+      },
+      "note": "Holds for a 6-hour EVA in a closed-loop suit; the page now says so."
+    },
+    {
+      "id": "buffer-30-day",
+      "quote": [
+        "30-day supply minimum",
+        "a 30-day supply",
+        "30-day base supply",
+        "30-day O₂ reserve buffer established",
+        "30-day O₂ reserve buffer confirmed in the exterior tanks"
+      ],
+      "class": "assumption",
+      "verdict": "corrected",
+      "quantity": {
+        "key": "starox.oxygen-buffer",
+        "value": 30,
+        "unit": "days"
+      },
+      "note": "The figure is unchanged. The commissioning step put the reserve in Starlox tanks, which do not exist until Phase 2."
+    },
+    {
+      "id": "stack-conditions",
+      "quote": [
+        "about 80 °C and 30–50 bar",
+        "about 80 °C, 30–50 bar",
+        "~80 °C, 30–50 bar operating",
+        "its 80 °C operating temperature"
+      ],
+      "class": "sourced",
+      "verdict": "holds",
+      "sources": [
+        "irena-electrolysers"
+      ],
+      "note": "The chosen point is a design figure inside the sourced range; 80 °C is the top of it."
+    },
+    {
+      "id": "pem-range",
+      "quote": "(50–80 °C, below 70 bar)",
+      "class": "sourced",
+      "verdict": "holds",
+      "sources": [
+        "irena-electrolysers"
+      ]
+    },
+    {
+      "id": "resin-regeneration",
+      "quote": "the anion resin is regenerated with an alkali, here potassium hydroxide from [Starpotash]",
+      "class": "sourced",
+      "verdict": "corrected",
+      "sources": [
+        "us4648976"
+      ],
+      "note": "The page said KOH regenerates the deioniser. It regenerates only the anion resin."
+    },
+    {
+      "id": "resin-acid",
+      "quote": "Where the acid comes from is not yet decided.",
+      "class": "assumption",
+      "verdict": "open",
+      "note": "Options: make an acid on the base, import it, or replace cation resin as a consumable. Class shown as open on the page."
+    },
+    {
+      "id": "distribution-pressure",
+      "quote": "(~10 bar)",
+      "class": "assumption",
+      "verdict": "holds"
+    },
+    {
+      "id": "nitrogen-source",
+      "quote": "(imported at first, later a by-product of [Starhelium]",
+      "class": "assumption",
+      "verdict": "corrected",
+      "note": "Starhelium arrives in Phase 3, long after Starox, so early nitrogen must be imported."
+    },
+    {
+      "id": "hydrogen-hazards",
+      "quote": "burns with a nearly invisible flame, embrittles some metals and ignites very easily (about 0.02 mJ in air)",
+      "class": "sourced",
+      "verdict": "holds",
+      "sources": [
+        "nss-1740-16"
+      ]
+    },
+    {
+      "id": "hydrogen-alarm",
+      "quote": "at 10% of the lower flammable limit",
+      "class": "sourced",
+      "verdict": "holds",
+      "sources": [
+        "cfr-1910-146"
+      ],
+      "quantity": {
+        "key": "hydrogen.alarm-level",
+        "value": 10,
+        "unit": "% of LFL"
+      }
+    },
+    {
+      "id": "hydrogen-pressure",
+      "quote": "350–700 bar",
+      "class": "sourced",
+      "verdict": "holds",
+      "sources": [
+        "doe-h2-storage"
+      ]
+    },
+    {
+      "id": "hydrogen-buffer",
+      "quote": [
+        "48 hours of full Starmethane load",
+        "48-hour Starmethane buffer",
+        "the 48-hour store"
+      ],
+      "class": "assumption",
+      "verdict": "holds"
+    },
+    {
+      "id": "hydrogen-per-day",
+      "quote": "about 7.6 kg of hydrogen a day",
+      "class": "derived",
+      "verdict": "holds",
+      "calculation": {
+        "expression": "60 * 2 * 2.016 / 31.998",
+        "expected": 7.6,
+        "tolerance": 0.05
+      }
+    },
+    {
+      "id": "starmethane-target",
+      "quote": "10 t of methane a month",
+      "class": "assumption",
+      "verdict": "holds",
+      "quantity": {
+        "key": "starmethane.output",
+        "value": 10,
+        "unit": "t/month"
+      },
+      "note": "Copied from the Starmethane page, which has not been audited yet."
+    },
+    {
+      "id": "starmethane-hydrogen",
+      "quote": "needs about 83 kg a day on top of what it recycles",
+      "class": "derived",
+      "verdict": "corrected",
+      "calculation": {
+        "expression": "10000 / 30.44 * 2 * 2.016 / (12.011 + 2 * 2.016)",
+        "expected": 83,
+        "tolerance": 1
+      },
+      "note": "New. CO₂ + 4H₂ → CH₄ + 2H₂O, and splitting the water returns 2H₂, so the net need is 2H₂ per CH₄. The page had implied Starox could supply Starmethane."
+    },
+    {
+      "id": "hydrogen-store-mass",
+      "quote": "(about 165 kg)",
+      "class": "derived",
+      "verdict": "holds",
+      "calculation": {
+        "expression": "2 * 10000 / 30.44 * 2 * 2.016 / (12.011 + 2 * 2.016)",
+        "expected": 165,
+        "tolerance": 1
+      }
+    },
+    {
+      "id": "hydrogen-store-fill",
+      "quote": "would take about 22 days",
+      "class": "derived",
+      "verdict": "holds",
+      "calculation": {
+        "expression": "165 / 7.56",
+        "expected": 22,
+        "tolerance": 0.5
+      }
+    },
+    {
+      "id": "tube-ports",
+      "quote": "2 × standard Startube ports",
+      "class": "assumption",
+      "verdict": "holds"
+    },
+    {
+      "id": "oxygen-rate",
+      "quote": "~2.5 kg/h at full capacity",
+      "class": "assumption",
+      "verdict": "holds",
+      "quantity": {
+        "key": "starox.oxygen-rate",
+        "value": 2.5,
+        "unit": "kg/h"
+      }
+    },
+    {
+      "id": "oxygen-per-day",
+      "quote": "(~60 kg/day)",
+      "class": "derived",
+      "verdict": "holds",
+      "calculation": {
+        "expression": "2.5 * 24",
+        "expected": 60,
+        "tolerance": 0.1
+      },
+      "quantity": {
+        "key": "starox.oxygen-per-day",
+        "value": 60,
+        "unit": "kg/day"
+      }
+    },
+    {
+      "id": "hydrogen-rate",
+      "quote": "~0.32 kg/h at 2.5 kg/h O₂",
+      "class": "derived",
+      "verdict": "holds",
+      "sources": [
+        "ciaaw"
+      ],
+      "calculation": {
+        "expression": "2.5 * 2 * 2.016 / 31.998",
+        "expected": 0.32,
+        "tolerance": 0.006
+      }
+    },
+    {
+      "id": "mass-ratio",
+      "quote": "about 7.9:1, O₂:H₂",
+      "class": "derived",
+      "verdict": "corrected",
+      "sources": [
+        "ciaaw"
+      ],
+      "calculation": {
+        "expression": "31.998 / (2 * 2.016)",
+        "expected": 7.9,
+        "tolerance": 0.05
+      },
+      "note": "Was 8:1."
+    },
+    {
+      "id": "power",
+      "quote": "~20 kWe at full rate",
+      "class": "assumption",
+      "verdict": "corrected",
+      "calculation": {
+        "expression": "2.5 * 2 * 2.016 / 31.998 * 55 + 2.7",
+        "expected": 20,
+        "tolerance": 0.5
+      },
+      "quantity": {
+        "key": "starox.power",
+        "value": 20,
+        "unit": "kWe"
+      },
+      "note": "Was ~150 kWe, about nine times the electrolysis load. The prerequisites on the same page already said ~20 kWe. 2.7 kWe is an allowance for drying, compression and cooling."
+    },
+    {
+      "id": "electrolysis-power",
+      "quote": "17 kWe for electrolysis",
+      "class": "derived",
+      "verdict": "holds",
+      "calculation": {
+        "expression": "2.5 * 2 * 2.016 / 31.998 * 55",
+        "expected": 17,
+        "tolerance": 0.5
+      }
+    },
+    {
+      "id": "electrolysis-energy",
+      "quote": "55 kWh per kg H₂",
+      "class": "sourced",
+      "verdict": "holds",
+      "sources": [
+        "doe-pem"
+      ],
+      "quantity": {
+        "key": "electrolysis.energy-per-kg-hydrogen",
+        "value": 55,
+        "unit": "kWh/kg"
+      }
+    },
+    {
+      "id": "phase-order",
+      "quote": "It lands in Phase 1, after power ([Starpower]",
+      "class": "assumption",
+      "verdict": "corrected",
+      "note": "Was \"one of the first operational modules landed, immediately after power and shelter\"; the mission plan puts it on Flight 12."
+    },
+    {
+      "id": "crew-oxygen",
+      "quote": "A crew of 8 consumes roughly 7 kg of O₂ per day for breathing alone",
+      "class": "sourced",
+      "verdict": "holds",
+      "sources": [
+        "bvad"
+      ],
+      "calculation": {
+        "expression": "8 * 0.895",
+        "expected": 7,
+        "tolerance": 0.2
+      }
+    },
+    {
+      "id": "crew-oxygen-year",
+      "quote": "about 2.6 t a year",
+      "class": "derived",
+      "verdict": "holds",
+      "calculation": {
+        "expression": "8 * 0.895 * 365 / 1000",
+        "expected": 2.6,
+        "tolerance": 0.05
+      }
+    },
+    {
+      "id": "water-per-oxygen",
+      "quote": "each kilogram of oxygen takes about 1.13 kg of water, so shipping water to split weighs more than shipping the oxygen",
+      "class": "derived",
+      "verdict": "corrected",
+      "calculation": {
+        "expression": "2 * (2.016 + 15.999) / 31.998",
+        "expected": 1.13,
+        "tolerance": 0.005
+      },
+      "note": "The page argued that electrolysing imported water ends the need to import oxygen. It raises the imported mass."
+    },
+    {
+      "id": "loop-closure",
+      "quote": "The oxygen loop closes later, once that water is recovered on the base or mined from polar ice.",
+      "class": "assumption",
+      "verdict": "corrected",
+      "note": "Was \"Starox closes the oxygen loop\" from local water, but local water arrives with Starlox in Phase 2."
+    },
+    {
+      "id": "oxygen-purity",
+      "quote": "at least 99.5%, the minimum set for aircrew breathing oxygen",
+      "class": "sourced",
+      "verdict": "corrected",
+      "sources": [
+        "bvad"
+      ],
+      "note": "Was given as a requirement for breathing air. Habitat air is diluted with nitrogen, so this is an adopted target."
+    },
+    {
+      "id": "old-power",
+      "quote": "~150 kWe",
+      "class": "sourced",
+      "verdict": "removed",
+      "note": "Replaced by the claim \"power\"."
+    }
+  ]
+}

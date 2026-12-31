@@ -48,13 +48,13 @@ A lunar base has multiple simultaneous oxygen demands:
 
 | Demand | Rate | Notes |
 |--------|------|-------|
-| Breathing air (habitat O₂ makeup) | ~0.84 kg O₂/person/day | Replaces metabolic consumption + airlock losses |
-| EVA suit PLSS recharge | ~0.5 kg O₂/EVA | Depends on sortie frequency |
+| Breathing air (habitat O₂ makeup) | ~0.9 kg O₂/person/day[^bvad] | Metabolic consumption only; airlock and leakage losses are extra |
+| EVA suit PLSS recharge | ~0.5 kg O₂/EVA[^bvad] [^assumed-eva] | Depends on sortie frequency |
 | Fuel cell oxidant (power backup) | Variable | Scales with off-grid periods or [Starfusion](./starfusion) downtime |
-| Emergency reserve | Stored buffer | 30-day supply minimum at all times |
+| Emergency reserve | Stored buffer | 30-day supply minimum at all times[^design] |
 | Industrial oxidant | Variable | Combustion support, chemical synthesis |
 
-Routing all of these through Starlox — a kilometre away at the polar extraction site — over long cryo-insulated pipelines is wasteful and fragile. Starox sits in the habitat cluster and handles local demand from locally available water.
+Routing all of these through Starlox, out at the polar extraction site, over long cryo-insulated pipelines is wasteful and fragile. Starox sits in the habitat cluster and handles local demand from locally available water.
 
 To see what a given crew asks of Starox, set the crew, EVA rate and buffer below.
 
@@ -63,6 +63,8 @@ To see what a given crew asks of Starox, set the crew, EVA rate and buffer below
 ---
 
 ## Electrolysis process
+
+The stack runs at about 80 °C and 30–50 bar, within the range reported for PEM electrolysers (50–80 °C, below 70 bar).[^irena-electrolysers]
 
 <Infographic
   id="starox-electrolysis"
@@ -92,28 +94,30 @@ flowchart TD
 
 </details>
 
-Water purity is critical — feed water passes through a deionising column before the electrolyser stack to prevent membrane degradation. The deioniser resin is regenerated using a small potassium hydroxide flush supplied by [Starpotash](./starpotash).
+Water purity is critical — feed water passes through a deionising column before the electrolyser stack to prevent membrane degradation. A deioniser holds two resins: the anion resin is regenerated with an alkali, here potassium hydroxide from [Starpotash](./starpotash), and the cation resin needs an acid.[^us4648976] Where the acid comes from is not yet decided.[^open-acid]
 
 ---
 
 ## Oxygen distribution
 
-Starox pipes gaseous oxygen at medium pressure (~10 bar) through the [Startube](./startube) service-run network to mixing nodes in each habitat module, where it is diluted with nitrogen (from [Starhelium](./starhelium) cryogenic separation by-product) to a standard breathable atmosphere.
+Starox pipes gaseous oxygen at medium pressure (~10 bar)[^design] through the [Startube](./startube) service-run network to mixing nodes in each habitat module, where it is diluted with nitrogen (imported at first, later a by-product of [Starhelium](./starhelium)) to a standard breathable atmosphere.
 
-The breathing air system is designed with redundancy: Starox produces oxygen continuously, a buffer tank holds a 30-day supply, and [Starlox](./starlox) liquid oxygen cryogenic storage is the ultimate emergency backup — LOX can be vaporised and fed to the habitat network directly if all electrolyser capacity is lost.
+The breathing air system is designed with redundancy: Starox produces oxygen continuously, a buffer tank holds a 30-day supply[^design], and [Starlox](./starlox) liquid oxygen cryogenic storage is the ultimate emergency backup — LOX can be vaporised and fed to the habitat network directly if all electrolyser capacity is lost.
 
 ---
 
 ## Hydrogen distribution
 
-Hydrogen is the more dangerous product — flammable, invisible flame, embrittles some metals, low ignition energy. The distribution system uses:
+Hydrogen is the more dangerous product: it is flammable, burns with a nearly invisible flame, embrittles some metals and ignites very easily (about 0.02 mJ in air).[^nss-1740-16] The distribution system uses:
 
 - Stainless steel or composite-lined pipework rated for H₂ at service pressure
 - Automatic isolation valves at each module junction that default closed on loss of supply pressure
-- Continuous H₂ sensor network throughout the tube and module interiors, alarmed to [Staroffice](./staroffice) at 10% of lower flammable limit
+- Continuous H₂ sensor network throughout the tube and module interiors, alarmed to [Staroffice](./staroffice) at 10% of the lower flammable limit, the level at which US workplace rules class a confined space as hazardous[^cfr-1910-146]
 - Storage tanks located outside the habitat pressure envelope in a vented alcove
 
-Hydrogen not immediately consumed is stored at 350–700 bar in composite-overwrapped pressure vessels. Tank capacity supports 48 hours of full Starmethane Sabatier load — enough to buffer diurnal power variation without curtailing methane production.
+Hydrogen not immediately consumed is stored at 350–700 bar in composite-overwrapped pressure vessels, the pressures used for vehicle tanks today.[^doe-h2-storage] Tank capacity is set at 48 hours of full Starmethane load,[^design] so that methane production can ride through short power dips.
+
+Starox is a minor hydrogen source for Starmethane. At full rate it makes about 7.6 kg of hydrogen a day. Starmethane at its target of 10 t of methane a month[^design] needs about 83 kg a day on top of what it recycles from its own water, so most of its hydrogen must come from [Starlox](./starlox). Filling the 48-hour store (about 165 kg) from Starox alone would take about 22 days.
 
 ---
 
@@ -123,22 +127,22 @@ Hydrogen not immediately consumed is stored at 350–700 bar in composite-overwr
 |----------|-------|
 | Class | Life Support / ISRU |
 | Terminal phase | Propulsive soft landing (own descent stage) |
-| Tube ports | 2 × standard Startube ports (sealed on delivery) |
+| Tube ports | 2 × standard Startube ports[^design] (sealed on delivery) |
 | Electrolyser type | PEM (proton exchange membrane); modular cell stack |
 | Water input | Liquid, deionised; any base source |
-| O₂ output rate | Up to ~2.5 kg/h at full capacity (~60 kg/day) |
-| H₂ output rate | ~0.3 kg/h per 2.5 kg/h O₂ (mass ratio 8:1, O₂:H₂) |
-| O₂ buffer storage | 30-day base supply (compressed gas tanks on exterior) |
-| H₂ storage | 350–700 bar COPV; 48-hour Starmethane buffer |
-| Power requirement | ~150 kWe at full rate (electrolysis is power-intensive) |
-| Water pre-treatment | Inline deioniser; KOH regeneration via Starpotash |
+| O₂ output rate | Up to ~2.5 kg/h at full capacity[^design] (~60 kg/day) |
+| H₂ output rate | ~0.32 kg/h at 2.5 kg/h O₂ (mass ratio about 7.9:1, O₂:H₂)[^ciaaw] |
+| O₂ buffer storage | 30-day base supply[^design] (compressed gas tanks on exterior) |
+| H₂ storage | 350–700 bar COPV[^doe-h2-storage]; 48-hour Starmethane buffer[^design] |
+| Power requirement | ~20 kWe at full rate (17 kWe for electrolysis at 55 kWh per kg H₂[^doe-pem]; the rest is an allowance for gas drying, compression and cooling[^assumed-power]) |
+| Water pre-treatment | Inline deioniser; anion resin regenerated with KOH via Starpotash |
 | H₂ safety | Auto-isolation valves; continuous sensor network; exterior storage |
 
 ---
 
 ## Role in the base network
 
-Starox is the oxygen floor of the base — the module that keeps the air breathable regardless of what Starlox is doing at the ice extraction site kilometres away. It is typically one of the first operational modules landed, immediately after power ([Starpower](./starpower)) and shelter ([Starhome](./starhome)), because no other base activity can proceed if the oxygen supply is uncertain.
+Starox is the oxygen floor of the base — the module that keeps the air breathable regardless of what Starlox is doing at the ice extraction site. It lands in Phase 1, after power ([Starpower](./starpower)) and shelter ([Starhome](./starhome)), and must be running before the first crew arrives.[^design]
 
 ---
 
@@ -146,38 +150,51 @@ Starox is the oxygen floor of the base — the module that keeps the air breatha
 
 **Phase 1 — Crew Arrival Readiness · Flight 12 · [Overall Mission Plan](../mission-plan#phase-1-crew-arrival-readiness)**
 
-Starox closes the oxygen loop. Crew cannot arrive until the base can sustain its own atmosphere from local water — not from imported cylinders that could run out between resupply flights.
+Starox lets the base make its own breathing oxygen from water. Crew cannot arrive until it works, so that they do not depend on imported cylinders that could run out between resupply flights. The oxygen loop closes later, once that water is recovered on the base or mined from polar ice.[^design]
 
 ### Objective
 
-Generate breathable oxygen locally from water electrolysis, making the base atmosphere self-sustaining and independent of imported oxygen.
+Generate breathable oxygen on the base by electrolysing water, so that no oxygen has to be delivered.
 
 ### Prerequisites
 
 - [Starwater](./starwater) online (certified water supply; water electrolysed here)
-- [Starpower](./starpower) at sufficient capacity (~20 kWe for electrolyser)
+- [Starpower](./starpower) at sufficient capacity (~20 kWe at full rate)
 - [Stardata](./stardata) online (electrolysis telemetry; O₂ sensor network alarming)
 - [Starhome](./starhome) connected (atmosphere demand and distribution network)
 
 ### Unlocks
 
-- Base atmosphere is self-sustaining from local water; 30-day O₂ reserve buffer established
-- [Starlox](./starlox) (Phase 2) receives H₂ byproduct from electrolysis as Sabatier feedstock
+- Breathing oxygen is made on the base; 30-day O₂ reserve buffer established[^design]
+- [Starmethane](./starmethane) (Phase 2) receives the H₂ by-product as part of its Sabatier feed
 - EVA PLSS O₂ recharges are covered by local production rather than imported tanks
 
 ### Rationale
 
-A crew of 8 consumes roughly 7 kg of O₂ per day for breathing alone, plus PLSS recharges for EVA. Importing all of this is untenable within a few months of crew occupation. Starox running on [Starwater](./starwater)-certified water (initially imported, later from [Starlox](./starlox) polar ice extraction) breaks this dependency permanently. The H₂ byproduct is not wasted — it feeds the [Starmethane](./starmethane) Sabatier reactor in Phase 2.
+A crew of 8 consumes roughly 7 kg of O₂ per day for breathing alone,[^bvad] or about 2.6 t a year, plus PLSS recharges for EVA. Electrolysis does not end imports by itself: each kilogram of oxygen takes about 1.13 kg of water, so shipping water to split weighs more than shipping the oxygen. The gain comes when the water is already on the Moon, recovered from the crew and certified by [Starwater](./starwater), or mined from polar ice by [Starlox](./starlox). Until then Starox turns the base's water store into a second oxygen reserve. The H₂ by-product is not wasted: it feeds the [Starmethane](./starmethane) Sabatier reactor in Phase 2.
 
 ### Commissioning milestones
 
 1. Module landed and connected to water supply and O₂ distribution network
-2. PEM electrolyser heated to 80°C operating temperature; electrolysis confirmed
-3. First O₂ production verified; purity test passed (>99.5% for breathing air use)
+2. PEM electrolyser heated to its 80 °C operating temperature; electrolysis confirmed
+3. First O₂ production verified; purity test passed (at least 99.5%, the minimum set for aircrew breathing oxygen[^bvad] and adopted here[^design])
 4. Distribution pressure confirmed at all habitat module connections
-5. 30-day O₂ reserve buffer confirmed at [Starlox](./starlox) cryogenic backup tanks
-6. **Operational readiness declared** — base atmosphere closed-loop
+5. 30-day O₂ reserve buffer confirmed in the exterior tanks[^design]
+6. **Operational readiness declared** — breathing oxygen made on the base
 
 ### Crew procedures at commissioning
 
 First atmospheric certification: the base medical officer verifies O₂ partial pressure and CO₂ scrubbing are within spec across all connected modules before crew arrival is authorised. Starox O₂ purity data is logged continuously in [Stardata](./stardata) from first production.
+
+[^bvad]: Ewert, M. K. et al. *Life Support Baseline Values and Assumptions Document*. NASA/TP-2015-218570, Rev 2, 2022. https://ntrs.nasa.gov/citations/20210024855
+[^assumed-eva]: Assumes a 6-hour EVA in a closed-loop suit, which uses 0.076 kg of oxygen an hour. A suit that vents oxygen to remove carbon dioxide uses about twice as much.
+[^design]: A design figure chosen by this project, not a sourced fact.
+[^irena-electrolysers]: IRENA. *Green Hydrogen Cost Reduction: Scaling up Electrolysers to Meet the 1.5 °C Climate Goal*. International Renewable Energy Agency, 2020. https://www.irena.org/-/media/Files/IRENA/Agency/Publication/2020/Dec/IRENA_Green_hydrogen_cost_2020.pdf
+[^us4648976]: Chen, J. Y. *Integral Water Demineralizer System and Method*. US Patent 4,648,976, 1987. https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/4648976
+[^open-acid]: Open question: no module on the base makes an acid for this yet. Replacing the cation resin instead of regenerating it is the other option.
+[^nss-1740-16]: NASA Office of Safety and Mission Assurance. *Safety Standard for Hydrogen and Hydrogen Systems*. NSS 1740.16, 1997. https://ntrs.nasa.gov/citations/19970033338
+[^cfr-1910-146]: US Occupational Safety and Health Administration. *Permit-required confined spaces*. 29 CFR 1910.146, 2026. https://www.law.cornell.edu/cfr/text/29/1910.146
+[^doe-h2-storage]: US Department of Energy. *Physical Hydrogen Storage*. energy.gov, 2026. https://www.energy.gov/eere/fuelcells/physical-hydrogen-storage
+[^ciaaw]: IUPAC Commission on Isotopic Abundances and Atomic Weights. *Abridged Standard Atomic Weights*. ciaaw.org, 2026. https://www.ciaaw.org/abridged-atomic-weights.htm
+[^doe-pem]: US Department of Energy. *Technical Targets for Proton Exchange Membrane Electrolysis*. energy.gov, 2026. https://www.energy.gov/eere/fuelcells/technical-targets-proton-exchange-membrane-electrolysis
+[^assumed-power]: An allowance chosen by this project. The dryers, hydrogen compressor and cooling loop have not been sized.

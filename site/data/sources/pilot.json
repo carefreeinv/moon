@@ -1,0 +1,90 @@
+[
+  {
+    "id": "bvad",
+    "authors": "Ewert, M. K. et al.",
+    "title": "Life Support Baseline Values and Assumptions Document",
+    "venue": "NASA/TP-2015-218570, Rev 2",
+    "year": 2022,
+    "url": "https://ntrs.nasa.gov/citations/20210024855",
+    "kind": "agency report",
+    "location": "Oxygen consumed 0.895 kg per crew member per day: Table 3-31. Closed-loop suit oxygen use 0.076 kg/h: section 4.6, PDF page 148. 99.5% minimum mask oxygen (MIL-STD-3050): section 3.3.2, PDF page 65",
+    "accessed": "2026-12-30"
+  },
+  {
+    "id": "doe-pem",
+    "authors": "US Department of Energy",
+    "title": "Technical Targets for Proton Exchange Membrane Electrolysis",
+    "venue": "energy.gov",
+    "year": 2026,
+    "url": "https://www.energy.gov/eere/fuelcells/technical-targets-proton-exchange-membrane-electrolysis",
+    "kind": "agency report",
+    "location": "System energy efficiency, 2022 status: 55 kWh/kg H₂",
+    "accessed": "2026-12-30"
+  },
+  {
+    "id": "irena-electrolysers",
+    "authors": "IRENA",
+    "title": "Green Hydrogen Cost Reduction: Scaling up Electrolysers to Meet the 1.5 °C Climate Goal",
+    "venue": "International Renewable Energy Agency",
+    "year": 2020,
+    "url": "https://www.irena.org/-/media/Files/IRENA/Agency/Publication/2020/Dec/IRENA_Green_hydrogen_cost_2020.pdf",
+    "kind": "agency report",
+    "location": "Table 1, PEM column (PDF page 32)",
+    "accessed": "2026-12-30"
+  },
+  {
+    "id": "doe-h2-storage",
+    "authors": "US Department of Energy",
+    "title": "Physical Hydrogen Storage",
+    "venue": "energy.gov",
+    "year": 2026,
+    "url": "https://www.energy.gov/eere/fuelcells/physical-hydrogen-storage",
+    "kind": "agency report",
+    "location": "Opening paragraphs: 350 and 700 bar vehicle tanks",
+    "accessed": "2026-12-30"
+  },
+  {
+    "id": "nss-1740-16",
+    "authors": "NASA Office of Safety and Mission Assurance",
+    "title": "Safety Standard for Hydrogen and Hydrogen Systems",
+    "venue": "NSS 1740.16",
+    "year": 1997,
+    "url": "https://ntrs.nasa.gov/citations/19970033338",
+    "kind": "standard",
+    "location": "Ignition energy: page 2-10; embrittlement: pages 3-6 and 3-7; nearly invisible flame: page 4-36",
+    "accessed": "2026-12-30"
+  },
+  {
+    "id": "cfr-1910-146",
+    "authors": "US Occupational Safety and Health Administration",
+    "title": "Permit-required confined spaces",
+    "venue": "29 CFR 1910.146",
+    "year": 2026,
+    "url": "https://www.law.cornell.edu/cfr/text/29/1910.146",
+    "kind": "standard",
+    "location": "Paragraph (b), definition of hazardous atmosphere, item (1)",
+    "accessed": "2026-12-30"
+  },
+  {
+    "id": "ciaaw",
+    "authors": "IUPAC Commission on Isotopic Abundances and Atomic Weights",
+    "title": "Abridged Standard Atomic Weights",
+    "venue": "ciaaw.org",
+    "year": 2026,
+    "url": "https://www.ciaaw.org/abridged-atomic-weights.htm",
+    "kind": "standard",
+    "location": "Hydrogen 1.0080, carbon 12.011, oxygen 15.999",
+    "accessed": "2026-12-30"
+  },
+  {
+    "id": "us4648976",
+    "authors": "Chen, J. Y.",
+    "title": "Integral Water Demineralizer System and Method",
+    "venue": "US Patent 4,648,976",
+    "year": 1987,
+    "url": "https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/4648976",
+    "kind": "patent",
+    "location": "Page 3: cation resin regenerated with acid, anion resin with caustic",
+    "accessed": "2026-12-30"
+  }
+]
