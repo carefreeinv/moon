@@ -77,11 +77,12 @@ export default function OxygenSupplyCalculator() {
       />
 
       <Footnote>
-        From the Starox page: 0.84 kg O&#8322; per person per day, 0.5 kg per suit recharge, 60 kg/day
-        and 150 kWe per unit. The EVA rate is an editable assumption, not a published figure. Water and
+        From the Starox page: 0.9 kg O&#8322; per person per day, 0.55 kg per suit recharge, 60 kg/day
+        and 20 kWe per unit. The EVA rate is an editable assumption, not a published figure. Water and
         hydrogen come from 2 H&#8322;O &rarr; 2 H&#8322; + O&#8322; (1.126 kg water and 0.126 kg
         hydrogen per kg of oxygen). Power is scaled in proportion to oxygen output from the page&apos;s
-        rated figure. Fuel-cell and industrial oxidant demand is not included.
+        rated figure. Airlock and leakage losses, fuel-cell and industrial
+        oxidant demand are not included.
       </Footnote>
     </Calculator>
   );

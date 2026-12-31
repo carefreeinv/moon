@@ -20,18 +20,18 @@ describe('PowerBudgetCalculator', () => {
     expect(kpi('Total peak')).toHaveTextContent('20 kW');
     expect(kpi('Total standby')).toHaveTextContent('8 kW');
     tick('Starox');
-    expect(kpi('Total peak')).toHaveTextContent('170 kW');
-    expect(kpi('Total standby')).toHaveTextContent('158 kW');
+    expect(kpi('Total peak')).toHaveTextContent('40 kW');
+    expect(kpi('Total standby')).toHaveTextContent('28 kW');
     expect(kpi('Units needed')).toHaveTextContent('1 at 350 kW');
-    expect(kpi('Needed with margin')).toHaveTextContent('204 kW');
-    expect(kpi('Surplus')).toHaveTextContent('2246 kW');
+    expect(kpi('Needed with margin')).toHaveTextContent('48 kW');
+    expect(kpi('Surplus')).toHaveTextContent('2402 kW');
   });
 
   it('scales by quantity and unticking removes the load', () => {
     render(<PowerBudgetCalculator />);
     tick('Starox');
     fireEvent.change(screen.getByLabelText('Starox quantity'), { target: { value: '3' } });
-    expect(kpi('Total peak')).toHaveTextContent('450 kW');
+    expect(kpi('Total peak')).toHaveTextContent('60 kW');
     tick('Starox');
     expect(kpi('Total peak')).toHaveTextContent('0 kW');
   });

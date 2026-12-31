@@ -56,8 +56,8 @@ describe('totals', () => {
 
   it('works on the real data', () => {
     const r = totals([{ slug: 'starcafe' }, { slug: 'starox' }], { modules: MODULES });
-    expect(r.peakKw).toBe(170);
-    expect(r.standbyKw).toBe(158);
+    expect(r.peakKw).toBe(40);
+    expect(r.standbyKw).toBe(28);
   });
 });
 

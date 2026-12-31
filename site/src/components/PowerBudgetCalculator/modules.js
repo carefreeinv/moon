@@ -40,7 +40,7 @@ export const MODULES = [
     standbyKw: [2, 5],
     note: 'Steady state once self-heating; startup draws about 10 kW for 20 minutes.',
   },
-  { slug: 'starox', name: 'Starox', group: 'Life support', peakKw: 150, standbyKw: 150 },
+  { slug: 'starox', name: 'Starox', group: 'Life support', peakKw: 20, standbyKw: 20 },
   { slug: 'starwater', name: 'Starwater', group: 'Life support', peakKw: [5, 15], standbyKw: [5, 15] },
 
   { slug: 'starlox', name: 'Starlox', group: 'Power & ISRU', peakKw: 500, standbyKw: 500 },

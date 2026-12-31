@@ -105,7 +105,11 @@ const config = {
               {
                 type: 'html',
                 className: 'navbar-beta__note',
-                value: 'This site is in <strong>early beta</strong>. Models, views and renders are still being checked, and some will be wrong or change.',
+                value: 'This site is in <strong>early beta</strong>. Models, views and renders are still being checked, and some will be wrong or change. Most figures have not been fact-checked.',
+              },
+              {
+                to: '/docs/contributing#help-check-the-pages',
+                label: 'Help check the facts',
               },
             ],
           },

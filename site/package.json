@@ -19,6 +19,7 @@
     "lint": "eslint src scripts lib server.js",
     "format": "prettier --write src scripts",
     "format:check": "prettier --check src scripts",
+    "check-claims": "node scripts/check-claims.js",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage"

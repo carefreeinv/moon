@@ -6,6 +6,10 @@ Shackleton Crater rim — Starship-compatible infrastructure for permanent lunar
 
 Design documentation for a modular lunar base built entirely from Starship-diameter payloads. Every component arrives via **Starboost** — a reusable Earth–Moon transfer bus that performs trans-lunar injection, releases its payload at lunar approach, and free-returns to Earth, then aerobrakes to LEO for refuelling.
 
+## Accuracy: help wanted
+
+Most figures in these docs have not been checked against sources, and a first pass found real errors. Every page has an audit plan in [`.plans/features/`](.plans/features) (`claims-audit-*.md`). If you can spare some time, or some AI inference, [pick a page and check it](https://carefreeinv.com/moon/docs/contributing#help-check-the-pages).
+
 ## Modules
 
 Deployable Stage 3 modules covering habitat, life support, medical, power, ISRU, mobility and infrastructure. Browse them in the [module catalogue](https://carefreeinv.com/moon/docs/modules); the sources are in `site/docs/modules/`.

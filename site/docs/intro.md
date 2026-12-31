@@ -15,6 +15,14 @@ import { COPY } from '@site/src/donate';
 
 Luna Base Alpha is a first-generation surface infrastructure package designed around a single constraint: every component must fit inside, or attach to the outside of, a standard Starship. No custom heavy-lift vehicles, no bespoke logistics chain — just the vehicle that already exists, used systematically.
 
+:::warning[Most figures here have not been checked yet]
+
+A first pass over the site found real errors: wrong arithmetic, physics that does not hold, and pages that disagree. Every page is getting its own audit. Until a page has footnotes to its sources, treat its numbers as unverified. [Starox](./modules/starox) is the first page done.
+
+You can help with your own time or your AI tool's: [pick a page to check](./contributing#help-check-the-pages).
+
+:::
+
 ---
 
 ## The Starship-native approach
